@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import { data, fetchedLabel } from '../data/units.ts';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Analiza' },
+  { href: '/njesite/', label: 'Njësitë' },
+  { href: '/programi/', label: 'Programi' },
+  { href: '/metodologjia/', label: 'Metodologjia' },
+  { href: '/kontribuo/', label: 'Kontribuo' },
+];
+const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="sq" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="sq_AL" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" />
+    <script is:inline>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Kalo te përmbajtja</a>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Tirana27, kreu">
+          <span class="brand__mark">TIRANA<b>27</b></span>
+          <span class="brand__sub">24 njësi, një qytet</span>
+        </a>
+        <nav class="site-menu" aria-label="Kryesore">
+          {nav.map((n) => <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>)}
+          <button class="theme-toggle" type="button" aria-label="Ndrysho temën" data-theme-toggle>◐</button>
+        </nav>
+      </header>
+      <main id="main" tabindex="-1"><slot /></main>
+      <footer class="footer">
+        <div>
+          <p class="display">Tirana jonë në 2027: e matur, jo e supozuar.</p>
+          <p>Çdo shifër këtu llogaritet nga të dhëna të hapura dhe mund të kontrollohet. Gabimet rregullohen në burim, në <a href="/kontribuo/">OpenStreetMap</a>.</p>
+        </div>
+        <div>
+          <p>Të dhënat: {data.attribution}, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">licenca ODbL</a>. Ekstrakti i {fetchedLabel}.</p>
+          <p><a href="/metodologjia/">Si llogaritet</a> · <a href="/kontribuo/">Si të përmirësosh të dhënat</a></p>
+        </div>
+      </footer>
+    </div>
+    <script>
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        window.dispatchEvent(new CustomEvent('themechange'));
+      });
+    </script>
+  </body>
+</html>

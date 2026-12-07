@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import RankTable from '../../components/RankTable.astro';
+import { pillarKeys, pillars } from '../../data/pillars.ts';
+import { densityLabel, fmt, grade, rural, urban, type Unit } from '../../data/units.ts';
+
+const groups: { title: string; note: string; list: Unit[] }[] = [
+  { title: 'Qyteti', note: '11 njësitë bashkiake të ish-Bashkisë Tiranë.', list: urban },
+  { title: 'Ish-komunat', note: '13 njësitë administrative që u bashkuan me Tiranën në reformën e 2015.', list: rural },
+];
+---
+<Base title="Njësitë · Tirana27" description="Të 24 njësitë administrative të Bashkisë Tiranë, me indeksin e aksesit në këmbë për secilën.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">24 njësi, një bashki</p>
+    <h1><span>Njësitë</span><span class="pink">e Tiranës</span></h1>
+    <p class="lead">Që nga 2015, Bashkia Tiranë përfshin qytetin dhe 13 ish-komuna, nga Kashari te Shëngjergji. Çdo njësi ka faqen e vet me profilin, hartën dhe prioritetet.</p>
+  </section>
+
+  {groups.map((g, gi) => (
+    <section class={`section ${gi ? 'section--cool' : ''}`}>
+      <div class="section-heading"><p class="eyebrow">{g.note}</p><h2>{g.title}</h2></div>
+      <div class="grid-4">
+        {g.list.map((u, i) => (
+          <a class={`card unit-card ${i % 4 === 1 ? 'card--tilt-r' : i % 4 === 3 ? 'card--tilt' : ''}`} href={`/njesite/${u.slug}/`}>
+            <div class="unit-card__head"><h3>{u.name}</h3><b class={`g${grade(u.index)}`}>{Math.round(u.index)}</b></div>
+            <p class="muted">{fmt(u.homes)} ndërtesa banimi · {densityLabel(u)}</p>
+            {u.places.length > 0 && <p class="places">{u.places.slice(0, 4).join(' · ')}</p>}
+            <ul class="mini" aria-label="Aksesi sipas shtyllave">
+              {pillarKeys.map((k) => <li class={`g${grade(u.access[k])}`} title={`${pillars[k].label}: ${Math.round(u.access[k])}%`}><span>{pillars[k].short}</span></li>)}
+            </ul>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--warm">
+    <div class="section-heading"><p class="eyebrow">Tabela e plotë</p><h2>Renditja</h2></div>
+    <RankTable />
+  </section>
+</Base>
+
+<style>
+  .unit-card { display: grid; gap: .6rem; align-content: start; transition: transform 180ms ease, box-shadow 180ms ease; }
+  .unit-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+  .unit-card__head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .unit-card__head b { min-width: 3rem; padding: .2rem .4rem; border: 2px solid var(--ink); background: var(--fill); color: #141414; font-size: 1.4rem; text-align: center; }
+  .unit-card p { font-size: .9rem; line-height: 1.45; }
+  .places { font-family: var(--font-display); font-size: 1.05rem !important; font-style: italic; }
+  .mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 0; margin: .2rem 0 0; list-style: none; }
+  .mini li { height: 1.6rem; border: 1.5px solid var(--ink); background: var(--fill); }
+  .mini span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

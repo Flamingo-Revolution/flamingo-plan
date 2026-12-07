@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { city, fetchedLabel, fmt } from '../data/units.ts';
+---
+<Base title="Metodologjia · Tirana27" description="Si llogaritet aksesi në këmbë për 24 njësitë e Bashkisë Tiranë: burimet, rregullat dhe kufizimet.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">E hapur, e përsëritshme, e kontrollueshme</p>
+    <h1><span>Si llogaritet</span></h1>
+    <p class="lead">Tirana27 nuk ka bazë të dhënash të vetën. Gjithçka vjen nga OpenStreetMap, harta e hapur që e ndërtojnë vullnetarët, dhe llogaritet me një skript publik. Kushdo mund ta rinisë dhe të marrë të njëjtat shifra.</p>
+  </section>
+
+  <section class="section">
+    <div class="prose">
+      <h2>1. Njësitë</h2>
+      <p>Bashkia Tiranë ndahet në 24 njësi administrative: 11 njësi bashkiake në qytet (Njësia 1 deri 11) dhe 13 ish-komuna (Baldushk, Bërzhitë, Dajt, Farkë, Kashar, Krrabë, Ndroq, Petrelë, Pezë, Shëngjergj, Vaqarr, Zall-Bastar, Zall-Herr). Kufijtë janë relacionet përkatëse në OpenStreetMap; ata të qytetit vijnë nga <a href="https://opendata.tirana.al" target="_blank" rel="noreferrer">opendata.tirana.al</a>.</p>
+
+      <h2>2. Banesat</h2>
+      <p>Çdo ndërtesë në hartë me <code>building=yes</code>, <code>house</code>, <code>apartments</code>, <code>residential</code> e të ngjashme, pa përdorim tregtar ose publik, numërohet si ndërtesë banimi. Gjithsej <b>{fmt(city.homes)}</b>.</p>
+      <p>Një pallat 10-katësh nuk është sa një shtëpi përdhese. Prandaj çdo ndërtesë peshohet me sipërfaqen e gjurmës, shumëzuar me numrin e kateve kur ky është në hartë (<code>building:levels</code>). Përqindjet në faqe janë pjesë e kësaj sipërfaqeje banimi, jo e numrit të ndërtesave.</p>
+
+      <h2>3. Shtatë shtyllat</h2>
+      <table>
+        <thead><tr><th>Shtylla</th><th>Distanca</th><th>Çfarë numërohet (etiketa OSM)</th></tr></thead>
+        <tbody>
+          <tr><td>{pillars.kopshte.label}</td><td>{pillars.kopshte.walkM} m</td><td><code>amenity=kindergarten</code>, <code>childcare</code></td></tr>
+          <tr><td>{pillars.shkolla.label}</td><td>{pillars.shkolla.walkM} m</td><td><code>amenity=school</code></td></tr>
+          <tr><td>{pillars.shendeti.label}</td><td>{pillars.shendeti.walkM} m</td><td><code>amenity=clinic, doctors, hospital, pharmacy</code>, <code>healthcare=*</code></td></tr>
+          <tr><td>{pillars.gjelberim.label}</td><td>{pillars.gjelberim.walkM} m</td><td><code>leisure=park, garden</code>, jo private</td></tr>
+          <tr><td>{pillars.loje.label}</td><td>{pillars.loje.walkM} m</td><td><code>leisure=playground, pitch, sports_centre, fitness_station, track</code></td></tr>
+          <tr><td>{pillars.transport.label}</td><td>{pillars.transport.walkM} m</td><td><code>highway=bus_stop</code>, <code>public_transport=platform</code>, <code>amenity=bus_station</code></td></tr>
+          <tr><td>{pillars.kulture.label}</td><td>{pillars.kulture.walkM} m</td><td><code>amenity=library, community_centre, social_centre, theatre, arts_centre, cinema</code>, <code>tourism=museum</code></td></tr>
+        </tbody>
+      </table>
+      <p>Distancat ndjekin standardet e zakonshme të "qytetit 15-minutësh": 400 m (5 minuta) për stacionin e autobusit, 500 m për parkun dhe këndin e lojërave, 600 m për kopshtin, deri në 1,2 km për bibliotekën. Shpejtësia: rreth 80 m në minutë.</p>
+
+      <h2>4. Aksesi</h2>
+      <p>Për çdo ndërtesë banimi kontrollojmë nëse ka të paktën një shërbim të çdo shtylle brenda distancës. Parqet dhe objektet e hartëzuara si sipërfaqe arrihen nga skaji i tyre (pika çdo ~40 m), jo nga qendra. Aksesi i njësisë është pjesa e sipërfaqes së banimit që e plotëson kushtin.</p>
+      <p><b>Indeksi</b> (0–100) është mesatarja e peshuar e shtatë shtyllave. Peshat: {pillarKeys.map((k) => `${pillars[k].short.toLowerCase()} ${pillars[k].weight}`).join(', ')}. Kopshtet, shëndeti, gjelbërimi dhe transporti kanë peshë më të madhe, sepse janë kompetenca të drejtpërdrejta ose të përditshme të bashkisë.</p>
+      <p><b>Harta e boshllëqeve</b> ndan bashkinë në katrorë 250 × 250 m. Një katror shfaqet kur të paktën gjysma e banimit në të nuk ka një shtyllë.</p>
+
+      <h2>5. Kufizimet</h2>
+      <ul>
+        <li><b>Distanca është në vijë ajrore</b>, jo përgjatë rrugëve. Lumi, autostrada apo mungesa e trotuarit e bëjnë rrugën reale më të gjatë. Shifrat janë kufiri i sipërm i aksesit.</li>
+        <li><b>OpenStreetMap nuk është i plotë.</b> Një kopsht që nuk është në hartë numërohet si mungesë. Kjo prek më shumë ish-komunat, ku hartëzimi është më i hollë. Prandaj ftojmë çdo banor ta <a href="/kontribuo/">plotësojë</a>.</li>
+        <li><b>Afërsia nuk është kapacitet.</b> Një kopsht afër mund të jetë plot, një qendër shëndetësore mund të mos ketë mjek. Këto kërkojnë të dhëna nga bashkia dhe ministritë, që do t'i shtojmë kur të bëhen publike.</li>
+        <li><b>Publike dhe private numërohen njësoj</b> te kopshtet, shkollat dhe shëndeti, sepse OSM rrallë e shënon pronësinë (<code>operator:type</code>).</li>
+        <li><b>Popullsia</b> e njësive rurale është ajo e Census 2011 e ruajtur në OSM; për njësitë e qytetit nuk ka shifër të hapur për njësi. Census 2023 do të shtohet kur INSTAT ta publikojë sipas njësive.</li>
+      </ul>
+
+      <h2>6. Të dhënat dhe kodi</h2>
+      <p>Ekstrakti i Shqipërisë nga <a href="https://download.geofabrik.de/europe/albania.html" target="_blank" rel="noreferrer">Geofabrik</a>, i datës <b>{fetchedLabel}</b>, lexohet me GDAL. Skripti <code>scripts/build-data.ts</code> shkruan <code>units.json</code>, <code>services.json</code> dhe <code>gaps.json</code>; rregullat e shtyllave janë në <code>src/data/pillars.ts</code>.</p>
+      <p>Të dhënat: © OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">ODbL 1.0</a>. Çdo ripërdorim duhet ta përmendë burimin.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import AccessMap from '../../components/AccessMap.astro';
+import { pillarKeys, pillars } from '../../data/pillars.ts';
+import { program } from '../../data/program.ts';
+import { city, densityLabel, fmt, grade, gradeLabels, pct, units, type Unit } from '../../data/units.ts';
+
+export function getStaticPaths() {
+  return units.map((unit) => ({ params: { slug: unit.slug }, props: { unit } }));
+}
+const { unit } = Astro.props as { unit: Unit };
+const peers = units.filter((u) => u.kind === unit.kind).sort((a, b) => b.index - a.index);
+const priorities = [...pillarKeys]
+  .filter((k) => unit.access[k] < 85 || unit.access[k] < city.access[k] - 5)
+  .sort((a, b) => unit.access[a] - unit.access[b]);
+const strengths = pillarKeys.filter((k) => unit.access[k] >= 95);
+const kindLabel = unit.kind === 'urban' ? 'Njësi bashkiake e qytetit' : 'Njësi administrative, ish-komunë';
+const title = `${unit.name} · Tirana27`;
+---
+<Base title={title} description={`${unit.name}: akses në këmbë në kopshte, shkolla, shëndet, parqe, lojë, transport dhe kulturë. Indeksi ${Math.round(unit.index)}, vendi ${unit.rank} nga 24.`}>
+  <section class="hero">
+    <div class="hero__grid">
+      <div>
+        <a class="back" href="/njesite/">← Të 24 njësitë</a>
+        <p class="eyebrow eyebrow--display">{kindLabel}</p>
+        <h1><span>{unit.name}</span></h1>
+        {unit.places.length > 0 && (
+          <>
+            <p class="lead">{unit.kind === 'urban' ? 'Lagje dhe zona' : 'Fshatra dhe zona'} në hartë:</p>
+            <ul class="chip-list">{unit.places.slice(0, 18).map((p) => <li>{p}</li>)}{unit.places.length > 18 && <li>+{unit.places.length - 18}</li>}</ul>
+          </>
+        )}
+      </div>
+      <aside class="card card--tilt-r score">
+        <div class={`score__index g${grade(unit.index)}`}><b>{Math.round(unit.index)}</b><span>indeksi i aksesit</span></div>
+        <p class="score__rank"><b>{unit.rank}</b> nga 24 njësi</p>
+        <dl>
+          <div><dt>Ndërtesa banimi</dt><dd>{fmt(unit.homes)}</dd></div>
+          <div><dt>Sipërfaqja</dt><dd>{fmt(unit.areaKm2, 1)} km²</dd></div>
+          <div><dt>Dendësia</dt><dd>{densityLabel(unit)}</dd></div>
+          <div><dt>Korsi biçiklete</dt><dd>{fmt(unit.cycleKm, 1)} km</dd></div>
+          {unit.population && <div><dt>Popullsia (2011)</dt><dd>{fmt(unit.population.value)}</dd></div>}
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Profili</p>
+      <h2>Çfarë arrihet në këmbë nga {unit.name}</h2>
+      <p>Shiriti tregon pjesën e sipërfaqes së banimit të njësisë brenda distancës; vija e zezë është mesatarja e Bashkisë.</p>
+    </div>
+    <div class="profile">
+      {pillarKeys.map((k) => (
+        <div class="profile__row">
+          <div class="profile__label"><i style={`background:${pillars[k].color}`}></i><b>{pillars[k].label}</b><small>{pillars[k].minutes} min · {pillars[k].walkM} m</small></div>
+          <div class="bar"><i class={`g${grade(unit.access[k])}`} style={`width:${unit.access[k]}%`}></i><s style={`left:calc(${city.access[k]}% - 1.5px)`} title={`Mesatarja e Bashkisë: ${pct(city.access[k])}`}></s></div>
+          <div class="profile__value"><b>{pct(unit.access[k])}</b><span class="muted">{gradeLabels[grade(unit.access[k])]} · {unit.counts[k]} në njësi</span></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Harta e njësisë</p>
+      <h2>Ku janë boshllëqet</h2>
+      <p>Katrorët rozë janë zona banimi ku mungojnë shërbime. Zgjidh një shtyllë për të parë ku ndodhen shërbimet e saj.</p>
+    </div>
+    <AccessMap focus={unit.slug} initial={priorities[0] ?? 'index'} />
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Prioritetet për {unit.name}</p>
+      <h2>{priorities.length ? 'Ku duhet ndërhyrë së pari' : 'Mbulim i plotë, detyra është cilësia'}</h2>
+      {strengths.length > 0 && <p>Pothuajse e plotë: {strengths.map((k) => pillars[k].label.toLowerCase()).join(', ')}.</p>}
+    </div>
+    {priorities.length > 0 ? (
+      <div class="grid-3">
+        {priorities.map((k, i) => (
+          <article class={`card ${i === 0 ? 'card--tilt' : ''}`} style={i === 0 ? 'background:var(--accent-soft)' : ''}>
+            <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
+            <div class="stat"><b>{pct(unit.access[k])}</b><span>kundrejt {pct(city.access[k])} në Bashki</span></div>
+            <h3>{program[k].title}</h3>
+            <p class="muted">{program[k].body}</p>
+            <p class="target"><b>Objektivi:</b> {program[k].target} {program[k].status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="lead">Në {unit.name} të shtatë shërbimet arrihen në këmbë nga shumica e banesave. Pyetjet këtu janë kapaciteti (sa fëmijë pret një kopsht), mirëmbajtja dhe cilësia, që nuk duken në hartë.</p>
+    )}
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-heading">
+      <p class="eyebrow">Krahasimi</p>
+      <h2>{unit.kind === 'urban' ? 'Njësitë e qytetit' : 'Ish-komunat'}</h2>
+    </div>
+    <ol class="peers">
+      {peers.map((p) => (
+        <li class={p.slug === unit.slug ? 'is-current' : ''}>
+          <a href={`/njesite/${p.slug}/`}>{p.name}</a>
+          <div class="bar"><i class={`g${grade(p.index)}`} style={`width:${p.index}%`}></i></div>
+          <b>{Math.round(p.index)}</b>
+        </li>
+      ))}
+    </ol>
+    <p class="note">
+      Burimet: kufiri i njësisë <a href={`https://www.openstreetmap.org/relation/${unit.id}`} target="_blank" rel="noreferrer">në OpenStreetMap</a>
+      {unit.wikidata && <> · <a href={`https://www.wikidata.org/wiki/${unit.wikidata}`} target="_blank" rel="noreferrer">Wikidata</a></>}.
+      Mungon një kopsht, park apo stacion? <a href="/kontribuo/">Shtoje në hartë</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .back { display: inline-block; margin-bottom: 1rem; font-weight: 700; border-bottom: 2px solid var(--accent); }
+  .score { display: grid; gap: 1rem; }
+  .score__index { display: flex; align-items: center; gap: 1rem; padding: .8rem; border: 2px solid var(--ink); background: var(--fill); color: #141414; }
+  .score__index b { font-size: 4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+  .score__index span { font-weight: 700; }
+  .score__rank { font-family: var(--font-display); font-size: 1.5rem; font-style: italic; }
+  .score__rank b { font-family: var(--font-body); font-style: normal; }
+  .score dl { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0; }
+  .score dt { color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .score dd { margin: .15rem 0 0; font-size: 1.2rem; font-weight: 800; }
+  .profile { display: grid; gap: 1.1rem; max-width: 70rem; }
+  .profile__row { display: grid; grid-template-columns: minmax(12rem, 16rem) 1fr minmax(9rem, 12rem); gap: 1.2rem; align-items: center; }
+  .profile__label { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
+  .profile__label i { width: .9rem; height: .9rem; border: 1.5px solid var(--ink); }
+  .profile__label small { width: 100%; padding-left: 1.4rem; color: var(--muted); font-size: .8rem; }
+  .profile .bar { height: 1.4rem; }
+  .profile__value { display: grid; }
+  .profile__value b { font-size: 1.5rem; font-weight: 800; }
+  .profile__value span { font-size: .85rem; }
+  @media (max-width: 760px) { .profile__row { grid-template-columns: 1fr; gap: .4rem; } }
+  .pillar-top { display: flex; align-items: center; gap: .45rem; margin-bottom: .6rem; color: var(--accent-strong); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .pillar-top i { width: .9rem; height: .9rem; border: 1.5px solid var(--ink); }
+  .grid-3 article { display: grid; gap: .7rem; align-content: start; }
+  .grid-3 p { line-height: 1.55; }
+  .target { padding-top: .6rem; border-top: 2px dashed var(--line); }
+  .peers { display: grid; gap: .45rem; max-width: 52rem; padding: 0; margin: 0; list-style: none; }
+  .peers li { display: grid; grid-template-columns: 9rem 1fr 2.5rem; gap: .8rem; align-items: center; padding: .25rem .4rem; }
+  .peers li.is-current { border: 2px solid var(--ink); background: var(--surface); box-shadow: 4px 4px 0 var(--ink); }
+  .peers a { font-weight: 700; }
+  .peers b { text-align: right; }
+</style>

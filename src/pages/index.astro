@@ -1,0 +1,180 @@
+---
+import Base from '../layouts/Base.astro';
+import AccessMap from '../components/AccessMap.astro';
+import RankTable from '../components/RankTable.astro';
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { city, cityIndex, fmt, pct, rural, units, urban, weakest } from '../data/units.ts';
+
+const mean = (list: typeof units, f: (u: (typeof units)[number]) => number) => list.reduce((s, u) => s + f(u) * u.homes, 0) / list.reduce((s, u) => s + u.homes, 0);
+const urbanIndex = mean(urban, (u) => u.index);
+const ruralIndex = mean(rural, (u) => u.index);
+const worst = [...pillarKeys].sort((a, b) => city.access[a] - city.access[b])[0];
+const noKinder = units.filter((u) => u.counts.kopshte === 0);
+const noBus = rural.filter((u) => u.access.transport < 25);
+const share = (k: (typeof pillarKeys)[number]) => Math.round((100 * city.floorWithout[k]) / city.floorKm2);
+---
+<Base title="#FixTirana · Tirana27" description="#FixTirana: një qytet, 24 njësi, çdo lagje e matur. Analizë e hapur e Bashkisë Tiranë dhe programi për zgjedhjet vendore 2027.">
+  <section class="hero fix-hero">
+    <div class="hero__grid">
+      <div>
+        <p class="eyebrow eyebrow--display">Tirana27 · zgjedhjet vendore 2027</p>
+        <h1 class="fix-title"><span class="pink">#Fix</span><span>Tirana</span></h1>
+        <p class="fix-sub">Një qytet. 24 njësi. Çdo lagje e matur.</p>
+        <p class="lead">Tirana nuk është vetëm qendra. Matëm si jetohet në çdo lagje dhe fshat të bashkisë, nga kopshti te autobusi, për të rregulluar atë që mungon, aty ku mungon.</p>
+        <form class="find" action="/njesite/" onsubmit="event.preventDefault(); const v = this.unit.value; if (v) location.href = v;">
+          <label for="unit-pick">Ku jeton?</label>
+          <div class="find__row">
+            <select id="unit-pick" name="unit" class="button" onchange="if(this.value)location.href=this.value">
+              <option value="">Zgjidh njësinë ose fshatin…</option>
+              <optgroup label="Qyteti">{urban.map((u) => <option value={`/njesite/${u.slug}/`}>{u.name}{u.places.length ? ` (${u.places.slice(0, 3).join(', ')})` : ''}</option>)}</optgroup>
+              <optgroup label="Ish-komunat">{rural.map((u) => <option value={`/njesite/${u.slug}/`}>{u.name}{u.places.length ? ` (${u.places.slice(0, 3).join(', ')})` : ''}</option>)}</optgroup>
+            </select>
+            <button class="button button--primary" type="submit">Shiko lagjen →</button>
+          </div>
+        </form>
+        <div class="actions">
+          <a class="button button--ghost" href="/programi/">Programi</a>
+          <a class="button" href="#harta">Harta e boshllëqeve</a>
+          <a class="button" href="/kontribuo/">Raporto një mungesë</a>
+        </div>
+      </div>
+      <aside class="card card--tilt-r fix-card" aria-label="Tirana sot">
+        <p class="fix-card__head"><span>Lista e riparimeve</span><b>{Math.round(cityIndex)}<small>/100</small></b></p>
+        <ul class="fix-list">
+          {[...pillarKeys].sort((a, b) => city.access[a] - city.access[b]).map((k) => (
+            <li>
+              <a href={`/programi/#${k}`}>
+                <span class="fix-list__label"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</span>
+                <span class="bar"><i class={`g${city.access[k] >= 95 ? 5 : city.access[k] >= 85 ? 4 : city.access[k] >= 70 ? 3 : 2}`} style={`width:${city.access[k]}%`}></i></span>
+                <b>{pct(city.access[k])}</b>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="note">Pjesa e banimit me shërbimin në këmbë. Qyteti <b>{Math.round(urbanIndex)}</b>, ish-komunat <b>{Math.round(ruralIndex)}</b>. <a href="/metodologjia/">Si llogaritet</a></p>
+      </aside>
+    </div>
+  </section>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      {[0, 1].map(() => <span>{units.map((u) => <>{u.name} <b>{Math.round(u.index)}</b> <em>✶</em> </>)}</span>)}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Gjetjet kryesore</p>
+      <h2>Dy Tirana: qendra e mbuluar, periferia e harruar</h2>
+    </div>
+    <div class="grid-4 findings">
+      <article class="card">
+        <b class="big">{Math.round(urbanIndex)} <small>vs</small> {Math.round(ruralIndex)}</b>
+        <h3>Indeksi i aksesit, qytet kundrejt ish-komunave</h3>
+        <p class="muted">Në 11 njësitë e qytetit pothuajse çdo gjë arrihet në këmbë. Në 13 ish-komunat, mesatarisht më pak se gjysma.</p>
+      </article>
+      <article class="card card--tilt-r" style="background:var(--accent-soft)">
+        <b class="big">{share(worst)}%</b>
+        <h3>e sipërfaqes së banimit pa {pillars[worst].label.toLowerCase()} brenda {pillars[worst].minutes} min</h3>
+        <p class="muted">{pillars[worst].label} është shtylla më e dobët në të gjithë bashkinë: mbulimi është vetëm {pct(city.access[worst])}.</p>
+      </article>
+      <article class="card" style="background:var(--paper-cool)">
+        <b class="big">{noKinder.length}</b>
+        <h3>njësi pa asnjë çerdhe ose kopsht në hartë</h3>
+        <p class="muted">{noKinder.map((u) => u.name).join(', ')}.</p>
+      </article>
+      <article class="card card--tilt">
+        <b class="big">{noBus.length}</b>
+        <h3>ish-komuna ku 3 nga 4 banesa nuk kanë stacion autobusi afër</h3>
+        <p class="muted">{noBus.map((u) => `${u.name} (${pct(u.access.transport)})`).join(', ')}.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="harta">
+    <div class="section-heading">
+      <p class="eyebrow">Harta</p>
+      <h2>Ku mungon çfarë</h2>
+      <p>Ngjyra e njësisë tregon sa nga banesat arrijnë shërbimin në këmbë. Katrorët rozë janë zona banimi 250 × 250 m ku mungojnë dy ose më shumë shërbime. Zgjidh një shtyllë për të parë shërbimet e saj; kliko një njësi për analizën e plotë.</p>
+    </div>
+    <AccessMap />
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Shtatë shtyllat</p>
+      <h2>Çfarë duhet të jetë afër çdo shtëpie</h2>
+      <p>Për secilën shtyllë: sa nga sipërfaqja e banimit e bashkisë e ka brenda distancës në këmbë, sa shërbime janë në hartë, dhe ku mungon më shumë.</p>
+    </div>
+    <div class="grid-4 pillars">
+      {pillarKeys.map((k, i) => (
+        <article class={`card ${i % 3 === 1 ? 'card--tilt-r' : ''}`}>
+          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].minutes} min · {pillars[k].walkM} m</p>
+          <h3>{pillars[k].label}</h3>
+          <div class="stat"><b>{pct(city.access[k])}</b><span>e banimit e mbuluar · {fmt(city.counts[k])} në hartë</span></div>
+          <div class="bar"><i class={`g${city.access[k] >= 95 ? 5 : city.access[k] >= 85 ? 4 : city.access[k] >= 70 ? 3 : 2}`} style={`width:${city.access[k]}%`}></i></div>
+          <p class="muted small">{pillars[k].hint}</p>
+          <p class="small"><b>Më e dobët:</b> {weakest(k).map((u) => <a href={`/njesite/${u.slug}/`}>{u.name} {pct(u.access[k])}</a>).reduce((a: any, b: any) => [a, ', ', b])}</p>
+        </article>
+      ))}
+      <article class="card cta">
+        <h3>Nga të dhënat te programi</h3>
+        <p>Çdo shtyllë ka një angazhim të matshëm, që do të kontrollohet me të njëjtën metodë në 2031.</p>
+        <a class="button" href="/programi/">Lexo programin →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="renditja">
+    <div class="section-heading">
+      <p class="eyebrow">Renditja</p>
+      <h2>24 njësitë, krah për krah</h2>
+      <p>Indeksi është mesatarja e peshuar e shtatë shtyllave (0–100). Kliko një kolonë për ta renditur. Indeksi Bashkisë: <b>{Math.round(cityIndex)}</b>.</p>
+    </div>
+    <RankTable />
+    <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit (gjurma e ndërtesës, shumëzuar me katet kur janë në hartë) brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href="/kontribuo/">shtoje</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .fix-hero { padding-bottom: clamp(2.4rem, 6vw, 4.6rem); }
+  .fix-title { max-width: none; font-size: clamp(3.6rem, 11vw, 9rem); line-height: .9; letter-spacing: -.04em; }
+  .fix-title span:first-child { transform: rotate(-2deg); box-shadow: 6px 6px 0 var(--ink); }
+  .fix-sub { margin-top: 1.2rem; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.2rem); font-style: italic; font-weight: 700; line-height: 1.1; }
+  .find { display: grid; gap: .5rem; max-width: 40rem; margin-top: 1.8rem; }
+  .find label { font-size: .84rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--accent-strong); }
+  .find__row { display: flex; flex-wrap: wrap; gap: .7rem; }
+  .find select { flex: 1 1 16rem; width: 100%; min-width: 0; max-width: 100%; appearance: auto; font-size: 1.02rem; text-overflow: ellipsis; }
+  .fix-hero .actions .button { min-height: 2.6rem; padding: .55rem .9rem; font-size: .95rem; }
+  .fix-card { display: grid; gap: 1rem; }
+  .fix-card__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 2px solid var(--ink); }
+  .fix-card__head span { font-family: var(--font-display); font-size: 1.5rem; font-style: italic; font-weight: 700; }
+  .fix-card__head b { font-size: 2.8rem; font-weight: 800; line-height: .9; letter-spacing: -.03em; }
+  .fix-card__head small { color: var(--muted); font-size: .4em; }
+  .fix-list { display: grid; gap: .55rem; padding: 0; margin: 0; list-style: none; }
+  .fix-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 2.8rem; gap: .7rem; align-items: center; font-weight: 700; font-size: .92rem; }
+  .fix-list a:hover .fix-list__label { text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+  .fix-list__label { display: flex; align-items: center; gap: .45rem; }
+  .fix-list__label i { flex: none; width: .8rem; height: .8rem; border: 1.5px solid var(--ink); }
+  .fix-list b { text-align: right; }
+  .ticker { overflow: hidden; border-bottom: 4px solid var(--ink); background: var(--ink); color: var(--ink-reverse); white-space: nowrap; }
+  .ticker__track { display: inline-flex; padding: .7rem 0; animation: ticker 70s linear infinite; font-weight: 700; }
+  .ticker__track span { padding-right: .6rem; }
+  .ticker b { color: var(--accent); }
+  .ticker em { margin: 0 .6rem; color: var(--accent-blue); font-style: normal; }
+  @media (max-width: 640px) { .fix-list a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 2.6rem; font-size: .85rem; } .fix-title span:first-child { box-shadow: 4px 4px 0 var(--ink); } }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
+  .findings .big { display: block; margin-bottom: .7rem; font-size: clamp(2.4rem, 4.6vw, 3.6rem); font-weight: 800; line-height: .95; letter-spacing: -.03em; }
+  .findings .big small { font-family: var(--font-display); font-size: .5em; font-style: italic; }
+  .findings h3 { margin-bottom: .6rem; font-size: 1.1rem; }
+  .findings p { line-height: 1.55; }
+  .pillars article { display: grid; gap: .7rem; align-content: start; }
+  .pillar-top { display: flex; align-items: center; gap: .45rem; color: var(--accent-strong); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .pillar-top i { width: .9rem; height: .9rem; border: 1.5px solid var(--ink); }
+  .pillars .stat b { font-size: 2.6rem; }
+  .small { font-size: .9rem; line-height: 1.5; }
+  .small a { border-bottom: 2px solid var(--accent); font-weight: 700; }
+  .cta { display: grid; gap: .8rem; align-content: start; color: var(--ink-reverse); background: var(--ink); box-shadow: 5px 5px 0 var(--accent); }
+  .cta p { line-height: 1.55; opacity: .85; }
+  .cta .button { justify-self: start; color: var(--text); }
+</style>

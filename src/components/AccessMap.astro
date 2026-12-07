@@ -1,0 +1,139 @@
+---
+/**
+ * Interactive map of Bashkia Tiranë: units shaded by the access index or by one pillar, the 250 m gap grid, and the
+ * services of the chosen pillar. With `focus` it opens on one unit and keeps the others faded.
+ */
+import { pillarKeys, pillars } from '../data/pillars.ts';
+interface Props { focus?: string; initial?: string }
+const { focus, initial = 'index' } = Astro.props;
+---
+<div class="access-map" data-focus={focus ?? ''} data-initial={initial}>
+  <div class="access-map__controls" role="group" aria-label="Çfarë tregon harta">
+    <button type="button" data-metric="index" class="button">Indeksi</button>
+    {pillarKeys.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
+  </div>
+  <div class="access-map__toggles">
+    <label><input type="checkbox" data-layer="gaps" checked /> Zonat pa shërbime (rrjetë 250 m)</label>
+    <label><input type="checkbox" data-layer="services" checked /> Shërbimet në hartë</label>
+  </div>
+  <div class="access-map__canvas" role="region" aria-label="Harta e aksesit në Tiranë"></div>
+  <div class="access-map__legend" aria-hidden="true">
+    <span data-legend-title>Banesa brenda distancës në këmbë</span>
+    <ol>
+      <li><i class="g1"></i>&lt; 40%</li><li><i class="g2"></i>40–70%</li><li><i class="g3"></i>70–85%</li><li><i class="g4"></i>85–95%</li><li><i class="g5"></i>95%+</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import unitsData from '../data/units.json';
+  import servicesData from '../data/services.json';
+  import gapsData from '../data/gaps.json';
+  import { pillars, type PillarKey } from '../data/pillars.ts';
+
+  type Metric = 'index' | PillarKey;
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const grade = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 40 ? 2 : 1);
+  const KX = 111320 * Math.cos((41.33 * Math.PI) / 180), KY = 110574;
+
+  for (const root of document.querySelectorAll<HTMLElement>('.access-map')) {
+    const focus = root.dataset.focus;
+    let metric = root.dataset.initial as Metric;
+    const map = L.map(root.querySelector<HTMLElement>('.access-map__canvas')!, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    map.on('focus', () => map.scrollWheelZoom.enable());
+    map.on('blur', () => map.scrollWheelZoom.disable());
+
+    const units = unitsData.units as any[];
+    const unitLayer = L.geoJSON({ type: 'FeatureCollection', features: units.map((u) => ({ type: 'Feature', properties: u, geometry: u.geometry })) } as any, {
+      style: () => ({}),
+      onEachFeature: (f, layer) => {
+        layer.on('click', () => { if (f.properties.slug !== focus) location.href = `/njesite/${f.properties.slug}/`; });
+        layer.on('mouseover', () => (layer as L.Path).setStyle({ weight: 4 }));
+        layer.on('mouseout', () => paint());
+      },
+    }).addTo(map);
+
+    const gapLayer = L.layerGroup().addTo(map);
+    const serviceLayer = L.layerGroup().addTo(map);
+
+    function valueOf(u: any) { return metric === 'index' ? u.index : u.access[metric]; }
+
+    function paint() {
+      unitLayer.eachLayer((layer: any) => {
+        const u = layer.feature.properties, v = valueOf(u), faded = focus && u.slug !== focus;
+        layer.setStyle({ color: css('--ink'), weight: u.slug === focus ? 4 : 1.5, fillColor: css(`--g${grade(v)}`), fillOpacity: faded ? 0.15 : gapsOn() ? 0.35 : 0.6 });
+        layer.bindTooltip(`<b>${u.name}</b><br>${metric === 'index' ? 'Indeksi' : pillars[metric].label}: <b>${Math.round(v)}%</b>`, { sticky: true });
+      });
+      gapLayer.clearLayers();
+      if (gapsOn()) {
+        for (const c of gapsData.cells as { c: [number, number]; h: number; u: number; m: string[] }[]) {
+          const missing = metric === 'index' ? c.m.length : c.m.includes(metric) ? 1 : 0;
+          if (!missing || (metric === 'index' && missing < 2)) continue;
+          if (focus && units[c.u]?.slug !== focus) continue;
+          const [lon, lat] = c.c;
+          const strength = metric === 'index' ? Math.min(missing / 6, 1) : 0.8;
+          L.rectangle([[lat, lon], [lat + 250 / KY, lon + 250 / KX]], {
+            stroke: false, fillColor: css('--accent-strong'), fillOpacity: 0.25 + strength * 0.55, interactive: true,
+          }).bindTooltip(metric === 'index'
+            ? `${c.h} ndërtesa banimi · mungojnë ${missing} nga 7: ${c.m.map((k) => pillars[k as PillarKey].short).join(', ')}`
+            : `${c.h} ndërtesa banimi pa ${pillars[metric].label.toLowerCase()} brenda ${pillars[metric].minutes} min`).addTo(gapLayer);
+        }
+      }
+      serviceLayer.clearLayers();
+      if ((root.querySelector('[data-layer="services"]') as HTMLInputElement).checked) {
+        const shown = metric === 'index' ? null : metric;
+        for (const s of servicesData.services as { p: PillarKey; n?: string; c: [number, number]; o: string }[]) {
+          if (shown && s.p !== shown) continue;
+          if (!shown && map.getZoom() < 13) continue;
+          L.circleMarker([s.c[1], s.c[0]], { radius: shown ? 5 : 3.5, color: css('--ink'), weight: 1.5, fillColor: pillars[s.p].color, fillOpacity: 1 })
+            .bindPopup(`<b>${s.n ?? pillars[s.p].label}</b><br>${pillars[s.p].label}<br><a href="https://www.openstreetmap.org/${s.o}" target="_blank" rel="noreferrer">Shiko / korrigjo në OSM ↗</a>`)
+            .addTo(serviceLayer);
+        }
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((b) => b.classList.toggle('button--primary', b.dataset.metric === metric));
+      root.querySelector('[data-legend-title]')!.textContent = metric === 'index'
+        ? 'Indeksi i aksesit (mesatarja e 7 shtyllave)'
+        : `Banesa brenda ${pillars[metric].minutes} min (${pillars[metric].walkM} m) nga ${pillars[metric].label.toLowerCase()}`;
+    }
+    const gapsOn = () => (root.querySelector('[data-layer="gaps"]') as HTMLInputElement).checked;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((b) => b.addEventListener('click', () => { metric = b.dataset.metric as Metric; paint(); }));
+    root.querySelectorAll('[data-layer]').forEach((i) => i.addEventListener('change', paint));
+    map.on('zoomend', () => { if (metric === 'index') paint(); });
+    window.addEventListener('themechange', paint);
+
+    const target = focus ? unitLayer.getLayers().find((l: any) => l.feature.properties.slug === focus) as L.Polygon | undefined : undefined;
+    const bounds = target ? target.getBounds() : focus ? unitLayer.getBounds() : L.geoJSON(unitsData.municipality as any).getBounds();
+    map.fitBounds(focus ? bounds.pad(0.05) : bounds, { padding: [10, 10] });
+    if (!focus && window.innerWidth > 900) map.setView([41.34, 19.84], 12);
+    paint();
+  }
+</script>
+
+<style>
+  .access-map { display: grid; gap: .8rem; }
+  .access-map__controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .access-map__controls .button { min-height: 2.4rem; padding: .45rem .75rem; box-shadow: 3px 3px 0 var(--ink); font-size: .92rem; }
+  .access-map__controls i { display: inline-block; width: .8rem; height: .8rem; border: 1.5px solid var(--ink); }
+  .access-map__toggles { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-weight: 600; font-size: .92rem; }
+  .access-map__toggles input { accent-color: var(--accent-strong); }
+  .access-map__canvas {
+    height: min(72vh, 680px); border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--paper-cool); z-index: 0;
+  }
+  .access-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
+  :global(html[data-theme='dark']) .access-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
+  .access-map__canvas :global(.leaflet-popup-content-wrapper), .access-map__canvas :global(.leaflet-tooltip) {
+    border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; font-family: var(--font-body);
+  }
+  .access-map__canvas :global(.leaflet-popup-content a) { color: #ef537d; font-weight: 700; }
+  .access-map__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; font-size: .88rem; font-weight: 600; }
+  .access-map__legend ol { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }
+  .access-map__legend i { display: inline-block; width: 1rem; height: .8rem; margin-right: .3rem; border: 1.5px solid var(--ink); background: var(--fill); vertical-align: -1px; }
+  @media (max-width: 640px) { .access-map__canvas { height: 64vh; } }
+</style>

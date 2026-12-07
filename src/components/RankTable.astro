@@ -1,0 +1,71 @@
+---
+/** All units ranked by the access index, with one cell per pillar coloured by grade. Sortable by any column. */
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { byRank, city, cityIndex, fmt, grade, pct } from '../data/units.ts';
+---
+<div class="rank-wrap">
+  <table class="rank" data-sortable>
+    <thead>
+      <tr>
+        <th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>
+        <th scope="col" data-sort="name"><button type="button">Njësia</button></th>
+        <th scope="col" data-sort="homes"><button type="button">Ndërtesa banimi</button></th>
+        <th scope="col" data-sort="index"><button type="button">Indeksi</button></th>
+        {pillarKeys.map((k) => <th scope="col" data-sort={k} title={`${pillars[k].label}: brenda ${pillars[k].minutes} min në këmbë`}><button type="button">{pillars[k].short}</button></th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {byRank.map((u) => (
+        <tr data-rank={u.rank} data-name={u.name} data-homes={u.homes} data-index={u.index} {...Object.fromEntries(pillarKeys.map((k) => [`data-${k}`, u.access[k]]))}>
+          <td>{u.rank}</td>
+          <th scope="row"><a href={`/njesite/${u.slug}/`}>{u.name}</a><small>{u.kind === 'urban' ? 'qytet' : 'ish-komunë'}</small></th>
+          <td>{fmt(u.homes)}</td>
+          <td><b class={`cell g${grade(u.index)}`}>{Math.round(u.index)}</b></td>
+          {pillarKeys.map((k) => <td><span class={`cell g${grade(u.access[k])}`}>{pct(u.access[k])}</span></td>)}
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td></td><th scope="row">Bashkia Tiranë</th><td>{fmt(city.homes)}</td><td><b>{Math.round(cityIndex)}</b></td>
+        {pillarKeys.map((k) => <td><b>{pct(city.access[k])}</b></td>)}
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('table[data-sortable]')) {
+    const body = table.tBodies[0];
+    table.querySelectorAll<HTMLElement>('th[data-sort]').forEach((th) => th.querySelector('button')!.addEventListener('click', () => {
+      const key = th.dataset.sort!;
+      const asc = th.getAttribute('aria-sort') === 'descending' || (th.getAttribute('aria-sort') !== 'ascending' && (key === 'rank' || key === 'name'));
+      table.querySelectorAll('th[data-sort]').forEach((o) => o.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      const rows = [...body.rows].sort((a, b) => {
+        const x = a.dataset[key]!, y = b.dataset[key]!;
+        const c = key === 'name' ? x.localeCompare(y, 'sq') : Number(x) - Number(y);
+        return asc ? c : -c;
+      });
+      body.append(...rows);
+    }));
+  }
+</script>
+
+<style>
+  .rank-wrap { overflow-x: auto; border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--surface); }
+  .rank { width: 100%; min-width: 900px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .rank th, .rank td { padding: .5rem .55rem; border-bottom: 1.5px solid var(--line); text-align: center; white-space: nowrap; }
+  .rank thead th { position: sticky; top: 0; background: var(--ink); color: var(--ink-reverse); font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
+  .rank thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+  .rank thead th[aria-sort] button::after { content: ' ↓'; color: var(--accent); }
+  .rank thead th[aria-sort='ascending'] button::after { content: ' ↑'; }
+  .rank tbody th { text-align: left; }
+  .rank tbody th a { font-weight: 800; border-bottom: 2px solid var(--accent); }
+  .rank tbody th small { margin-left: .5rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
+  .rank tbody tr:hover { background: var(--accent-soft); }
+  .rank tfoot th, .rank tfoot td { border-top: 3px solid var(--ink); background: var(--paper-cool); text-align: center; }
+  .rank tfoot th { text-align: left; }
+  .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .35rem; border: 1.5px solid var(--ink); background: var(--fill); color: #141414; font-weight: 700; }
+  b.cell { min-width: 2.6rem; font-weight: 800; }
+</style>
