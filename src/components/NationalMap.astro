@@ -1,0 +1,121 @@
+---
+/**
+ * The 61 bashki on one map; a click opens the city. Loads public/data/albania.json. Always has the access index; pass
+ * `modes` for more ways to colour it (who governs, scandals…), shown as buttons above the map, the first one selected.
+ * Colours are CSS values or custom property names (`--g1`), resolved in the browser so they follow the theme.
+ * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its Statusi.
+ */
+export interface MapMode {
+  id: string;
+  label: string;
+  legend: { color: string; label: string }[];
+  /** Per city slug: its colour, the tooltip under its name (HTML), and where a click goes (default: its Statusi). */
+  cities: Record<string, { color: string; tip: string; href?: string }>;
+}
+interface Props { modes?: MapMode[]; label?: string; page?: string }
+const { modes = [], label = 'Harta e 61 bashkive', page = '' } = Astro.props;
+const index = {
+  id: 'indeksi', label: 'Aksesi në shërbime',
+  legend: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']].map(([color, label]) => ({ color, label })),
+};
+const all = [...modes.map(({ id, label, legend }) => ({ id, label, legend })), index];
+const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
+---
+<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page}>
+  {all.length > 1 && (
+    <div class="national-map__modes" role="group" aria-label="Çfarë tregon harta">
+      {all.map((m, i) => <button type="button" aria-pressed={String(i === 0)} data-mode={m.id}>{m.label}</button>)}
+    </div>
+  )}
+  <div class="national-map__canvas" role="region" aria-label={label}><p class="national-map__loading">Po ngarkohet harta…</p></div>
+  {all.map((m, i) => (
+    <div class="national-map__legend" data-legend={m.id} hidden={i > 0} aria-hidden="true">
+      <span>{m.id === 'indeksi' ? 'Indeksi i aksesit në këmbë' : m.label}</span>
+      <ol>{m.legend.map((l) => <li><i style={`background:${swatch(l.color)}`}></i>{l.label}</li>)}</ol>
+    </div>
+  ))}
+</div>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  type MapMode = { id: string; cities: Record<string, { color: string; tip: string; href?: string }> };
+
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const color = (c: string) => (c.startsWith('--') ? css(c) : c);
+  const grade = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 40 ? 2 : 1);
+
+  // Start only once the map is on screen: it may sit in a hidden tab, and Leaflet cannot size itself while hidden.
+  for (const root of document.querySelectorAll<HTMLElement>('.national-map')) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); init(root); }
+    }, { rootMargin: '200px' });
+    io.observe(root);
+  }
+
+  async function init(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLElement>('.national-map__canvas')!;
+    const modes: MapMode[] = JSON.parse(root.dataset.modes || '[]');
+    let mode = modes[0]?.id ?? 'indeksi';
+    const page = root.dataset.page ? `${root.dataset.page}/` : '';
+    let d: { cities: { slug: string; name: string; index: number; geometry: any }[] };
+    try {
+      const res = await fetch('/data/albania.json');
+      if (!res.ok) throw new Error(String(res.status));
+      d = await res.json();
+    } catch {
+      canvas.querySelector('p')!.textContent = 'Harta nuk u ngarkua. Provo të rifreskosh faqen.';
+      return;
+    }
+    canvas.replaceChildren();
+    const map = L.map(canvas, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 14, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    map.on('focus', () => map.scrollWheelZoom.enable());
+    map.on('blur', () => map.scrollWheelZoom.disable());
+
+    const current = (slug: string) => modes.find((m) => m.id === mode)?.cities[slug];
+    const layer = L.geoJSON({ type: 'FeatureCollection', features: d.cities.map((c) => ({ type: 'Feature', properties: c, geometry: c.geometry })) } as any, {
+      onEachFeature: (f, l) => {
+        const p = f.properties;
+        l.bindTooltip(() => `<b>${p.name}</b><br>${current(p.slug)?.tip ?? (mode === 'indeksi' ? `Indeksi: <b>${Math.round(p.index)}</b>` : 'Pa të dhëna')}`, { sticky: true });
+        l.on('click', () => (location.href = current(p.slug)?.href ?? `/${p.slug}/${page}`));
+        l.on('mouseover', () => (l as L.Path).setStyle({ weight: 3.5, fillOpacity: 0.85 }));
+        l.on('mouseout', paint);
+      },
+    }).addTo(map);
+    function paint() {
+      layer.eachLayer((l: any) => {
+        const p = l.feature.properties;
+        const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(current(p.slug)?.color ?? '--surface-alt');
+        l.setStyle({ color: css('--ink'), weight: 1.2, fillColor: fill, fillOpacity: 0.7 });
+      });
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.mode!;
+      root.querySelectorAll('[data-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      root.querySelectorAll<HTMLElement>('[data-legend]').forEach((g) => (g.hidden = g.dataset.legend !== mode));
+      paint();
+    }));
+    map.fitBounds(layer.getBounds(), { padding: [8, 8] });
+    paint();
+    window.addEventListener('themechange', paint);
+  }
+</script>
+
+<style>
+  .national-map { display: grid; gap: .8rem; }
+  .national-map__modes { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
+  .national-map__modes button { padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
+  .national-map__modes button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .national-map__canvas { height: min(80vh, 720px); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface-alt); z-index: 0; }
+  .national-map__loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
+  .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
+  :global(html[data-theme='dark']) .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
+  .national-map__canvas :global(.leaflet-tooltip) { border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; font-family: var(--font-body); }
+  .national-map__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; font-size: .88rem; font-weight: 600; }
+  .national-map__legend[hidden] { display: none; }
+  .national-map__legend ol { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }
+  .national-map__legend i { display: inline-block; width: 1rem; height: .8rem; margin-right: .3rem; border: 1px solid var(--line); border-radius: var(--radius); vertical-align: -1px; }
+</style>

@@ -1,18 +1,12 @@
 /**
- * The program layer: one commitment per pillar, written by the team. The findings next to them are computed from
- * the data (src/data/units.json), so they update when the data is refreshed; the commitments do not.
+ * The national program: one commitment per pillar. Each city has its own text in the Programi tab of
+ * the team's Google Sheet (pre-filled from this one); a row left without a title falls back to this text. The
+ * findings next to them are computed from the data, so they update when the data is refreshed; the commitments do not.
  *
  * Status `draft` shows a "Draft" label on the site. Change it to `final` once the team has agreed the text.
  */
 import type { PillarKey } from './pillars.ts';
-
-export interface Commitment {
-  status: 'draft' | 'final';
-  title: string;
-  body: string;
-  /** A measurable target, checked against the same metric in 2031. */
-  target: string;
-}
+import type { Commitment } from '../editorial/types.ts';
 
 export const program: Record<PillarKey, Commitment> = {
   kopshte: {
@@ -24,7 +18,7 @@ export const program: Record<PillarKey, Commitment> = {
   shkolla: {
     status: 'draft',
     title: 'Shkolla afër, rrugë e sigurt deri atje',
-    body: 'Mbulimi me shkolla në qytet është i lartë; mungesa është në fshatrat e ish-komunave. Aty ku ndërtimi nuk justifikohet, transporti shkollor falas dhe i sigurt.',
+    body: 'Në qendrat urbane shkollat janë zakonisht afër; mungesa është në fshatrat e njësive administrative. Aty ku ndërtimi nuk justifikohet, transporti shkollor falas dhe i sigurt.',
     target: 'Çdo nxënës brenda 1 km nga shkolla ose me transport shkollor të garantuar.',
   },
   shendeti: {
@@ -48,13 +42,13 @@ export const program: Record<PillarKey, Commitment> = {
   transport: {
     status: 'draft',
     title: 'Autobus deri në çdo fshat',
-    body: 'Linjat e urbanit mbulojnë qytetin, por shumë fshatra të Tiranës nuk kanë asnjë stacion. Linja periferike me orar të publikuar, të lidhura me biletën e urbanit.',
+    body: 'Aty ku ka urban, ai mbulon qendrën, por shumë fshatra nuk kanë asnjë stacion. Linja periferike me orar të publikuar, të lidhura me biletën e qytetit.',
     target: '90% e banesave brenda 400 m nga një stacion autobusi.',
   },
   kulture: {
     status: 'draft',
     title: 'Biblioteka dhe qendra komunitare jashtë qendrës',
     body: 'Kultura është përqendruar në qendër. Shkollat dhe godinat e ish-komunave mund të hapen pasdite si biblioteka dhe qendra komunitare.',
-    target: 'Një bibliotekë ose qendër komunitare në secilën nga 24 njësitë.',
+    target: 'Një bibliotekë ose qendër komunitare në çdo njësi administrative.',
   },
 };

@@ -1,0 +1,59 @@
+name: Update editorial content
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-editorial:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # Downloads each tab of the Google Sheet as CSV and writes src/editorial/sheets.json. Rows that cannot be read
+      # show as warnings on the run; a missing tab or column fails it and changes nothing.
+      - name: Download and validate the Google Sheet
+        run: node scripts/editorial.ts
+
+      - name: Commit updated editorial content
+        run: |
+          git config user.name "plani-flamingo-bot"
+          git config user.email "plani-flamingo-bot@users.noreply.github.com"
+
+          git add src/editorial/sheets.json
+
+          if git diff --cached --quiet; then
+            echo "No editorial changes."
+            exit 0
+          fi
+
+          git commit -m "Update editorial content from the Google Sheet"
+          git push
+
+  # GitHub disables scheduled workflows in public repositories after 60 days
+  # without a commit. Re-enabling this workflow on every run resets that
+  # timer, even when the content has not changed or the update above failed.
+  keep-schedule-alive:
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+
+    steps:
+      - name: Reset the inactivity timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT \
+            "repos/${{ github.repository }}/actions/workflows/update-editorial.yml/enable"

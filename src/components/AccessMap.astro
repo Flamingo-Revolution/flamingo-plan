@@ -1,13 +1,17 @@
 ---
 /**
- * Interactive map of Bashkia Tiranë: units shaded by the access index or by one pillar, the 250 m gap grid, and the
- * services of the chosen pillar. With `focus` it opens on one unit and keeps the others faded.
+ * Interactive map of one bashkia: units shaded by the access index or by one pillar, the 250 m gap grid, and the
+ * services of the chosen pillar. Loads public/data/cities/<city>.json. With `focus` it opens on one unit and keeps
+ * the others faded. The services are those of OpenStreetMap with the team's corrections and quality checks from the
+ * Shërbimet tab applied (src/editorial/sheets.json), so the map follows the sheet at every build.
  */
 import { pillarKeys, pillars } from '../data/pillars.ts';
-interface Props { focus?: string; initial?: string }
-const { focus, initial = 'index' } = Astro.props;
+import { serviceEditsOf } from '../editorial/index.ts';
+interface Props { city: string; name: string; focus?: string; initial?: string }
+const { city, name, focus, initial = 'index' } = Astro.props;
+const edits = JSON.stringify(serviceEditsOf(city));
 ---
-<div class="access-map" data-focus={focus ?? ''} data-initial={initial}>
+<div class="access-map" data-city={city} data-focus={focus ?? ''} data-initial={initial} data-edits={edits}>
   <div class="access-map__controls" role="group" aria-label="Çfarë tregon harta">
     <button type="button" data-metric="index" class="button">Indeksi</button>
     {pillarKeys.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
@@ -15,12 +19,16 @@ const { focus, initial = 'index' } = Astro.props;
   <div class="access-map__toggles">
     <label><input type="checkbox" data-layer="gaps" checked /> Zonat pa shërbime (rrjetë 250 m)</label>
     <label><input type="checkbox" data-layer="services" checked /> Shërbimet në hartë</label>
+    <label title="Vlerësimi i ekipit në terren: njësitë sipas cilësisë së shërbimit më të mirë të vlerësuar që arrihet në këmbë, shërbimet sipas cilësisë së tyre"><input type="checkbox" data-layer="quality" /> Cilësia e shërbimeve</label>
   </div>
-  <div class="access-map__canvas" role="region" aria-label="Harta e aksesit në Tiranë"></div>
+  <div class="access-map__canvas" role="region" aria-label={`Harta e aksesit në ${name}`}><p class="access-map__loading">Po ngarkohet harta…</p></div>
   <div class="access-map__legend" aria-hidden="true">
     <span data-legend-title>Banesa brenda distancës në këmbë</span>
-    <ol>
+    <ol data-legend="access">
       <li><i class="g1"></i>&lt; 40%</li><li><i class="g2"></i>40–70%</li><li><i class="g3"></i>70–85%</li><li><i class="g4"></i>85–95%</li><li><i class="g5"></i>95%+</li>
+    </ol>
+    <ol data-legend="quality" hidden>
+      <li><i class="g5"></i>E mirë</li><li><i class="g3"></i>Mesatare</li><li><i class="g1"></i>E dobët</li><li><i class="q0"></i>Pa vlerësim</li><li><i class="qoff"></i>Nuk funksionon</li>
     </ol>
   </div>
 </div>
@@ -28,20 +36,70 @@ const { focus, initial = 'index' } = Astro.props;
 <script>
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import unitsData from '../data/units.json';
-  import servicesData from '../data/services.json';
-  import gapsData from '../data/gaps.json';
   import { pillars, type PillarKey } from '../data/pillars.ts';
+  import { qualities, states } from '../data/quality.ts';
+  import type { ServiceEdit } from '../editorial/types.ts';
 
+  interface MapData {
+    municipality: any;
+    units: { slug: string; name: string; kind: string; index: number; access: Record<PillarKey, number>; quality?: Record<PillarKey, number | null>; rated?: Record<PillarKey, number>; geometry: any }[];
+    services: Service[];
+    gaps: { c: [number, number]; h: number; u: number; m: PillarKey[] }[];
+  }
+
+  type Service = { p: PillarKey; n?: string; c: [number, number]; o: string; u?: number; e?: ServiceEdit };
   type Metric = 'index' | PillarKey;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  /** OpenStreetMap's services with the sheet applied: wrong ones left out, corrected ones moved, missing ones added. */
+  function withEdits(list: Service[], edits: ServiceEdit[]): Service[] {
+    const byOsm = new Map(edits.filter((e) => e.osm).map((e) => [e.osm!, e]));
+    const out: Service[] = [];
+    for (const s of list) {
+      const e = byOsm.get(s.o);
+      if (!e) { out.push(s); continue; }
+      if (e.state === 'nuk-ekziston') continue;
+      out.push({ ...s, p: e.pillar ?? s.p, n: e.name ?? s.n, c: e.at ?? s.c, e });
+    }
+    for (const e of edits) if (!e.osm && e.pillar && e.at) out.push({ p: e.pillar, n: e.name, c: e.at, o: '', e });
+    return out;
+  }
+
+  function popup(s: Service): string {
+    const e = s.e, lines = [`<b>${esc(s.n ?? pillars[s.p].label)}</b>`, pillars[s.p].label];
+    if (e?.state) lines.push(`<b>${states[e.state].label}</b>: nuk llogaritet si akses`);
+    if (e?.quality) lines.push(`Cilësia: <b>${qualities[e.quality].label}</b>${e.checked ? ` · kontrolluar ${e.checked}` : ''}`);
+    else if (e?.checked) lines.push(`Kontrolluar ${e.checked}`);
+    if (e?.note) lines.push(`<i>${esc(e.note)}</i>`);
+    for (const src of e?.sources ?? []) if (/^https?:\/\//.test(src.url)) lines.push(`<a href="${esc(src.url)}" target="_blank" rel="noreferrer">${esc(src.label)} ↗</a>`);
+    lines.push(s.o
+      ? `<a href="https://www.openstreetmap.org/${s.o}" target="_blank" rel="noreferrer">Shiko / korrigjo në OSM ↗</a>`
+      : `Shtuar nga ekipi, mungon në OSM · <a href="https://www.openstreetmap.org/#map=19/${s.c[1]}/${s.c[0]}" target="_blank" rel="noreferrer">Shtoje në OSM ↗</a>`);
+    return lines.join('<br>');
+  }
   const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const grade = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 40 ? 2 : 1);
-  const KX = 111320 * Math.cos((41.33 * Math.PI) / 180), KY = 110574;
+  // Same projection as scripts/build-data.ts, so the 250 m cells line up.
+  const KX = 111320 * Math.cos((41.15 * Math.PI) / 180), KY = 110574;
 
-  for (const root of document.querySelectorAll<HTMLElement>('.access-map')) {
-    const focus = root.dataset.focus;
+  for (const root of document.querySelectorAll<HTMLElement>('.access-map')) init(root);
+
+  async function init(root: HTMLElement) {
+    const city = root.dataset.city!, focus = root.dataset.focus;
     let metric = root.dataset.initial as Metric;
-    const map = L.map(root.querySelector<HTMLElement>('.access-map__canvas')!, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    const canvas = root.querySelector<HTMLElement>('.access-map__canvas')!;
+    let d: MapData;
+    try {
+      const res = await fetch(`/data/cities/${city}.json`);
+      if (!res.ok) throw new Error(String(res.status));
+      d = await res.json();
+      d.services = withEdits(d.services, JSON.parse(root.dataset.edits || '[]'));
+    } catch {
+      canvas.querySelector('.access-map__loading')!.textContent = 'Harta nuk u ngarkua. Provo të rifreskosh faqen.';
+      return;
+    }
+    canvas.replaceChildren();
+    const map = L.map(canvas, { scrollWheelZoom: false, zoomSnap: 0.25 });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -49,11 +107,11 @@ const { focus, initial = 'index' } = Astro.props;
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
 
-    const units = unitsData.units as any[];
+    const units = d.units;
     const unitLayer = L.geoJSON({ type: 'FeatureCollection', features: units.map((u) => ({ type: 'Feature', properties: u, geometry: u.geometry })) } as any, {
       style: () => ({}),
       onEachFeature: (f, layer) => {
-        layer.on('click', () => { if (f.properties.slug !== focus) location.href = `/njesite/${f.properties.slug}/`; });
+        layer.on('click', () => { if (f.properties.slug !== focus) location.href = `/${city}/plani27/${f.properties.slug}/`; });
         layer.on('mouseover', () => (layer as L.Path).setStyle({ weight: 4 }));
         layer.on('mouseout', () => paint());
       },
@@ -63,16 +121,31 @@ const { focus, initial = 'index' } = Astro.props;
     const serviceLayer = L.layerGroup().addTo(map);
 
     function valueOf(u: any) { return metric === 'index' ? u.index : u.access[metric]; }
+    const qualityOn = () => (root.querySelector('[data-layer="quality"]') as HTMLInputElement).checked;
+    /** Quality 0–100 of a unit for the metric (for the index: the mean of the rated pillars), null if nothing is rated. */
+    function qualityOfUnit(u: any): number | null {
+      const q = u.quality as Record<PillarKey, number | null> | undefined;
+      if (!q) return null;
+      const vals = (metric === 'index' ? Object.values(q) : [q[metric]]).filter((v): v is number => v != null);
+      return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+    }
+    const qualityGrade = (v: number) => (v >= 85 ? 5 : v >= 70 ? 4 : v >= 50 ? 3 : v >= 35 ? 2 : 1);
+    const markerFill = (s: Service) => s.e?.quality ? css(`--g${{ 'e-mire': 5, mesatare: 3, 'e-dobet': 1 }[s.e.quality]}`) : css('--muted');
 
     function paint() {
+      const qOn = qualityOn();
       unitLayer.eachLayer((layer: any) => {
-        const u = layer.feature.properties, v = valueOf(u), faded = focus && u.slug !== focus;
-        layer.setStyle({ color: css('--ink'), weight: u.slug === focus ? 4 : 1.5, fillColor: css(`--g${grade(v)}`), fillOpacity: faded ? 0.15 : gapsOn() ? 0.35 : 0.6 });
-        layer.bindTooltip(`<b>${u.name}</b><br>${metric === 'index' ? 'Indeksi' : pillars[metric].label}: <b>${Math.round(v)}%</b>`, { sticky: true });
+        const u = layer.feature.properties, v = valueOf(u), faded = focus && u.slug !== focus, q = qualityOfUnit(u);
+        const fill = qOn ? (q == null ? 'transparent' : css(`--g${qualityGrade(q)}`)) : css(`--g${grade(v)}`);
+        layer.setStyle({ color: css('--ink'), weight: u.slug === focus ? 4 : 1.5, fillColor: fill, fillOpacity: faded ? 0.15 : gapsOn() ? 0.35 : 0.6 });
+        const label = metric === 'index' ? 'Indeksi' : pillars[metric].label;
+        const qLine = q == null ? 'Cilësia: pa vlerësim ende'
+          : `Cilësia: <b>${q}/100</b>${metric !== 'index' && u.rated ? ` · vlerësuar për ${u.rated[metric] < 1 ? '< 1' : Math.round(u.rated[metric])}% të banimit` : ''}`;
+        layer.bindTooltip(`<b>${u.name}</b><br>${label}: <b>${Math.round(v)}%</b><br>${qLine}`, { sticky: true });
       });
       gapLayer.clearLayers();
       if (gapsOn()) {
-        for (const c of gapsData.cells as { c: [number, number]; h: number; u: number; m: string[] }[]) {
+        for (const c of d.gaps) {
           const missing = metric === 'index' ? c.m.length : c.m.includes(metric) ? 1 : 0;
           if (!missing || (metric === 'index' && missing < 2)) continue;
           if (focus && units[c.u]?.slug !== focus) continue;
@@ -88,16 +161,23 @@ const { focus, initial = 'index' } = Astro.props;
       serviceLayer.clearLayers();
       if ((root.querySelector('[data-layer="services"]') as HTMLInputElement).checked) {
         const shown = metric === 'index' ? null : metric;
-        for (const s of servicesData.services as { p: PillarKey; n?: string; c: [number, number]; o: string }[]) {
+        for (const s of d.services) {
           if (shown && s.p !== shown) continue;
           if (!shown && map.getZoom() < 13) continue;
-          L.circleMarker([s.c[1], s.c[0]], { radius: shown ? 5 : 3.5, color: css('--ink'), weight: 1.5, fillColor: pillars[s.p].color, fillOpacity: 1 })
-            .bindPopup(`<b>${s.n ?? pillars[s.p].label}</b><br>${pillars[s.p].label}<br><a href="https://www.openstreetmap.org/${s.o}" target="_blank" rel="noreferrer">Shiko / korrigjo në OSM ↗</a>`)
-            .addTo(serviceLayer);
+          // Not working: hollow and dashed. Rated poor: a thick outline, so the weak ones stand out.
+          const off = !!s.e?.state, poor = s.e?.quality === 'e-dobet';
+          L.circleMarker([s.c[1], s.c[0]], {
+            radius: shown ? 5 : 3.5, color: css('--ink'), weight: poor ? 3 : 1.5, dashArray: off ? '2 2' : undefined,
+            fillColor: qOn ? markerFill(s) : pillars[s.p].color, fillOpacity: off ? 0 : qOn && !s.e?.quality ? 0.45 : 1,
+          }).bindPopup(popup(s)).addTo(serviceLayer);
         }
       }
       root.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((b) => b.classList.toggle('button--primary', b.dataset.metric === metric));
-      root.querySelector('[data-legend-title]')!.textContent = metric === 'index'
+      root.querySelector<HTMLElement>('[data-legend="access"]')!.hidden = qOn;
+      root.querySelector<HTMLElement>('[data-legend="quality"]')!.hidden = !qOn;
+      root.querySelector('[data-legend-title]')!.textContent = qOn
+        ? `Cilësia e ${metric === 'index' ? 'shërbimeve' : pillars[metric].label.toLowerCase()}, sipas vlerësimit në terren`
+        : metric === 'index'
         ? 'Indeksi i aksesit (mesatarja e 7 shtyllave)'
         : `Banesa brenda ${pillars[metric].minutes} min (${pillars[metric].walkM} m) nga ${pillars[metric].label.toLowerCase()}`;
     }
@@ -109,9 +189,15 @@ const { focus, initial = 'index' } = Astro.props;
     window.addEventListener('themechange', paint);
 
     const target = focus ? unitLayer.getLayers().find((l: any) => l.feature.properties.slug === focus) as L.Polygon | undefined : undefined;
-    const bounds = target ? target.getBounds() : focus ? unitLayer.getBounds() : L.geoJSON(unitsData.municipality as any).getBounds();
-    map.fitBounds(focus ? bounds.pad(0.05) : bounds, { padding: [10, 10] });
-    if (!focus && window.innerWidth > 900) map.setView([41.34, 19.84], 12);
+    const whole = L.geoJSON(d.municipality).getBounds();
+    map.fitBounds(target ? target.getBounds().pad(0.05) : whole, { padding: [10, 10] });
+    // On a wide screen open on the towns, where most homes are, when they are a small part of a large municipality.
+    const towns = unitLayer.getLayers().filter((l: any) => l.feature.properties.kind === 'urban') as L.Polygon[];
+    if (!focus && towns.length && window.innerWidth > 900) {
+      const tb = L.featureGroup(towns).getBounds();
+      const span = (b: L.LatLngBounds) => (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+      if (span(tb) < span(whole) / 6) map.fitBounds(tb.pad(0.25));
+    }
     paint();
   }
 </script>
@@ -119,21 +205,24 @@ const { focus, initial = 'index' } = Astro.props;
 <style>
   .access-map { display: grid; gap: .8rem; }
   .access-map__controls { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .access-map__controls .button { min-height: 2.4rem; padding: .45rem .75rem; box-shadow: 3px 3px 0 var(--ink); font-size: .92rem; }
-  .access-map__controls i { display: inline-block; width: .8rem; height: .8rem; border: 1.5px solid var(--ink); }
+  .access-map__controls .button { min-height: 2.4rem; padding: .45rem .75rem; box-shadow: var(--shadow-sm); font-size: .92rem; }
+  .access-map__controls i { display: inline-block; width: .8rem; height: .8rem; border: 1px solid var(--line); border-radius: var(--radius); }
   .access-map__toggles { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-weight: 600; font-size: .92rem; }
   .access-map__toggles input { accent-color: var(--accent-strong); }
   .access-map__canvas {
-    height: min(72vh, 680px); border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--paper-cool); z-index: 0;
+    height: min(72vh, 680px); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface-alt); z-index: 0;
   }
+  .access-map__loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
   .access-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
   :global(html[data-theme='dark']) .access-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
   .access-map__canvas :global(.leaflet-popup-content-wrapper), .access-map__canvas :global(.leaflet-tooltip) {
     border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; font-family: var(--font-body);
   }
-  .access-map__canvas :global(.leaflet-popup-content a) { color: #ef537d; font-weight: 700; }
+  .access-map__canvas :global(.leaflet-popup-content a) { color: var(--secondary); font-weight: 600; }
   .access-map__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; font-size: .88rem; font-weight: 600; }
   .access-map__legend ol { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }
-  .access-map__legend i { display: inline-block; width: 1rem; height: .8rem; margin-right: .3rem; border: 1.5px solid var(--ink); background: var(--fill); vertical-align: -1px; }
+  .access-map__legend i.q0 { background: var(--muted); opacity: .45; }
+  .access-map__legend i.qoff { background: transparent; border-style: dashed; border-color: var(--ink); }
+  .access-map__legend i { display: inline-block; width: 1rem; height: .8rem; margin-right: .3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); vertical-align: -1px; }
   @media (max-width: 640px) { .access-map__canvas { height: 64vh; } }
 </style>

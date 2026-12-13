@@ -1,180 +1,260 @@
 ---
 import Base from '../layouts/Base.astro';
-import AccessMap from '../components/AccessMap.astro';
+import NationalMap from '../components/NationalMap.astro';
 import RankTable from '../components/RankTable.astro';
-import { pillarKeys, pillars } from '../data/pillars.ts';
-import { city, cityIndex, fmt, pct, rural, units, urban, weakest } from '../data/units.ts';
+import Timeline from '../components/Timeline.astro';
+import type { MapMode } from '../components/NationalMap.astro';
+import { eventsOf, incumbentOf, scandalsByParty, scandalsOf, stageLabels, timelineOf } from '../editorial/index.ts';
+import { pillars } from '../data/pillars.ts';
+import { byWeakness, cities, cityHref, counties, country, countryIndex, fmt, grade, pct } from '../data/cities.ts';
 
-const mean = (list: typeof units, f: (u: (typeof units)[number]) => number) => list.reduce((s, u) => s + f(u) * u.homes, 0) / list.reduce((s, u) => s + u.homes, 0);
-const urbanIndex = mean(urban, (u) => u.index);
-const ruralIndex = mean(rural, (u) => u.index);
-const worst = [...pillarKeys].sort((a, b) => city.access[a] - city.access[b])[0];
-const noKinder = units.filter((u) => u.counts.kopshte === 0);
-const noBus = rural.filter((u) => u.access.transport < 25);
-const share = (k: (typeof pillarKeys)[number]) => Math.round((100 * city.floorWithout[k]) / city.floorKm2);
+const worst = byWeakness(country.access)[0];
+const below40 = cities.filter((c) => c.index < 40).length;
+const best = [...cities].sort((a, b) => a.rank - b.rank)[0];
+// Qeverisja: who governs each bashki, and what has happened since the 2023 local elections.
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const parties = [
+  { id: 'ps', label: 'Partia Socialiste', color: '#e0566b', match: (p: string) => p.startsWith('Partia Socialiste') },
+  { id: 'pd', label: 'Partia Demokratike', color: '#3f7ac4', match: (p: string) => p.startsWith('Partia Demokratike') },
+  { id: 'tjeter', label: 'Parti të tjera', color: '#e4a73c', match: () => true },
+];
+const governs = cities.map((c) => ({ city: c, mayor: incumbentOf(c.slug) }));
+const partyOf = (p?: string) => (p ? parties.find((x) => x.match(p)) : undefined);
+const tally = parties.map((p) => ({ ...p, n: governs.filter((g) => partyOf(g.mayor?.party) === p).length }));
+const timeline = timelineOf(cities.map((c) => c.slug));
+const scandalCount = timeline.filter((i) => i.type === 'skandal').length;
+const byParty = scandalsByParty(cities.map((c) => c.slug));
+const changed = new Set(timeline.filter((i) => i.type === 'ngjarje' && i.kind === 'zgjedhje').map((i) => i.city)).size;
+const modes: MapMode[] = [
+  {
+    id: 'qeverisja', label: 'Kush qeveris',
+    legend: [...parties.map((p) => ({ color: p.color, label: p.label })), { color: '--surface-alt', label: 'Pa të dhëna' }],
+    cities: Object.fromEntries(governs.filter((g) => g.mayor).map(({ city, mayor }) => [city.slug, {
+      color: partyOf(mayor!.party)?.color ?? '--surface-alt',
+      tip: `${esc(mayor!.name)}${mayor!.party ? `<br><small>${esc(mayor!.party)}</small>` : ''}`,
+      href: cityHref(city.slug, 'kandidatet'),
+    }])),
+  },
+  {
+    id: 'skandalet', label: 'Skandale e ngjarje',
+    legend: [{ color: '--surface-alt', label: 'Asgjë e dokumentuar' }, { color: '--g4', label: 'Ngjarje (zgjedhje, dorëheqje…)' }, { color: '--g2', label: '1 skandal' }, { color: '--g1', label: '2+ skandale' }],
+    cities: Object.fromEntries(cities.map((c) => {
+      const s = scandalsOf(c.slug), e = eventsOf(c.slug);
+      const lines = [...s.map((x) => `Skandal: ${esc(x.title)} <small>(${stageLabels[x.stage].toLowerCase()})</small>`), ...e.slice(0, 3).map((x) => esc(x.title))];
+      return [c.slug, {
+        color: s.length > 1 ? '--g1' : s.length ? '--g2' : e.length ? '--g4' : '--surface-alt',
+        tip: lines.length ? lines.join('<br>') : 'Asgjë e dokumentuar ende',
+        href: cityHref(c.slug, 'kandidatet'),
+      }];
+    })),
+  },
+];
+const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((s) => cities.find((c) => c.slug === s)).filter((c) => !!c);
 ---
-<Base title="#FixTirana · Tirana27" description="#FixTirana: një qytet, 24 njësi, çdo lagje e matur. Analizë e hapur e Bashkisë Tiranë dhe programi për zgjedhjet vendore 2027.">
-  <section class="hero fix-hero">
-    <div class="hero__grid">
-      <div>
-        <p class="eyebrow eyebrow--display">Tirana27 · zgjedhjet vendore 2027</p>
-        <h1 class="fix-title"><span class="pink">#Fix</span><span>Tirana</span></h1>
-        <p class="fix-sub">Një qytet. 24 njësi. Çdo lagje e matur.</p>
-        <p class="lead">Tirana nuk është vetëm qendra. Matëm si jetohet në çdo lagje dhe fshat të bashkisë, nga kopshti te autobusi, për të rregulluar atë që mungon, aty ku mungon.</p>
-        <form class="find" action="/njesite/" onsubmit="event.preventDefault(); const v = this.unit.value; if (v) location.href = v;">
-          <label for="unit-pick">Ku jeton?</label>
-          <div class="find__row">
-            <select id="unit-pick" name="unit" class="button" onchange="if(this.value)location.href=this.value">
-              <option value="">Zgjidh njësinë ose fshatin…</option>
-              <optgroup label="Qyteti">{urban.map((u) => <option value={`/njesite/${u.slug}/`}>{u.name}{u.places.length ? ` (${u.places.slice(0, 3).join(', ')})` : ''}</option>)}</optgroup>
-              <optgroup label="Ish-komunat">{rural.map((u) => <option value={`/njesite/${u.slug}/`}>{u.name}{u.places.length ? ` (${u.places.slice(0, 3).join(', ')})` : ''}</option>)}</optgroup>
-            </select>
-            <button class="button button--primary" type="submit">Shiko lagjen →</button>
-          </div>
-        </form>
-        <div class="actions">
-          <a class="button button--ghost" href="/programi/">Programi</a>
-          <a class="button" href="#harta">Harta e boshllëqeve</a>
-          <a class="button" href="/kontribuo/">Raporto një mungesë</a>
+<Base title="Plani27 · Zgjedhjet Vendore 2027 · Alternativa Flamingo" description="Plani27: statusi, plani dhe raportet e qytetarëve për secilën nga 61 bashkitë e Shqipërisë, për zgjedhjet vendore 2027.">
+  <section class="hero landing-hero" id="fillimi">
+    <div class="landing-hero__inner">
+      <h1 class="landing-title">
+        <b>Zgjedhjet Vendore 2027</b>
+        <em>Info për kandidatët <mark>e pavarur</mark></em>
+      </h1>
+      <p class="lead">Çdo qytet i Shqipërisë, i matur lagje për lagje: si qeveriset sot, çfarë i mungon, dhe çfarë do të ndryshojmë. Zgjidh qytetin tënd.</p>
+      <form class="find" action="/" onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
+        <div class="find__row">
+          <label class="sr-only" for="city-pick">Zgjidh bashkinë</label>
+          <select id="city-pick" name="city" class="button" onchange="if(this.value)location.href=this.value">
+            <option value="">Zgjidh bashkinë…</option>
+            {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={cityHref(x.slug)}>{x.name}</option>)}</optgroup>)}
+          </select>
+          <button class="button button--primary" type="submit">Hap qytetin →</button>
         </div>
-      </div>
-      <aside class="card card--tilt-r fix-card" aria-label="Tirana sot">
-        <p class="fix-card__head"><span>Lista e riparimeve</span><b>{Math.round(cityIndex)}<small>/100</small></b></p>
-        <ul class="fix-list">
-          {[...pillarKeys].sort((a, b) => city.access[a] - city.access[b]).map((k) => (
-            <li>
-              <a href={`/programi/#${k}`}>
-                <span class="fix-list__label"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</span>
-                <span class="bar"><i class={`g${city.access[k] >= 95 ? 5 : city.access[k] >= 85 ? 4 : city.access[k] >= 70 ? 3 : 2}`} style={`width:${city.access[k]}%`}></i></span>
-                <b>{pct(city.access[k])}</b>
+      </form>
+      <ul class="quick" aria-label="Qytetet më të mëdha">
+        {quick.map((c) => <li><a href={cityHref(c.slug)}><span class={`quick__dot g${grade(c.index)}`} aria-hidden="true"></span>{c.name}</a></li>)}
+      </ul>
+      <dl class="facts">
+        <div><dt>Bashki</dt><dd>{country.cities}</dd></div>
+        <div><dt>Njësi administrative</dt><dd>{fmt(country.units)}</dd></div>
+        <div><dt>Ndërtesa banimi të matura</dt><dd>{fmt(country.homes)}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="qeverisja">
+    <div class="section-heading">
+      <p class="eyebrow">Qeverisja</p>
+      <h2>Kush i qeveris bashkitë, dhe çfarë ka ndodhur</h2>
+    </div>
+    <div class="grid-4 findings governs">
+      <article class="card party">
+        <h3>Kush i qeveris {governs.filter((g) => g.mayor).length} bashkitë</h3>
+        <div class="party__bar" role="img" aria-label={tally.filter((t) => t.n).map((t) => `${t.label}: ${t.n}`).join(', ')}>
+          {tally.filter((t) => t.n).map((t) => <i style={`flex:${t.n};background:${t.color}`}></i>)}
+        </div>
+        <ul>{tally.filter((t) => t.n).map((t) => <li><b style={`color:${t.color}`}>{t.n}</b> {t.label}</li>)}</ul>
+      </article>
+      <article class="card card--blue"><b class="big">{changed}</b><h3>bashki me zgjedhje të pjesshme ose të përsëritura që nga 2023</h3></article>
+      <article class="card card--pink"><b class="big">{scandalCount}</b><h3>{scandalCount === 1 ? 'rast i dokumentuar' : 'raste të dokumentuara'} me burime, kryetarë në detyrë dhe ish-kryetarë</h3>
+        {byParty.length > 0 && <ul class="by-party">{byParty.map((p) => <li><b>{p.n}</b> {p.party}</li>)}</ul>}
+      </article>
+    </div>
+    <NationalMap modes={modes} label="Harta e qeverisjes së 61 bashkive" />
+    <p class="note">Kliko një bashki për kandidatët dhe skandalet e saj. Kalo te "Aksesi në shërbime" për indeksin.</p>
+
+    <div class="section-heading timeline-heading">
+      <p class="eyebrow">Kronologjia</p>
+      <h3>Ngjarjet dhe skandalet, nga më e reja</h3>
+    </div>
+    <Timeline items={timeline} />
+  </section>
+
+  <section class="section section--cool" id="qytetet">
+    <div class="section-heading">
+      <p class="eyebrow">Qytetet</p>
+      <h2>Zgjidh bashkinë</h2>
+      <p>Numri në çdo kuti është indeksi i aksesit në këmbë (0–100). Për t'i parë në hartë, kalo te <a href="#qeverisja">harta</a> dhe zgjidh "Aksesi në shërbime".</p>
+    </div>
+    <div class="toolbar">
+      <input class="city-filter" type="search" placeholder="Kërko qytetin…" aria-label="Kërko qytetin" data-city-filter />
+    </div>
+    <div>
+      {counties.map((c) => (
+        <div class="county" data-county>
+          <h3>{c.name}</h3>
+          <div class="tiles">
+            {c.cities.map((x) => (
+              <a class="tile" href={cityHref(x.slug)} data-name={x.name.toLowerCase()}>
+                <span class={`tile__index g${grade(x.index)}`}>{Math.round(x.index)}</span>
+                <span class="tile__name">{x.name}</span>
+                <small>{x.units} njësi · {fmt(x.homes)} banesa</small>
               </a>
-            </li>
-          ))}
-        </ul>
-        <p class="note">Pjesa e banimit me shërbimin në këmbë. Qyteti <b>{Math.round(urbanIndex)}</b>, ish-komunat <b>{Math.round(ruralIndex)}</b>. <a href="/metodologjia/">Si llogaritet</a></p>
-      </aside>
-    </div>
-  </section>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker__track">
-      {[0, 1].map(() => <span>{units.map((u) => <>{u.name} <b>{Math.round(u.index)}</b> <em>✶</em> </>)}</span>)}
-    </div>
-  </div>
-
-  <section class="section">
-    <div class="section-heading">
-      <p class="eyebrow">Gjetjet kryesore</p>
-      <h2>Dy Tirana: qendra e mbuluar, periferia e harruar</h2>
-    </div>
-    <div class="grid-4 findings">
-      <article class="card">
-        <b class="big">{Math.round(urbanIndex)} <small>vs</small> {Math.round(ruralIndex)}</b>
-        <h3>Indeksi i aksesit, qytet kundrejt ish-komunave</h3>
-        <p class="muted">Në 11 njësitë e qytetit pothuajse çdo gjë arrihet në këmbë. Në 13 ish-komunat, mesatarisht më pak se gjysma.</p>
-      </article>
-      <article class="card card--tilt-r" style="background:var(--accent-soft)">
-        <b class="big">{share(worst)}%</b>
-        <h3>e sipërfaqes së banimit pa {pillars[worst].label.toLowerCase()} brenda {pillars[worst].minutes} min</h3>
-        <p class="muted">{pillars[worst].label} është shtylla më e dobët në të gjithë bashkinë: mbulimi është vetëm {pct(city.access[worst])}.</p>
-      </article>
-      <article class="card" style="background:var(--paper-cool)">
-        <b class="big">{noKinder.length}</b>
-        <h3>njësi pa asnjë çerdhe ose kopsht në hartë</h3>
-        <p class="muted">{noKinder.map((u) => u.name).join(', ')}.</p>
-      </article>
-      <article class="card card--tilt">
-        <b class="big">{noBus.length}</b>
-        <h3>ish-komuna ku 3 nga 4 banesa nuk kanë stacion autobusi afër</h3>
-        <p class="muted">{noBus.map((u) => `${u.name} (${pct(u.access.transport)})`).join(', ')}.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section section--cool" id="harta">
-    <div class="section-heading">
-      <p class="eyebrow">Harta</p>
-      <h2>Ku mungon çfarë</h2>
-      <p>Ngjyra e njësisë tregon sa nga banesat arrijnë shërbimin në këmbë. Katrorët rozë janë zona banimi 250 × 250 m ku mungojnë dy ose më shumë shërbime. Zgjidh një shtyllë për të parë shërbimet e saj; kliko një njësi për analizën e plotë.</p>
-    </div>
-    <AccessMap />
-  </section>
-
-  <section class="section">
-    <div class="section-heading">
-      <p class="eyebrow">Shtatë shtyllat</p>
-      <h2>Çfarë duhet të jetë afër çdo shtëpie</h2>
-      <p>Për secilën shtyllë: sa nga sipërfaqja e banimit e bashkisë e ka brenda distancës në këmbë, sa shërbime janë në hartë, dhe ku mungon më shumë.</p>
-    </div>
-    <div class="grid-4 pillars">
-      {pillarKeys.map((k, i) => (
-        <article class={`card ${i % 3 === 1 ? 'card--tilt-r' : ''}`}>
-          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].minutes} min · {pillars[k].walkM} m</p>
-          <h3>{pillars[k].label}</h3>
-          <div class="stat"><b>{pct(city.access[k])}</b><span>e banimit e mbuluar · {fmt(city.counts[k])} në hartë</span></div>
-          <div class="bar"><i class={`g${city.access[k] >= 95 ? 5 : city.access[k] >= 85 ? 4 : city.access[k] >= 70 ? 3 : 2}`} style={`width:${city.access[k]}%`}></i></div>
-          <p class="muted small">{pillars[k].hint}</p>
-          <p class="small"><b>Më e dobët:</b> {weakest(k).map((u) => <a href={`/njesite/${u.slug}/`}>{u.name} {pct(u.access[k])}</a>).reduce((a: any, b: any) => [a, ', ', b])}</p>
-        </article>
+            ))}
+          </div>
+        </div>
       ))}
-      <article class="card cta">
-        <h3>Nga të dhënat te programi</h3>
-        <p>Çdo shtyllë ka një angazhim të matshëm, që do të kontrollohet me të njëjtën metodë në 2031.</p>
-        <a class="button" href="/programi/">Lexo programin →</a>
-      </article>
+      <p class="note" data-no-match hidden>Asnjë bashki me këtë emër.</p>
     </div>
   </section>
 
-  <section class="section section--warm" id="renditja">
+  <section class="section" id="renditja">
     <div class="section-heading">
       <p class="eyebrow">Renditja</p>
-      <h2>24 njësitë, krah për krah</h2>
-      <p>Indeksi është mesatarja e peshuar e shtatë shtyllave (0–100). Kliko një kolonë për ta renditur. Indeksi Bashkisë: <b>{Math.round(cityIndex)}</b>.</p>
+      <h2>Bashkitë krah për krah</h2>
+      <p>Kliko një kolonë për ta renditur. Në bashkitë rurale vlerat e ulëta pasqyrojnë edhe hartëzimin e hollë: shiko <a href="/si-funksionon/">kufizimet</a>.</p>
     </div>
-    <RankTable />
-    <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit (gjurma e ndërtesës, shumëzuar me katet kur janë në hartë) brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href="/kontribuo/">shtoje</a>.</p>
+    <RankTable
+      nameLabel="Bashkia"
+      limit={10}
+      rows={cities.map((c) => ({ href: cityHref(c.slug), name: c.name, sub: c.county.replace(/^Qarku i /, ''), homes: c.homes, index: c.index, access: c.access, rank: c.rank }))}
+      total={{ label: 'Shqipëria', homes: country.homes, index: countryIndex, access: country.access }}
+    />
+  </section>
+
+  <section class="section cta">
+    <h2>Çfarë mungon në lagjen tënde?</h2>
+    <p class="lead">Hap qytetin tënd, shiko planin për njësinë ku jeton dhe raporto atë që harta nuk e sheh. Çdo raport ushqen planin.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#fillimi">Zgjidh qytetin</a>
+      <a class="button" href="/si-funksionon/">Si llogaritet</a>
+      <a class="button button--ghost" href="/raporto/#kontribuo">Përmirëso hartën →</a>
+    </div>
   </section>
 </Base>
 
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-city-filter]');
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  input?.addEventListener('input', () => {
+    const q = fold(input.value.trim());
+    let any = false;
+    document.querySelectorAll<HTMLElement>('[data-county]').forEach((c) => {
+      let shown = 0;
+      c.querySelectorAll<HTMLElement>('.tile').forEach((t) => { t.hidden = !!q && !fold(t.dataset.name!).includes(q); if (!t.hidden) shown++; });
+      c.hidden = !shown; any ||= shown > 0;
+    });
+    document.querySelector<HTMLElement>('[data-no-match]')!.hidden = any;
+  });
+</script>
+
 <style>
-  .fix-hero { padding-bottom: clamp(2.4rem, 6vw, 4.6rem); }
-  .fix-title { max-width: none; font-size: clamp(3.6rem, 11vw, 9rem); line-height: .9; letter-spacing: -.04em; }
-  .fix-title span:first-child { transform: rotate(-2deg); box-shadow: 6px 6px 0 var(--ink); }
-  .fix-sub { margin-top: 1.2rem; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.2rem); font-style: italic; font-weight: 700; line-height: 1.1; }
-  .find { display: grid; gap: .5rem; max-width: 40rem; margin-top: 1.8rem; }
-  .find label { font-size: .84rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--accent-strong); }
-  .find__row { display: flex; flex-wrap: wrap; gap: .7rem; }
-  .find select { flex: 1 1 16rem; width: 100%; min-width: 0; max-width: 100%; appearance: auto; font-size: 1.02rem; text-overflow: ellipsis; }
-  .fix-hero .actions .button { min-height: 2.6rem; padding: .55rem .9rem; font-size: .95rem; }
-  .fix-card { display: grid; gap: 1rem; }
-  .fix-card__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 2px solid var(--ink); }
-  .fix-card__head span { font-family: var(--font-display); font-size: 1.5rem; font-style: italic; font-weight: 700; }
-  .fix-card__head b { font-size: 2.8rem; font-weight: 800; line-height: .9; letter-spacing: -.03em; }
-  .fix-card__head small { color: var(--muted); font-size: .4em; }
-  .fix-list { display: grid; gap: .55rem; padding: 0; margin: 0; list-style: none; }
-  .fix-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 2.8rem; gap: .7rem; align-items: center; font-weight: 700; font-size: .92rem; }
-  .fix-list a:hover .fix-list__label { text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
-  .fix-list__label { display: flex; align-items: center; gap: .45rem; }
-  .fix-list__label i { flex: none; width: .8rem; height: .8rem; border: 1.5px solid var(--ink); }
-  .fix-list b { text-align: right; }
-  .ticker { overflow: hidden; border-bottom: 4px solid var(--ink); background: var(--ink); color: var(--ink-reverse); white-space: nowrap; }
-  .ticker__track { display: inline-flex; padding: .7rem 0; animation: ticker 70s linear infinite; font-weight: 700; }
-  .ticker__track span { padding-right: .6rem; }
-  .ticker b { color: var(--accent); }
-  .ticker em { margin: 0 .6rem; color: var(--accent-blue); font-style: normal; }
-  @media (max-width: 640px) { .fix-list a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 2.6rem; font-size: .85rem; } .fix-title span:first-child { box-shadow: 4px 4px 0 var(--ink); } }
-  @keyframes ticker { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
-  .findings .big { display: block; margin-bottom: .7rem; font-size: clamp(2.4rem, 4.6vw, 3.6rem); font-weight: 800; line-height: .95; letter-spacing: -.03em; }
-  .findings .big small { font-family: var(--font-display); font-size: .5em; font-style: italic; }
-  .findings h3 { margin-bottom: .6rem; font-size: 1.1rem; }
-  .findings p { line-height: 1.55; }
-  .pillars article { display: grid; gap: .7rem; align-content: start; }
-  .pillar-top { display: flex; align-items: center; gap: .45rem; color: var(--accent-strong); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-  .pillar-top i { width: .9rem; height: .9rem; border: 1.5px solid var(--ink); }
-  .pillars .stat b { font-size: 2.6rem; }
-  .small { font-size: .9rem; line-height: 1.5; }
-  .small a { border-bottom: 2px solid var(--accent); font-weight: 700; }
-  .cta { display: grid; gap: .8rem; align-content: start; color: var(--ink-reverse); background: var(--ink); box-shadow: 5px 5px 0 var(--accent); }
-  .cta p { line-height: 1.55; opacity: .85; }
-  .cta .button { justify-self: start; color: var(--text); }
+  /* Hero: centred headline, one search action, quick picks and the scale of the work */
+  .landing-hero { padding-top: clamp(3.5rem, 9vw, 7rem); text-align: center; }
+  .landing-hero__inner { display: grid; justify-items: center; }
+  /* Kicker, a two-line title in one face (the election, then our answer to it) and the lead, on one centred axis */
+  .landing-kicker {
+    display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.5rem; padding: .35rem .9rem .35rem .7rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 500;
+  }
+  .landing-kicker span { width: .5rem; height: .5rem; border-radius: 999px; background: var(--flamingo); }
+  .landing-title { display: grid; justify-items: center; gap: .15em; max-width: none; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+  .landing-title b { font-weight: inherit; }
+  .landing-title em { color: var(--muted); font-size: .62em; font-style: normal; font-weight: 500; letter-spacing: -.025em; }
+  .landing-title mark {
+    padding: 0 .08em; color: var(--text); font-weight: 600;
+    background: linear-gradient(transparent 60%, var(--flamingo-soft) 60%, var(--flamingo-soft) 92%, transparent 92%);
+  }
+  .landing-hero .lead { margin: 1.5rem auto 0; }
+  .find { width: min(40rem, 100%); margin-top: 2.25rem; }
+  .find__row { display: flex; flex-wrap: wrap; gap: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-md); }
+  .find select { flex: 1 1 14rem; width: 100%; min-width: 0; border: 0; border-radius: 999px; background: transparent; appearance: auto; font-size: 1.02rem; }
+  .find select:hover { background: var(--surface-alt); }
+  .find .button--primary { border-radius: 999px; padding-inline: 1.5rem; }
+  @media (max-width: 560px) { .find__row { border-radius: var(--radius-lg); } .find .button--primary { flex: 1 1 100%; } }
+  .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 0; margin: 1.25rem 0 0; list-style: none; }
+  .quick a { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; font-weight: 500; transition: border-color 150ms ease, background-color 150ms ease; }
+  .quick a:hover, .quick a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
+  .quick__dot { width: .55rem; height: .55rem; border-radius: 999px; background: var(--fill); }
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(1.5rem, 5vw, 3.5rem); margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); width: min(48rem, 100%); }
+  .facts div { display: grid; gap: .2rem; }
+  .facts dt { order: 2; color: var(--muted); font-size: .85rem; }
+  .facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+
+  /* Shqipëria sot */
+  .findings .card { display: grid; align-content: start; }
+  .findings .card--pink { background: var(--primary-soft); }
+  .findings .card--blue { background: var(--secondary-soft); }
+  .findings .big { display: block; margin-bottom: .75rem; color: var(--primary); font-family: var(--font-display); font-size: clamp(2.4rem, 4.4vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+  .findings .card--blue .big { color: var(--secondary); }
+  .findings h3 { margin-bottom: .5rem; font-size: 1.05rem; }
+  .findings p { line-height: 1.6; }
+  .findings a { color: var(--secondary); font-weight: 500; }
+
+  /* Qeverisja */
+  .governs { margin-bottom: 2rem; }
+  .governs h3 { margin: 0; }
+  .by-party { display: grid; gap: .2rem; padding: 0; margin: .7rem 0 0; list-style: none; font-size: .9rem; }
+  .by-party b { display: inline-block; min-width: 1.6rem; color: var(--primary); }
+  .party { grid-column: span 2; display: grid; gap: 1rem; align-content: start; }
+  @media (max-width: 900px) { .party { grid-column: auto; } }
+  .party__bar { display: flex; height: 1.6rem; overflow: hidden; border-radius: var(--radius); }
+  .party ul { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 0; margin: 0; list-style: none; font-weight: 500; }
+  .party ul b { font-family: var(--font-display); font-size: 1.6rem; vertical-align: -2px; }
+  #qeverisja .note { margin-top: .8rem; }
+  .timeline-heading { margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .timeline-heading h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+
+  /* Qytetet */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
+  .city-filter { flex: 0 1 28rem; min-width: 0; padding: .75rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+  .city-filter:focus { border-color: var(--secondary); outline: 3px solid var(--secondary-soft); }
+  .county { margin-bottom: 2.25rem; }
+  .county:last-of-type { margin-bottom: 0; }
+  .county h3 { margin-bottom: .9rem; color: var(--muted); font-family: var(--font-body); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; }
+  @media (max-width: 480px) { .tile { gap: .1rem .55rem; padding: .6rem; } .tile__index { width: 2.3rem; height: 2.3rem; } .tile__name { overflow-wrap: anywhere; } }
+  .tile {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: .1rem .75rem; align-items: center;
+    padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface);
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  }
+  .tile:hover, .tile:focus-visible { transform: translateY(-2px); border-color: transparent; box-shadow: var(--shadow-md); }
+  .tile__index { grid-row: span 2; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem; background: var(--fill); color: #111827; font-size: 1rem; font-weight: 600; }
+  .tile__name { font-weight: 600; line-height: 1.2; }
+  .tile small { color: var(--muted); font-size: .75rem; }
+
+  /* Closing call to action */
+  .cta { display: grid; justify-items: center; text-align: center; }
+  .cta h2 { max-width: 20ch; }
+  .cta .lead { margin-inline: auto; }
+  .cta .actions { justify-content: center; }
 </style>

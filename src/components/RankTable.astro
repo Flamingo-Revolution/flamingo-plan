@@ -1,38 +1,47 @@
 ---
-/** All units ranked by the access index, with one cell per pillar coloured by grade. Sortable by any column. */
+/** Rows ranked by the access index, with one cell per pillar coloured by grade. Sortable by any column. */
 import { pillarKeys, pillars } from '../data/pillars.ts';
-import { byRank, city, cityIndex, fmt, grade, pct } from '../data/units.ts';
+import { fmt, grade, pct, type Access } from '../data/cities.ts';
+
+export interface Row { href: string; name: string; sub?: string; homes: number; index: number; access: Access; rank: number }
+interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number }
+const { rows, nameLabel, total, limit } = Astro.props;
+const collapsible = !!limit && rows.length > limit;
+const sorted = [...rows].sort((a, b) => a.rank - b.rank);
 ---
-<div class="rank-wrap">
-  <table class="rank" data-sortable>
+<div class={`rank-wrap ${collapsible ? 'is-collapsed' : ''}`}>
+  <table class="rank" data-sortable data-limit={collapsible ? limit : undefined}>
     <thead>
       <tr>
         <th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>
-        <th scope="col" data-sort="name"><button type="button">Njësia</button></th>
+        <th scope="col" data-sort="name"><button type="button">{nameLabel}</button></th>
         <th scope="col" data-sort="homes"><button type="button">Ndërtesa banimi</button></th>
         <th scope="col" data-sort="index"><button type="button">Indeksi</button></th>
         {pillarKeys.map((k) => <th scope="col" data-sort={k} title={`${pillars[k].label}: brenda ${pillars[k].minutes} min në këmbë`}><button type="button">{pillars[k].short}</button></th>)}
       </tr>
     </thead>
     <tbody>
-      {byRank.map((u) => (
-        <tr data-rank={u.rank} data-name={u.name} data-homes={u.homes} data-index={u.index} {...Object.fromEntries(pillarKeys.map((k) => [`data-${k}`, u.access[k]]))}>
+      {sorted.map((u, i) => (
+        <tr hidden={collapsible && i >= limit!} data-rank={u.rank} data-name={u.name} data-homes={u.homes} data-index={u.index} {...Object.fromEntries(pillarKeys.map((k) => [`data-${k}`, u.access[k]]))}>
           <td>{u.rank}</td>
-          <th scope="row"><a href={`/njesite/${u.slug}/`}>{u.name}</a><small>{u.kind === 'urban' ? 'qytet' : 'ish-komunë'}</small></th>
+          <th scope="row"><a href={u.href}>{u.name}</a>{u.sub && <small>{u.sub}</small>}</th>
           <td>{fmt(u.homes)}</td>
           <td><b class={`cell g${grade(u.index)}`}>{Math.round(u.index)}</b></td>
           {pillarKeys.map((k) => <td><span class={`cell g${grade(u.access[k])}`}>{pct(u.access[k])}</span></td>)}
         </tr>
       ))}
     </tbody>
-    <tfoot>
-      <tr>
-        <td></td><th scope="row">Bashkia Tiranë</th><td>{fmt(city.homes)}</td><td><b>{Math.round(cityIndex)}</b></td>
-        {pillarKeys.map((k) => <td><b>{pct(city.access[k])}</b></td>)}
-      </tr>
-    </tfoot>
+    {total && (
+      <tfoot>
+        <tr>
+          <td></td><th scope="row">{total.label}</th><td>{fmt(total.homes)}</td><td><b>{Math.round(total.index)}</b></td>
+          {pillarKeys.map((k) => <td><b>{pct(total.access[k])}</b></td>)}
+        </tr>
+      </tfoot>
+    )}
   </table>
 </div>
+{collapsible && <button class="button rank-more" type="button" aria-expanded="false" data-rank-more>Shfaq të {rows.length}</button>}
 
 <script>
   for (const table of document.querySelectorAll<HTMLTableElement>('table[data-sortable]')) {
@@ -48,24 +57,54 @@ import { byRank, city, cityIndex, fmt, grade, pct } from '../data/units.ts';
         return asc ? c : -c;
       });
       body.append(...rows);
+      clip(table);
     }));
+    clip(table);
+  }
+  // Collapsed tables show the first `limit` rows of whatever order the reader chose.
+  function clip(table: HTMLTableElement) {
+    const n = Number(table.dataset.limit);
+    if (!n) return;
+    const open = table.closest('.rank-wrap')!.classList.contains('is-collapsed') === false;
+    [...table.tBodies[0].rows].forEach((r, i) => { r.hidden = !open && i >= n; });
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-rank-more]')) {
+    const wrap = btn.previousElementSibling as HTMLElement;
+    const label = btn.textContent;
+    btn.addEventListener('click', () => {
+      const open = wrap.classList.toggle('is-collapsed') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Shfaq më pak' : label;
+      clip(wrap.querySelector('table')!);
+      if (!open) wrap.scrollIntoView({ block: 'nearest' });
+    });
   }
 </script>
 
 <style>
-  .rank-wrap { overflow-x: auto; border: 2px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--surface); }
+  .rank-more { display: flex; margin: 1.25rem auto 0; }
+  .rank-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface); }
   .rank { width: 100%; min-width: 900px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .rank th, .rank td { padding: .5rem .55rem; border-bottom: 1.5px solid var(--line); text-align: center; white-space: nowrap; }
-  .rank thead th { position: sticky; top: 0; background: var(--ink); color: var(--ink-reverse); font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
-  .rank thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+  .rank thead th { position: sticky; top: 0; background: var(--surface-alt); color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  .rank thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
   .rank thead th[aria-sort] button::after { content: ' ↓'; color: var(--accent); }
   .rank thead th[aria-sort='ascending'] button::after { content: ' ↑'; }
   .rank tbody th { text-align: left; }
-  .rank tbody th a { font-weight: 800; border-bottom: 2px solid var(--accent); }
+  .rank tbody th a { font-weight: 600; color: var(--secondary); }
   .rank tbody th small { margin-left: .5rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
   .rank tbody tr:hover { background: var(--accent-soft); }
-  .rank tfoot th, .rank tfoot td { border-top: 3px solid var(--ink); background: var(--paper-cool); text-align: center; }
+  .rank tfoot th, .rank tfoot td { border-top: 1px solid var(--line); background: var(--surface-alt); font-weight: 600; text-align: center; }
   .rank tfoot th { text-align: left; }
-  .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .35rem; border: 1.5px solid var(--ink); background: var(--fill); color: #141414; font-weight: 700; }
-  b.cell { min-width: 2.6rem; font-weight: 800; }
+  .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .45rem; border-radius: 999px; background: var(--fill); color: #111827; font-weight: 600; }
+  b.cell { min-width: 2.6rem; font-weight: 600; }
+  /* Phones: the table scrolls sideways under a pinned name column, so every row stays identifiable */
+  @media (max-width: 640px) {
+    .rank { min-width: 820px; font-size: .92rem; }
+    .rank th, .rank td { padding: .45rem .4rem; }
+    .rank tr > :nth-child(2) { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+    .rank thead tr > :nth-child(2) { z-index: 2; background: var(--surface-alt); }
+    .rank tfoot tr > :nth-child(2) { background: var(--surface-alt); }
+    .rank tbody th small { display: block; margin: 0; }
+  }
 </style>

@@ -1,18 +1,30 @@
 ---
+/**
+ * The shell of every page. Without `city` it is the Plani27 landing shell; with `city` the navbar becomes that
+ * city's app: its name with a switcher to every other bashki, then Statusi, Kandidatët, Plani27 and Raporto.
+ */
 import '../styles/global.css';
-import { data, fetchedLabel } from '../data/units.ts';
+import CitySwitcher from '../components/CitySwitcher.astro';
+import { cityHref, data, fetchedLabel, type City } from '../data/cities.ts';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+export type Section = 'statusi' | 'kandidatet' | 'plani' | 'raporto';
+interface Props { title: string; description: string; city?: City; section?: Section }
+const { title, description, city, section } = Astro.props;
 const path = Astro.url.pathname;
-const nav = [
-  { href: '/', label: 'Analiza' },
-  { href: '/njesite/', label: 'Njësitë' },
-  { href: '/programi/', label: 'Programi' },
-  { href: '/metodologjia/', label: 'Metodologjia' },
-  { href: '/kontribuo/', label: 'Kontribuo' },
-];
-const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const nav = city
+  ? [
+      { href: cityHref(city.slug), label: 'Statusi', key: 'statusi' },
+      { href: cityHref(city.slug, 'kandidatet'), label: 'Kandidatët', key: 'kandidatet' },
+      { href: cityHref(city.slug, 'plani27'), label: 'Plani27', key: 'plani' },
+      { href: cityHref(city.slug, 'raporto'), label: 'Raporto', key: 'raporto', cta: true },
+    ]
+  : [
+      { href: '/si-funksionon/', label: 'Si funksionon', key: '' },
+      { href: '/rreth/', label: 'Rreth nesh', key: '' },
+      { href: '/raporto/', label: 'Raporto', key: '', cta: true },
+    ];
+const current = (n: (typeof nav)[number]) => (city ? n.key === section : path.startsWith(n.href) && !n.href.includes('#'));
 ---
 <!doctype html>
 <html lang="sq" data-theme="light">
@@ -23,12 +35,13 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Plani27" />
     <meta property="og:locale" content="sq_AL" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <script is:inline>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -36,25 +49,40 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
   <body>
     <a class="skip-link" href="#main">Kalo te përmbajtja</a>
     <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Tirana27, kreu">
-          <span class="brand__mark">TIRANA<b>27</b></span>
-          <span class="brand__sub">24 njësi, një qytet</span>
-        </a>
-        <nav class="site-menu" aria-label="Kryesore">
-          {nav.map((n) => <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      <header class={`topbar ${city ? 'topbar--app' : ''}`}>
+        <div class="topbar__start">
+          <a class={`brand ${city ? 'brand--small' : ''}`} href="/" aria-label="Plani27, kreu">
+            <span class="brand__mark">
+              <img class="brand__logo brand__logo--light" src="/images/flamingo-wordmark-light.svg" alt="Flamingo Revolution .eu" width="426" height="187" />
+              <img class="brand__logo brand__logo--dark" src="/images/flamingo-wordmark-dark.svg" alt="" width="426" height="187" aria-hidden="true" />
+            </span>
+            <span class="brand__sub">Plani27</span>
+          </a>
+        </div>
+        <nav class="site-menu" aria-label={city ? `Menuja: ${city.name}` : 'Kryesore'}>
+          <CitySwitcher city={city} section={section} />
+          <div class="site-menu__links">
+            {nav.map((n) => <a href={n.href} class={'cta' in n ? 'site-menu__cta' : undefined} aria-current={current(n) ? 'page' : undefined}>{n.label}</a>)}
+          </div>
           <button class="theme-toggle" type="button" aria-label="Ndrysho temën" data-theme-toggle>◐</button>
         </nav>
       </header>
       <main id="main" tabindex="-1"><slot /></main>
       <footer class="footer">
         <div>
-          <p class="display">Tirana jonë në 2027: e matur, jo e supozuar.</p>
-          <p>Çdo shifër këtu llogaritet nga të dhëna të hapura dhe mund të kontrollohet. Gabimet rregullohen në burim, në <a href="/kontribuo/">OpenStreetMap</a>.</p>
+          <a class="brand footer__brand" href="/" aria-label="Plani27, kreu">
+            <img class="footer__logo" src="/images/flamingo-wordmark-dark.svg" alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
+            <span class="brand__sub">Plani27</span>
+          </a>
+          <p class="footer__kicker">{city ? `${city.name} · Zgjedhjet Vendore 2027` : 'Zgjedhjet Vendore 2027'}</p>
+          <p class="display">Alternativa <mark>Flamingo</mark>: e matur, jo e supozuar.</p>
+          <p>Çdo shifër këtu llogaritet nga të dhëna të hapura dhe mund të kontrollohet. Gabimet rregullohen në burim, në <a href="/raporto/#kontribuo">OpenStreetMap</a>.</p>
+          <p>Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027. <a href="/rreth/">Rreth nesh</a></p>
+          {city && <p><a href="/">← Të 61 bashkitë</a></p>}
         </div>
         <div>
           <p>Të dhënat: {data.attribution}, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">licenca ODbL</a>. Ekstrakti i {fetchedLabel}.</p>
-          <p><a href="/metodologjia/">Si llogaritet</a> · <a href="/kontribuo/">Si të përmirësosh të dhënat</a></p>
+          <p><a href="/si-funksionon/">Si llogaritet</a> · <a href="/raporto/#kontribuo">Si të përmirësosh të dhënat</a></p>
         </div>
       </footer>
     </div>

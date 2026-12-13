@@ -1,0 +1,142 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { pillarKeys, pillars } from '../../../data/pillars.ts';
+import { byWeakness, cities, cityData, cityHref, fmt, grade, pct, prioritiesOf, unitHref, weakest, type CityData } from '../../../data/cities.ts';
+import { editorialOf, interventionsOf, programOf } from '../../../editorial/index.ts';
+
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+}
+const { d } = Astro.props as { d: CityData };
+const { city, units } = d;
+const program = programOf(city.slug);
+const extra = editorialOf(city.slug).extra ?? [];
+const order = byWeakness(city.access);
+const drafts = [...pillarKeys.map((k) => program[k]), ...extra].filter((c) => c.status === 'draft').length;
+const total = pillarKeys.length + extra.length;
+const share = (k: (typeof pillarKeys)[number]) => (city.floorKm2 ? Math.round((100 * city.floorWithout[k]) / city.floorKm2) : 0);
+const groups = [
+  { title: 'Qyteti', list: units.filter((u) => u.kind === 'urban') },
+  { title: units.some((u) => u.kind === 'urban') ? 'Njësitë rurale' : 'Njësitë', list: units.filter((u) => u.kind === 'rural') },
+].filter((g) => g.list.length);
+---
+<Base title={`Plani27 · ${city.name}`} description={`Plani27 për ${city.name} 2027–2031: ${total} angazhime të matshme dhe ndërhyrjet në secilën nga ${city.units} njësitë.`} city={city} section="plani">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Plani27 · 2027–2031 · {city.county}</p>
+    <h1><span>Plani27 për</span><span class="pink">{city.name}</span></h1>
+    <p class="lead">Çdo angazhim nis nga një boshllëk që e matëm në {city.name}, dhe ka një objektiv që mund të kontrollohet me të njëjtën metodë në fund të mandatit. Pastaj, për secilën nga {city.units} njësitë, ku ndërhyjmë së pari.</p>
+    {drafts > 0 && <p class="note"><span class="tag tag--draft">Draft</span> {drafts} nga {total} angazhimet janë ende në diskutim.</p>}
+    <div class="actions">
+      <a class="button button--primary" href="#njesite">Plani sipas njësive ↓</a>
+      <a class="button" href={cityHref(city.slug)}>Statusi i Bashkisë {city.name}</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Plani i përgjithshëm</p>
+      <h2>{total} angazhime, nga më e nevojshmja</h2>
+    </div>
+    <ol class="commitments">
+      {order.map((k, i) => (
+        <li class="commitment" id={k}>
+          <div>
+            <p class="eyebrow"><i style={`background:${pillars[k].color}`}></i>{String(i + 1).padStart(2, '0')} · {pillars[k].label}</p>
+            <h3>{program[k].title}</h3>
+            <p class="muted">{program[k].body}</p>
+            <p class="target"><b>Objektivi 2031:</b> {program[k].target} {program[k].status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+          </div>
+          <aside class="card evidence">
+            <p class="eyebrow">Sot në {city.name}</p>
+            <div class="stat"><b>{pct(city.access[k])}</b><span>e banimit brenda {pillars[k].minutes} min · {fmt(city.counts[k])} në hartë</span></div>
+            <div class="bar"><i class={`g${grade(city.access[k])}`} style={`width:${city.access[k]}%`}></i></div>
+            {units.length > 1 && share(k) > 0 && (
+              <p class="small"><b>Fillojmë te:</b> {weakest(units, k).map((u, j) => <>{j > 0 && ', '}<a href={unitHref(city.slug, u.slug)}>{u.name}</a></>)}</p>
+            )}
+          </aside>
+        </li>
+      ))}
+      {extra.map((c, i) => (
+        <li class="commitment" id={c.id}>
+          <div>
+            <p class="eyebrow"><i style="background:var(--ink)"></i>{String(pillarKeys.length + i + 1).padStart(2, '0')} · {c.label}</p>
+            <h3>{c.title}</h3>
+            <p class="muted">{c.body}</p>
+            <p class="target"><b>Objektivi 2031:</b> {c.target} {c.status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section section--cool" id="njesite">
+    <div class="section-heading">
+      <p class="eyebrow">Plani sipas njësive</p>
+      <h2>Ku ndërhyjmë, njësi për njësi</h2>
+      <p>Për çdo njësi administrative: shërbimet që mungojnë më shumë, dhe ndërhyrjet konkrete kur ekipi i ka përcaktuar. Hap një njësi për hartën dhe detajet.</p>
+    </div>
+    {groups.map((g) => (
+      <>
+        {groups.length > 1 && <h3 class="group-title">{g.title}</h3>}
+        <div class="grid-3 units">
+          {g.list.sort((a, b) => a.index - b.index).map((u) => {
+            const pr = prioritiesOf(u, city).slice(0, 3);
+            const own = interventionsOf(city.slug, u.slug).interventions;
+            return (
+              <a class="card unit-card" href={unitHref(city.slug, u.slug)}>
+                <div class="unit-card__head"><h4>{u.name}</h4><b class={`g${grade(u.index)}`}>{Math.round(u.index)}</b></div>
+                {u.places.length > 0 && <p class="places">{u.places.slice(0, 4).join(' · ')}</p>}
+                {own.length > 0 && <p class="own"><b>{own.length}</b> {own.length === 1 ? 'ndërhyrje e planifikuar' : 'ndërhyrje të planifikuara'}</p>}
+                {pr.length > 0 ? (
+                  <ul class="interventions">{pr.map((k) => <li><i style={`background:${pillars[k].color}`}></i><span>{program[k].title}</span><small>{pct(u.access[k])}</small></li>)}</ul>
+                ) : <p class="muted small">Shërbimet bazë janë afër. Fokusi: cilësia dhe mirëmbajtja.</p>}
+              </a>
+            );
+          })}
+        </div>
+      </>
+    ))}
+  </section>
+
+  <section class="section section--ink">
+    <div class="section-heading">
+      <p class="eyebrow">Si e mbajmë llogari</p>
+      <h2>E njëjta matje, çdo vit</h2>
+      <p>Skripti që prodhon këto shifra është publik. Çdo vit e rinisim mbi hartën e përditësuar dhe publikojmë ndryshimin për çdo njësi të Bashkisë {city.name}, edhe kur nuk na del në favor.</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="/si-funksionon/">Si llogaritet →</a>
+      <a class="button" href={cityHref(city.slug, 'raporto')}>Shto atë që mungon në plan →</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .commitments { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+  .commitment { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: clamp(1.2rem, 4vw, 3rem); align-items: start; padding: 1.6rem 0; border-top: 1px dashed var(--line); }
+  .commitment:first-child { border-top: 0; padding-top: 0; }
+  @media (max-width: 900px) { .commitment { grid-template-columns: 1fr; } }
+  .commitment .eyebrow i { display: inline-block; width: .9rem; height: .9rem; margin-right: .45rem; border: 1px solid var(--line); border-radius: var(--radius); vertical-align: -2px; }
+  .commitment h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin-bottom: .6rem; }
+  .commitment .muted { max-width: 62ch; line-height: 1.6; }
+  .target { max-width: 62ch; margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--line); line-height: 1.5; }
+  .evidence { display: grid; gap: .7rem; }
+  .evidence .eyebrow { margin: 0; }
+  .evidence .stat b { font-size: 2.6rem; }
+  .small { font-size: .9rem; line-height: 1.5; }
+  .evidence a { color: var(--secondary); font-weight: 500; }
+  .group-title { margin: 1.4rem 0 .9rem; color: var(--accent-strong); font-size: .9rem; letter-spacing: .12em; text-transform: uppercase; }
+  .units { margin-bottom: 1rem; }
+  .unit-card { display: grid; gap: .6rem; align-content: start; transition: transform 180ms ease, box-shadow 180ms ease; }
+  .unit-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .unit-card__head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .unit-card__head h4 { margin: 0; font-size: 1.3rem; font-weight: 600; }
+  .unit-card__head b { min-width: 3rem; padding: .2rem .4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: #111827; font-size: 1.3rem; text-align: center; }
+  .places { font-size: 1.05rem; line-height: 1.3; }
+  .own { padding: .3rem .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent-soft); font-size: .9rem; font-weight: 600; }
+  .interventions { display: grid; gap: .4rem; padding: 0; margin: 0; list-style: none; }
+  .interventions li { display: grid; grid-template-columns: .8rem 1fr auto; gap: .5rem; align-items: baseline; font-size: .92rem; font-weight: 600; line-height: 1.3; }
+  .interventions i { width: .8rem; height: .8rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .interventions small { color: var(--muted); font-weight: 600; }
+  .section--ink .button { color: var(--text); }
+</style>

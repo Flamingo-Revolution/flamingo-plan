@@ -42,7 +42,9 @@ htmlcov/
 .nox/
 .coverage
 .coverage.*
-.cache
+.cache/*
+# The template of the editorial Google Sheet (node scripts/editorial.ts --template), kept in git.
+!.cache/plani-flamingo.xlsx
 nosetests.xml
 coverage.xml
 *.cover

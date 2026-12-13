@@ -1,0 +1,105 @@
+---
+/**
+ * The national timeline: documented scandals and events (elections, resignations, dismissals, court rulings) of every
+ * city, newest first, grouped by year, with filters by type. Shows the first `initial` entries and a button for the rest.
+ */
+import { cities, cityHref } from '../data/cities.ts';
+import { eventLabels, stageLabels, type TimelineItem } from '../editorial/index.ts';
+
+interface Props { items: TimelineItem[]; initial?: number }
+const { items, initial = 12 } = Astro.props;
+const name = new Map(cities.map((c) => [c.slug, c.name]));
+const filterOf = (i: TimelineItem) => (i.type === 'skandal' ? 'skandale' : i.kind === 'shkarkim' ? 'dorëheqje' : i.kind);
+const filters = [
+  ['të-gjitha', 'Të gjitha'], ['skandale', 'Skandale'], ['zgjedhje', 'Zgjedhje'], ['gjykatë', 'Vendime gjykate'], ['dorëheqje', 'Dorëheqje e shkarkime'],
+].filter(([id]) => id === 'të-gjitha' || items.some((i) => filterOf(i) === id));
+const day = (iso: string) => new Date(iso).toLocaleDateString('sq-AL', iso.length > 7 ? { day: 'numeric', month: 'long' } : { month: 'long' });
+const years = [...new Set(items.map((i) => i.date.slice(0, 4)))];
+const ext = { target: '_blank', rel: 'noreferrer' };
+---
+{items.length > 0 ? (
+  <div class="timeline" data-timeline data-initial={initial}>
+    {filters.length > 2 && (
+      <div class="timeline__filters" role="group" aria-label="Shfaq">
+        {filters.map(([id, label], i) => <button type="button" aria-pressed={String(i === 0)} data-filter={id}>{label}</button>)}
+      </div>
+    )}
+    {years.map((y) => (
+      <section class="timeline__year" data-year>
+        <h3>{y}</h3>
+        <ol>
+          {items.filter((i) => i.date.startsWith(y)).map((i) => (
+            <li class={`timeline__item timeline__item--${i.type}`} data-kind={filterOf(i)}>
+              <div class="timeline__meta">
+                <time datetime={i.date}>{day(i.date)}</time>
+                <a class="timeline__city" href={cityHref(i.city, i.type === 'skandal' ? 'kandidatet' : '') + (i.type === 'skandal' ? '#skandalet' : '')}>{name.get(i.city) ?? i.city}</a>
+                <span class={`tag ${i.type === 'skandal' ? 'tag--scandal' : ''}`}>{i.type === 'skandal' ? `Skandal · ${stageLabels[i.stage]}` : eventLabels[i.kind]}</span>
+                {i.type === 'skandal' && i.amount && <b>{i.amount}</b>}
+                {i.status === 'draft' && <span class="tag tag--draft">Draft</span>}
+              </div>
+              <h4>{i.title}</h4>
+              {i.summary && <p class="muted">{i.summary}</p>}
+              <p class="timeline__foot">
+                {i.people.map((c) => <a class="timeline__person" href={`${cityHref(i.city, 'kandidatet')}#k-${c.id}`}>{c.name}</a>)}
+                {i.sources.filter((s) => s.url).map((s) => <a class="timeline__source" href={s.url} {...ext}>{s.label} ↗</a>)}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <button type="button" class="button timeline__more" data-more hidden>Shfaq të gjitha</button>
+  </div>
+) : (
+  <p class="note">Kronologjia është në përgatitje: skandalet dhe ngjarjet shtohen sapo ekipi t'i dokumentojë me burime.</p>
+)}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-timeline]')) {
+    const initial = Number(root.dataset.initial) || 12;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-kind]')];
+    const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+    let filter = 'të-gjitha', all = false;
+    const render = () => {
+      const match = items.filter((i) => filter === 'të-gjitha' || i.dataset.kind === filter);
+      items.forEach((i) => (i.hidden = true));
+      match.forEach((i, n) => (i.hidden = !all && n >= initial));
+      root.querySelectorAll<HTMLElement>('[data-year]').forEach((y) => (y.hidden = ![...y.querySelectorAll<HTMLElement>('[data-kind]')].some((i) => !i.hidden)));
+      more.hidden = all || match.length <= initial;
+      more.textContent = `Shfaq të gjitha (${match.length})`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.filter!;
+      root.querySelectorAll('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      render();
+    }));
+    more.addEventListener('click', () => { all = true; render(); });
+    render();
+  }
+</script>
+
+<style>
+  .timeline { display: grid; gap: 1.5rem; }
+  .timeline__filters { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
+  .timeline__filters button { padding: .45rem 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .92rem; font-weight: 500; cursor: pointer; }
+  .timeline__filters button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .timeline__year { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; }
+  .timeline__year[hidden] { display: none; }
+  @media (max-width: 640px) { .timeline__year { grid-template-columns: 1fr; } }
+  .timeline__year h3 { margin: 0; color: var(--primary); font-family: var(--font-display); font-size: 1.8rem; line-height: 1.2; }
+  .timeline__year ol { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; border-left: 2px solid var(--line-strong); }
+  .timeline__item { position: relative; display: grid; gap: .45rem; padding: 0 0 1.4rem 1.4rem; }
+  .timeline__item[hidden] { display: none; }
+  .timeline__item::before { content: ''; position: absolute; left: -.45rem; top: .35rem; width: .8rem; height: .8rem; border: 2px solid var(--surface); border-radius: 999px; background: var(--secondary); }
+  .timeline__item--skandal::before { background: var(--accent-strong); }
+  .timeline__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; font-size: .9rem; font-weight: 600; }
+  .timeline__meta time { color: var(--muted); }
+  .timeline__city { color: var(--secondary); }
+  .tag--scandal { border-color: var(--accent-strong); color: var(--accent-strong); }
+  .timeline__item h4 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .timeline__item p { max-width: 70ch; margin: 0; line-height: 1.55; }
+  .timeline__foot { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .85rem; font-weight: 600; }
+  .timeline__person { padding: .1rem .55rem; border: 1px solid var(--line); border-radius: 999px; }
+  .timeline__source { padding: .1rem .2rem; color: var(--secondary); }
+  .timeline__more { justify-self: start; }
+</style>

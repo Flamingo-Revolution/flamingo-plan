@@ -1,0 +1,112 @@
+---
+/**
+ * The city name in an app's navbar, opening a list of every bashki by county. A link keeps the current section, so
+ * Plani of Durrës leads to Plani of Shkodër. Without `city` (the landing navbar) it reads "Qytetet" and links to each
+ * city's Statusi. Works without JavaScript; the filter field needs it.
+ */
+import { cityHref, counties, grade, type City } from '../data/cities.ts';
+import type { Section } from '../layouts/Base.astro';
+import { scandalsOf } from '../editorial/index.ts';
+interface Props { city?: City; section?: Section }
+const { city, section = 'statusi' } = Astro.props;
+const page = section === 'statusi' ? '' : section;
+---
+<details class="city-switch" data-city-switch>
+  <summary>
+    {city ? <b>{city.name}</b> : <span class="city-switch__plain">Qytetet</span>}
+    <i aria-hidden="true">▾</i>
+  </summary>
+  <div class="city-switch__panel">
+    <input type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë" data-filter />
+    <div class="city-switch__groups">
+      {counties.map((c) => (
+        <div class="city-switch__group">
+          <p>{c.short}</p>
+          <ul>
+            {c.cities.map((x) => (
+              <li data-name={x.name.toLowerCase()}>
+                <a href={cityHref(x.slug, page)} aria-current={x.slug === city?.slug ? 'page' : undefined}>
+                  <span>{x.name}</span>
+                  {(() => { const n = scandalsOf(x.slug).length; return n > 0 && (
+                    <em class="city-switch__flag" title={n === 1 ? '1 skandal i dokumentuar' : `${n} skandale të dokumentuara`}>
+                      <span aria-hidden="true">⚑</span>{n}<span class="sr-only">{n === 1 ? ' skandal' : ' skandale'}</span>
+                    </em>
+                  ); })()}
+                  <small class={`g${grade(x.index)}`}>{Math.round(x.index)}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <a class="city-switch__all" href="/#qytetet">Të gjitha në hartë →</a>
+  </div>
+</details>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLDetailsElement>('[data-city-switch]')) {
+    const input = root.querySelector<HTMLInputElement>('[data-filter]')!;
+    const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    root.addEventListener('toggle', () => { if (root.open) input.focus(); });
+    input.addEventListener('input', () => {
+      const q = fold(input.value.trim());
+      root.querySelectorAll<HTMLElement>('li[data-name]').forEach((li) => { li.hidden = !!q && !fold(li.dataset.name!).includes(q); });
+      root.querySelectorAll<HTMLElement>('.city-switch__group').forEach((g) => { g.hidden = !g.querySelector('li:not([hidden])'); });
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); root.querySelector<HTMLAnchorElement>('li:not([hidden]) a')?.click(); }
+    });
+    document.addEventListener('click', (e) => { if (root.open && !root.contains(e.target as Node)) root.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.open) { root.open = false; root.querySelector('summary')!.focus(); } });
+  }
+</script>
+
+<style>
+  .city-switch { position: relative; margin-right: .5rem; }
+  .city-switch summary {
+    display: inline-flex; align-items: baseline; gap: .5rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; list-style: none; user-select: none;
+  }
+  .city-switch summary::-webkit-details-marker { display: none; }
+  .city-switch summary b { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; letter-spacing: -.01em; }
+  .city-switch summary i { font-style: normal; font-weight: 600; transition: transform 160ms ease; }
+  .city-switch[open] summary i { transform: rotate(180deg); }
+  .city-switch:not(:has(b)) summary { align-items: center; gap: .35rem; padding: .5rem .85rem; border-color: transparent; background: none; box-shadow: none; font-size: .95rem; font-weight: 500; }
+  .city-switch:not(:has(b)) summary:hover, .city-switch:not(:has(b))[open] summary { background: var(--paper-cool); }
+  .city-switch:not(:has(b)) { margin-right: 0; }
+  .city-switch__panel {
+    position: absolute; top: calc(100% + .7rem); right: 0; z-index: 1100; display: grid; gap: .8rem;
+    width: min(56rem, calc(100vw - 2.5rem)); max-height: min(70vh, 36rem); padding: 1rem; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md);
+  }
+  .city-switch__panel input {
+    width: 100%; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-strong); color: var(--text); font: inherit; font-weight: 600;
+  }
+  .city-switch__groups { columns: 4 11rem; column-gap: 1.2rem; }
+  .city-switch__group { break-inside: avoid; margin-bottom: .9rem; }
+  .city-switch__group p { margin-bottom: .3rem; color: var(--accent-strong); font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .city-switch__group ul { display: grid; gap: .1rem; padding: 0; margin: 0; list-style: none; }
+  .city-switch__group a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .2rem .3rem; font-weight: 600; }
+  .city-switch__group a:hover { background: var(--accent-soft); }
+  .city-switch__group a[aria-current='page'] { outline: 1px solid var(--line-strong); background: var(--accent-soft); }
+  .city-switch__group small { min-width: 2rem; padding: 0 .25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: #111827; font-size: .75rem; font-weight: 600; text-align: center; }
+  .city-switch__group a > span:first-child { margin-right: auto; }
+  .city-switch__flag {
+    display: inline-flex; align-items: center; gap: .15rem; padding: 0 .3rem; border-radius: var(--radius);
+    background: var(--danger); color: var(--danger-ink); font-size: .72rem; font-style: normal; font-weight: 700; line-height: 1.4;
+  }
+  .city-switch__flag .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .city-switch__all { justify-self: start; font-weight: 600; color: var(--secondary); }
+  /* In the phone navbar the switcher sits between brand and theme toggle; its panel hangs from the whole bar
+     (the nearest positioned box once the switcher is static), full width under it. */
+  @media (max-width: 860px) {
+    .city-switch { position: static; margin-right: 0; }
+    .city-switch summary { max-width: 100%; padding: .4rem .65rem; gap: .35rem; }
+    .city-switch summary b { min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+    .city-switch__panel {
+      top: 100%; left: .75rem; right: .75rem; width: auto; max-height: min(75dvh, 36rem);
+    }
+    .city-switch__group a { padding: .4rem .3rem; }
+  }
+</style>

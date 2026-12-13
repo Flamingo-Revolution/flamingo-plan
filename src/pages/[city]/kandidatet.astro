@@ -1,0 +1,373 @@
+---
+/**
+ * Kandidatët: who runs the city today and who is running in 2027. Profiles and careers, positions side by side, past
+ * elections, what became of past promises, and documented scandals. Candidates, careers and scandals come from the
+ * team's Google Sheet (scripts/editorial.ts), the rest from src/editorial/cities/<slug>.ts; what is missing shows as in
+ * preparation.
+ */
+import Base from '../../layouts/Base.astro';
+import { cities, cityData, cityHref, fmt, type CityData } from '../../data/cities.ts';
+import {
+  candidatesOf, editorialOf, electionsOf, formerOf, mandatesOf, outcomeLabels, partyName, partyRecordOf, peopleOf, pledgesOf, runningLabels,
+  scandalsOf, stageLabels, type Candidate, type Pledge,
+} from '../../editorial/index.ts';
+
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+}
+const { d } = Astro.props as { d: CityData };
+const { city } = d;
+const ed = editorialOf(city.slug);
+const candidates = candidatesOf(city.slug);
+const byId = new Map(peopleOf(city.slug).map((c) => [c.id, c]));
+const former = formerOf(city.slug);
+const mandates = mandatesOf(city.slug);
+const slugs = cities.map((c) => c.slug);
+const cityName = new Map(cities.map((c) => [c.slug, c.name]));
+const span = (m: (typeof mandates)[number]) => `${m.from.slice(0, 4)}–${m.to ? m.to.slice(0, 4) : 'sot'}`;
+const running = candidates.filter((c) => c.running !== 'nuk-kandidon');
+const comparison = ed.comparison ?? [];
+const elections = electionsOf(city.slug);
+const pledges = pledgesOf(city.slug);
+const scandals = scandalsOf(city.slug);
+const last = elections[0];
+const winnerOf = (e: (typeof elections)[number]) => [...e.results].sort((a, b) => b.share - a.share)[0];
+const sideLabel: Record<Candidate['side'], string> = { ours: 'Kandidati i pavarur', incumbent: 'Në detyrë', other: 'Kandidat', former: 'Ish-kryetar' };
+const scandalsAbout = (id: string) => scandals.filter((s) => s.people?.includes(id)).length;
+const outcomes = Object.keys(outcomeLabels) as Pledge['outcome'][];
+const tally = outcomes.map((o) => ({ o, n: pledges.filter((p) => p.outcome === o).length })).filter((t) => t.n);
+const date = (iso: string) => (iso.length === 4 ? iso : new Date(iso).toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' }));
+const ext = { target: '_blank', rel: 'noreferrer' };
+---
+<Base title={`Kandidatët · ${city.name} · Plani27`} description={`Kush kandidon për Bashkinë ${city.name} në 2027: profilet, qëndrimet krah për krah, historia e zgjedhjeve, premtimet dhe skandalet e dokumentuara.`} city={city} section="kandidatet">
+  <section class="hero">
+    <div class="hero__grid">
+      <div>
+        <p class="eyebrow eyebrow--display">Kandidatët · {city.county}</p>
+        <h1><span>Kush kandidon</span><span class="pink">në {city.name}</span></h1>
+        <p class="lead">Kush e drejton bashkinë sot, kush garon në 2027, çfarë kanë bërë më parë dhe çfarë propozojnë. Çdo pohim për një person ka burimin e vet publik.</p>
+        <div class="actions">
+          <a class="button button--primary" href="#krahasimi">Krahasimi →</a>
+          <a class="button" href="#historia">Historia</a>
+          <a class="button button--ghost" href="#skandalet">Skandalet</a>
+        </div>
+      </div>
+      <aside class="card facts">
+        <dl>
+          <div><dt>Në garë</dt><dd>{running.length || '–'}</dd></div>
+          <div><dt>Skandale të dokumentuara</dt><dd>{scandals.length}</dd></div>
+          {last ? (
+            <>
+              <div><dt>Fitues {last.year}</dt><dd>{winnerOf(last).name} <small>{fmt(winnerOf(last).share, 1)}%</small></dd></div>
+              <div><dt>Pjesëmarrja {last.year}</dt><dd>{last.turnout != null ? `${fmt(last.turnout, 1)}%` : '–'}</dd></div>
+            </>
+          ) : <div class="facts__wide"><dt>Zgjedhjet e kaluara</dt><dd class="muted">Në përgatitje</dd></div>}
+        </dl>
+        {pledges.length > 0 && <p class="facts__pledges"><b>{pledges.filter((p) => p.outcome === 'mbajtur').length}</b> nga {pledges.length} premtime të mbajtura</p>}
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="kandidatet">
+    <div class="section-heading">
+      <p class="eyebrow">Profilet</p>
+      <h2>Kush janë</h2>
+      <p>Kryetari në detyrë dhe të gjithë kandidatët për 2027: nga vijnë, çfarë detyrash kanë pasur, kush i mbështet.</p>
+    </div>
+    {candidates.length > 0 ? (
+      <div class="people">
+        {candidates.map((c) => (
+          <article class={`card person person--${c.side}`} id={`k-${c.id}`}>
+            <p class="person__top">
+              <span class="eyebrow">{sideLabel[c.side]}</span>
+              {c.running && <span class={`tag tag--${c.running}`}>{runningLabels[c.running]}</span>}
+              {c.status === 'draft' && <span class="tag tag--draft">Draft</span>}
+            </p>
+            <div class="person__head">
+              {c.photo && <img src={c.photo} alt="" width="80" height="80" loading="lazy" />}
+              <div>
+                <h3>{c.name}</h3>
+                <p class="person__role">{c.party ?? 'I pavarur'} · {c.role}</p>
+              </div>
+            </div>
+            {c.bio && <p class="muted">{c.bio}</p>}
+            {c.career?.length ? (
+              <ol class="career">
+                {c.career.map((r) => (
+                  <li><span>{r.years}</span><p>{r.role}{r.sources?.length ? <> {r.sources.map((s) => <a href={s.url} {...ext} title={s.label}>↗</a>)}</> : null}</p></li>
+                ))}
+              </ol>
+            ) : null}
+            {scandalsAbout(c.id) > 0 && <p><a class="person__flag" href="#skandalet">{scandalsAbout(c.id)} {scandalsAbout(c.id) === 1 ? 'rast i dokumentuar' : 'raste të dokumentuara'} →</a></p>}
+            {(() => {
+              const rec = partyRecordOf(city.slug, c, slugs);
+              if (!rec || (!rec.mandates.length && !rec.here.length && !rec.elsewhere.length)) return null;
+              return (
+                <details class="inherit">
+                  <summary>
+                    <b>Rekordi i partisë: {rec.party}</b>
+                    <span>{[
+                      rec.mandates.length && `${rec.mandates.length} ${rec.mandates.length === 1 ? 'mandat' : 'mandate'} në ${city.name}`,
+                      rec.here.length && `${rec.here.length} ${rec.here.length === 1 ? 'rast' : 'raste'} këtu`,
+                      rec.elsewhere.length && `${rec.elsewhere.length} në bashki të tjera`,
+                    ].filter(Boolean).join(' · ')}</span>
+                  </summary>
+                  <p class="small muted">Atë që ka bërë partia e {c.name} kur ka qeverisur, dhe rastet e dokumentuara të kryetarëve e kandidatëve të saj. Nuk janë akuza ndaj {c.name}.</p>
+                  {rec.mandates.length > 0 && <p class="small"><b>Ka qeverisur {city.name}:</b> {rec.mandates.map((m) => `${span(m)}${m.name ? ` (${m.name})` : ''}`).join(', ')}</p>}
+                  {rec.here.length > 0 && (
+                    <ul class="inherit__list">{rec.here.map(({ scandal, who }) => <li><a href="#skandalet">{scandal.title}</a>{who && <> · {who}</>} <span class="tag">{stageLabels[scandal.stage]}</span></li>)}</ul>
+                  )}
+                  {rec.elsewhere.length > 0 && (
+                    <p class="small"><b>Në bashki të tjera:</b> {rec.elsewhere.slice(0, 8).map(({ city: x, scandal }, i) => <>{i > 0 && ', '}<a href={`${cityHref(x, 'kandidatet')}#skandalet`}>{cityName.get(x)}</a> <span class="muted">({stageLabels[scandal.stage].toLowerCase()})</span></>)}{rec.elsewhere.length > 8 && <> dhe {rec.elsewhere.length - 8} të tjera. <a href="/#qeverisja">Të gjitha →</a></>}</p>
+                  )}
+                </details>
+              );
+            })()}
+            {c.links?.length ? <ul class="sources">{c.links.map((l) => <li><a href={l.url} {...ext}>{l.label} ↗</a></li>)}</ul> : null}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="people">
+        {[['Kandidati i pavarur', 'Profili i kandidatit tonë për ' + city.name + '.'], ['Kryetari në detyrë', 'Mandati, detyrat e mëparshme, partia.'], ['Kandidatët e tjerë', 'Publikohen sapo të regjistrohen në KQZ.']].map(([b, p]) => (
+          <div class="empty"><b>{b}</b><p>{p} Në përgatitje.</p></div>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="section section--warm" id="krahasimi">
+    <div class="section-heading">
+      <p class="eyebrow">Krahasimi</p>
+      <h2>Çështje për çështje</h2>
+      <p>Çfarë ka bërë bashkia dhe çfarë propozon secili kandidat për kopshtet, transportin, ujin, mbetjet, urbanistikën. Kur dikush nuk ka thënë asgjë publikisht, e shënojmë.</p>
+    </div>
+    {comparison.length > 0 && candidates.length > 0 ? (
+      <div class="compare-wrap">
+        <table class="compare" style={`min-width:${12 + candidates.length * 14}rem`}>
+          <thead>
+            <tr><th scope="col">Çështja</th>{candidates.map((c) => <th scope="col" class={`col--${c.side}`}><a href={`#k-${c.id}`}>{c.name}</a><small>{c.party ?? 'I pavarur'}</small></th>)}</tr>
+          </thead>
+          <tbody>
+            {comparison.map((row) => (
+              <tr>
+                <th scope="row">{row.topic}{row.sources?.length ? <ul class="sources">{row.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul> : null}</th>
+                {candidates.map((c) => <td class={`col--${c.side}`}>{row.positions[c.id] ?? <span class="muted">Pa qëndrim publik</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="empty narrow"><b>Krahasimi i qëndrimeve</b><p>Në përgatitje nga ekipi ynë në {city.name}, sapo të njihen kandidatët dhe programet e tyre.</p></div>
+    )}
+  </section>
+
+  <section class="section" id="historia">
+    <div class="section-heading">
+      <p class="eyebrow">Historia</p>
+      <h2>Kush e ka qeverisur {city.name}</h2>
+      <p>Kryetarët që nga reforma territoriale e 2015, me partinë, mënyrën si erdhën në detyrë dhe rastet e dokumentuara për secilin. Pastaj rezultatet e zgjedhjeve sipas KQZ.</p>
+    </div>
+    {mandates.length > 0 && (
+      <ol class="mandates">
+        {mandates.map((m, i) => {
+          const p = m.candidate ? byId.get(m.candidate) : undefined;
+          const first = mandates.findIndex((x) => x.candidate === m.candidate) === i;
+          const n = m.candidate && first ? scandalsAbout(m.candidate) : 0;
+          return (
+            <li id={p?.side === 'former' && first ? `k-${p.id}` : undefined}>
+              <b class="mandates__years">{span(m)}</b>
+              <div>
+                <p class="mandates__who">{m.name ? (p && p.side !== 'former' ? <a href={`#k-${p.id}`}>{m.name}</a> : m.name) : <span class="muted">Kryetari nuk jepet nga burimi</span>}{m.party && <small>{partyName(m.party)}</small>}</p>
+                {m.how && <p class="small muted">Pas {m.how}.{m.note && ` ${m.note}`}</p>}
+                {!m.how && m.note && <p class="small muted">{m.note}</p>}
+                {n > 0 && <a class="person__flag small" href="#skandalet">{n} {n === 1 ? 'rast i dokumentuar' : 'raste të dokumentuara'} →</a>}
+              </div>
+              <span class="mandates__src">{m.sources.map((x) => <a href={x.url} {...ext} title={x.label}>↗</a>)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    )}
+    {former.filter((f) => !mandates.some((m) => m.candidate === f.id)).map((f) => (
+      <p class="small former" id={`k-${f.id}`}><b>{f.name}</b> · {partyName(f.party) || 'parti e paidentifikuar'} · {f.role}{f.bio && `. ${f.bio}`}</p>
+    ))}
+    {elections.length > 0 ? (
+      <>
+        <ol class="mayors" aria-label="Kryetarët e zgjedhur">
+          {elections.map((e) => { const w = winnerOf(e); return <li><b>{e.year}</b><span>{w.name}</span><small>{w.party ?? 'I pavarur'}</small></li>; })}
+        </ol>
+        <div class="elections">
+          {elections.map((e) => {
+            const rows = [...e.results].sort((a, b) => b.share - a.share);
+            return (
+              <article class="card election">
+                <header><h3>Zgjedhjet {e.year}</h3>{e.turnout != null && <p class="muted">Pjesëmarrja {fmt(e.turnout, 1)}%</p>}</header>
+                <table class="results">
+                  <caption class="sr-only">Rezultatet e zgjedhjeve vendore {e.year} në {city.name}, në përqindje të votave</caption>
+                  <thead class="sr-only"><tr><th scope="col">Kandidati</th><th scope="col">Votat</th></tr></thead>
+                  <tbody>
+                    {rows.map((r, i) => (
+                      <tr class={`${i === 0 ? 'is-winner' : ''} ${r.candidate && byId.get(r.candidate)?.side === 'ours' ? 'is-ours' : ''}`} title={r.votes != null ? `${fmt(r.votes)} vota` : undefined}>
+                        <th scope="row">
+                          {r.candidate && byId.has(r.candidate) ? <a href={`#k-${r.candidate}`}>{r.name}</a> : r.name}
+                          <small>{r.party ?? 'I pavarur'}{i === 0 && ' · fitues'}</small>
+                        </th>
+                        <td><span class="bar"><i style={`width:${Math.max(r.share, 0.5)}%`}></i></span><b>{fmt(r.share, 1)}%</b></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {e.note && <p class="muted small">{e.note}</p>}
+                <ul class="sources">{e.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>
+              </article>
+            );
+          })}
+        </div>
+      </>
+    ) : (
+      <div class="empty narrow"><b>Rezultatet e plota të zgjedhjeve</b><p>Votat e secilit kandidat në 2015, 2019 dhe 2023 nga KQZ, dhe pjesëmarrja. Në përgatitje.</p></div>
+    )}
+  </section>
+
+  <section class="section section--cool" id="premtimet">
+    <div class="section-heading">
+      <p class="eyebrow">Premtimet</p>
+      <h2>Çfarë u premtua, çfarë u bë</h2>
+      <p>Premtime nga fushatat dhe mandatet e kaluara, krahasuar me atë që ndodhi. Secili me burimin ku u bë premtimi dhe ku shihet rezultati.</p>
+    </div>
+    {pledges.length > 0 ? (
+      <>
+        <p class="tally">{tally.map((t) => <span class={`tag outcome--${t.o}`}>{outcomeLabels[t.o]}: <b>{t.n}</b></span>)}</p>
+        <div class="grid-3">
+          {pledges.map((p) => (
+            <article class="card pledge">
+              <p class="pledge__meta"><span class={`tag outcome--${p.outcome}`}>{outcomeLabels[p.outcome]}</span>{p.status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+              <h3>{p.title}</h3>
+              <p class="small"><b>{byId.get(p.by)?.name ?? p.by}</b> · {p.made}</p>
+              <p class="muted">{p.summary}</p>
+              <ul class="sources">{p.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </>
+    ) : (
+      <div class="empty narrow"><b>Premtimet e mandatit</b><p>Kopshte, rrugë, ujë 24 orë: çfarë u premtua në {city.name} dhe sa u realizua. Në përgatitje. Ke një premtim të dokumentuar? <a href={cityHref(city.slug, 'raporto')}>Dërgoje</a>.</p></div>
+    )}
+  </section>
+
+  <section class="section" id="skandalet">
+    <div class="section-heading">
+      <p class="eyebrow">Skandalet</p>
+      <h2>Çfarë është dokumentuar</h2>
+      <p>Vetëm raste me burim publik: hetime të SPAK, raporte të KLSH, vendime gjykate, artikuj. Shënojmë fazën e secilit: hetimi nuk është dënim.</p>
+    </div>
+    {scandals.length > 0 ? (
+      <ol class="scandals">
+        {scandals.map((s) => (
+          <li class="card">
+            <div class="scandal__meta"><time datetime={s.date}>{date(s.date)}</time><span class="tag">{stageLabels[s.stage]}</span>{s.amount && <b>{s.amount}</b>}{s.status === 'draft' && <span class="tag tag--draft">Draft</span>}</div>
+            <h3>{s.title}</h3>
+            {s.people?.length ? <p class="scandal__people">{s.people.map((id) => byId.has(id) ? <a href={`#k-${id}`}>{byId.get(id)!.name}</a> : <span>{id}</span>)}</p> : null}
+            <p class="muted">{s.summary}</p>
+            <ul class="sources">{s.sources.map((x) => <li><a href={x.url} {...ext}>{x.label}{x.date && ` (${x.date})`} ↗</a></li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="empty narrow"><b>Asnjë rast i publikuar ende</b><p>Rastet publikohen pasi verifikohen burimet. Ke një dokument ose një burim? <a href={cityHref(city.slug, 'raporto')}>Dërgoje te Raporto</a>.</p></div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .facts { display: grid; gap: 1rem; align-content: start; }
+  .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+  .facts dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .facts dd { margin: .2rem 0 0; font-size: 1.4rem; font-weight: 600; line-height: 1.2; }
+  .facts dd small { color: var(--muted); font-size: .95rem; }
+  .facts__wide { grid-column: 1 / -1; }
+  .facts__pledges { padding-top: .8rem; border-top: 1.5px solid var(--line); }
+  .narrow { max-width: 62rem; }
+  .small { font-size: .9rem; line-height: 1.5; }
+
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+  .person { display: grid; gap: .7rem; align-content: start; }
+  .person--ours { background: var(--accent-soft); }
+  .person__top { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+  .person__top .eyebrow { margin: 0; }
+  .person__head { display: flex; align-items: center; gap: .9rem; }
+  .person__head img { flex: none; width: 5rem; height: 5rem; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
+  .person h3 { font-size: 1.6rem; }
+  .person__role { font-weight: 600; }
+  .person .muted { line-height: 1.55; }
+  .person__flag { color: var(--accent-strong); font-weight: 600; }
+  .tag--i-mundshëm, .tag--nuk-kandidon { background: var(--surface-alt); color: var(--muted); }
+  .career { display: grid; gap: .45rem; padding: .7rem 0 0; margin: 0; border-top: 1.5px solid var(--line); list-style: none; }
+  .career li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; font-size: .92rem; line-height: 1.45; }
+  .career span { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .career a { color: var(--secondary); }
+
+  .compare-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); background: var(--surface); }
+  .compare { width: 100%; border-collapse: collapse; }
+  .compare th, .compare td { padding: .8rem; border-bottom: 1.5px solid var(--line); text-align: left; vertical-align: top; line-height: 1.5; }
+  .compare thead th { background: var(--surface-alt); font-weight: 600; }
+  .compare thead th small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .compare thead th:first-child { color: var(--muted); font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; }
+  .compare thead .col--ours a { color: var(--primary); }
+  .compare td.col--ours { background: var(--accent-soft); }
+  .compare tbody th { width: 12rem; }
+
+  .mandates { display: grid; gap: 0; max-width: 62rem; padding: 0; margin: 0 0 2rem; list-style: none; border-left: 2px solid var(--line-strong); }
+  .mandates li { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: .3rem 1rem; padding: .7rem 0 .7rem 1.1rem; border-bottom: 1px dashed var(--line); }
+  @media (max-width: 640px) { .mandates li { grid-template-columns: 1fr auto; } .mandates__years { grid-column: 1 / -1; } }
+  .mandates__years { color: var(--primary); font-family: var(--font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .mandates__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0; font-weight: 600; }
+  .mandates__who small { color: var(--muted); font-weight: 500; }
+  .mandates p.small { margin: .2rem 0 0; }
+  .mandates__src a { color: var(--secondary); }
+  .former { max-width: 62rem; margin: 0 0 .5rem; }
+  .inherit { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt); }
+  .inherit summary { display: grid; gap: .15rem; cursor: pointer; }
+  .inherit summary span { color: var(--muted); font-size: .88rem; }
+  .inherit > p, .inherit__list { margin: .6rem 0 0; }
+  .inherit__list { display: grid; gap: .35rem; padding-left: 1.1rem; font-size: .9rem; }
+  .inherit a { color: var(--secondary); }
+  .mayors { display: flex; flex-wrap: wrap; gap: .8rem; padding: 0; margin: 0 0 1.5rem; list-style: none; }
+  .mayors li { display: grid; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .mayors b { color: var(--accent-strong); font-size: .85rem; }
+  .mayors span { font-weight: 600; }
+  .mayors small { color: var(--muted); }
+  .elections { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; }
+  .election { display: grid; gap: .8rem; align-content: start; }
+  .election header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .results { width: 100%; border-collapse: collapse; }
+  .results th, .results td { padding: .4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .results th { width: 45%; padding-right: .8rem; font-weight: 600; }
+  .results th small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .results th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); }
+  .results td { display: flex; align-items: center; gap: .6rem; }
+  .results td b { min-width: 3.4rem; font-variant-numeric: tabular-nums; text-align: right; }
+  .bar { flex: 1; height: .75rem; }
+  .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--muted); opacity: .45; }
+  .is-winner .bar i { opacity: .85; }
+  .is-ours .bar i { background: var(--flamingo); opacity: 1; }
+
+  .tally { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+  .pledge { display: grid; gap: .6rem; align-content: start; }
+  .pledge p { line-height: 1.55; }
+  .pledge__meta { display: flex; gap: .5rem; }
+  .outcome--mbajtur { background: #d9eedc; color: #1f5a2a; }
+  .outcome--pjesërisht { background: #f6e7cf; color: #7a5520; }
+  .outcome--pa-mbajtur { background: #f6d6d6; color: #8a1f1f; }
+  .outcome--në-proces { background: var(--surface-alt); color: var(--muted); }
+
+  .scandals { display: grid; gap: 1.1rem; max-width: 62rem; padding: 0; margin: 0; list-style: none; }
+  .scandals li { display: grid; gap: .6rem; }
+  .scandals p { line-height: 1.55; }
+  .scandal__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; font-weight: 600; }
+  .scandal__meta time { color: var(--accent-strong); text-transform: capitalize; }
+  .scandal__people { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .9rem; font-weight: 600; }
+  .scandal__people > * { padding: .1rem .5rem; border: 1px solid var(--line); border-radius: 999px; }
+</style>

@@ -1,0 +1,134 @@
+---
+/** Rreth nesh: what Plani27 is (a community campaign for the 2027 local elections), what it does with citizens' feedback, and its rules. */
+import Base from '../layouts/Base.astro';
+import { country, fmt } from '../data/cities.ts';
+
+/** Revolucioni Flamingo, the 2026 protests this campaign grew out of: its site, and the coverage of the key days. */
+const fr = 'https://www.flamingorevolution.eu';
+const protests = [
+  { date: '16 maj 2026', place: 'Akërni, Vlorë', title: 'Protesta e parë', body: 'Banorët protestojnë pranë kantierit në zonën e mbrojtur Pishë Poro-Nartë.', href: 'https://citizens.al/2026/05/18/narte-qytetaret-rrezojne-gardhin-dhe-zbulojne-fadromat-ne-zonen-e-mbrojtur/' },
+  { date: '30 maj 2026', place: 'Zvërnec', title: 'Shkëndija', body: 'Një protestues tërhiqet zvarrë nga siguria private ndërsa policia nuk ndërhyn. Pamjet e kthejnë konfliktin lokal në valë kombëtare.', href: 'https://citizens.al/2026/05/31/shqiperia-nuk-shitet-dhuna-ne-zvernec-ndez-protesten-ne-tirane/' },
+  { date: '4 qershor 2026', place: '8 qytete', title: 'Vala kombëtare', body: 'Protesta njëkohësisht në tetë qytete të Shqipërisë dhe tubimet e para të diasporës.', href: 'https://citizens.al/2026/06/07/tete-dite-proteste-nga-narta-te-shqiperia-e-re/' },
+  { date: '13 qershor 2026', place: 'Tiranë', title: '100 mijë në bulevard', body: 'Një nga tubimet më të mëdha që nga rënia e komunizmit.', href: 'https://gazetadita.al/foto-lume-njerezor-ne-bulevard-shqiperia-perjeton-protesten-me-te-madhe-pas-renies-se-komunizmit/' },
+  { date: '13 qershor 2026', place: 'Rrjoll', title: 'Edhe në Veri', body: 'Banorët e Rrjollit protestojnë kundër punimeve për resortin.', href: 'https://citizens.al/2026/06/13/nje-tjeter-gardh-bie-banoret-e-rrjollit-protestojne-kunder-punimeve-per-resortin-turistik/' },
+  { date: '5 korrik 2026', place: 'Nikaj-Mërtur', title: 'Për lumin', body: 'Banorët organizohen për mbrojtjen e lumit të tyre.', href: 'https://citizens.al/2026/07/06/nikaj-merturi-organizohet-ne-proteste-per-mbrojtjen-e-lumit/' },
+];
+---
+<Base title="Rreth nesh · Plani27" description="Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Rreth nesh</p>
+    <h1><span>Një fushatë për </span><span class="pink">zgjedhjet vendore 2027</span></h1>
+    <p class="lead">Plani27 është një fushatë e komunitetit, jo një institucion: nuk jemi bashkia, as ndonjë zyrë shtetërore. Ngremë vëmendjen për problemet e çdo lagjeje dhe mbledhim zërin e banorëve, që në zgjedhjet vendore 2027 të votohet mbi fakte dhe nevoja reale.</p>
+    <div class="actions">
+      <a class="button button--primary" href="/raporto/">Raporto për lagjen tënde</a>
+      <a class="button button--ghost" href="#bashkohu">Si të bashkohesh →</a>
+    </div>
+  </section>
+
+  <section class="section protests" id="protestat">
+    <div class="section-heading">
+      <p class="eyebrow">Pse ekzistojmë</p>
+      <h2>Nga protestat te plani</h2>
+      <p>Në maj 2026, banorët e Vlorës dolën të mbronin Nartën dhe Zvërnecin nga ndërtimet në zona të mbrojtura. Brenda pak javësh <a href={`${fr}/protestat/`} target="_blank" rel="noreferrer">Revolucioni Flamingo</a> u bë një lëvizje kombëtare, nga Akërni te Rrjolli dhe Mërturi, me 100 mijë njerëz në bulevardin e Tiranës dhe protesta në diasporë. Kërkesat u zgjeruan nga mjedisi te transparenca, llogaridhënia dhe shërbimet që mungojnë.</p>
+      <p>Shumë nga ato probleme janë vendore: toka publike që jepet pa transparencë, një kopsht që nuk ndërtohet, një lumë që askush nuk e mbron. Plani27 e çon atë energji te zgjedhjet vendore 2027: nga <i>"boll"</i> te një plan i matshëm për çdo bashki, dhe te pyetje që çdo kandidat duhet t'i përgjigjet.</p>
+    </div>
+    <ol class="timeline">
+      {protests.map((p) => (
+        <li class="card">
+          <p class="timeline__when">{p.date} · {p.place}</p>
+          <h3>{p.title}</h3>
+          <p class="muted">{p.body}</p>
+          <a href={p.href} target="_blank" rel="noreferrer">Lexo lajmin ↗</a>
+        </li>
+      ))}
+    </ol>
+    <div class="actions">
+      <a class="button button--primary" href={`${fr}/protestat/`} target="_blank" rel="noreferrer">Kronologjia e plotë e protestave ↗</a>
+      <a class="button" href={`${fr}/blog/pse-nisi-protesta/`} target="_blank" rel="noreferrer">Pse nisi protesta ↗</a>
+      <a class="button button--ghost" href={`${fr}/kerkesat/`} target="_blank" rel="noreferrer">Kërkesat e protestës ↗</a>
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Çfarë bëjmë</p>
+      <h2>Tri gjëra, në 61 bashki</h2>
+    </div>
+    <div class="grid-3 about">
+      <article class="card"><h3>1. Ngremë vëmendjen</h3><p class="muted">Matim me të dhëna të hapura çfarë mungon në secilën nga {fmt(country.units)} njësitë: kopshte, shkolla, shëndet, parqe, lojë, transport, kulturë. Tregojmë edhe kush qeveris dhe çfarë ka ndodhur që nga zgjedhjet e 2023.</p></article>
+      <article class="card card--pink"><h3>2. Mbledhim zërin e qytetarëve</h3><p class="muted">Banorët raportojnë atë që asnjë hartë nuk e sheh: një kopsht i mbyllur, një rrugë pa ndriçim, një ide për lagjen. Çdo raport lexohet nga ekipi i qytetit dhe lidhet me njësinë ku ndodh.</p></article>
+      <article class="card card--blue"><h3>3. I kthejmë në plan</h3><p class="muted">Shifrat dhe raportet bëhen Plani27 i çdo qyteti: angazhime të matshme për 2027–2031 dhe pyetje konkrete për kandidatët, që mund t'u kërkohen edhe pas votimit.</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="prose">
+      <h2>Pse tani</h2>
+      <p>Në 2027 shqiptarët zgjedhin kryetarët dhe këshillat e 61 bashkive. Bashkia është qeveria më e afërt me jetën e përditshme: kopshtet, parqet, rrugët, uji, mbetjet, transporti urban. Megjithatë fushatat vendore shpesh flasin me slogane, jo me lagje. Duam që çdo banor të hyjë në fushatë duke ditur çfarë i mungon lagjes së vet, dhe çdo kandidat të përgjigjet për atë.</p>
+
+      <h2>Çfarë ndodh me raportin tënd</h2>
+      <ol>
+        <li><b>E lexon ekipi</b> i qytetit, një njeri, jo një algoritëm.</li>
+        <li><b>Lidhet me njësinë</b> ku ndodh dhe me temën (shërbim, ujë, rrugë, qeverisje…), që problemet e përsëritura të duken.</li>
+        <li><b>Hyn në Plani27.</b> Problemet që ngrenë shumë banorë bëhen prioritete në planin e qytetit dhe të njësisë.</li>
+        <li><b>Bëhet pyetje për kandidatët.</b> Kërkojmë që kandidatët të përgjigjen publikisht për prioritetet e çdo qyteti para votimit.</li>
+      </ol>
+      <p>Emri dhe kontakti yt nuk publikohen kurrë. Kontaktohesh vetëm nëse e kërkon vetë në formular.</p>
+
+      <h2>Parimet tona</h2>
+      <ul>
+        <li><b>Fakte të kontrollueshme.</b> Çdo shifër llogaritet nga të dhëna të hapura me një metodë publike, që kushdo mund ta përsërisë. Shiko <a href="/si-funksionon/">Si funksionon</a>.</li>
+        <li><b>Burim për çdo pohim.</b> Çdo pohim për persona dhe institucione publikohet vetëm me burim publik. Për çdo skandal shënohet faza: raportim, hetim, akuzë, gjykim apo vendim. Një akuzë nuk është dënim.</li>
+        <li><b>Lagjja para sloganit.</b> Krahasojmë njësitë dhe bashkitë me të njëjtat rregulla, nga Tirana te bashkia më e vogël.</li>
+        <li><b>Gabimet korrigjohen.</b> Kur një shifër ose një pohim është i gabuar, e rregullojmë në burim dhe e tregojmë. Na e trego te <a href="/raporto/">Raporto</a>.</li>
+      </ul>
+
+      <h2>Çfarë nuk jemi</h2>
+      <ul>
+        <li><b>Nuk jemi bashkia</b> as një institucion shtetëror. Një raport këtu nuk zëvendëson një ankesë zyrtare te bashkia apo institucioni përgjegjës.</li>
+        <li><b>Nuk jemi shërbim emergjence.</b> Për rrezik të menjëhershëm telefono 112.</li>
+        <li><b>Nuk shesim dhe nuk ndajmë të dhënat personale</b> të atyre që raportojnë.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="bashkohu">
+    <div class="section-heading">
+      <p class="eyebrow">Bashkohu</p>
+      <h2>Si të ndihmosh</h2>
+    </div>
+    <div class="grid-3 about">
+      <article class="card"><h3>Raporto</h3><p class="muted">Trego një problem, një mungesë ose një ide për lagjen tënde. Merr dy minuta.</p><a class="button button--primary" href="/raporto/">Raporto →</a></article>
+      <article class="card"><h3>Plotëso hartën</h3><p class="muted">Punon me të dhëna, harta ose kod? Shto në OpenStreetMap shërbimet që mungojnë dhe kontrollo llogaritjen.</p><a class="button" href="/raporto/#kontribuo">Kontribuo →</a></article>
+      <article class="card"><h3>Shpërndaje</h3><p class="muted">Dërgoja fqinjëve, grupit të lagjes, prindërve të shkollës. Sa më shumë zëra nga një njësi, aq më e fortë pyetja për kandidatët.</p><a class="button button--ghost" href="/">Hap faqen kryesore →</a></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="prose faq">
+      <h2>Pyetje të shpeshta</h2>
+      <details><summary>Kush e bën Planin Flamingo?</summary><p>Një komunitet vullnetarësh, me ekipe për çdo qytet që lexojnë raportet dhe shkruajnë statusin dhe planin e qytetit. Analiza e të dhënave është e njëjtë për të 61 bashkitë.</p></details>
+      <details><summary>A duhet të jap emrin për të raportuar?</summary><p>Jo. Kontakti është opsional dhe nuk publikohet kurrë. E jep vetëm nëse do që të të kontaktojmë për raportin.</p></details>
+      <details><summary>Çfarë ndodh pas zgjedhjeve të 2027?</summary><p>Plani27 i çdo qyteti mbetet publik. Angazhimet janë të matshme, që banorët t'ia kërkojnë bashkisë së re për mandatin 2027–2031.</p></details>
+      <details><summary>Pse disa bashki rurale kanë indeks shumë të ulët?</summary><p>Pjesërisht sepse u mungojnë shërbimet, pjesërisht sepse harta e hapur atje është më e hollë. Prandaj kërkojmë raporte dhe ndihmë për ta plotësuar. Kufizimet janë te <a href="/si-funksionon/">Si funksionon</a>.</p></details>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about .card { display: grid; align-content: start; gap: .6rem; }
+  .about .card--pink { background: var(--primary-soft); }
+  .about .card--blue { background: var(--secondary-soft); }
+  .about p { line-height: 1.55; }
+  .about .button { justify-self: start; margin-top: .4rem; }
+  .faq details { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .faq summary { font-weight: 600; cursor: pointer; }
+  .faq details p { margin-top: .6rem; }
+  .protests .section-heading p + p { margin-top: .9rem; }
+  .protests .section-heading a { color: var(--secondary); font-weight: 600; }
+  .timeline { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .timeline .card { display: grid; align-content: start; gap: .45rem; }
+  .timeline__when { margin: 0; color: var(--primary); font-size: .82rem; font-weight: 600; }
+  .timeline p { line-height: 1.5; }
+  .timeline a { margin-top: .2rem; color: var(--secondary); font-size: .9rem; font-weight: 600; }
+</style>

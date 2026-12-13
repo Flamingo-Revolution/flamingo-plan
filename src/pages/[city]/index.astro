@@ -1,0 +1,162 @@
+---
+import Base from '../../layouts/Base.astro';
+import AccessMap from '../../components/AccessMap.astro';
+import RankTable from '../../components/RankTable.astro';
+import { pillars } from '../../data/pillars.ts';
+import { byWeakness, cities, cityData, cityHref, fmt, grade, pct, unitHref, weakest, type CityData } from '../../data/cities.ts';
+import { candidatesOf, editorialOf, scandalsOf } from '../../editorial/index.ts';
+
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+}
+const { d } = Astro.props as { d: CityData };
+const { city, units } = d;
+const ed = editorialOf(city.slug);
+const scandals = scandalsOf(city.slug);
+const problems = (ed.problems ?? []);
+const candidates = candidatesOf(city.slug);
+const weak = byWeakness(city.access).filter((k) => city.access[k] < 85).slice(0, 3);
+const share = (k: keyof typeof city.access) => (city.floorKm2 ? Math.round((100 * city.floorWithout[k]) / city.floorKm2) : 0);
+const forgotten = [...units].filter((u) => u.homes >= 50).sort((a, b) => a.index - b.index).slice(0, 3);
+const urban = units.filter((u) => u.kind === 'urban');
+const summary = ed.summary ?? (weak.length
+  ? `Në ${city.name}, ${share(weak[0])}% e sipërfaqes së banimit nuk ka ${pillars[weak[0]].label.toLowerCase()} brenda ${pillars[weak[0]].minutes} minutash në këmbë.${forgotten.length > 1 ? ` Më larg shërbimeve janë ${forgotten.map((u) => u.name).join(', ')}.` : ''}`
+  : `${city.name} i ka shumicën e shërbimeve bazë afër shtëpisë. Pyetjet këtu janë cilësia, kapaciteti dhe mirëmbajtja.`);
+---
+<Base title={`Statusi · ${city.name} · Plani27`} description={`${city.name}: si qeveriset sot, problemet kryesore dhe aksesi në shërbime në ${city.units} njësi. Indeksi ${Math.round(city.index)}, vendi ${city.rank} nga 61.`} city={city} section="statusi">
+  <section class="hero">
+    <div class="hero__grid">
+      <div>
+        <p class="eyebrow eyebrow--display">Statusi · {city.county}</p>
+        <h1><span>{city.name}</span><span class="pink">sot</span></h1>
+        <p class="lead">{summary}</p>
+        <div class="actions">
+          <a class="button button--primary" href={cityHref(city.slug, 'plani27')}>Plani27 për {city.name} →</a>
+          <a class="button" href="#harta">Harta e boshllëqeve</a>
+          <a class="button button--ghost" href={cityHref(city.slug, 'raporto')}>Raporto një problem</a>
+        </div>
+      </div>
+      <aside class="card score">
+        <div class={`score__index g${grade(city.index)}`}><b>{Math.round(city.index)}</b><span>indeksi i aksesit në këmbë</span></div>
+        <p class="score__rank"><b>{city.rank}</b> nga 61 bashki</p>
+        <dl>
+          <div><dt>Njësi administrative</dt><dd>{city.units}</dd></div>
+          <div><dt>Ndërtesa banimi</dt><dd>{fmt(city.homes)}</dd></div>
+          <div><dt>Sipërfaqja</dt><dd>{fmt(city.areaKm2)} km²</dd></div>
+          {city.population ? <div><dt>Popullsia</dt><dd>{fmt(city.population.value)}</dd></div> : <div><dt>Korsi biçiklete</dt><dd>{fmt(city.cycleKm, 1)} km</dd></div>}
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="qeverisja">
+    <div class="section-heading">
+      <p class="eyebrow">Qeverisja</p>
+      <h2>Kush e drejton {city.name}, kush kandidon</h2>
+      <p>Profilet, qëndrimet krah për krah, historia e zgjedhjeve, premtimet dhe skandalet janë te <a href={cityHref(city.slug, 'kandidatet')}>Kandidatët</a>.</p>
+    </div>
+    <div class="race">
+      {(candidates.length ? candidates.filter((c) => c.side !== 'other').concat(candidates.filter((c) => c.side === 'other').slice(0, 2)) : []).map((c) => (
+        <a class={`card race__person race__person--${c.side}`} href={`${cityHref(city.slug, 'kandidatet')}#k-${c.id}`}>
+          <span class="eyebrow">{c.side === 'ours' ? 'Kandidati i pavarur' : c.side === 'incumbent' ? 'Në detyrë' : 'Kandidat'}</span>
+          <b>{c.name}</b><span class="muted">{c.party ?? 'I pavarur'}</span>
+        </a>
+      ))}
+      {candidates.length === 0 && <div class="empty"><b>Kandidatët për 2027</b><p>Kryetari në detyrë dhe kandidatët: në përgatitje.</p></div>}
+      <a class="card race__more" href={cityHref(city.slug, 'kandidatet')}>
+        <b>{scandals.length}</b><span>{scandals.length === 1 ? 'skandal i dokumentuar' : 'skandale të dokumentuara'}</span>
+        <span class="race__go">Krahasimi i plotë →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="problemet">
+    <div class="section-heading">
+      <p class="eyebrow">Problemet kryesore</p>
+      <h2>Çfarë i mungon Bashkisë {city.name}</h2>
+      <p>Të parat dalin nga të dhënat: shërbimet që nuk arrihen në këmbë dhe njësitë më larg tyre. Të tjerat i dokumenton ekipi në terren.</p>
+    </div>
+    <div class="grid-3">
+      {weak.map((k, i) => (
+        <article class={`card problem `} style={i === 0 ? 'background:var(--accent-soft)' : ''}>
+          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
+          <div class="stat"><b>{share(k)}%</b><span>e banimit pa {pillars[k].label.toLowerCase()} brenda {pillars[k].minutes} min · {city.counts[k]} në hartë</span></div>
+          {city.quality?.[k] != null && <p class="small"><b>Cilësia:</b> {city.quality[k]}/100, aty ku ekipi e ka vlerësuar ({city.rated[k] < 1 ? '< 1%' : pct(city.rated[k])} e banimit)</p>}
+          <p class="small"><b>Më keq:</b> {weakest(units, k).map((u, j) => <>{j > 0 && ', '}<a href={unitHref(city.slug, u.slug)}>{u.name} {pct(u.access[k])}</a></>)}</p>
+        </article>
+      ))}
+      {forgotten.length > 1 && (
+        <article class="card problem">
+          <p class="pillar-top"><i style="background:var(--ink)"></i>Njësitë e harruara</p>
+          <ol class="forgotten">
+            {forgotten.map((u) => <li><a href={unitHref(city.slug, u.slug)}>{u.name}</a><span class={`pill g${grade(u.index)}`}>{Math.round(u.index)}</span></li>)}
+          </ol>
+          <p class="muted small">Indeksi më i ulët në {city.name}{urban.length ? `, kundrejt ${Math.round(Math.max(...urban.map((u) => u.index)))} në qendër` : ''}.</p>
+        </article>
+      )}
+      {problems.map((p) => (
+        <article class="card problem">
+          <p class="pillar-top"><i style={`background:${p.pillar ? pillars[p.pillar].color : 'var(--accent-strong)'}`}></i>Nga terreni {p.status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+          <h3>{p.title}</h3>
+          <p class="muted">{p.body}</p>
+          {p.units?.length ? <p class="small">{p.units.map((s, j) => { const u = units.find((x) => x.slug === s); return u ? <>{j > 0 && ', '}<a href={unitHref(city.slug, u.slug)}>{u.name}</a></> : null; })}</p> : null}
+          {p.sources?.length ? <ul class="sources">{p.sources.map((s) => <li><a href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a></li>)}</ul> : null}
+        </article>
+      ))}
+      {problems.length === 0 && (
+        <div class="empty"><b>Problemet nga terreni</b><p>Uji, mbetjet, rrugët, ndërtimet pa leje: në përgatitje. <a href={cityHref(city.slug, 'raporto')}>Raporto</a> atë që sheh ti.</p></div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--cool" id="harta">
+    <div class="section-heading">
+      <p class="eyebrow">Harta</p>
+      <h2>Ku mungon çfarë</h2>
+      <p>Ngjyra e njësisë tregon sa nga banesat arrijnë shërbimin në këmbë. Katrorët rozë janë zona banimi 250 × 250 m ku mungojnë dy ose më shumë shërbime. Kliko një njësi për planin e saj.</p>
+    </div>
+    <AccessMap city={city.slug} name={city.name} />
+  </section>
+
+  {units.length > 1 && (
+    <section class="section" id="renditja">
+      <div class="section-heading">
+        <p class="eyebrow">Renditja</p>
+        <h2>{units.length} njësitë, krah për krah</h2>
+        <p>Indeksi është mesatarja e peshuar e shtatë shtyllave (0–100). Kliko një kolonë për ta renditur.</p>
+      </div>
+      <RankTable
+        nameLabel="Njësia"
+        rows={units.map((u) => ({ href: unitHref(city.slug, u.slug), name: u.name, sub: u.kind === 'urban' ? 'qytet' : 'rurale', homes: u.homes, index: u.index, access: u.access, rank: u.rank }))}
+        total={{ label: `Bashkia ${city.name}`, homes: city.homes, index: city.index, access: city.access }}
+      />
+      <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href="/raporto/#kontribuo">shtoje</a>.</p>
+    </section>
+  )}
+</Base>
+
+<style>
+  .score { display: grid; gap: 1rem; }
+  .score__index { display: flex; align-items: center; gap: 1rem; padding: .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: #111827; }
+  .score__index b { font-size: 4rem; font-weight: 600; line-height: .9; letter-spacing: -.04em; }
+  .score__index span { font-weight: 600; }
+  .score__rank { font-size: 1.5rem; }
+  .score__rank b { font-family: var(--font-body); font-style: normal; }
+  .score dl { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0; }
+  .score dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .score dd { margin: .15rem 0 0; font-size: 1.2rem; font-weight: 600; }
+  .race { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.2rem; }
+  .race > * { display: grid; gap: .3rem; align-content: start; }
+  .race .eyebrow { margin: 0; }
+  .race b { font-size: 1.4rem; font-weight: 600; }
+  .race__person--ours { background: var(--accent-soft); }
+  .race a.card:hover { box-shadow: var(--shadow-md); }
+  .race__more b { color: var(--accent-strong); font-size: 2.2rem; line-height: 1; }
+  .race__go { margin-top: .4rem; color: var(--secondary); font-weight: 600; }
+  .problem { display: grid; gap: .7rem; align-content: start; }
+  .problem p { line-height: 1.55; }
+  .small { font-size: .9rem; line-height: 1.5; }
+  .problem a, .empty a { color: var(--secondary); font-weight: 500; }
+  .forgotten { display: grid; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+  .forgotten li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-bottom: .35rem; border-bottom: 1.5px solid var(--line); }
+</style>
