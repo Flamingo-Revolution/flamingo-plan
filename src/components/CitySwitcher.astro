@@ -2,14 +2,18 @@
 /**
  * The city name in an app's navbar, opening a list of every bashki by county. A link keeps the current section, so
  * Plani of Durrës leads to Plani of Shkodër. Without `city` (the landing navbar) it reads "Qytetet" and links to each
- * city's Statusi. Works without JavaScript; the filter field needs it.
+ * city's Situata. Works without JavaScript; the filter field needs it.
  */
-import { cityHref, counties, grade, type City } from '../data/cities.ts';
+import { cities, cityHref, grade, newCounties, type City } from '../data/cities.ts';
 import type { Section } from '../layouts/Base.astro';
 import { scandalsOf } from '../editorial/index.ts';
 interface Props { city?: City; section?: Section }
 const { city, section = 'statusi' } = Astro.props;
 const page = section === 'statusi' ? '' : section;
+/** The 46 bashki of the new map (9 Oct 2026 reform), as in the home table. A merged one (Berat+) is also found by the
+ * names of the bashki it is made of; their own pages are linked from its banner. */
+const groups = newCounties.map((c) => ({ name: c.short, cities: c.cities }));
+const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.find((c) => c.slug === s)!.name)].join(' ').toLowerCase();
 ---
 <details class="city-switch" data-city-switch>
   <summary>
@@ -19,12 +23,12 @@ const page = section === 'statusi' ? '' : section;
   <div class="city-switch__panel">
     <input type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë" data-filter />
     <div class="city-switch__groups">
-      {counties.map((c) => (
+      {groups.map((c) => (
         <div class="city-switch__group">
-          <p>{c.short}</p>
+          <p>{c.name}</p>
           <ul>
             {c.cities.map((x) => (
-              <li data-name={x.name.toLowerCase()}>
+              <li data-name={searchName(x)}>
                 <a href={cityHref(x.slug, page)} aria-current={x.slug === city?.slug ? 'page' : undefined}>
                   <span>{x.name}</span>
                   {(() => { const n = scandalsOf(x.slug).length; return n > 0 && (
@@ -40,7 +44,7 @@ const page = section === 'statusi' ? '' : section;
         </div>
       ))}
     </div>
-    <a class="city-switch__all" href="/#qytetet">Të gjitha në hartë →</a>
+    <a class="city-switch__all" href={`${import.meta.env.BASE_URL}#qytetet`}>Të gjitha në hartë →</a>
   </div>
 </details>
 
@@ -53,6 +57,7 @@ const page = section === 'statusi' ? '' : section;
       const q = fold(input.value.trim());
       root.querySelectorAll<HTMLElement>('li[data-name]').forEach((li) => { li.hidden = !!q && !fold(li.dataset.name!).includes(q); });
       root.querySelectorAll<HTMLElement>('.city-switch__group').forEach((g) => { g.hidden = !g.querySelector('li:not([hidden])'); });
+      root.querySelectorAll<HTMLElement>('.city-switch__groups').forEach((g) => { g.hidden = !g.querySelector('li:not([hidden])'); });
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); root.querySelector<HTMLAnchorElement>('li:not([hidden]) a')?.click(); }
@@ -98,14 +103,15 @@ const page = section === 'statusi' ? '' : section;
   }
   .city-switch__flag .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .city-switch__all { justify-self: start; font-weight: 600; color: var(--secondary); }
-  /* In the phone navbar the switcher sits between brand and theme toggle; its panel hangs from the whole bar
-     (the nearest positioned box once the switcher is static), full width under it. */
+  /* On mobile the city list floats over the expanded navigation as a bounded picker panel. */
   @media (max-width: 860px) {
     .city-switch { position: static; margin-right: 0; }
     .city-switch summary { max-width: 100%; padding: .4rem .65rem; gap: .35rem; }
     .city-switch summary b { min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
     .city-switch__panel {
-      top: 100%; left: .75rem; right: .75rem; width: auto; max-height: min(75dvh, 36rem);
+      position: absolute; top: .5rem; left: var(--gutter); right: var(--gutter); z-index: 1200;
+      width: auto; max-height: min(75dvh, 36rem); padding: .85rem; border-radius: var(--radius-lg);
+      box-shadow: 0 1rem 3rem rgba(0, 0, 0, .28);
     }
     .city-switch__group a { padding: .4rem .3rem; }
   }

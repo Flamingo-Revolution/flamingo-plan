@@ -1,41 +1,58 @@
 ---
-/** Rows ranked by the access index, with one cell per pillar coloured by grade. Sortable by any column. */
+/** Municipality comparison table. Can retain ranking sort, or serve as a fixed county grouped reference. */
 import { pillarKeys, pillars } from '../data/pillars.ts';
 import { fmt, grade, pct, type Access } from '../data/cities.ts';
 
-export interface Row { href: string; name: string; sub?: string; homes: number; index: number; access: Access; rank: number }
-interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number }
-const { rows, nameLabel, total, limit } = Astro.props;
+export interface Row { href: string; name: string; /** A merged bashki of the 9 Oct 2026 reform (Berat+): its mayor is elected in 2027. */ plus?: boolean; sub?: string; homes: number; population?: number; units?: number; flags?: number; governor?: { name: string; party?: string; /** For a merged bashki: the core bashki the mayor governs today, and the parties of its old bashki if they differ. */ of?: string; mixed?: string[] }; index: number; access: Access; rank: number }
+interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number; grouped?: boolean; /** The residential-buildings column; the home table leaves it out. */ showHomes?: boolean }
+const { rows, nameLabel, total, limit, grouped = false, showHomes = true } = Astro.props;
+/** "Partia Socialiste" → "PS", for the compact mixed-party note. */
+const abbr = (p: string) => p.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).map((w) => w[0]).join('') || p;
 const collapsible = !!limit && rows.length > limit;
 const sorted = [...rows].sort((a, b) => a.rank - b.rank);
+// Grouped view: by county, each county's bashki alphabetical.
+const groups = grouped
+  ? [...new Set(rows.map((r) => r.sub ?? ''))].sort((a, b) => a.localeCompare(b, 'sq')).map((name) => ({ name, rows: rows.filter((r) => (r.sub ?? '') === name).sort((a, b) => a.name.localeCompare(b.name, 'sq')) }))
+  : [{ name: '', rows: sorted }];
 ---
 <div class={`rank-wrap ${collapsible ? 'is-collapsed' : ''}`}>
-  <table class="rank" data-sortable data-limit={collapsible ? limit : undefined}>
+  <table class="rank" data-sortable={grouped ? undefined : ''} data-limit={collapsible ? limit : undefined}>
     <thead>
       <tr>
-        <th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>
-        <th scope="col" data-sort="name"><button type="button">{nameLabel}</button></th>
-        <th scope="col" data-sort="homes"><button type="button">Ndërtesa banimi</button></th>
-        <th scope="col" data-sort="index"><button type="button">Indeksi</button></th>
-        {pillarKeys.map((k) => <th scope="col" data-sort={k} title={`${pillars[k].label}: brenda ${pillars[k].minutes} min në këmbë`}><button type="button">{pillars[k].short}</button></th>)}
+        {!grouped && <th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>}
+        <th scope="col" data-sort={!grouped ? 'name' : undefined}>{!grouped && <button type="button">{nameLabel}</button>}{grouped && nameLabel}</th>
+        {rows.some((r) => r.population !== undefined) && <th scope="col" title="Popullsia banuese, Censusi 2023">Popullsia</th>}
+        {showHomes && <th scope="col" data-sort={!grouped ? 'homes' : undefined}>{!grouped && <button type="button">Ndërtesa banimi</button>}{grouped && 'Ndërtesa banimi'}</th>}
+        <th scope="col" data-sort={!grouped ? 'index' : undefined} title="Mesatarja e gjashtë kategorive të mbulimit; pa transportin publik">{!grouped && <button type="button">Mbulimi</button>}{grouped && 'Mbulimi'}</th>
+        {pillarKeys.map((k) => <th scope="col" data-sort={!grouped ? k : undefined} title={k === 'transport' ? 'Pjesa e sipërfaqes së banimit brenda 400 m nga një stacion autobusi; nuk tregon linjat apo shpeshtësinë' : `${pillars[k].label}: brenda ${pillars[k].minutes} min në vijë ajrore`}>{!grouped && <button type="button">{pillars[k].short}</button>}{grouped && pillars[k].short}</th>)}
+        {rows.some((r) => r.units !== undefined) && <th scope="col">Njësi</th>}
+        {rows.some((r) => r.governor !== undefined) && <th scope="col">Qeveris sot</th>}
+        {rows.some((r) => r.flags !== undefined) && <th scope="col" title="Skandale të dokumentuara">Skandale</th>}
       </tr>
     </thead>
     <tbody>
-      {sorted.map((u, i) => (
+      {groups.map((group) => <>
+      {grouped && <tr class="rank-group"><th colspan={pillarKeys.length + 2 + Number(showHomes) + Number(rows.some((r) => r.units !== undefined)) + Number(rows.some((r) => r.population !== undefined)) + Number(rows.some((r) => r.flags !== undefined)) + Number(rows.some((r) => r.governor !== undefined))} scope="colgroup">{group.name}</th></tr>}
+      {group.rows.map((u, i) => (
         <tr hidden={collapsible && i >= limit!} data-rank={u.rank} data-name={u.name} data-homes={u.homes} data-index={u.index} {...Object.fromEntries(pillarKeys.map((k) => [`data-${k}`, u.access[k]]))}>
-          <td>{u.rank}</td>
-          <th scope="row"><a href={u.href}>{u.name}</a>{u.sub && <small>{u.sub}</small>}</th>
-          <td>{fmt(u.homes)}</td>
+          {!grouped && <td>{u.rank}</td>}
+          <th scope="row"><a href={u.href}>{u.name}</a>{u.sub && !grouped && <small>{u.sub}</small>}</th>
+          {rows.some((r) => r.population !== undefined) && <td>{u.population === undefined ? '—' : fmt(u.population)}</td>}
+          {showHomes && <td>{fmt(u.homes)}</td>}
           <td><b class={`cell g${grade(u.index)}`}>{Math.round(u.index)}</b></td>
-          {pillarKeys.map((k) => <td><span class={`cell g${grade(u.access[k])}`}>{pct(u.access[k])}</span></td>)}
+          {pillarKeys.map((k) => <td class="pillar">{pct(u.access[k])}</td>)}
+          {rows.some((r) => r.units !== undefined) && <td>{u.units ?? '—'}</td>}
+          {rows.some((r) => r.governor !== undefined) && <td class="governor">{u.governor ? <><b>{u.governor.name}</b><small>{u.governor.party ?? 'E pavarur'}</small>{u.governor.of && <small class="core">kryetar në {u.governor.of}{u.governor.mixed && <span class="mixed" title={u.governor.mixed.join(', ')}> · përzier: {u.governor.mixed.map(abbr).join(' + ')}</span>}</small>}</> : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>}
+          {rows.some((r) => r.flags !== undefined) && <td>{u.flags ? <a class="case-flag" href={`${u.href.replace(/\/$/, '')}/kandidatet/#skandalet`} title={`${u.flags} skandale të dokumentuara`}><span aria-hidden="true">⚑</span> {u.flags}</a> : <span class="muted">—</span>}</td>}
         </tr>
-      ))}
+      ))}</>)}
     </tbody>
     {total && (
       <tfoot>
         <tr>
-          <td></td><th scope="row">{total.label}</th><td>{fmt(total.homes)}</td><td><b>{Math.round(total.index)}</b></td>
+          {!grouped && <td></td>}<th scope="row">{total.label}</th>{rows.some((r) => r.population !== undefined) && <td></td>}{showHomes && <td>{fmt(total.homes)}</td>}<td><b>{Math.round(total.index)}</b></td>
           {pillarKeys.map((k) => <td><b>{pct(total.access[k])}</b></td>)}
+          {rows.some((r) => r.units !== undefined) && <td></td>}{rows.some((r) => r.governor !== undefined) && <td></td>}{rows.some((r) => r.flags !== undefined) && <td></td>}
         </tr>
       </tfoot>
     )}
@@ -85,26 +102,34 @@ const sorted = [...rows].sort((a, b) => a.rank - b.rank);
   .rank-more { display: flex; margin: 1.25rem auto 0; }
   .rank-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface); }
   .rank { width: 100%; min-width: 900px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .rank th, .rank td { padding: .5rem .55rem; border-bottom: 1.5px solid var(--line); text-align: center; white-space: nowrap; }
+  .rank th, .rank td { padding: .5rem .55rem; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  .rank tbody tr:not(.rank-group) > :first-child, .rank tfoot tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
   .rank thead th { position: sticky; top: 0; background: var(--surface-alt); color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  .rank thead tr > :first-child { left: 0; z-index: 3; background: var(--surface-alt); }
   .rank thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
   .rank thead th[aria-sort] button::after { content: ' ↓'; color: var(--accent); }
   .rank thead th[aria-sort='ascending'] button::after { content: ' ↑'; }
   .rank tbody th { text-align: left; }
-  .rank tbody th a { font-weight: 600; color: var(--secondary); }
+  .rank tbody th a { color: var(--secondary); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .rank tbody th a:hover, .rank tbody th a:focus-visible { color: var(--primary); text-decoration-thickness: 2px; }
+  .rank .case-flag { color: var(--secondary); font-weight: 600; white-space: nowrap; }
+  .rank .governor { text-align: left; white-space: normal; min-width: 10rem; }
+  .rank .governor small.core { color: var(--accent-strong); font-weight: 600; }
+  .rank .governor small { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
   .rank tbody th small { margin-left: .5rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
   .rank tbody tr:hover { background: var(--accent-soft); }
+  /* Per-service shares: plain figures, so the one coloured column (Mbulimi) carries the comparison. */
+  .rank td.pillar { color: var(--muted); font-size: .92em; }
+  .rank .rank-group th { padding: .65rem .75rem; background: var(--surface-alt); color: var(--text); text-align: left; font-size: .82rem; letter-spacing: .04em; }
   .rank tfoot th, .rank tfoot td { border-top: 1px solid var(--line); background: var(--surface-alt); font-weight: 600; text-align: center; }
   .rank tfoot th { text-align: left; }
   .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .45rem; border-radius: 999px; background: var(--fill); color: #111827; font-weight: 600; }
   b.cell { min-width: 2.6rem; font-weight: 600; }
-  /* Phones: the table scrolls sideways under a pinned name column, so every row stays identifiable */
+  /* Phones: keep the rank visible while the comparison columns scroll sideways. */
   @media (max-width: 640px) {
     .rank { min-width: 820px; font-size: .92rem; }
     .rank th, .rank td { padding: .45rem .4rem; }
-    .rank tr > :nth-child(2) { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
-    .rank thead tr > :nth-child(2) { z-index: 2; background: var(--surface-alt); }
-    .rank tfoot tr > :nth-child(2) { background: var(--surface-alt); }
+    .rank tr > :first-child { min-width: 2.5rem; }
     .rank tbody th small { display: block; margin: 0; }
   }
 </style>

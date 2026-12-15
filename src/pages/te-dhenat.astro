@@ -1,0 +1,205 @@
+---
+/**
+ * Të dhënat e hapura: source layers behind the site and how to improve or reuse them. OSM and reviewed official
+ * statistics are shown separately; ASIG's national facility layer is awaiting authenticated download and review.
+ */
+import Base from '../layouts/Base.astro';
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { cities, cityHref, fetchedLabel, fmt } from '../data/cities.ts';
+import { healthNational2025, hospitalsByPrefecture, primaryHealthByPrefecture } from '../data/instat.ts';
+
+/** Municipalities where two or more kinds of service are missing from the map altogether, or the index is very low. */
+const thin = cities.filter((c) => pillarKeys.filter((k) => c.counts[k] === 0).length >= 2 || c.index < 15).sort((a, b) => a.index - b.index);
+const hospitalsByQark = new Map(hospitalsByPrefecture.map((r) => [r.prefecture, r]));
+const qarkHealth = primaryHealthByPrefecture.filter((r) => r.prefecture !== 'Albania').map((r) => {
+  const h = hospitalsByQark.get(r.prefecture);
+  return { ...r, hospitals: h?.hospitals ?? 0, beds: h?.beds ?? 0 };
+});
+const healthTotal = primaryHealthByPrefecture.find((r) => r.prefecture === 'Albania');
+const hospitalTotal = hospitalsByQark.get('Albania');
+const health2025: Record<string, number> = Object.fromEntries(healthNational2025.map((r) => [r.indicator, r.value]));
+
+const sources = [
+  { id: 'openstreetmap', name: 'OpenStreetMap', what: 'Shërbimet, banesat dhe kufijtë e njësive' },
+  { id: 'asig', name: 'ASIG', what: 'Institucionet dhe shërbimet publike', status: 'Hyrje me llogari' },
+  { id: 'instat', name: 'INSTAT', what: 'Tregues arsimi dhe shëndeti sipas territorit' },
+  { id: 'raportimet', name: 'Raportimet e qytetarëve', what: 'Problemet dhe idetë nga lagjet' },
+  { id: 'kqz', name: 'KQZ', what: 'Rezultatet e zgjedhjeve vendore' },
+  { id: 'open-data-albania', name: 'Open Data Albania', what: 'Buxhetet dhe prokurimet e bashkive', status: 'Së shpejti' },
+];
+---
+<Base title="Të dhënat e hapura · Plani27" description="Nga vijnë shifrat e Plani27: OpenStreetMap, ASIG, INSTAT, raportimet e qytetarëve dhe KQZ. Si t'i kontrollosh, përmirësosh dhe ripërdorësh.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Të dhënat e hapura</p>
+    <h1><span>Nga vijnë</span><span class="pink">shifrat</span></h1>
+    <p class="lead">Plani27 nuk ka bazë të dhënash të fshehtë. Çdo shifër vjen nga një burim publik, që kushdo mund ta kontrollojë, ta përmirësojë dhe ta ripërdorë. Si llogariten, e gjen te <a href={`${import.meta.env.BASE_URL}metodologjia/`}>Metodologjia</a>.</p>
+    <ul class="sources">
+      {sources.map((s) => (
+        <li><a href={`#${s.id}`}><b>{s.name}</b>{s.status && <em>{s.status}</em>}<span>{s.what}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section contribute" id="openstreetmap">
+    <div class="section-heading">
+      <p class="eyebrow">1 · OpenStreetMap · shtresa e shërbimeve</p>
+      <h2>Mungon kopshti i lagjes? Ndoshta mungon vetëm në hartë</h2>
+      <p>Treguesi i mbulimit llogaritet nga shërbimet dhe banesat e OpenStreetMap: është mesatarja e gjashtë kategorive të mbulimit, pa transportin. Një shërbim që nuk është në hartë numërohet si mungesë. Treguesit e INSTAT paraqiten veçmas, sepse nuk përmbajnë pika institucionesh.</p>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href="https://www.openstreetmap.org/edit#map=8/41.15/20.05" target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
+      <a class="button button--ghost" href="https://streetcomplete.app" target="_blank" rel="noreferrer">StreetComplete në telefon ↗</a>
+    </div>
+    <h3 class="steps-title">Në tri hapa</h3>
+    <div class="grid-3">
+      <article class="card"><h3>1. Krijo llogari</h3><p class="muted">Në <a href="https://www.openstreetmap.org/user/new" target="_blank" rel="noreferrer">openstreetmap.org</a>, falas. Redaktori iD hapet në shfletues, pa instaluar asgjë.</p></article>
+      <article class="card" style="background:var(--accent-soft)"><h3>2. Shto atë që sheh</h3><p class="muted">Kërko vendin, kliko "Pikë" dhe zgjidh llojin: "Kindergarten", "Playground", "Bus Stop"… Jepi emrin. Mos kopjo nga Google Maps: vetëm atë që njeh vetë.</p></article>
+      <article class="card" style="background:var(--secondary-soft)"><h3>3. Ruaj me koment</h3><p class="muted">P.sh. "Shtova kopshtin publik nr. 12 në Kashar". Ndryshimi duket në OSM brenda minutash, në Plani27 pas rifreskimit të radhës.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="asig">
+    <div class="section-heading">
+      <p class="eyebrow">2 · ASIG · shtresa zyrtare gjeohapësinore</p>
+      <h2>Institucionet publike në hartë</h2>
+      <p>Geoportali i ASIG liston të dhëna kombëtare për institucionet arsimore, institucionet shëndetësore dhe njësitë vendore të kujdesit shëndetësor. Këto vendndodhje do t'i krahasojmë me OSM për të gjetur objekte që përputhen dhe shërbime që mund të mungojnë.</p>
+      <p>Shkarkimi i të dhënave të përgatitura kërkon llogari të regjistruar në Geoportal. Deri sa të merret skedari dhe të kontrollohet, shtresa ASIG nuk ndryshon shifrat e aksesit. Një institucion i papërputhur nuk shtohet automatikisht; përputhja bëhet sipas llojit, emrit, identifikuesit dhe vendndodhjes.</p>
+    </div>
+    <div class="actions"><a class="button button--primary" href="https://geoportal.asig.gov.al/en/data/datasets" target="_blank" rel="noreferrer">Hap katalogun e ASIG ↗</a></div>
+  </section>
+
+  <section class="section section--cool" id="instat">
+    <div class="section-heading">
+      <p class="eyebrow">3 · INSTAT · shtresa e statistikave</p>
+      <h2>Çfarë tregojnë statistikat për bashkinë</h2>
+      <p>Në faqen e secilës bashki shfaqim treguesit e regjistrimit në kopshte, arsimin 9-vjeçar dhe arsimin e mesëm për vitin shkollor 2023–2024. Vijnë nga Tabela 6.1 e <a href="https://www.instat.gov.al/en/publications/books/2025/regional-statistical-yearbook-2024/" target="_blank" rel="noreferrer">Vjetarit Rajonal të INSTAT</a>.</p>
+      <p>Të dhënat shëndetësore të mbledhura janë në nivel qarku për vitin 2023 dhe në nivel kombëtar për vitin 2025. Ato japin kontekst e kontrolle të përgjithshme, por nuk tregojnë ku ndodhet secila qendër shëndetësore dhe nuk ndahen artificialisht mes bashkive.</p>
+      <p>Këto statistika nuk numërojnë ndërtesat e institucioneve dhe nuk hyjnë në treguesin e mbulimit apo në vlerësimin e cilësisë së shërbimeve. Treguesi llogaritet veçmas nga regjistri i shërbimeve në hartë.</p>
+    </div>
+    <div class="health-highlights">
+      <article class="card"><strong>rreth {fmt(health2025.primary_healthcare_visits / 1_000_000, 1)} mln</strong><span>vizita të kujdesit parësor, 2025</span></article>
+      <article class="card"><strong>{fmt(health2025.hospitals_total)}</strong><span>spitale gjithsej në 2025 ({fmt(health2025.hospitals_public)} publike, {fmt(health2025.hospitals_private)} private)</span></article>
+      <article class="card"><strong>{fmt(health2025.public_hospital_beds_available)}</strong><span>shtretër në spitalet publike, 2025</span></article>
+    </div>
+    <details class="qark-table">
+      <summary>Shih treguesit shëndetësorë sipas qarkut · 2023</summary>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Qarku</th><th>Qendra shëndetësore</th><th>Mjekë të kujdesit parësor</th><th>Infermierë të kujdesit parësor</th><th>Spitale</th><th>Shtretër</th></tr></thead>
+          <tbody>{qarkHealth.map((r) => <tr><th scope="row">{r.prefecture}</th><td>{fmt(r.healthCenters)}</td><td>{fmt(r.primaryCareDoctors)}</td><td>{fmt(r.primaryCareNurses)}</td><td>{fmt(r.hospitals)}</td><td>{fmt(r.beds)}</td></tr>)}</tbody>
+          {healthTotal && hospitalTotal && <tfoot><tr><th scope="row">Shqipëria</th><td>{fmt(healthTotal.healthCenters)}</td><td>{fmt(healthTotal.primaryCareDoctors)}</td><td>{fmt(healthTotal.primaryCareNurses)}</td><td>{fmt(hospitalTotal.hospitals)}</td><td>{fmt(hospitalTotal.beds)}</td></tr></tfoot>}
+        </table>
+      </div>
+    </details>
+    <div class="actions"><a class="button button--primary" href="https://www.instat.gov.al/en/publications/books/2025/regional-statistical-yearbook-2024/" target="_blank" rel="noreferrer">Hap Vjetarin Rajonal ↗</a><a class="button button--ghost" href="https://www.instat.gov.al/media/yhejjwvh/healthcare-and-accident-at-work-indicators-2025.pdf" target="_blank" rel="noreferrer">Treguesit shëndetësorë 2025 ↗</a></div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Çfarë të shtosh</p>
+      <h2>Etiketat që lexon analiza</h2>
+    </div>
+    <div class="grid-4">
+      {pillarKeys.map((k) => (
+        <article class="card">
+          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
+          <p class="muted">{pillars[k].hint}</p>
+        </article>
+      ))}
+      <article class="card ink-card">
+        <h3>Edhe banesat</h3>
+        <p>Shto ndërtesat që mungojnë dhe numrin e kateve (<code>building:levels</code>). Kjo e bën peshën e çdo lagjeje më të saktë.</p>
+      </article>
+    </div>
+  </section>
+
+  {thin.length > 0 && (
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">Ku nevojitet më shumë</p>
+        <h2>Bashkitë me hartë të hollë</h2>
+        <p>Në këto bashki mungojnë në hartë lloje të tëra shërbimesh, ose mbulimi është shumë i ulët. Disa mungojnë vërtet; të tjerat presin dikë që i njeh.</p>
+      </div>
+      <ul class="chip-list big">{thin.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}</ul>
+    </section>
+  )}
+  <section class="section section--cool" id="raportimet">
+    <div class="section-heading">
+      <p class="eyebrow">4 · Raportimet e qytetarëve</p>
+      <h2>Atë që harta nuk e di, e dinë banorët</h2>
+      <p>Një kopsht që është në hartë por nuk funksionon, një rrugë pa ndriçim, mbetjet që nuk mblidhen: këto i tregojnë banorët. Çdo raport e lexon ekipi i bashkisë përpara se të publikohet. Të dhënat personale nuk publikohen kurrë.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card"><h3>Raporto</h3><p class="muted">Zgjidh bashkinë dhe trego problemin, mungesën ose idenë te <a href={`${import.meta.env.BASE_URL}raporto/`}>Raporto</a>.</p></article>
+      <article class="card"><h3>Shiko në hartë</h3><p class="muted">Raportimet e publikuara, me statusin e secilit, janë te <a href={`${import.meta.env.BASE_URL}harta/`}>Harta</a>.</p></article>
+      <article class="card"><h3>Ripërdori</h3><p class="muted">Të gjitha raportimet e publikuara, në <a href={`${import.meta.env.BASE_URL}data/raportime.json`}>raportime.json</a>.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="kqz">
+    <div class="section-heading">
+      <p class="eyebrow">5 · KQZ</p>
+      <h2>Rezultatet e zgjedhjeve</h2>
+      <p>Kryetarët dhe rezultatet e zgjedhjeve vendore vijnë nga dokumentet e <a href="https://kqz.gov.al" target="_blank" rel="noreferrer">Komisionit Qendror të Zgjedhjeve</a>: për 2003 dhe 2007 për çdo njësi, nëpërmjet arkivit të Wayback Machine. Emrat shkruhen pa diakritikë, siç i jep burimi. Ku KQZ mungon, burimi tjetër shënohet pranë çdo të dhëne.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card"><h3>Historia</h3><p class="muted">Zgjedhjet vendore që nga 2000, para dhe pas reformës territoriale, te <a href={`${import.meta.env.BASE_URL}zgjedhjet/`}>Zgjedhjet</a>.</p></article>
+      <article class="card"><h3>Sipas bashkisë</h3><p class="muted">Kryetarët që nga 2015 dhe mandatet e tyre, te faqja Kandidatët e secilës bashki.</p></article>
+      <article class="card"><h3>Në përgatitje</h3><p class="muted">Votat e çdo kandidati në 2015, 2019 dhe 2023, dhe kandidatët e 2027 sapo të regjistrohen në KQZ.</p></article>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="open-data-albania">
+    <div class="section-heading">
+      <p class="eyebrow">6 · Open Data Albania · së shpejti</p>
+      <h2>Ku shkojnë paratë e bashkisë</h2>
+      <p><a href="https://www.openData.al" target="_blank" rel="noreferrer">Open Data Albania</a> mbledh të dhëna publike për buxhetet, prokurimet dhe financat e institucioneve. Do t'i përdorim së shpejti, që krahas shërbimeve të shihet edhe sa shpenzon secila bashki dhe për çfarë.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Ripërdorimi</p>
+      <h2>Merri, kontrolloji, ripërdori</h2>
+    </div>
+    <div class="grid-3">
+      <article class="card"><h3>Shifrat</h3><p class="muted"><a href={`${import.meta.env.BASE_URL}data/albania.json`}>albania.json</a> për 61 bashkitë dhe <code>/data/cities/&lt;bashkia&gt;.json</code> për njësitë e secilës. Ekstrakti OSM i datës {fetchedLabel}. Raportimet e publikuara: <a href={`${import.meta.env.BASE_URL}data/raportime.json`}>raportime.json</a>.</p></article>
+      <article class="card"><h3>Metoda</h3><p class="muted">Rregullat, distancat, peshat dhe kufizimet janë te <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#llogaritjet`}>Metodologjia</a>. Skripti <code>scripts/build-data.ts</code> i rillogarit të gjitha.</p></article>
+      <article class="card"><h3>Licenca</h3><p class="muted">© OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">ODbL 1.0</a>. Çdo ripërdorim duhet ta përmendë burimin.</p></article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; padding: 0; margin: 2rem 0 0; list-style: none; }
+  .sources a { display: grid; gap: .3rem; height: 100%; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); transition: border-color 150ms ease, background-color 150ms ease; }
+  .sources a:hover, .sources a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
+  .sources b { font-weight: 600; }
+  .sources em { justify-self: start; padding: .05rem .5rem; border-radius: 999px; background: var(--accent-soft); font-size: .75rem; font-style: normal; font-weight: 600; }
+  .sources span { color: var(--muted); font-size: .9rem; }
+  .health-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+  .health-highlights .card { display: grid; gap: .45rem; }
+  .health-highlights strong { font-size: 1.8rem; line-height: 1.1; }
+  .health-highlights span { color: var(--muted); }
+  .qark-table { margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .qark-table summary { padding: .9rem 1rem; cursor: pointer; font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  .qark-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .qark-table th, .qark-table td { padding: .55rem .7rem; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .qark-table thead th, .qark-table th:first-child { text-align: left; }
+  .qark-table thead, .qark-table tfoot { background: var(--surface-alt); }
+  @media (max-width: 860px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .health-highlights { grid-template-columns: 1fr; } }
+  .contribute { border-top: 1px solid var(--line); }
+  .contribute .actions { margin-top: 0; }
+  .steps-title { margin: 2.5rem 0 1rem; }
+  .section-heading a { color: var(--secondary); font-weight: 500; }
+  .lead a { color: var(--secondary); font-weight: 600; }
+
+  .grid-3 p, .grid-4 p { margin-top: .6rem; line-height: 1.55; }
+  .grid-3 a { color: var(--secondary); font-weight: 500; }
+  .big li { padding: .5rem .8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm); }
+  .ink-card { color: var(--primary-ink); background: var(--primary); border-color: transparent; box-shadow: var(--shadow-md); }
+  code { padding: .05rem .3rem; border: 1px solid currentColor; font-size: .9em; }
+  .grid-3 code { overflow-wrap: anywhere; }
+</style>

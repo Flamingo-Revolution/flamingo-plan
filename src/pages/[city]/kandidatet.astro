@@ -6,14 +6,14 @@
  * preparation.
  */
 import Base from '../../layouts/Base.astro';
-import { cities, cityData, cityHref, fmt, type CityData } from '../../data/cities.ts';
+import { cities, cityData, cityHref, fmt, type CityData, allCities } from '../../data/cities.ts';
 import {
-  candidatesOf, editorialOf, electionsOf, formerOf, mandatesOf, outcomeLabels, partyName, partyRecordOf, peopleOf, pledgesOf, runningLabels,
+  candidatesOf, coreOf, editorialOf, electionsOf, formerOf, mandatesOf, outcomeLabels, partyName, partyRecordOf, peopleOf, pledgesOf, runningLabels,
   scandalsOf, stageLabels, type Candidate, type Pledge,
 } from '../../editorial/index.ts';
 
 export function getStaticPaths() {
-  return cities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+  return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
 }
 const { d } = Astro.props as { d: CityData };
 const { city } = d;
@@ -26,7 +26,9 @@ const slugs = cities.map((c) => c.slug);
 const cityName = new Map(cities.map((c) => [c.slug, c.name]));
 const span = (m: (typeof mandates)[number]) => `${m.from.slice(0, 4)}–${m.to ? m.to.slice(0, 4) : 'sot'}`;
 const running = candidates.filter((c) => c.running !== 'nuk-kandidon');
-const comparison = ed.comparison ?? [];
+const comparison = ed.comparison ?? editorialOf(coreOf(city.slug)).comparison ?? [];
+// A merged bashki (Berat+) has no race of its own on file yet: it shows that of its core bashki (Berat).
+const core = city.plus ? cities.find((c) => c.slug === coreOf(city.slug)) : undefined;
 const elections = electionsOf(city.slug);
 const pledges = pledgesOf(city.slug);
 const scandals = scandalsOf(city.slug);
@@ -46,6 +48,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
         <p class="eyebrow eyebrow--display">Kandidatët · {city.county}</p>
         <h1><span>Kush kandidon</span><span class="pink">në {city.name}</span></h1>
         <p class="lead">Kush e drejton bashkinë sot, kush garon në 2027, çfarë kanë bërë më parë dhe çfarë propozojnë. Çdo pohim për një person ka burimin e vet publik.</p>
+        {core && <p class="core-note">Kandidatët e {city.name} merren nga <a href={cityHref(core.slug, 'kandidatet')}>{core.name}</a>, bashkia qendrore e bashkimit. Kryetari në detyrë drejton sot vetëm bashkinë {core.name}, me kufijtë e vjetër.</p>}
         <div class="actions">
           <a class="button button--primary" href="#krahasimi">Krahasimi →</a>
           <a class="button" href="#historia">Historia</a>
@@ -118,7 +121,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
                     <ul class="inherit__list">{rec.here.map(({ scandal, who }) => <li><a href="#skandalet">{scandal.title}</a>{who && <> · {who}</>} <span class="tag">{stageLabels[scandal.stage]}</span></li>)}</ul>
                   )}
                   {rec.elsewhere.length > 0 && (
-                    <p class="small"><b>Në bashki të tjera:</b> {rec.elsewhere.slice(0, 8).map(({ city: x, scandal }, i) => <>{i > 0 && ', '}<a href={`${cityHref(x, 'kandidatet')}#skandalet`}>{cityName.get(x)}</a> <span class="muted">({stageLabels[scandal.stage].toLowerCase()})</span></>)}{rec.elsewhere.length > 8 && <> dhe {rec.elsewhere.length - 8} të tjera. <a href="/#qeverisja">Të gjitha →</a></>}</p>
+                    <p class="small"><b>Në bashki të tjera:</b> {rec.elsewhere.slice(0, 8).map(({ city: x, scandal }, i) => <>{i > 0 && ', '}<a href={`${cityHref(x, 'kandidatet')}#skandalet`}>{cityName.get(x)}</a> <span class="muted">({stageLabels[scandal.stage].toLowerCase()})</span></>)}{rec.elsewhere.length > 8 && <> dhe {rec.elsewhere.length - 8} të tjera. <a href={`${import.meta.env.BASE_URL}#qeverisja`}>Të gjitha →</a></>}</p>
                   )}
                 </details>
               );
@@ -282,6 +285,8 @@ const ext = { target: '_blank', rel: 'noreferrer' };
 </Base>
 
 <style>
+  .core-note { max-width: 40rem; padding: .7rem .9rem; border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); font-size: .92rem; }
+  .core-note a { color: var(--secondary); font-weight: 600; }
   .facts { display: grid; gap: 1rem; align-content: start; }
   .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
   .facts dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
@@ -309,8 +314,8 @@ const ext = { target: '_blank', rel: 'noreferrer' };
   .career span { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
   .career a { color: var(--secondary); }
 
-  .compare-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); background: var(--surface); }
-  .compare { width: 100%; border-collapse: collapse; }
+  .compare-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); background: var(--surface); }
+  .compare { width: 100%; min-width: 46rem; border-collapse: collapse; }
   .compare th, .compare td { padding: .8rem; border-bottom: 1.5px solid var(--line); text-align: left; vertical-align: top; line-height: 1.5; }
   .compare thead th { background: var(--surface-alt); font-weight: 600; }
   .compare thead th small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }

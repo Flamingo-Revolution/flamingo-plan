@@ -1,0 +1,60 @@
+---
+/**
+ * Metodologjia: the entry to the section, which is split into three pages: Kornizat (what every point rests on),
+ * Koncepti (the method as pseudocode) and Guida (how to reproduce it). Links from before the split pointed at anchors
+ * of one long page (#llogaritjet, #nderhyrjet, #pikat-vendore…): the script sends each to the page that now holds it.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/metodologjia.css';
+import { cities } from '../../data/cities.ts';
+import { flamingoKeys } from '../../data/recommendations.ts';
+import { frameworkUse, methodHref, methodPages, type MethodPage } from '../../data/methodology.ts';
+
+/** What each page holds, in a few words. */
+const contents: Record<MethodPage, string[]> = {
+  kornizat: [`${flamingoKeys.length} parimet nga kërkesat e Revolucionit Flamingo`, `${frameworkUse.length} kornizat evropiane dhe 12 parimet e KiE`, 'Ligji 139/2015 dhe pikat vendore të qyteteve', 'Lista e plotë e referencave'],
+  koncepti: ['Rregullat e shtatë kategorive', 'Nga harta te përqindjet, si pseudokod', `Prioriteti, realizueshmëria dhe programi për ${cities.length} bashki`],
+  guida: ['Ekzekuto kodin', 'Protokollet për ekspertët, anketën, integritetin dhe pikat vendore'],
+};
+
+/** Where each anchor of the old single page lives now. */
+const moved: Record<string, string> = {
+  cfare: methodHref('guida', 'riprodhimi'), pergatitja: methodHref('guida', 'riprodhimi'), hyrjet: methodHref('guida', 'riprodhimi'),
+  daljet: methodHref('guida', 'riprodhimi'), verifikimi: methodHref('guida', 'riprodhimi'), procesi: methodHref('guida', 'procesi'),
+  'vleresimi-ekspert': methodHref('guida', 'vleresimi-ekspert'), 'survey-city': methodHref('guida', 'survey-city'), integriteti: methodHref('guida', 'integriteti'),
+  rregullat: methodHref('koncepti', 'rregullat'), llogaritjet: methodHref('koncepti', 'llogaritjet'), kufijte: methodHref('koncepti', 'kufijte'),
+  sherbimet: methodHref('koncepti', 'sherbimet'), banesat: methodHref('koncepti', 'banesat'), aksesi: methodHref('koncepti', 'aksesi'),
+  nderhyrjet: methodHref('koncepti', 'nderhyrjet'), prioriteti: methodHref('koncepti', 'prioriteti'), 'ekspertet-pike': methodHref('koncepti', 'ekspertet-pike'),
+  realizueshmeria: methodHref('koncepti', 'realizueshmeria'), matrica: methodHref('koncepti', 'matrica'), programi: methodHref('koncepti', 'programi'),
+  katalogu: `${import.meta.env.BASE_URL}rekomandimet/`,
+  'pikat-vendore': methodHref('koncepti', 'standarde-vendore'), referencat: methodHref('kornizat', 'referencat'), burimet: methodHref('kornizat', 'burimet'),
+  korniza: methodHref('kornizat', 'korniza'), parimet: methodHref('kornizat', 'parimet'),
+};
+---
+<Base title="Metodologjia · Plani27" description="Si llogaritet çdo shifër e Plani27: kornizat mbi të cilat mbështetet programi, metoda hap pas hapi dhe udhëzuesi për ta riprodhuar.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Metodologjia</p>
+    <h1><span>Si llogaritet</span><span class="pink">çdo shifër</span></h1>
+    <p class="lead">Çdo shifër në këtë faqe vjen nga të dhëna të hapura dhe kod publik, dhe çdo pikë e programit mbështetet te kërkesa të qarta. Metodologjia ka tri pjesë: mbi çfarë mbështetemi, si e llogarisim, dhe si ta riprodhosh vetë.</p>
+  </section>
+
+  <section class="section">
+    <div class="grid-3 method-cards">
+      {methodPages.map((p, i) => (
+        <a class="card" href={methodHref(p.slug)}>
+          <span class="num">{i + 1}</span>
+          <h3>{p.label}</h3>
+          <p class="muted">{p.hint}</p>
+          <ul>{contents[p.slug].map((c) => <li>{c}</li>)}</ul>
+          <span class="more">Hape →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ moved }}>
+  // An old link such as /metodologjia/#llogaritjet: go to the page that holds that part now.
+  const to = moved[decodeURIComponent(location.hash.slice(1))];
+  if (to) location.replace(to);
+</script>

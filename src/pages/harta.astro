@@ -1,0 +1,1069 @@
+---
+/**
+ * Harta: everything Plani27 knows about the 61 bashki on one map, organised as flamingo-map is.
+ *
+ * - The map fills the screen. Citizen reports are count bubbles per bashki, which split into bubbles per place as the
+ *   map zooms in. The bashki can also be coloured by who governs, by scandals and events, or by the access index.
+ * - The panel on the left only steers the map: search, filters, figures, the list of bashki, colouring, layers, legend.
+ * - A click on a bashki (its bubble, its row in the list, a search result, or its outline when coloured) opens one
+ *   dialog with everything about it: who governs, the index, and every report in full. A report with a place has
+ *   "Shiko në hartë", which closes the dialog and zooms to it.
+ *
+ * Data: /data/harta.json (built from the editorial sheet), /data/albania.json and /data/cities/<slug>.json.
+ * ?bashkia=<slug> opens one bashki, #r-<id> one report inside it.
+ */
+import Base from '../layouts/Base.astro';
+import { cities } from '../data/cities.ts';
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { reportCategories, reportStatuses, reportStatusKeys } from '../data/reports.ts';
+import { reportsOf } from '../editorial/index.ts';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const reports = cities.flatMap((c) => reportsOf(c.slug));
+const examples = reports.some((r) => r.example);
+const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
+const modes = [
+  { id: 'raportimet', label: 'Asgjë' },
+  { id: 'qeverisja', label: 'Qeverisja' },
+  { id: 'skandalet', label: 'Skandale' },
+  { id: 'indeksi', label: 'Mbulimi (6)' },
+];
+---
+<Base title="Harta · Plani27" description="Harta e raportimeve të qytetarëve në 61 bashkitë, me kush qeveris, skandalet dhe aksesin në shërbime.">
+  <section class="rws" data-rmap aria-label="Harta">
+    <div class="rws__canvas" data-canvas role="region" aria-label="Harta e 61 bashkive"><p class="rmap__loading">Po ngarkohet harta…</p></div>
+    <a class="rws__report" href={`${import.meta.env.BASE_URL}raporto/`} data-report-fab><span aria-hidden="true">＋</span> Raporto një problem</a>
+    <button type="button" class="rws__handle" data-panel-toggle aria-expanded="true" aria-controls="rws-panel" title="Mbyll panelin">
+      <span class="rws__handle-icon" aria-hidden="true">›</span><span class="sr-only">Mbyll panelin</span>
+    </button>
+
+    <!-- The panel: what the map shows. The bashki themselves open in the dialog below. -->
+    <aside class="rws__panel" id="rws-panel" data-panel aria-label="Filtrat dhe shifrat e hartës">
+      <header class="rws__head">
+        <p class="rws__eyebrow">Plani27 · 61 bashki</p>
+        <h1 class="rws__title">Harta e raportimeve</h1>
+        <form class="hp-search" role="search" data-search>
+          <span aria-hidden="true">⌕</span>
+          <label class="sr-only" for="hp-search">Shko te një bashki</label>
+          <input id="hp-search" type="search" list="hp-search-list" placeholder="Shko te një bashki…" autocomplete="off" data-search-input />
+          <datalist id="hp-search-list">{cities.map((c) => <option value={c.name} />)}</datalist>
+        </form>
+      </header>
+
+      <div class="rws__body">
+        <div class="hp-selected" data-selected hidden>
+          <span>Zgjedhur: <b data-selected-name></b></span>
+          <button type="button" data-selected-open>Detajet</button>
+          <button type="button" data-clear aria-label="Hiq zgjedhjen">×</button>
+        </div>
+
+        <!-- What is shown: the status pills are the filter, the legend and the figures at once. -->
+        <section class="hp-section">
+          <h2 class="hp-h"><span data-total>0</span> raportime</h2>
+          {examples && <p class="rexample-note"><b>Shembuj të shpikur:</b> ende s'ka raportime të publikuara. <a href={`${import.meta.env.BASE_URL}raporto/`}>Bëhu i pari →</a></p>}
+          <div class="rmap__status" role="group" aria-label="Filtro sipas statusit">
+            {reportStatusKeys.map((k) => (
+              <button type="button" aria-pressed="true" data-status={k}><i style={`background:${swatch(reportStatuses[k].color)}`}></i>{reportStatuses[k].plural} <span data-status-count={k}></span></button>
+            ))}
+          </div>
+          <label class="sr-only" for="rmap-category">Tema</label>
+          <select id="rmap-category" class="button hp-category" data-category>
+            <option value="">Të gjitha temat</option>
+            {reportCategories.map((c) => <option value={c.value}>{c.short}</option>)}
+          </select>
+        </section>
+
+        <!-- The way in: every bashki with reports, most waiting first. -->
+        <section class="hp-section hp-section--cities">
+          <h2 class="hp-h">Sipas bashkisë <span class="hp-count" data-city-count>0</span></h2>
+          <div class="hp-cities" tabindex="0" role="region" aria-label="Raportimet sipas bashkisë">
+            <table>
+              <thead><tr><th scope="col">Bashkia</th><th scope="col" title="Të hapura dhe në proces">Presin</th><th scope="col" title="Të zgjidhura">✓</th></tr></thead>
+              <tbody data-cities></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Everything else about the map, folded away. -->
+        <details class="hp-fold">
+          <summary>Opsionet e hartës</summary>
+          <div class="hp-opt">
+            <h3 class="hp-sub">Ngjyros bashkitë sipas</h3>
+            <div class="hp-modes" role="group" aria-label="Ngjyros bashkitë sipas">
+              {modes.map((m, i) => <button type="button" data-mode={m.id} aria-pressed={String(i === 0)}>{m.label}</button>)}
+            </div>
+            <ol class="hp-legend" data-legend></ol>
+            <p class="hp-hint" data-mode-hint hidden>Kliko një bashki në hartë për detajet e saj.</p>
+          </div>
+          <div class="hp-opt">
+            <h3 class="hp-sub">Shtresat</h3>
+            <div class="hp-layers">
+              <label><input type="checkbox" data-layer="reports" checked /> Raportimet e qytetarëve</label>
+              <label><input type="checkbox" data-layer="units" /> Njësitë e bashkisë së zgjedhur</label>
+              <label><input type="checkbox" data-layer="services" /> Shërbimet e bashkisë së zgjedhur</label>
+            </div>
+            <div class="hp-pillars" role="group" aria-label="Llojet e shërbimeve" data-pillars hidden>
+              {pillarKeys.map((k) => <button type="button" aria-pressed="true" data-pillar={k}><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
+            </div>
+            <p class="hp-hint" data-services-hint>Njësitë dhe shërbimet shfaqen për bashkinë e zgjedhur.</p>
+          </div>
+          <p class="hp-hint">Rrethi: numri i raporteve që presin; ✓ të zgjidhurat; unaza: në proces. Zmadho hartën për t'i parë në vendin e tyre.</p>
+        </details>
+      </div>
+      <p class="rws__foot"><a href={`${import.meta.env.BASE_URL}data/harta.json`}>Të dhënat</a> · <a href={`${import.meta.env.BASE_URL}data/raportime.json`}>Raportimet</a> · <a href={`${import.meta.env.BASE_URL}metodologjia/`}>Metodologjia</a></p>
+    </aside>
+
+    <!-- One bashki, or the reports on one spot: centred on wide screens, a bottom sheet on phones (as on flamingo-map). -->
+    <dialog class="rdlg" data-dialog aria-labelledby="rdlg-title">
+      <div class="rdlg__panel">
+        <div class="rdlg__handle" aria-hidden="true"></div>
+        <header class="rdlg__bar">
+          <p class="rdlg__type" data-dialog-type>Bashkia</p>
+          <button type="button" class="rdlg__close" data-dialog-close aria-label="Mbyll">×</button>
+        </header>
+        <div class="rdlg__body" data-dialog-body></div>
+      </div>
+    </dialog>
+  </section>
+</Base>
+
+<script>
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import { pillars, pillarKeys, type PillarKey } from '../data/pillars.ts';
+  import { parties } from '../data/parties.ts';
+  import { qualities, states } from '../data/quality.ts';
+  import { reportCategories, reportStatuses, reportStatusKeys, type ReportStatus } from '../data/reports.ts';
+  import type { ServiceEdit } from '../editorial/types.ts';
+
+  interface Report {
+    id: string; city: string; status: ReportStatus; date: string; categories: string[]; unitName?: string; place?: string;
+    at?: [number, number]; text: string; link?: string; response?: string; updated?: string; example?: boolean;
+  }
+  interface Item { title: string; date: string; url?: string; source?: string }
+  interface CityInfo {
+    slug: string; name: string; county: string; center: [number, number]; index: number; rank: number; homes: number; units: number;
+    access: Record<PillarKey, number>; mayor?: { name: string; party?: string; color?: string; group?: string };
+    scandals: (Item & { stage: string; amount?: string })[]; events: (Item & { kind: string })[]; edits: ServiceEdit[];
+  }
+  interface CityMap {
+    units: { slug: string; name: string; index: number; geometry: any }[];
+    services: Service[];
+  }
+  type Service = { p: PillarKey; n?: string; c: [number, number]; o: string; e?: ServiceEdit };
+  type Mode = 'raportimet' | 'qeverisja' | 'skandalet' | 'indeksi';
+
+  /** From this zoom the reports marked on the map leave their bashki's bubble for bubbles of their own place. */
+  const DETAIL_ZOOM = 11;
+  /** Reports closer than this on screen share a bubble, as protests in one city do on flamingo-map. */
+  const CLUSTER_PX = 46;
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const color = (c: string) => (c.startsWith('--') ? css(c) : c);
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const day = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00`).toLocaleDateString('sq-AL', { day: 'numeric', month: 'short', year: 'numeric' }) : d);
+  const plural = (n: number) => `${n.toLocaleString('sq-AL')} ${n === 1 ? 'raport' : 'raportime'}`;
+  const grade = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 40 ? 2 : 1);
+  const categoryBy = new Map(reportCategories.map((c) => [c.value, c]));
+  /** The colour of a group of reports: open first, then in progress, as flamingo-map puts active protests first. */
+  const leading = (rs: Report[]): ReportStatus => reportStatusKeys.find((k) => rs.some((r) => r.status === k)) ?? 'hapur';
+  /** Waiting reports first, then the newest. */
+  const byUrgency = (a: Report, b: Report) =>
+    reportStatusKeys.indexOf(a.status) - reportStatusKeys.indexOf(b.status) || b.date.localeCompare(a.date);
+  const shareCity = (slug: string) => `${baseUrl}/harta/?bashkia=${slug}`;
+  const shareReport = (r: Report) => `/harta/?bashkia=${r.city}#r-${r.id}`;
+
+  /** How each colouring paints a bashki, and its legend. */
+  const modeFill: Record<Mode, (c: CityInfo) => string | null> = {
+    qeverisja: (c) => c.mayor?.color ?? css('--surface-alt'),
+    skandalet: (c) => css(c.scandals.length > 1 ? '--g1' : c.scandals.length ? '--g2' : c.events.length ? '--g4' : '--surface-alt'),
+    indeksi: (c) => css(`--g${grade(c.index)}`),
+    raportimet: () => null,
+  };
+  const modeLegend: Record<Mode, [string, string][]> = {
+    qeverisja: [...parties.map((p) => [p.color, p.label] as [string, string]), ['--surface-alt', 'Pa të dhëna']],
+    skandalet: [['--g1', '2+ skandale'], ['--g2', '1 skandal'], ['--g4', 'Ngjarje'], ['--surface-alt', 'Asgjë e dokumentuar']],
+    indeksi: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']],
+    raportimet: [],
+  };
+  const modeTip: Record<Mode, (c: CityInfo) => string> = {
+    qeverisja: (c) => (c.mayor ? `${esc(c.mayor.name)}${c.mayor.party ? `<br><small>${esc(c.mayor.party)}</small>` : ''}` : 'Pa të dhëna për kryetarin'),
+    skandalet: (c) => (c.scandals.length || c.events.length ? `${c.scandals.length} skandale · ${c.events.length} ngjarje` : 'Asgjë e dokumentuar ende'),
+    indeksi: (c) => `Mbulimi mesatar i 6 shërbimeve: <b>${Math.round(c.index)}</b>`,
+    raportimet: () => '',
+  };
+
+  /** OpenStreetMap's services with the team's sheet applied, as on the city maps. */
+  function withEdits(list: Service[], edits: ServiceEdit[]): Service[] {
+    const byOsm = new Map(edits.filter((e) => e.osm).map((e) => [e.osm!, e]));
+    const out: Service[] = [];
+    for (const s of list) {
+      const e = byOsm.get(s.o);
+      if (!e) { out.push(s); continue; }
+      if (e.state === 'nuk-ekziston') continue;
+      out.push({ ...s, p: e.pillar ?? s.p, n: e.name ?? s.n, c: e.at ?? s.c, e });
+    }
+    for (const e of edits) if (!e.osm && e.pillar && e.at) out.push({ p: e.pillar, n: e.name, c: e.at, o: '', e });
+    return out;
+  }
+  function servicePopup(s: Service, city: string): string {
+    const e = s.e, lines = [`<b>${esc(s.n ?? pillars[s.p].label)}</b>`, pillars[s.p].label];
+    if (e?.state) lines.push(`<b>${states[e.state].label}</b>: nuk llogaritet si akses`);
+    if (e?.quality) lines.push(`Cilësia: <b>${qualities[e.quality].label}</b>${e.checked ? ` · kontrolluar ${e.checked}` : ''}`);
+    if (e?.note) lines.push(`<i>${esc(e.note)}</i>`);
+    lines.push(s.o
+      ? `<a href="https://www.openstreetmap.org/${s.o}" target="_blank" rel="noreferrer">Shiko / korrigjo në OSM ↗</a>`
+      : 'Shtuar nga ekipi, mungon në OSM');
+    // Experts check a service on its own form, which feeds the index once the team has reviewed it.
+    const check = s.o ? `?osm=${encodeURIComponent(s.o)}` : `?at=${s.c[1].toFixed(5)},${s.c[0].toFixed(5)}`;
+    lines.push(`<a href="${baseUrl}/${city}/raporto/${check}#kontribuo-me-detaje">Kontrollo këtë shërbim (ekspertët) →</a>`);
+    return lines.join('<br>');
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-rmap]');
+  if (root) init(root);
+
+  async function copy(button: HTMLElement, url: string) {
+    const label = button.innerHTML;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.readOnly = true;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Clipboard unavailable');
+      }
+      button.textContent = 'U kopjua ✓';
+    } catch {
+      button.textContent = 'S’u kopjua';
+    }
+    window.setTimeout(() => { button.innerHTML = label; }, 1800);
+  }
+
+  async function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const canvas = $('[data-canvas]');
+    const categorySelect = $<HTMLSelectElement>('[data-category]');
+    const reportFab = $<HTMLAnchorElement>('[data-report-fab]');
+    const panel = $('[data-panel]');
+    const toggle = $<HTMLButtonElement>('[data-panel-toggle]');
+    const dialog = $<HTMLDialogElement>('[data-dialog]');
+    const dialogBody = $('[data-dialog-body]');
+    const dialogType = $('[data-dialog-type]');
+    const phone = matchMedia('(max-width: 760px)');
+    const setOpen = (open: boolean) => {
+      root.classList.toggle('is-collapsed', !open);
+      panel.inert = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.title = open ? 'Mbyll panelin' : 'Hap panelin';
+      toggle.querySelector('.sr-only')!.textContent = toggle.title;
+    };
+    setOpen(!phone.matches);
+
+    let data: { cities: CityInfo[]; reports: Report[] };
+    let shapes: { cities: { slug: string; name: string; geometry: any }[] };
+    const get = (u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    try {
+      [data, shapes] = await Promise.all([get(`${baseUrl}/data/harta.json`), get(`${baseUrl}/data/albania.json`)]);
+    } catch {
+      canvas.querySelector('p')!.textContent = 'Harta nuk u ngarkua. Provo të rifreskosh faqen.';
+      return;
+    }
+    const cityBy = new Map(data.cities.map((c) => [c.slug, c]));
+    const cityByName = new Map(data.cities.map((c) => [c.name.toLocaleLowerCase('sq'), c.slug]));
+
+    // What is shown.
+    let city = '';
+    let mode: Mode = 'raportimet';
+    root.classList.add('is-reporting-mode');
+    const layers = { reports: true, units: false, services: false };
+    const pillarsOn = new Set<PillarKey>(pillarKeys);
+    const statuses = new Set<ReportStatus>(reportStatusKeys);
+    let category = '';
+    let active = '';
+
+    canvas.replaceChildren();
+    const map = L.map(canvas, { zoomControl: false, zoomSnap: 0.25 });
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    map.createPane('units').style.zIndex = '410';
+    map.createPane('services').style.zIndex = '620';
+
+    // A workspace: the map fills the screen under the site bar; the panel floats over it and folds away.
+    const topbar = document.querySelector<HTMLElement>('.topbar');
+    const fitScreen = () => { root.style.setProperty('--rws-top', `${topbar?.offsetHeight ?? 72}px`); map.invalidateSize(); };
+    fitScreen();
+    addEventListener('resize', () => { fitScreen(); drawMarkers(); });
+    toggle.addEventListener('click', () => setOpen(root.classList.contains('is-collapsed')));
+    phone.addEventListener('change', () => setOpen(!phone.matches));
+    /** Fits bounds in the part of the map the panel leaves free. */
+    const fitTo = (b: L.LatLngBounds, maxZoom?: number) => {
+      const open = !root.classList.contains('is-collapsed') && !phone.matches;
+      map.fitBounds(b, { paddingTopLeft: [open ? panel.offsetWidth + 40 : 16, 16], paddingBottomRight: [56, 16], maxZoom });
+    };
+    const popupPadding = () => {
+      const open = !root.classList.contains('is-collapsed') && !phone.matches;
+      return { autoPanPaddingTopLeft: L.point(open ? panel.offsetWidth + 40 : 16, 72), autoPanPaddingBottomRight: L.point(72, phone.matches ? 88 : 16) };
+    };
+
+    // Base maps. Satellite comes from Esri World Imagery: free with attribution (Google's satellite tiles may only be
+    // used through its paid Maps API).
+    const esri = 'Imazhe © <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics';
+    const imagery = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esri });
+    const bases: Record<string, L.Layer> = {
+      Harta: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, className: 'rmap__tiles--muted', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }),
+      Satelit: imagery(),
+      'Satelit + emra': L.layerGroup([
+        imagery(),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+      ]),
+      Topografike: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17, attribution: '© OpenStreetMap contributors, SRTM · stili © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
+      }),
+    };
+    bases.Harta.addTo(map);
+    L.control.layers(bases, undefined, { position: 'topright', collapsed: true }).addTo(map);
+    let onImagery = false;
+    map.on('baselayerchange', (e: L.LayersControlEvent) => { onImagery = e.name.startsWith('Satelit'); paintOutlines(); drawMarkers(); drawCity(); });
+    const stroke = () => (onImagery ? '#ffffff' : css('--ink'));
+
+    // The 61 bashki
+    const outlineBy = new Map<string, L.Path>();
+    const outlines = L.geoJSON({ type: 'FeatureCollection', features: shapes.cities.map((c) => ({ type: 'Feature', properties: c, geometry: c.geometry })) } as any, {
+      style: { className: 'rmap-outline' },
+      onEachFeature: (f, l) => {
+        const slug = f.properties.slug;
+        outlineBy.set(slug, l as L.Path);
+        l.bindTooltip(() => {
+          const c = cityBy.get(slug);
+          const n = matching().filter((r) => r.city === slug).length;
+          const line = c && mode !== 'raportimet' ? `${modeTip[mode](c)}<br>` : '';
+          return `<b>${esc(f.properties.name)}</b><br>${line}<small>${n ? plural(n) : 'Ende asnjë raport'}</small>`;
+        }, { sticky: true });
+        // With no colouring only the report bubbles answer clicks; coloured, the bashki opens its dialog, and a click
+        // inside the selected bashki, zoomed in, offers to report there.
+        l.on('click', (e: L.LeafletMouseEvent) => {
+          if (mode === 'raportimet') return;
+          if (slug === city && map.getZoom() >= DETAIL_ZOOM) reportAt(e.latlng, slug);
+          else openCity(slug);
+        });
+        l.on('mouseover', () => { if (slug !== city) (l as L.Path).setStyle({ weight: 2.5 }); });
+        l.on('mouseout', () => paintOutlines());
+      },
+    }).addTo(map);
+
+    function paintOutlines() {
+      outlines.eachLayer((l: any) => {
+        const slug = l.feature.properties.slug, sel = slug === city, c = cityBy.get(slug);
+        const fill = c ? modeFill[mode](c) : null;
+        // The selected bashki gives way to its own units when they are shown.
+        const fade = sel && layers.units && cityMaps.has(slug);
+        l.setStyle({
+          color: stroke(), weight: sel ? 2.5 : 0.8, opacity: sel ? 0.95 : onImagery ? 0.55 : 0.4,
+          fillColor: fill ?? css('--primary'), fillOpacity: fade ? 0.04 : fill ? (onImagery ? 0.35 : 0.55) : sel ? 0.06 : 0,
+        });
+        if (sel) l.bringToFront();
+      });
+      $('[data-legend]').innerHTML = modeLegend[mode].map(([c, label]) => `<li><i style="background:${color(c)}"></i>${esc(label)}</li>`).join('');
+      $('[data-mode-hint]').hidden = mode === 'raportimet';
+    }
+
+    // The selected bashki: its units and services, loaded when first needed.
+    const cityMaps = new Map<string, CityMap>();
+    const unitLayer = L.layerGroup().addTo(map);
+    const serviceLayer = L.layerGroup().addTo(map);
+    async function loadCity(slug: string) {
+      if (cityMaps.has(slug)) return;
+      try {
+        const d: CityMap = await get(`${baseUrl}/data/cities/${slug}.json`);
+        cityMaps.set(slug, { units: d.units, services: withEdits(d.services, cityBy.get(slug)?.edits ?? []) });
+      } catch { /* the bashki stays without units and services */ }
+    }
+    function drawCity() {
+      unitLayer.clearLayers(); serviceLayer.clearLayers();
+      const d = cityMaps.get(city);
+      $('[data-services-hint]').hidden = !!d && (layers.units || layers.services);
+      // The service filter only matters while a bashki's services are on the map.
+      $('[data-pillars]').hidden = !(d && layers.services);
+      if (!d) return;
+      if (layers.units) {
+        for (const u of d.units) {
+          L.geoJSON(u.geometry, {
+            pane: 'units',
+            style: {
+              color: stroke(), weight: 1, dashArray: '3 3', opacity: 0.8,
+              fillColor: mode === 'indeksi' ? css(`--g${grade(u.index)}`) : css('--primary'), fillOpacity: mode === 'indeksi' ? 0.6 : 0.03,
+            },
+          })
+            .bindTooltip(`<b>${esc(u.name)}</b><br>Mbulimi mesatar i 6 shërbimeve: <b>${Math.round(u.index)}</b>`, { sticky: true })
+            .on('click', (e: L.LeafletMouseEvent) => reportAt(e.latlng, city, u,
+              `<p><b>${esc(u.name)}</b><br>Mbulimi mesatar i 6 shërbimeve: <b>${Math.round(u.index)}</b> · <a href="${baseUrl}/${city}/programi/${u.slug}/">Programi →</a></p>`))
+            .addTo(unitLayer);
+        }
+      }
+      if (layers.services) {
+        for (const s of d.services) {
+          if (!pillarsOn.has(s.p)) continue;
+          const off = !!s.e?.state;
+          L.circleMarker([s.c[1], s.c[0]], {
+            pane: 'services', radius: 4.5, weight: 1.2, color: onImagery ? '#fff' : '#050505',
+            fillColor: off ? '#9a9a9a' : pillars[s.p].color, fillOpacity: off ? 0.5 : 0.95,
+          })
+            .bindTooltip(esc(s.n ?? pillars[s.p].label))
+            .bindPopup(servicePopup(s, city), { maxWidth: 260 })
+            .addTo(serviceLayer);
+        }
+      }
+    }
+
+    // Citizen reports: a bubble per bashki; zoomed in, a bubble per place (reports close together share one).
+    const bubbles = L.layerGroup().addTo(map);
+    const matching = () => data.reports.filter((r) => statuses.has(r.status) && (!category || r.categories.includes(category)));
+
+    /** A bubble as on flamingo-map: sized by the square root of the count, coloured by the leading status. The number
+     * is what still waits (open + in progress), a raised ✓N what was fixed, and a ring when something is in progress. */
+    function bubbleIcon(rs: Report[], extra = '') {
+      const n = rs.length, done = rs.filter((r) => r.status === 'zgjidhur').length, waiting = n - done;
+      const single = n === 1;
+      const size = single ? 22 : Math.round(Math.min(62, 26 + Math.sqrt(n) * 7));
+      const lead = leading(rs);
+      const ring = lead === 'hapur' && rs.some((r) => r.status === 'ne-proces');
+      const label = single ? '' : `${waiting || (done ? '' : 0)}${done ? `<sup>✓${done}</sup>` : ''}`;
+      return L.divIcon({
+        className: 'rbubble-wrap', iconSize: [size, size],
+        html: `<span class="rbubble${single ? ' rbubble--one' : ''}${ring ? ' has-ring' : ''}${extra}" style="--c:${color(reportStatuses[lead].color)};--ring:${color(reportStatuses['ne-proces'].color)};--s:${size}px">${label}</span>`,
+      });
+    }
+
+    function drawMarkers() {
+      bubbles.clearLayers();
+      if (!layers.reports) return;
+      const detail = map.getZoom() >= DETAIL_ZOOM;
+      const byCity = new Map<string, Report[]>();
+      const located: Report[] = [];
+      for (const r of matching()) {
+        if (detail && r.at) { located.push(r); continue; }
+        byCity.set(r.city, [...(byCity.get(r.city) ?? []), r]);
+      }
+      // One bubble per bashki: all its reports, or zoomed in those with no place marked (dashed). A click opens the
+      // bashki's dialog.
+      for (const [slug, rs] of byCity) {
+        const c = cityBy.get(slug);
+        if (!c) continue;
+        const sel = slug === city ? ' is-selected' : '';
+        L.marker([c.center[1], c.center[0]], {
+          icon: bubbleIcon(rs, `${detail ? ' rbubble--loose' : ''}${sel}`), title: `${c.name}: ${plural(rs.length)}`, riseOnHover: true, zIndexOffset: 900,
+          keyboard: true,
+        })
+          .bindTooltip(detail ? `<b>${esc(c.name)}</b><br>${plural(rs.length)} pa vend të shënuar` : `<b>${esc(c.name)}</b><br>${plural(rs.length)}`)
+          .on('click', () => openCity(slug))
+          .addTo(bubbles);
+      }
+      // Zoomed in: reports with a place, grouped by how close they sit on screen.
+      const groups: { at: L.Point; rs: Report[] }[] = [];
+      for (const r of located) {
+        const pt = map.project([r.at![1], r.at![0]]);
+        const g = groups.find((x) => x.at.distanceTo(pt) < CLUSTER_PX);
+        if (g) g.rs.push(r); else groups.push({ at: pt, rs: [r] });
+      }
+      for (const { rs } of groups) {
+        const bounds = L.latLngBounds(rs.map((r) => [r.at![1], r.at![0]] as [number, number]));
+        const ll = bounds.getCenter();
+        const one = rs.length === 1 ? rs[0] : null;
+        const marker = L.marker(ll, {
+          icon: bubbleIcon(rs, rs.some((r) => r.id === active) ? ' is-active' : ''),
+          title: one ? reportStatuses[one.status].label : plural(rs.length), riseOnHover: true, zIndexOffset: 1000,
+        }).addTo(bubbles);
+        if (one) {
+          marker.bindPopup(() => reportPopup(one), { maxWidth: 320, className: 'rbubble-pop', offset: [0, -6], ...popupPadding() });
+        } else {
+          // As on flamingo-map: a click zooms into the group until it splits; reports on one spot open in the dialog.
+          const spot = bounds.getNorthEast().distanceTo(bounds.getSouthWest()) < 15 || map.getZoom() >= map.getMaxZoom() - 1;
+          marker.bindTooltip(plural(rs.length)).on('click', () => (spot ? openSpot(rs, ll) : map.fitBounds(bounds.pad(0.4), { maxZoom: map.getMaxZoom() })));
+        }
+      }
+    }
+
+    const reportLink = (slug: string, ll?: L.LatLng, unit?: string) =>
+      `/${slug}/raporto/${ll ? `?at=${ll.lat.toFixed(5)},${ll.lng.toFixed(5)}${unit ? `&njesia=${unit}` : ''}` : ''}`;
+    /** A click on a place in the selected bashki: report there, with the njësi filled in when known. */
+    function reportAt(ll: L.LatLng, slug: string, unit?: { slug: string }, head = '') {
+      L.popup({ maxWidth: 280, className: 'rbubble-pop', ...popupPadding() })
+        .setLatLng(ll)
+        .setContent(`<div class="rpopup rhere">${head}<p>Diçka nuk shkon pikërisht këtu?</p><a class="rcta" href="${reportLink(slug, ll, unit?.slug)}">＋ Raporto një problem këtu</a></div>`)
+        .openOn(map);
+    }
+
+    const copyIcon = '<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="5.25" y="5.25" width="8" height="9" rx="1.5"/><path d="M10.5 3.25v-.5A1.5 1.5 0 0 0 9 1.25H3A1.5 1.5 0 0 0 1.5 2.75v8A1.5 1.5 0 0 0 3 12.25h.5"/></svg>';
+    const where = (r: Report) => [r.unitName, r.place].filter(Boolean).map((x) => esc(String(x))).join(' · ');
+    const cats = (r: Report) => r.categories.map((v) => categoryBy.get(v)?.short).filter(Boolean).join(' · ');
+    const response = (r: Report) => (r.response
+      ? `<div class="rcard__response"><b>Përgjigjja e ekipit${r.updated ? ` · ${day(r.updated)}` : ''}</b><p>${esc(r.response)}</p></div>` : '');
+
+    /** A report on its own bubble: a small popup, with the way into its bashki. */
+    function reportPopup(r: Report) {
+      const s = reportStatuses[r.status];
+      const c = cityBy.get(r.city);
+      return `<div class="rpopup"><p class="rpopup__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span>${r.example ? ' <em class="rexample">Shembull</em>' : ''} <small>${day(r.date)}</small></p>`
+        + `<p class="rpopup__where">${[c ? esc(c.name) : '', where(r)].filter(Boolean).join(' · ')}</p><p>${esc(r.text)}</p>${cats(r) ? `<small>${esc(cats(r))}</small>` : ''}`
+        + response(r)
+        + `<p class="rpopup__actions">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer nofollow ugc">Burimi ↗</a>` : ''}`
+        + `<button type="button" class="rlink" data-copy-report="${r.id}">${copyIcon}<span>Kopjo lidhjen</span></button>`
+        + `${c ? `<button type="button" class="rlink" data-open-city="${c.slug}">Të gjitha në ${esc(c.name)} →</button>` : ''}</p></div>`;
+    }
+
+    /** A report in full, as a card in the dialog (flamingo-map's protest item). */
+    function reportCard(r: Report) {
+      const s = reportStatuses[r.status];
+      const w = where(r), k = cats(r);
+      return `<article class="rcard rcard--${r.status}${r.id === active ? ' is-active' : ''}" id="dlg-r-${r.id}" style="--c:${color(s.color)}">
+        <p class="rcard__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span>${r.example ? '<em class="rexample">Shembull</em>' : ''}<span>${day(r.date)}</span></p>
+        ${w ? `<p class="rcard__where">${w}</p>` : ''}
+        <p class="rcard__text">${esc(r.text)}</p>
+        ${k ? `<p class="rcard__cats">${esc(k)}</p>` : ''}
+        ${response(r)}
+        <p class="rcard__actions">
+          ${r.at ? `<button type="button" class="rlink" data-show-on-map="${r.id}">Shiko në hartë →</button>` : '<span class="rcard__nowhere">Pa vend të shënuar</span>'}
+          ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer nofollow ugc">Burimi ↗</a>` : ''}
+          <button type="button" class="rlink" data-copy-report="${r.id}">${copyIcon}<span>Kopjo lidhjen</span></button>
+        </p>
+      </article>`;
+    }
+
+    /** The reports of a scope, with a note when the filters hide some. */
+    function reportList(all: Report[], c?: CityInfo) {
+      const shown = all.filter((r) => statuses.has(r.status) && (!category || r.categories.includes(category))).sort(byUrgency);
+      const hidden = all.length - shown.length;
+      const done = shown.filter((r) => r.status === 'zgjidhur').length;
+      const count = `<p class="rdlg__count"><b>${plural(shown.length)}</b>${done ? ` <span>· ${done} të zgjidhura</span>` : ''}${hidden ? ` <button type="button" class="rlink" data-show-all>+${hidden} të fshehura nga filtrat · shfaqi</button>` : ''}</p>`;
+      const empty = c
+        ? `<p class="rdlg__empty">Ende asnjë raport në ${esc(c.name)}. <a href="${baseUrl}/${c.slug}/raporto/">Bëhu i pari që raporton →</a></p>`
+        : '<p class="rdlg__empty">Asnjë raport me këto filtra.</p>';
+      return `${count}<div class="rdlg__list">${shown.map(reportCard).join('') || empty}</div>`;
+    }
+
+    /** Everything about one bashki: who governs, its index, its reports in full, then what is documented. */
+    function cityDialog(c: CityInfo) {
+      const bars = pillarKeys.map((k) => `<li><span>${esc(pillars[k].short)}</span><span class="bar g${grade(c.access[k])}"><i style="width:${c.access[k]}%"></i></span><b>${Math.round(c.access[k])}%</b></li>`).join('');
+      const items = [
+        ...c.scandals.map((s) => ({ ...s, tag: s.stage, kind: 'skandal' })),
+        ...c.events.map((e) => ({ ...e, tag: e.kind, kind: 'ngjarje' })),
+      ].sort((a, b) => b.date.localeCompare(a.date));
+      const timeline = items.slice(0, 6).map((x) => `<li class="hp-item hp-item--${x.kind}">
+          <small>${day(x.date)} · ${esc(x.tag)}</small>
+          ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.title)} ↗</a>` : `<span>${esc(x.title)}</span>`}
+        </li>`).join('');
+      return `
+        <div class="rdlg__head">
+          <div>
+            <h2 id="rdlg-title">${esc(c.name)}</h2>
+            <p class="rdlg__meta">${esc(c.county)}</p>
+          </div>
+          <nav class="rdlg__links" aria-label="Faqet e ${esc(c.name)}"><a href="${baseUrl}/${c.slug}/">Situata</a><a href="${baseUrl}/${c.slug}/kandidatet/">Kandidatët</a><a href="${baseUrl}/${c.slug}/programi/">Programi</a></nav>
+        </div>
+        <dl class="rcity__facts">
+          <div><dt>Kryetari</dt><dd>${c.mayor ? `<i style="background:${c.mayor.color ?? '#999'}"></i>${esc(c.mayor.name)}${c.mayor.party ? `<small>${esc(c.mayor.party)}</small>` : ''}` : '<small>Pa të dhëna ende</small>'}</dd></div>
+          <div><dt>Mbulimi mesatar i 6 shërbimeve</dt><dd><span class="pill g${grade(c.index)}">${Math.round(c.index)}</span> <small>#${c.rank} nga 61</small></dd></div>
+          <div><dt>Skandale</dt><dd>${c.scandals.length} <small>${c.events.length} ngjarje</small></dd></div>
+        </dl>
+        <section class="rdlg__reports" aria-label="Raportimet në ${esc(c.name)}">
+          ${reportList(data.reports.filter((r) => r.city === c.slug), c)}
+        </section>
+        <details class="hp-fold">
+          <summary>Skandale e ngjarje <small>${items.length}</small></summary>
+          ${timeline ? `<ol class="hp-timeline">${timeline}</ol>` : '<p class="hp-hint">Asgjë e dokumentuar ende.</p>'}
+          ${items.length > 6 ? `<p class="hp-hint">+${items.length - 6} të tjera te <a href="${baseUrl}/${c.slug}/kandidatet/">Kandidatët</a></p>` : ''}
+        </details>
+        <details class="hp-fold">
+          <summary>Aksesi në këmbë <small>${c.units} njësi · ${c.homes.toLocaleString('sq-AL')} banesa</small></summary>
+          <ul class="hp-bars">${bars}</ul>
+        </details>
+        <p class="rdlg__actions"><a class="rcta" href="${baseUrl}/${c.slug}/raporto/">＋ Raporto në ${esc(c.name)}</a><button type="button" class="rlink" data-copy-map="${shareCity(c.slug)}">${copyIcon}<span>Kopjo lidhjen</span></button></p>`;
+    }
+
+    // The dialog: one at a time, its content rebuilt when the filters change underneath it.
+    let shown: { kind: 'city'; slug: string } | { kind: 'spot'; ids: string[]; at: L.LatLng } | null = null;
+    function renderDialog() {
+      if (!shown) return;
+      if (shown.kind === 'city') {
+        const c = cityBy.get(shown.slug);
+        if (!c) return;
+        dialogType.textContent = 'Bashkia';
+        dialogBody.innerHTML = cityDialog(c);
+      } else {
+        const ids = new Set(shown.ids);
+        const rs = data.reports.filter((r) => ids.has(r.id));
+        const c = cityBy.get(rs[0]?.city);
+        dialogType.textContent = 'Në të njëjtin vend';
+        dialogBody.innerHTML = `<div class="rdlg__head"><div><h2 id="rdlg-title">${esc(where(rs[0]) || 'Raportimet këtu')}</h2>${c ? `<p class="rdlg__meta">${esc(c.name)}</p>` : ''}</div></div>`
+          + `<section class="rdlg__reports">${reportList(rs)}</section>`
+          + `<p class="rdlg__actions"><a class="rcta" href="${reportLink(rs[0].city, shown.at)}">＋ Raporto këtu</a>${c ? `<button type="button" class="rlink" data-open-city="${c.slug}">Të gjitha në ${esc(c.name)} →</button>` : ''}</p>`;
+      }
+    }
+    function openDialog() {
+      renderDialog();
+      if (!dialog.open) dialog.showModal();
+      dialogBody.scrollTop = 0;
+      requestAnimationFrame(() => {
+        dialog.classList.add('is-open');
+        const card = active ? dialogBody.querySelector<HTMLElement>(`#dlg-r-${active}`) : null;
+        card?.scrollIntoView({ block: 'center' });
+      });
+    }
+    function closeDialog() {
+      dialog.classList.remove('is-open');
+      if (dialog.open) dialog.close();
+    }
+    dialog.addEventListener('close', () => { dialog.classList.remove('is-open'); shown = null; });
+    // A click on the backdrop closes, as on flamingo-map.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
+
+    /** Opens a bashki: selects it on the map and shows its dialog, with one report picked out when given. */
+    function openCity(slug: string, opts: { fit?: boolean; report?: string } = {}) {
+      if (!cityBy.has(slug)) return;
+      map.closePopup();
+      active = opts.report ?? '';
+      if (city !== slug) select(slug, !!opts.fit); else if (opts.fit) fitCity();
+      shown = { kind: 'city', slug };
+      openDialog();
+      drawMarkers();
+    }
+    function openSpot(rs: Report[], at: L.LatLng) {
+      map.closePopup();
+      if (city !== rs[0].city) select(rs[0].city, false);
+      shown = { kind: 'spot', ids: rs.map((r) => r.id), at };
+      openDialog();
+    }
+    const fitCity = () => {
+      const o = city ? outlineBy.get(city) : null;
+      fitTo(o ? (o as unknown as L.Polygon).getBounds() : outlines.getBounds());
+    };
+
+    /** Shows one report on the map: the dialog closes, the map zooms to it and its bubble opens. */
+    function showOnMap(id: string) {
+      const r = data.reports.find((x) => x.id === id);
+      if (!r) return;
+      closeDialog();
+      active = id;
+      if (!statuses.has(r.status) || (category && !r.categories.includes(category))) showAll();
+      if (!layers.reports) {
+        layers.reports = true;
+        root.querySelector<HTMLInputElement>('[data-layer="reports"]')!.checked = true;
+      }
+      if (city !== r.city) select(r.city, false);
+      const c = cityBy.get(r.city)!;
+      const ll = r.at ? L.latLng(r.at[1], r.at[0]) : L.latLng(c.center[1], c.center[0]);
+      map.setView(ll, Math.max(map.getZoom(), r.at ? 16 : DETAIL_ZOOM), { animate: false });
+      drawMarkers();
+      L.popup({ maxWidth: 320, className: 'rbubble-pop', offset: [0, -8], ...popupPadding() })
+        .setLatLng(ll).setContent(reportPopup(r)).openOn(map);
+    }
+
+    /** The figures: what the filters let through, and on each status pill how many it holds. */
+    function renderFacts() {
+      $('[data-total]').textContent = matching().length.toLocaleString('sq-AL');
+      for (const k of reportStatusKeys) {
+        $(`[data-status-count="${k}"]`).textContent = String(data.reports.filter((r) => r.status === k && (!category || r.categories.includes(category))).length);
+      }
+    }
+
+    /** Every bashki with reports, most waiting first: the way in, as flamingo-map's "Sipas qytetit". */
+    function renderCities() {
+      const tally = new Map<string, { waiting: number; done: number }>();
+      for (const r of matching()) {
+        const t = tally.get(r.city) ?? { waiting: 0, done: 0 };
+        if (r.status === 'zgjidhur') t.done++; else t.waiting++;
+        tally.set(r.city, t);
+      }
+      const rows = [...tally].filter(([slug]) => cityBy.has(slug))
+        .sort((a, b) => b[1].waiting - a[1].waiting || b[1].done - a[1].done || cityBy.get(a[0])!.name.localeCompare(cityBy.get(b[0])!.name, 'sq'));
+      $('[data-city-count]').textContent = String(rows.length);
+      $('[data-cities]').innerHTML = rows.map(([slug, t]) => `<tr${slug === city ? ' class="is-selected"' : ''}><th scope="row"><button type="button" data-open-city="${slug}">${esc(cityBy.get(slug)!.name)}</button></th><td>${t.waiting || ''}</td><td>${t.done || ''}</td></tr>`).join('')
+        || '<tr><td colspan="3" class="hp-hint">Asnjë raport me këto filtra.</td></tr>';
+    }
+
+    function renderSelected() {
+      const c = city ? cityBy.get(city) : undefined;
+      $('[data-selected]').hidden = !c;
+      $('[data-selected-name]').textContent = c?.name ?? '';
+      reportFab.href = c ? `${baseUrl}/${c.slug}/raporto/` : `${baseUrl}/raporto/`;
+      reportFab.lastChild!.textContent = c ? ` Raporto në ${c.name}` : ' Raporto një problem';
+    }
+
+    function refresh() { paintOutlines(); drawMarkers(); drawCity(); renderFacts(); renderCities(); renderSelected(); renderDialog(); }
+
+    async function select(slug: string, fit: boolean, updateHistory = true) {
+      const previous = city;
+      city = cityBy.has(slug) ? slug : '';
+      if (updateHistory) {
+        const url = new URL(location.href);
+        if (city) url.searchParams.set('bashkia', city);
+        else url.searchParams.delete('bashkia');
+        if (city !== previous) url.hash = '';
+        if (url.href !== location.href) history.pushState(null, '', url);
+      }
+      refresh();
+      if (fit) fitCity();
+      if (city && (layers.units || layers.services) && !cityMaps.has(city)) {
+        const want = city;
+        await loadCity(want);
+        if (city === want) { paintOutlines(); drawCity(); }
+      }
+    }
+
+    /** Switches every filter back on, so that whatever is asked for can be seen. */
+    function showAll() {
+      reportStatusKeys.forEach((k) => statuses.add(k)); category = ''; categorySelect.value = '';
+      root.querySelectorAll<HTMLButtonElement>('[data-status]').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+    }
+
+    // Controls
+    $('[data-clear]').addEventListener('click', () => { map.closePopup(); active = ''; select('', true); });
+    $('[data-selected-open]').addEventListener('click', () => { if (city) openCity(city); });
+    $('[data-dialog-close]').addEventListener('click', closeDialog);
+    const searchInput = $<HTMLInputElement>('[data-search-input]');
+    const search = () => {
+      const slug = cityByName.get(searchInput.value.trim().toLocaleLowerCase('sq'));
+      if (!slug) return false;
+      searchInput.value = '';
+      searchInput.blur();
+      if (phone.matches) setOpen(false);
+      openCity(slug, { fit: true });
+      return true;
+    };
+    // A pick from the list fills the field in one go; typing a full name and pressing Enter also works.
+    searchInput.addEventListener('input', (e) => { if (!(e as InputEvent).inputType || (e as InputEvent).inputType === 'insertReplacementText') search(); });
+    $('[data-search]').addEventListener('submit', (e) => { e.preventDefault(); search(); });
+    window.addEventListener('popstate', () => {
+      map.closePopup(); closeDialog();
+      const slug = new URLSearchParams(location.search).get('bashkia') ?? '';
+      select(slug, !!slug && cityBy.has(slug), false);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.mode as Mode;
+      root.classList.toggle('is-reporting-mode', mode === 'raportimet');
+      root.querySelectorAll('[data-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      paintOutlines(); drawCity();
+    }));
+    root.querySelectorAll<HTMLInputElement>('[data-layer]').forEach((box) => box.addEventListener('change', async () => {
+      map.closePopup();
+      layers[box.dataset.layer as keyof typeof layers] = box.checked;
+      if (city && box.checked && !cityMaps.has(city)) await loadCity(city);
+      refresh();
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-pillar]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.pillar as PillarKey;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      if (on) pillarsOn.add(k); else pillarsOn.delete(k);
+      b.setAttribute('aria-pressed', String(on));
+      drawCity();
+    }));
+    categorySelect.addEventListener('change', () => { map.closePopup(); category = categorySelect.value; refresh(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-status]').forEach((b) => b.addEventListener('click', () => {
+      map.closePopup();
+      const k = b.dataset.status as ReportStatus;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      // Never all off: switching off the last one switches the others back on.
+      if (!on && statuses.size === 1) showAll();
+      else { if (on) statuses.add(k); else statuses.delete(k); b.setAttribute('aria-pressed', String(on)); }
+      refresh();
+    }));
+    // Buttons inside the panel, the dialog and the map's popups.
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const mapCopy = t.closest<HTMLButtonElement>('[data-copy-map]');
+      if (mapCopy) { copy(mapCopy, `${location.origin}${mapCopy.dataset.copyMap}`); return; }
+      const reportCopy = t.closest<HTMLButtonElement>('[data-copy-report]');
+      if (reportCopy) {
+        const r = data.reports.find((item) => item.id === reportCopy.dataset.copyReport);
+        if (r) copy(reportCopy, `${location.origin}${shareReport(r)}`);
+        return;
+      }
+      const onMap = t.closest<HTMLElement>('[data-show-on-map]');
+      if (onMap) { showOnMap(onMap.dataset.showOnMap!); return; }
+      const cityButton = t.closest<HTMLElement>('[data-open-city]');
+      if (cityButton) {
+        const fromPanel = !!cityButton.closest('[data-panel]');
+        if (fromPanel && phone.matches) setOpen(false);
+        openCity(cityButton.dataset.openCity!, { fit: fromPanel });
+        return;
+      }
+      if (t.closest('[data-show-all]')) { showAll(); refresh(); }
+    });
+    map.on('zoomend', drawMarkers);
+    window.addEventListener('themechange', () => refresh());
+
+    // Start: on the bashki or report in the address, else on the whole country.
+    fitTo(outlines.getBounds());
+    const fromHash = location.hash.match(/^#r-([a-z0-9-]+)$/)?.[1];
+    const target = fromHash ? data.reports.find((r) => r.id === fromHash) : undefined;
+    const start = target?.city ?? new URLSearchParams(location.search).get('bashkia') ?? '';
+    if (target && (!statuses.has(target.status) || (category && !target.categories.includes(category)))) showAll();
+    if (start && cityBy.has(start)) {
+      await select(start, true, false);
+      openCity(start, { report: target?.id });
+    } else {
+      refresh();
+    }
+  }
+</script>
+<style is:global>
+  /* The workspace: the map fills the screen under the site bar, the panel floats over it (as on flamingo-map). */
+  .rws { position: relative; height: calc(100dvh - var(--rws-top, 4.5rem)); min-height: 480px; overflow: hidden; background: var(--surface-alt); }
+  .rws__canvas { position: absolute; inset: 0; z-index: 0; }
+  .rws.is-reporting-mode .rmap-outline { pointer-events: none; }
+  .rmap__loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
+  .rmap__tiles--muted { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
+  html[data-theme='dark'] .rmap__tiles--muted { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
+  .rws .leaflet-tooltip { border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; font-family: var(--font-body); }
+  .rws .leaflet-control-layers, .rws .leaflet-bar { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); font-family: var(--font-body); }
+
+  .rws__panel {
+    position: absolute; z-index: 500; top: 1rem; left: 1rem; bottom: 1rem; width: min(340px, calc(100% - 3.5rem));
+    display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: var(--shadow-lg); backdrop-filter: blur(6px);
+    transition: transform 220ms ease;
+  }
+  .rws__handle {
+    position: absolute; z-index: 510; top: 50%; left: 0; display: grid; width: 2.1rem; height: 4.25rem; place-items: center;
+    padding: 0; border: 1px solid var(--line); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); font: inherit; cursor: pointer;
+    transform: translateY(-50%); transition: left 220ms ease, background 140ms ease;
+  }
+  .rws:not(.is-collapsed) .rws__handle { left: calc(min(340px, 100% - 3.5rem) + 1rem); }
+  .rws__handle:hover, .rws__handle:focus-visible { background: var(--surface-alt); }
+  .rws__handle-icon { font-size: 1.8rem; line-height: 1; transition: transform 220ms ease; }
+  .rws.is-collapsed .rws__panel { transform: translateX(calc(-100% - 1rem)); }
+  .rws:not(.is-collapsed) .rws__handle-icon { transform: rotate(180deg); }
+  .rws__head { display: grid; gap: .2rem; padding: 1rem 1rem .85rem; border-bottom: 1px solid var(--line); }
+  .rws__eyebrow { color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .rws__title { max-width: none; margin: 0; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; letter-spacing: -.01em; }
+  .rws__body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0 1rem .4rem; overflow: auto; overscroll-behavior: contain; }
+  .rws__foot { margin: 0; padding: .55rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; text-align: center; }
+  .rws__foot a { color: var(--secondary); font-weight: 600; }
+
+  /* Search */
+  .hp-search { display: flex; align-items: center; gap: .45rem; margin-top: .6rem; padding: 0 .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); }
+  .hp-search:focus-within { border-color: var(--text); }
+  .hp-search input { flex: 1; min-width: 0; padding: .5rem 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: .92rem; }
+
+  /* Panel sections */
+  .hp-section { display: grid; gap: .55rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .hp-section:first-of-type { border-top: 0; }
+  .hp-h { display: flex; align-items: center; gap: .5rem; max-width: none; margin: 0; font-size: .95rem; }
+  .hp-sub { margin: 0; color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .hp-opt { display: grid; gap: .45rem; }
+  .hp-fold[open] > .hp-opt + .hp-opt, .hp-fold[open] > .hp-opt + .hp-hint { padding-top: .7rem; border-top: 1px dashed var(--line); }
+  .hp-section--cities { flex: 1 0 auto; }
+  .hp-fold { min-width: 0; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .hp-fold > summary { display: flex; align-items: baseline; gap: .5rem; color: var(--text); font-weight: 700; cursor: pointer; list-style: none; }
+  .hp-fold > summary::-webkit-details-marker { display: none; }
+  .hp-fold > summary::after { content: '＋'; flex: none; margin-left: auto; color: var(--muted); font-size: .9rem; }
+  .hp-fold[open] > summary::after { content: '−'; }
+  .hp-fold > summary small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+  .hp-fold > :not(summary) { margin-top: .65rem; }
+  .hp-count { padding: .05rem .5rem; border-radius: 999px; background: var(--surface-alt); color: var(--muted); font-size: .75rem; }
+  .hp-hint { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+  .hp-hint a { color: var(--secondary); font-weight: 600; }
+  .rexample-note { margin: 0; padding: .45rem .65rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); font-size: .8rem; line-height: 1.45; }
+  .rexample-note a { color: var(--secondary); font-weight: 600; }
+
+  .hp-selected { display: flex; align-items: center; gap: .4rem; margin-top: .75rem; padding: .4rem .4rem .4rem .7rem; border-radius: 999px; background: var(--primary-soft); font-size: .86rem; }
+  .hp-selected[hidden] { display: none; }
+  .hp-selected > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hp-selected button { padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+  .hp-selected button[data-clear] { width: 1.8rem; padding: .2rem 0; font-size: 1rem; line-height: 1; }
+
+  .rmap__status { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .rmap__status button {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px;
+    background: var(--surface); color: var(--muted); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer;
+  }
+  .rmap__status button i { width: .65rem; height: .65rem; border-radius: 999px; opacity: .35; }
+  .rmap__status button[aria-pressed='true'] { border-color: var(--text); color: var(--text); }
+  .rmap__status button[aria-pressed='true'] i { opacity: 1; }
+  .rmap__status span { color: var(--muted); font-weight: 500; }
+  .hp-category { width: 100%; min-height: 2.3rem; padding: .35rem .7rem; appearance: auto; font-size: .9rem; }
+
+  /* By bashki */
+  .hp-cities { max-height: min(42vh, 22rem); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--radius); }
+  .hp-cities table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .hp-cities thead th { position: sticky; top: 0; padding: .4rem .6rem; background: var(--surface-alt); color: var(--muted); font-size: .72rem; font-weight: 600; text-align: right; }
+  .hp-cities thead th:first-child { text-align: left; }
+  .hp-cities tbody tr + tr { border-top: 1px solid var(--line); }
+  .hp-cities tbody th { padding: 0; text-align: left; font-weight: 600; }
+  .hp-cities tbody th button { width: 100%; padding: .45rem .6rem; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .hp-cities tbody th button:hover { color: var(--secondary); text-decoration: underline; }
+  .hp-cities td { padding: .45rem .6rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .hp-cities td:nth-child(2) { color: var(--primary); font-weight: 700; }
+  .hp-cities td:nth-child(3) { color: #3f9b6b; font-weight: 600; }
+  .hp-cities tr.is-selected { background: var(--primary-soft); }
+
+  /* Colouring, layers, legend */
+  .hp-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .2rem; padding: .2rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .hp-modes button { padding: .4rem .3rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+  .hp-modes button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+  .hp-legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; font-size: .8rem; font-weight: 600; }
+  .hp-legend:empty { display: none; }
+  .hp-legend i { display: inline-block; width: .9rem; height: .7rem; margin-right: .35rem; border: 1px solid var(--line-strong); border-radius: 3px; vertical-align: -1px; }
+  .hp-layers { display: grid; gap: .3rem; font-size: .85rem; }
+  .hp-layers label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+  .hp-layers input { accent-color: var(--primary); }
+  .hp-pillars { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .hp-pillars[hidden] { display: none; }
+  .hp-pillars button { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; }
+  .hp-pillars button i { width: .55rem; height: .55rem; border-radius: 999px; opacity: .3; }
+  .hp-pillars button[aria-pressed='true'] { color: var(--text); border-color: var(--text); }
+  .hp-pillars button[aria-pressed='true'] i { opacity: 1; }
+
+  /* Count bubbles, as on flamingo-map: size grows with the square root of the count */
+  .rbubble-wrap { background: none; border: 0; }
+  .rbubble {
+    display: flex; align-items: center; justify-content: center; gap: 1px; width: var(--s); height: var(--s); border: 2.5px solid #fff; border-radius: 999px;
+    background: var(--c); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font: 700 13px/1 var(--font-body); text-shadow: 0 0 2px rgba(0, 0, 0, .25);
+    cursor: pointer; transition: transform 120ms ease;
+  }
+  .rbubble:hover { transform: scale(1.08); }
+  .rbubble.is-selected, .rbubble.is-active { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .rbubble--loose { border-style: dashed; opacity: .85; }
+  .rbubble sup { position: relative; top: -5px; font-size: 10px; line-height: 1; vertical-align: baseline; }
+  .rbubble.has-ring { box-shadow: 0 0 0 4px var(--ring), 0 2px 8px rgba(0, 0, 0, .35); }
+  .rbubble--key { --s: 1rem; display: inline-block; margin-right: .35rem; border-width: 2px; vertical-align: -3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); cursor: default; }
+  .rbubble--key:hover { transform: none; }
+
+  /* Report from the map */
+  .rws__report {
+    position: absolute; z-index: 450; top: 1rem; right: 4rem; display: inline-flex; align-items: center; gap: .35rem;
+    padding: .6rem 1.1rem; border: 2px solid #050505; border-radius: 999px; background: var(--primary); color: var(--primary-ink);
+    box-shadow: 3px 3px 0 #050505; font-weight: 700; text-decoration: none; transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .rws__report:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #050505; }
+  .rws__report span { font-size: 1.1em; line-height: 1; }
+
+  /* Shared bits of popups and the dialog */
+  .rstatus { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .02em; color: var(--text); }
+  .rstatus::before { content: ''; width: .6rem; height: .6rem; border-radius: 999px; background: var(--c); }
+  .rexample { padding: .05rem .4rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--muted); font-size: .7rem; font-style: normal; font-weight: 600; }
+  .rcard__response { padding: .55rem .7rem; border-left: 3px solid var(--secondary); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--secondary-soft); font-size: .86rem; }
+  .rcard__response b { display: block; margin-bottom: .2rem; font-size: .76rem; }
+  .rcard__response p { margin: 0; line-height: 1.5; white-space: pre-line; }
+  .rlink {
+    display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .55rem; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--secondary); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  }
+  .rlink:hover, .rlink:focus-visible { background: var(--primary-soft); }
+  .rlink svg { width: .75rem; height: .75rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
+  .rcta { display: inline-flex; align-items: center; padding: .5rem 1rem; border-radius: 999px; background: var(--primary); color: var(--primary-ink) !important; font-weight: 700; text-decoration: none; }
+  .rcta:hover { filter: brightness(1.05); }
+
+  .rbubble-pop .leaflet-popup-content-wrapper { border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+  .rbubble-pop .leaflet-popup-tip { background: var(--surface); }
+  .rbubble-pop .leaflet-popup-content { margin: .9rem 1rem; font-family: var(--font-body); }
+  .rpopup { display: grid; gap: .45rem; }
+  .rpopup p { margin: 0 !important; line-height: 1.45; }
+  .rpopup .rpopup__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
+  .rpopup small { color: var(--muted); }
+  .rpopup__where { color: var(--muted); font-size: .82rem; }
+  .rpopup__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding-top: .2rem; }
+  .rpopup a { color: var(--secondary) !important; font-weight: 600; }
+  .rhere { justify-items: start; }
+
+  /* The dialog of a bashki: a bottom sheet on phones, centred on wider screens (flamingo-map's city details) */
+  .rdlg { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); overflow: hidden; }
+  .rdlg[open] { display: flex; align-items: flex-end; }
+  .rdlg::backdrop { background: rgba(10, 10, 12, .45); backdrop-filter: blur(2px); }
+  .rdlg__panel {
+    display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 1rem); overflow: hidden;
+    border-radius: 22px 22px 0 0; background: var(--surface); box-shadow: 0 -18px 60px rgba(0, 0, 0, .28);
+    transform: translateY(18px); opacity: 0; transition: transform 220ms ease, opacity 160ms ease;
+  }
+  .rdlg.is-open .rdlg__panel { transform: none; opacity: 1; }
+  .rdlg__handle { flex: none; width: 42px; height: 5px; margin: .7rem auto 0; border-radius: 999px; background: var(--line-strong); }
+  .rdlg__bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1.1rem .2rem; }
+  .rdlg__type { margin: 0; color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .rdlg__close { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
+  .rdlg__close:hover { background: var(--surface-alt); }
+  .rdlg__body { display: grid; gap: .85rem; min-height: 0; padding: .2rem 1.1rem 1.2rem; overflow: auto; overscroll-behavior: contain; }
+  .rdlg__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .6rem 1rem; }
+  .rdlg__head h2 { max-width: none; margin: 0; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.1; }
+  .rdlg__meta { margin: .2rem 0 0; color: var(--muted); font-size: .86rem; }
+  .rdlg__links { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .rdlg__links a { padding: .3rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-alt); color: var(--text); font-size: .8rem; font-weight: 600; text-decoration: none; }
+  .rdlg__links a::after { content: ' ↗'; color: var(--muted); }
+  .rdlg__links a:hover { border-color: var(--text); }
+  .rdlg__reports { display: grid; gap: .55rem; }
+  .rdlg__count { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; margin: 0; font-size: .92rem; }
+  .rdlg__count span { color: var(--muted); }
+  .rdlg__list { display: grid; gap: .6rem; }
+  .rdlg__empty { margin: 0; padding: .9rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); font-size: .9rem; }
+  .rdlg__empty a { color: var(--secondary); font-weight: 600; }
+  .rdlg__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+  .rdlg .hp-fold { padding: .65rem 0; }
+
+  /* A report in full */
+  .rcard { display: grid; gap: .45rem; padding: .8rem .9rem; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: var(--radius); background: var(--surface); }
+  .rcard--hapur { background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+  .rcard--zgjidhur { background: var(--surface-alt); }
+  .rcard.is-active { box-shadow: 0 0 0 3px var(--ink); }
+  .rcard p { margin: 0; }
+  .rcard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; color: var(--muted); font-size: .78rem; }
+  .rcard__where { color: var(--text); font-size: .82rem; font-weight: 600; }
+  .rcard__text { font-size: .95rem; line-height: 1.5; }
+  .rcard__cats { color: var(--muted); font-size: .78rem; }
+  .rcard__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+  .rcard__actions a { color: var(--secondary); font-size: .82rem; font-weight: 600; }
+  .rcard__nowhere { color: var(--muted); font-size: .76rem; }
+
+  .rcity__facts { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: .5rem; margin: 0; padding: .6rem .7rem; border-radius: var(--radius); background: var(--surface-alt); }
+  .rcity__facts div { display: grid; gap: .15rem; align-content: start; }
+  .rcity__facts dt { color: var(--muted); font-size: .72rem; font-weight: 600; }
+  .rcity__facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .35rem; margin: 0; font-size: .88rem; font-weight: 600; line-height: 1.3; }
+  .rcity__facts dd i { display: inline-block; width: .55rem; height: .55rem; border-radius: 999px; }
+  .rcity__facts small { flex-basis: 100%; color: var(--muted); font-size: .74rem; font-weight: 500; }
+  .rcity__facts .pill { min-width: 2.2rem; font-size: .8rem; }
+  .rcity__facts .pill + small { flex-basis: auto; }
+
+  .hp-bars { display: grid; gap: .3rem; padding: 0; margin: 0; list-style: none; font-size: .8rem; }
+  .hp-bars li { display: grid; grid-template-columns: 5.2rem 1fr 2.6rem; align-items: center; gap: .5rem; }
+  .hp-bars b { text-align: right; font-weight: 600; }
+  .hp-bars .bar { height: .45rem; }
+  .hp-timeline { display: grid; gap: .45rem; padding: 0; margin: 0; list-style: none; }
+  .hp-item { display: grid; gap: .1rem; padding-left: .6rem; border-left: 3px solid var(--g4); font-size: .85rem; line-height: 1.4; }
+  .hp-item--skandal { border-left-color: var(--danger); }
+  .hp-item small { color: var(--muted); font-size: .74rem; }
+  .hp-item a { color: var(--text); font-weight: 600; }
+  .hp-item a:hover { color: var(--secondary); text-decoration: underline; }
+
+  @media (min-width: 761px) {
+    .rdlg[open] { align-items: center; justify-content: center; padding: 1.5rem; }
+    .rdlg__panel { width: min(600px, 100%); max-height: calc(100dvh - 3rem); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 80px rgba(0, 0, 0, .32); transform: translateY(12px) scale(.985); }
+    .rdlg__handle { display: none; }
+    .rdlg__bar { padding: 1rem 1.4rem .2rem; }
+    .rdlg__body { padding: .2rem 1.4rem 1.4rem; }
+    .rdlg__head h2 { font-size: 1.8rem; }
+  }
+
+  /* Phones: the panel takes the width, the report button sits low */
+  @media (max-width: 760px) {
+    .rws { height: calc(100dvh - var(--rws-top, 4rem)); }
+    .rws__panel { top: .5rem; left: .5rem; bottom: .5rem; width: min(340px, calc(100% - 3rem)); }
+    .rws:not(.is-collapsed) .rws__handle { left: calc(min(340px, 100% - 3rem) + .5rem); }
+    .rws__head { padding: .75rem .9rem; }
+    .rws__title { font-size: 1.1rem; }
+    .rws__report { top: auto; right: .5rem; bottom: 1.6rem; padding: .5rem .9rem; font-size: .9rem; }
+    .rcity__facts { grid-template-columns: 1fr 1fr; }
+    .rcity__facts div:first-child { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rws__panel, .rws__handle, .rdlg__panel { transition: none; }
+  }
+</style>

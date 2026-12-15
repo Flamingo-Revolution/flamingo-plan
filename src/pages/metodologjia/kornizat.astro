@@ -1,0 +1,219 @@
+---
+/**
+ * Metodologjia · Kornizat: what every point of the programme rests on. The two gates (at least one Flamingo principle
+ * and at least one EU framework), the Flamingo Revolution's demands as they apply to a bashkia, the EU frameworks and
+ * the CoE 12 principles, the local frameworks (Law 139/2015, the Congress report, each city's local points), and the
+ * numbered reference list the other pages of the section link to.
+ */
+import Base from '../../layouts/Base.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import '../../styles/metodologjia.css';
+import { cities } from '../../data/cities.ts';
+import { editorialOf } from '../../editorial/index.ts';
+import { competences, flamingoKeys, flamingoPrinciples, frameworks, principles, recommendations } from '../../data/recommendations.ts';
+import { addedPrinciples, cityDocs, coreFrameworks, contestedLaws, demandMap, frameworkUse, methodHref, nationalLaws, principleMap, references, refHref, refNo, repo } from '../../data/methodology.ts';
+
+const base = import.meta.env.BASE_URL;
+const ref = (id: string) => refHref(id, true);
+
+/** Every city's local points that pass the gates and carry a source, as on the city's Programi. */
+const localPoints = cities.flatMap((c) => (editorialOf(c.slug).local ?? [])
+  .filter((p) => p.sources.some((x) => /^https?:\/\//.test(x.url)) && p.frameworks.length && p.flamingo.length)
+  .map((p) => ({ city: c, p })));
+const allPoints = [...recommendations.map((r) => ({ frameworks: r.frameworks, flamingo: r.flamingo })), ...localPoints.map(({ p }) => p)];
+const flamingoCount = (k: string) => allPoints.filter((p) => (p.flamingo as string[]).includes(k)).length;
+const principleCount = (n: number) => recommendations.filter((r) => r.principles.includes(n)).length;
+const otherFrameworks = frameworkUse.filter((f) => !coreFrameworks.some((c) => c.key === f.key));
+const frameworkCount = (k: string) => allPoints.filter((p) => (p.frameworks as string[]).includes(k)).length;
+
+const parts = [
+  { id: 'vendore', label: 'Kornizat vendore' },
+  { id: 'flamingo', label: 'Kornizat Flamingo' },
+  { id: 'be', label: 'Kornizat e BE-së' },
+  { id: 'referencat', label: 'Referencat' },
+];
+---
+<Base title="Kornizat · Metodologjia · Plani27" description="Mbi çfarë mbështetet programi i Plani27: kërkesat e Revolucionit Flamingo, kornizat evropiane të qeverisjes së mirë vendore, ligji shqiptar dhe pikat vendore të çdo qyteti.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Metodologjia · Kornizat</p>
+    <h1><span>Mbi çfarë</span><span class="pink">mbështetet</span></h1>
+    <p class="lead">Asnjë pikë e programit nuk del nga hiçi. Mbështetet te tri korniza: <b>vendore</b> (ligji shqiptar dhe dokumentet e bashkisë, që thonë kush e ka në dorë), <b>Flamingo</b> (kërkesat e protestës) dhe <b>BE</b> (qeverisja e mirë vendore në Evropë). Në fund, lista e burimeve.</p>
+  </section>
+
+  <MethodNav current="kornizat" parts={parts} />
+
+  <!-- 1 · Local -->
+  <section class="section part" id="vendore">
+    <div class="section-heading">
+      <p class="eyebrow">1 · Shqipëria dhe qyteti</p>
+      <h2>Kornizat vendore</h2>
+      <p>Kornizat evropiane thonë çfarë është qeverisje e mirë; ligji shqiptar thotë kush e ka në dorë; dokumentet e bashkisë thonë çfarë është premtuar.</p>
+    </div>
+
+    <div class="blocks">
+      <details class="method-block" id="ligji">
+        <summary><span class="num">A</span><span><h3>Ligji 139/2015 për vetëqeverisjen vendore</h3><p>Kush e ka kompetencën, dhe si ndikon kjo te realizueshmëria.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Ligji<sup><a href={ref('law139')}>[{refNo.law139}]</a></sup> ndan funksionet mes bashkisë dhe qeverisë qendrore. Për çdo pikë shënojmë njërën nga tri shkallët, dhe secila ka peshën e vet te realizueshmëria:</p>
+          <ul>{Object.values(competences).map((c) => <li>{c.label}: <b>{c.score}</b></li>)}</ul>
+          <p>Kur kompetenca është e qeverisë, si porti i Durrësit, pika shkruhet si çfarë kërkon dhe mbikëqyr bashkia, jo si çfarë ndërton.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="ligjet">
+        <summary><span class="num">B</span><span><h3>Ligjet e tjera ku mbështeten pikat</h3><p>Informimi, konsultimi, planifikimi, financat, prokurimi.</p></span></summary>
+        <div class="method-block__body prose">
+          <table>
+            <thead><tr><th>Ligji</th><th>Për çfarë na duhet</th></tr></thead>
+            <tbody>{nationalLaws.map((l) => <tr><th>{l.law}</th><td>{l.use}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="method-block" id="kongresi">
+        <summary><span class="num">C</span><span><h3>Raporti i Kongresit për Shqipërinë (2026)</h3><p>Ku mendon Këshilli i Evropës se duhet të shkojë decentralizimi.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Raporti i monitorimit të Kongresit për zbatimin e Kartës Evropiane<sup><a href={ref('congress')}>[{refNo.congress}]</a></sup> i kërkon vendit t'u japë bashkive rol më të madh në shërbimet kryesore, me financim në përpjesëtim. Për ne kjo do të thotë që kompetenca e “ndarë” sot mund të bëhet “vendore” nesër: kur të ndryshojë ligji, ndryshon tabela e mësipërme, jo metoda.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="dokumentet">
+        <summary><span class="num">D</span><span><h3>Dokumentet e vetë bashkisë</h3><p>Me çfarë krahasohet programi në vend.</p></span></summary>
+        <div class="method-block__body prose">
+          <ul>{cityDocs.map((d) => <li><b>{d.doc}</b>: {d.use}</li>)}</ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2 · Flamingo -->
+  <section class="section part" id="flamingo">
+    <div class="section-heading">
+      <p class="eyebrow">2 · Revolucioni Flamingo</p>
+      <h2>Kornizat Flamingo</h2>
+      <p>Plani27 lindi nga protestat e 2026 për Nartën dhe Zvërnecin.<sup><a href={ref('flamingo')}>[{refNo.flamingo}]</a></sup> Shumica e kërkesave janë kombëtare; prej tyre nxjerrim parimet që një kryetar bashkie mund t'i mbajë. Kërkesat e plota janë te <a href={`${base}flamingot/#kerkesat`}>Flamingot</a>.</p>
+    </div>
+    <div class="blocks">
+      <details class="method-block" id="kerkesat">
+        <summary><span class="num">A</span><span><h3>Kërkesat e protestës</h3><p>{demandMap.length} kërkesa: cilat janë në dorë të bashkisë dhe çfarë parimi nxjerrim prej tyre.</p></span></summary>
+        <div class="method-block__body prose">
+          <table>
+            <thead><tr><th>Kërkesa</th><th>Në dorë të bashkisë?</th><th>Parimi</th></tr></thead>
+            <tbody>{demandMap.map((d) => (
+              <tr><th>{d.demand}</th><td>{d.local ? 'po' : 'jo, kombëtare'}</td><td>{d.to.map((k) => flamingoPrinciples[k].label).join(' · ')}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="method-block" id="ligjet-flamingo">
+        <summary><span class="num">B</span><span><h3>Ligjet që kontestohen nga protesta</h3><p>Bashkia nuk i shfuqizon, por vendos si vepron.</p></span></summary>
+        <div class="method-block__body prose">
+          <table>
+            <thead><tr><th>Ligji</th><th>Çfarë mund të bëjë bashkia</th></tr></thead>
+            <tbody>{contestedLaws.map((l) => <tr><th>{l.law}</th><td>{l.can}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="method-block" id="parimet-flamingo">
+        <summary><span class="num">C</span><span><h3>Parimet për një bashki</h3><p>{flamingoKeys.length} parime, dhe sa pika i shërbejnë secilit.</p></span></summary>
+        <div class="method-block__body prose">
+          <table>
+            <thead><tr><th>Parimi</th><th>Çfarë do të thotë</th><th>Pika</th></tr></thead>
+            <tbody>{flamingoKeys.map((k) => (
+              <tr><th>{flamingoPrinciples[k].label}{addedPrinciples.includes(k) && <><br /><small class="muted">shtuar nga Plani27</small></>}</th><td>{flamingoPrinciples[k].hint}</td><td>{flamingoCount(k)}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="method-block" id="shtesa">
+        <summary><span class="num">D</span><span><h3>Çfarë shtojmë ne</h3><p>Parimi që nuk vjen nga asnjë kërkesë.</p></span></summary>
+        <div class="method-block__body prose">
+          <p><b>{addedPrinciples.map((k) => flamingoPrinciples[k].label).join(', ')}</b> nuk e kërkon asnjë kërkesë e protestës. E shtojmë ne, sepse një program vendor pa kopshte, shkolla, shëndet dhe transport nuk do të ishte program. E shënojmë si shtesë, që të mos duket si kërkesë e sheshit.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 3 · EU -->
+  <section class="section part" id="be">
+    <div class="section-heading">
+      <p class="eyebrow">3 · BE dhe Këshilli i Evropës</p>
+      <h2>Kornizat e BE-së</h2>
+      <p id="burimet">Katër korniza janë themeli: <b>12 parimet</b> e Këshillit të Evropës, <b>Karta Evropiane</b> e Vetëqeverisjes Vendore, <b>Konventa e Aarhusit</b> dhe <b>Natura 2000</b>. Të tjerat i plotësojnë. Asnjëra nuk jep notë për bashkitë shqiptare: marrim parimet dhe pyetjet, jo pikë.</p>
+    </div>
+
+    <div class="blocks">
+      {coreFrameworks.map(({ key, about }, i) => {
+        const f = frameworks[key];
+        const use = frameworkUse.find((u) => u.key === key)!;
+        return (
+          <details class="method-block" id={key === 'coe12' ? 'parimet' : `korniza-${key}`}>
+            <summary><span class="num">{String.fromCharCode(65 + i)}</span><span><h3>{f.name}</h3><p>{f.by} · {frameworkCount(key)} pika mbështeten këtu</p></span></summary>
+            <div class="method-block__body prose prose--wide">
+              <p><b>Çfarë është.</b> {about} <a href={f.url} target="_blank" rel="noreferrer">Burimi</a><sup><a href={ref(key)}>[{refNo[key]}]</a></sup></p>
+              <p><b>Çfarë marrim.</b> {use.take}</p>
+              <p class="muted"><b>Kufiri.</b> {use.not}</p>
+              {key === 'coe12' && (
+                <>
+                  <p>Për çdo parim: nga vjen prova sot dhe sa rekomandime i shërbejnë. “Mungon” do të thotë punë e papërfunduar, jo notë zero.</p>
+                  <div class="table-wrap"><table class="principles">
+                    <thead><tr><th>Parimi</th><th>Të dhëna të hapura</th><th>Ekspertët</th><th>Anketa</th><th>Pika</th><th>Sot</th></tr></thead>
+                    <tbody>{principleMap.map((r) => (
+                      <tr><th>{r.n}. {principles[r.n]}</th><td>{r.data}</td><td>{r.expert}</td><td>{r.survey}</td><td>{principleCount(r.n)}</td><td><span class={`state state--${r.state}`}>{r.state}</span></td></tr>
+                    ))}</tbody>
+                  </table></div>
+                </>
+              )}
+            </div>
+          </details>
+        );
+      })}
+
+      <details class="method-block" id="korniza">
+        <summary><span class="num">{String.fromCharCode(65 + coreFrameworks.length)}</span><span><h3>Kornizat e tjera ({otherFrameworks.length})</h3><p>Matje, anketa dhe direktiva që plotësojnë kornizat kryesore.</p></span></summary>
+        <div class="method-block__body prose prose--wide">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Korniza</th><th>Çfarë marrim</th><th>Kufiri</th><th>Pika</th></tr></thead>
+            <tbody>{otherFrameworks.map((f) => (
+              <tr><th><a href={frameworks[f.key].url} target="_blank" rel="noreferrer">{frameworks[f.key].name}</a> <sup><a href={ref(f.key)}>[{refNo[f.key]}]</a></sup><br /><small class="muted">{frameworks[f.key].by}</small></th><td>{f.take}</td><td class="muted">{f.not}</td><td>{frameworkCount(f.key)}</td></tr>
+            ))}</tbody>
+          </table></div>
+          <p>Kontekst kombëtar: raporti i BE-së për Shtetin e së Drejtës<sup><a href={ref('rol')}>[{refNo.rol}]</a></sup> dhe raporti vjetor i Komisionit japin kontekst për drejtësinë dhe antikorrupsionin; nuk vlerësojnë bashki të veçanta.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 4 · References -->
+  <section class="section part" id="referencat">
+    <div class="section-heading">
+      <p class="eyebrow">4 · Burimet</p>
+      <h2>Lista e referencave</h2>
+      <p>E njëjta listë për të tria faqet e Metodologjisë: numrat te Koncepti dhe Guida të sjellin këtu.</p>
+    </div>
+    <ol class="refs">
+      {references.map((r, i) => (
+        <li id={`ref-${i + 1}`}>
+          <span class="refs__by">{r.by}.</span>{' '}
+          {r.url ? <a href={r.url} target="_blank" rel="noreferrer">{r.title}</a> : <cite>{r.title}</cite>}.
+          {r.note && <small>{r.note}</small>}
+          {r.url && <small class="refs__url">{r.url}</small>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="card discuss">
+      <div>
+        <h3>Mungon një kornizë?</h3>
+        <p class="muted">Nëse një pikë duhet të mbështetet te një kornizë tjetër, ose një kërkesë e Flamingos mungon këtu, na e trego me burimin.</p>
+      </div>
+      <div class="discuss__actions">
+        <a class="button button--primary" href={`${repo}/issues`} target="_blank" rel="noreferrer">Hap një issue në GitHub</a>
+        <a class="button" href={`${base}raporto/#ekspertet`}>Formulari për ekspertët</a>
+      </div>
+    </div>
+  </section>
+</Base>

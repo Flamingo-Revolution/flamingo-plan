@@ -1,6 +1,6 @@
 /**
  * What the team checks on the ground about a service from OpenStreetMap: whether it works, and how good it is. Entered
- * in the Shërbimet tab of the Google Sheet (scripts/editorial.ts), applied to the access figures by
+ * in the Shërbimet tab of the data workbook or accepted from an expert in the reports workbook (scripts/editorial.ts), applied to the access figures by
  * scripts/build-data.ts and to the map by src/components/AccessMap.astro.
  */
 export type ServiceState = 'funksionon' | 'nuk-funksionon' | 'nuk-ekziston';

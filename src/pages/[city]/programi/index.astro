@@ -1,0 +1,197 @@
+---
+/**
+ * The program for one bashki as one plain list: every proposal that applies here (the city's own points first, then the
+ * catalogue in programme order, then the team's extra commitments), each with the residents' vote on how well it fits
+ * this city (Shumë / Pak / Aspak, keyed <city>:<id>). Once the totals load, the list is ordered by them.
+ * Each row keeps its id, so /<city>/programi/#<id> opens it directly.
+ */
+import Base from '../../../layouts/Base.astro';
+import { pillars } from '../../../data/pillars.ts';
+import { cities, cityData, cityHref, unitHref, type CityData, allCities } from '../../../data/cities.ts';
+import { editorialOf } from '../../../editorial/index.ts';
+import { programTiers, scoreCity } from '../../../data/recommendations.ts';
+
+export function getStaticPaths() {
+  return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+}
+const { d } = Astro.props as { d: CityData };
+const { city, units } = d;
+const ed = editorialOf(city.slug);
+const { must, second, others } = programTiers(scoreCity(city));
+
+interface Item { id: string; title: string; tag: string; color: string; line: string; body: string; target?: string; draft?: boolean }
+const domainLabel = (k: string) => (k === 'qeverisja' ? 'Qeverisja e mirë' : pillars[k as keyof typeof pillars].label);
+const domainColor = (k: string) => (k === 'qeverisja' ? 'var(--ink)' : pillars[k as keyof typeof pillars].color);
+
+/** Points only this city has, kept when they are sourced and rest on an EU framework and a Flamingo principle. */
+const local = (ed.local ?? []).filter((p) => p.sources.some((x) => /^https?:\/\//.test(x.url)) && p.frameworks.length && p.flamingo.length);
+const items: Item[] = [
+  ...local.map((p) => ({ id: p.id, title: p.title, tag: `Vetëm në ${city.name}`, color: 'var(--secondary)', line: p.situation, body: p.body, target: p.target, draft: p.status === 'draft' })),
+  ...[...must, ...second, ...others].map((s) => ({ id: s.rec.id, title: s.rec.title, tag: domainLabel(s.rec.domain), color: domainColor(s.rec.domain), line: s.basis, body: s.rec.body, draft: s.rec.draft })),
+  ...(ed.extra ?? []).map((c) => ({ id: c.id, title: c.title, tag: c.label, color: 'var(--ink)', line: '', body: c.body, target: c.target, draft: c.status === 'draft' })),
+];
+const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
+---
+<Base title={`Programi për ${city.name}`} description={`Programi për ${city.name} 2027–2031: ${items.length} propozime, të votuara nga banorët sipas sa i përshtaten ${city.name}.`} city={city} section="plani">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Programi · 2027–2031 · {city.county}</p>
+    <h1><span>Programi për</span> <span class="pink">{city.name}</span></h1>
+    <p class="lead">{items.length} propozime për {city.name}. Voto sa i përshtatet secili qytetit tënd: lista renditet sipas votave.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> {endpoint ? 'Një votë për propozim nga çdo shfletues: tregon prirjen, nuk është sondazh.' : 'Votimi hapet së shpejti.'}</p>
+  </section>
+
+  <section class="section section--tight" id="programi">
+    <ol class="list" data-list>
+      {items.map((it, i) => (
+        <li id={it.id} class="item" data-item data-order={i} style={`--dom:${it.color}`}>
+          <details>
+            <summary>
+              <span class="item__tag"><i></i>{it.tag}{it.draft && <span class="tag tag--draft">Draft</span>}</span>
+              <span class="item__title">{it.title}</span>
+              {it.line && <span class="item__line">{it.line}</span>}
+            </summary>
+            <div class="item__more">
+              <p>{it.body}</p>
+              {it.target && <p class="item__target"><b>Objektivi 2031:</b> {it.target}</p>}
+            </div>
+          </details>
+          <div class="vote" data-fit={`${city.slug}:${it.id}`} role="group" aria-label={`Sa i përshtatet ${city.name}: ${it.title}`}>
+            <button type="button" data-fit-vote="shume" disabled={!endpoint}>Shumë <b data-fit-n="shume">–</b></button>
+            <button type="button" data-fit-vote="pak" disabled={!endpoint}>Pak <b data-fit-n="pak">–</b></button>
+            <button type="button" data-fit-vote="aspak" disabled={!endpoint}>Aspak <b data-fit-n="aspak">–</b></button>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="muted small foot">Ke një propozim tjetër për {city.name}? <a href={cityHref(city.slug, 'raporto')}>Dërgoje</a>. Të gjitha propozimet: <a href={`${import.meta.env.BASE_URL}rekomandimet/`}>Rekomandimet</a>.</p>
+  </section>
+
+  <section class="section section--cool section--tight" id="njesite">
+    <h2 class="units__h">Njësitë <small>{units.length}</small></h2>
+    <ul class="units">
+      {units.slice().sort((a, b) => a.name.localeCompare(b.name, 'sq')).map((u) => <li><a href={unitHref(city.slug, u.slug)}>{u.name}</a></li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  // Votes on how well a proposal fits this city, keyed <city>:<id>. Totals are read once from the Apps Script
+  // (GET ?votes=1) and the list is ordered by them; one vote per proposal per browser, kept in localStorage.
+  const endpoint: string = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
+  type Fit = 'shume' | 'pak' | 'aspak';
+  const FITS: Fit[] = ['shume', 'pak', 'aspak'];
+  const STORE = 'plani27-fit';
+  const mine: Record<string, Fit> = JSON.parse(localStorage.getItem(STORE) || '{}');
+  const tally: Record<string, Partial<Record<Fit, number>>> = {};
+  const list = document.querySelector<HTMLElement>('[data-list]')!;
+  const items = [...list.querySelectorAll<HTMLElement>('[data-item]')];
+  const boxOf = (li: HTMLElement) => li.querySelector<HTMLElement>('[data-fit]')!;
+
+  const paint = () => {
+    for (const li of items) {
+      const box = boxOf(li), key = box.dataset.fit!, t = tally[key] || {};
+      for (const f of FITS) {
+        box.querySelector(`[data-fit-n="${f}"]`)!.textContent = endpoint ? String(t[f] ?? 0) : '–';
+        box.querySelector(`[data-fit-vote="${f}"]`)!.setAttribute('aria-pressed', String(mine[key] === f));
+      }
+      box.classList.toggle('is-voted', !!mine[key]);
+    }
+  };
+  /** Shumë minus Aspak, then the number of votes, then the original order. */
+  const sort = () => {
+    const score = (li: HTMLElement) => { const t = tally[boxOf(li).dataset.fit!] || {}; return [(t.shume ?? 0) - (t.aspak ?? 0), FITS.reduce((a, f) => a + (t[f] ?? 0), 0)]; };
+    list.append(...items.slice().sort((a, b) => {
+      const [sa, na] = score(a), [sb, nb] = score(b);
+      return sb - sa || nb - na || Number(a.dataset.order) - Number(b.dataset.order);
+    }));
+  };
+
+  // /<city>/programi/#<id> opens that row.
+  const fromHash = () => {
+    const li = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (li?.matches('[data-item]')) { li.querySelector('details')!.open = true; li.scrollIntoView({ block: 'center' }); }
+  };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  paint();
+
+  if (endpoint) {
+    fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}votes=1`).then((r) => r.json()).then((d) => {
+      Object.assign(tally, d.votes || {});
+      sort();
+      paint();
+      fromHash();
+    }).catch(() => {});
+    list.addEventListener('click', async (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-fit-vote]');
+      const box = b?.closest<HTMLElement>('[data-fit]');
+      if (!b || !box) return;
+      const key = box.dataset.fit!, vote = b.dataset.fitVote as Fit;
+      if (mine[key]) return;
+      const t = tally[key] || (tally[key] = {});
+      t[vote] = (t[vote] ?? 0) + 1;
+      mine[key] = vote;
+      localStorage.setItem(STORE, JSON.stringify(mine));
+      paint(); // no re-sort on your own vote: the row stays where you clicked it
+      const appsScript = /^https:\/\/script\.google(usercontent)?\.com\//.test(endpoint);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST', body: JSON.stringify({ type: 'vote', id: key, vote }),
+          headers: { 'Content-Type': appsScript ? 'text/plain;charset=utf-8' : 'application/json', Accept: 'application/json' },
+        });
+        const reply = await res.json().catch(() => null);
+        if (!res.ok || reply?.ok === false) throw new Error();
+      } catch {
+        t[vote]!--;
+        delete mine[key];
+        localStorage.setItem(STORE, JSON.stringify(mine));
+        paint();
+        b.title = 'Vota nuk u dërgua. Provo përsëri.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .hero--compact h1 { margin-bottom: 0; }
+  .hero--compact .lead { margin-top: .8rem; }
+  .hero__note { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 1rem 0 0; color: var(--muted); font-size: .9rem; }
+  .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); padding-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+  .small { font-size: .88rem; }
+  .foot { margin-top: 1rem; }
+
+  .list { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: start; padding: .75rem 1rem; border-left: 4px solid var(--dom); scroll-margin-top: 6rem; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item:target { background: var(--primary-soft); }
+  summary { display: grid; gap: .15rem; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .item__tag { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .item__tag i { width: .65rem; height: .65rem; border-radius: 2px; background: var(--dom); }
+  .item__title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; line-height: 1.25; }
+  summary:hover .item__title { text-decoration: underline; }
+  .item__title::after { content: ' +'; color: var(--muted); font-weight: 400; }
+  details[open] .item__title::after { content: ' −'; }
+  .item__line { color: var(--muted); font-size: .86rem; line-height: 1.4; }
+  details:not([open]) .item__line { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .item__more { display: grid; gap: .5rem; margin-top: .5rem; font-size: .93rem; line-height: 1.55; }
+  .item__more p { margin: 0; }
+  .item__target { padding: .5rem .7rem; border-left: 3px solid var(--primary); background: var(--primary-soft); }
+
+  .vote { display: flex; gap: .3rem; padding-top: .2rem; }
+  .vote button { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .vote button b { color: var(--muted); font-size: .78rem; }
+  .vote button:disabled { cursor: default; opacity: .5; }
+  .vote button:not(:disabled):hover { border-color: var(--text); }
+  .vote button[aria-pressed="true"] { border-color: var(--secondary); background: var(--secondary); color: #fff; }
+  .vote button[aria-pressed="true"] b { color: inherit; }
+  .vote.is-voted button { cursor: default; }
+  @media (max-width: 700px) { .item { grid-template-columns: 1fr; } }
+
+  .units__h { margin: 0 0 .6rem; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }
+  .units__h small { color: var(--muted); }
+  .units { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+  .units a { display: inline-block; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: .88rem; text-decoration: none; }
+  .units a:hover { border-color: var(--text); }
+</style>

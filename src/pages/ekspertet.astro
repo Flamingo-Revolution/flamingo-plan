@@ -1,0 +1,76 @@
+---
+/**
+ * Ekspertët: the call for experts to help write and check the Programi (Plani27) of each city. Joining happens on the
+ * Flamingo Discord: no form, no CV. Checking a single service or fact is the expert form on /<city>/raporto/.
+ */
+import Base from '../layouts/Base.astro';
+
+/** The Flamingo community's Discord, as on flamingo-revolution-site. */
+const DISCORD = 'https://discord.gg/flamingorevolution';
+---
+<Base title="Ekspertët · Plani27" description="Thirrje për ekspertë: na ndihmo të shkruajmë dhe të kontrollojmë Programin e çdo bashkie për zgjedhjet vendore 2027.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Thirrje për ekspertë</p>
+    <h1><span>Programi ka nevojë </span><span class="pink">për dijen tënde</span></h1>
+    <p class="lead">Plani27 po shkruan një program për secilën nga 61 bashkitë: angazhime të matshme për 2027–2031, nga kopshti i lagjes te autobusi i fshatit. Të dhënat tregojnë çfarë mungon. Që zgjidhjet të jenë të sakta, të realizueshme dhe me kosto të arsyeshme, na duhen njerëz që i njohin nga afër.</p>
+    <div class="actions">
+      <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}rreth/`}>Rreth Plani27 →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Kë kërkojmë</p>
+      <h2>Profesionistë, studiues dhe praktikantë të çdo fushe vendore</h2>
+      <p>Nuk ka rëndësi nëse punon në sektorin publik, privat, në shoqërinë civile apo në universitet. Kërkojmë përvojë reale dhe gatishmëri për të ndarë atë që di.</p>
+    </div>
+    <div class="grid-3 who">
+      <article class="card"><h3>Shërbimet e lagjes</h3><p class="muted">Mësues, edukatore, drejtues shkollash, mjekë e infermierë të kujdesit parësor, punonjës socialë, trajnerë e animatorë kulturorë.</p></article>
+      <article class="card card--pink"><h3>Qyteti dhe territori</h3><p class="muted">Urbanistë, arkitektë, inxhinierë, specialistë të transportit, ujit, mbetjeve dhe mjedisit, agronomë për njësitë rurale.</p></article>
+      <article class="card card--blue"><h3>Qeverisja dhe paraja</h3><p class="muted">Ekonomistë, specialistë të buxhetit vendor dhe prokurimeve, juristë, ish-punonjës të bashkive, analistë të dhënash dhe gazetarë.</p></article>
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="prose">
+      <h2>Çfarë do të bësh</h2>
+      <ul>
+        <li><b>Rishikon një kapitull</b> të Programit për një qytet ose për të gjithë vendin: a është angazhimi i realizueshëm, sa kushton, kush e ka përgjegjësinë?</li>
+        <li><b>Shkruan angazhime</b> të matshme për fushën tënde: çfarë duhet bërë deri në 2031 dhe si do ta dimë që u bë.</li>
+        <li><b>Kontrollon në terren</b> shërbimet që llogarisim nga harta: a funksionon kopshti, sa i mirë është, a mungon diçka.</li>
+        <li><b>Ndihmon në përkufizimin e treguesve</b> për qytetin tënd: çfarë duhet matur, si llogaritet dhe cilat burime e vërtetojnë.</li>
+        <li><b>Përgatit pyetjet</b> që i bëjmë kandidatëve, që përgjigjet të jenë të krahasueshme dhe të kontrollueshme pas votimit.</li>
+      </ul>
+      <p>Ti zgjedh sa kohë jep: nga një rishikim i vetëm deri në pjesë të ekipit të një qyteti. Puna bëhet kryesisht online, me takime të shkurtra sipas nevojës.</p>
+
+      <h2>Si punojmë me ekspertët</h2>
+      <ul>
+        <li><b>Pa ngjyrë partiake.</b> Plani27 nuk mbështet asnjë parti apo kandidat. Kontributi yt shërben për programin, jo për një fushatë.</li>
+        <li><b>Emri yt publikohet vetëm nëse do.</b> Mund të dalësh me emër si kontribues i Programit, ose të mbetesh anonim.</li>
+        <li><b>Fakte me burim.</b> Çdo shifër dhe çdo pohim mbështetet në të dhëna të hapura ose në burim publik, sipas <a href={`${import.meta.env.BASE_URL}metodologjia/`}>Metodologjisë</a>.</li>
+        <li><b>Konflikti i interesit deklarohet.</b> Nëse je kandidat, punon për një bashki ose për një kontraktor të saj, na e thuaj: nuk të përjashton, por e mbajmë parasysh.</li>
+      </ul>
+      <p>Ke një fakt të vetëm për të na treguar, jo kohë për të punuar me ekipin? Përdor formularin <a href={`${import.meta.env.BASE_URL}raporto/#ekspertet`}>Kontribuo për ekspertët</a> te faqja e bashkisë.</p>
+    </div>
+  </section>
+
+  <section class="section join" id="bashkohu">
+    <div class="section-heading">
+      <p class="eyebrow">Bashkohu</p>
+      <h2>Na gjej në Discord</h2>
+      <p>Nuk ka formular as CV. Hyr në Discord-in e komunitetit Flamingo, prezantohu shkurt (fusha, qyteti, sa kohë ke) dhe ekipi i Programit të lidh me kapitullin ku nevojitesh.</p>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .who .card { display: grid; align-content: start; gap: .6rem; }
+  .who .card--pink { background: var(--primary-soft); }
+  .who .card--blue { background: var(--secondary-soft); }
+  .who p { line-height: 1.55; }
+  .join .actions { margin-top: 0; }
+</style>

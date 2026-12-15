@@ -1,0 +1,60 @@
+name: Deploy site
+
+# Builds the static site and publishes it on GitHub Pages (Settings → Pages → Source: GitHub Actions).
+# Runs on every push to main and after the editorial update: commits pushed with GITHUB_TOKEN do not trigger
+# push workflows, so the new sheets.json would otherwise wait for the next manual push.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Update editorial content"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # SITE_URL and BASE_PATH are optional repository variables, e.g. for a custom domain (BASE_PATH=/).
+      - name: Build
+        env:
+          PUBLIC_REPORT_ENDPOINT: ${{ vars.PUBLIC_REPORT_ENDPOINT }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,16 +1,17 @@
 /**
  * Builds the data behind Plani Flamingo from the Geofabrik extract of Albania (OpenStreetMap), for all 61 bashki:
  *
- *   src/data/national.json            every municipality with counts, access and an index per pillar, plus the country
- *   src/data/cities/<slug>.json       one municipality: its administrative units (njësi) with counts, access and index
+ *   data/generated/national.json      every municipality with counts, access and an index per pillar, plus the country
+ *   data/generated/cities/<slug>.json one municipality: its administrative units (njësi) with counts, access and index
  *   public/data/albania.json          simplified municipality outlines for the national map
  *   public/data/cities/<slug>.json    one municipality for its map: unit outlines, services and the 250 m gap grid
  *
  *   node scripts/build-data.ts            uses .cache/albania-latest.osm.pbf, downloads it if missing
  *   FLAMINGO_PBF=/path/x.osm.pbf node scripts/build-data.ts
  *
- * The team's corrections and quality checks of services (the Shërbimet tab of the Google Sheet, in
- * src/editorial/sheets.json) are applied before access is computed: services that do not exist or do not work are left
+ * OpenStreetMap is the background index computed here. Over it, the reviewed corrections and quality checks of
+ * services (accepted expert contributions, then the team's Shërbimet tab, merged in data/editorial/sheets.json by
+ * scripts/editorial.ts) are applied before access is computed: services that do not exist or do not work are left
  * out, moved or reclassified ones follow the sheet, missing ones are added. Quality per pillar is the score of the best
  * rated service within walking distance. The map file keeps the services as OpenStreetMap has them; the map applies
  * the sheet itself, so it is current at every build.
@@ -24,7 +25,7 @@ import { createReadStream } from 'node:fs';
 import { access, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
-import { pillars, type PillarKey } from '../src/data/pillars.ts';
+import { indexPillars, pillars, type PillarKey } from '../src/data/pillars.ts';
 import { qualities } from '../src/data/quality.ts';
 import type { CityEditorial, ServiceEdit } from '../src/editorial/types.ts';
 
@@ -33,7 +34,7 @@ const ROOT = new URL('../', import.meta.url);
 const CACHE = new URL('.cache/', ROOT);
 const CONFIG = new URL('scripts/osmconf.ini', ROOT).pathname;
 const PBF_URL = 'https://download.geofabrik.de/europe/albania-latest.osm.pbf';
-const USER_AGENT = 'PlaniFlamingo/0.2 (civic open-data analysis)';
+const USER_AGENT = 'Flamingo Plan/0.2 (civic open-data analysis)';
 const keys = Object.keys(pillars) as PillarKey[];
 
 type Ring = [number, number][];
@@ -298,7 +299,7 @@ async function main() {
   console.log(`  ${munis.length} municipalities, ${unitList.length} units`);
 
   // 2. Services per pillar, then the team's corrections from the sheet
-  const sheets: Record<string, CityEditorial> = await readFile(new URL('src/editorial/sheets.json', ROOT), 'utf8').then(JSON.parse, () => ({}));
+  const sheets: Record<string, CityEditorial> = await readFile(new URL('data/editorial/sheets.json', ROOT), 'utf8').then(JSON.parse, () => ({}));
   const edits = Object.values(sheets).flatMap((c) => c.services ?? []);
   const editOf = new Map(edits.filter((e) => e.osm).map((e) => [e.osm!, e]));
   const svcWhere = `amenity IS NOT NULL OR leisure IS NOT NULL OR healthcare IS NOT NULL OR highway IN ('bus_stop') OR public_transport IS NOT NULL OR tourism = 'museum'`;
@@ -415,7 +416,8 @@ async function main() {
   /** Score 0–100 of the best rated service within reach, over the homes that reach one; null where none is rated. */
   const qualityOf = (rated: Record<PillarKey, number>, score: Record<PillarKey, number>) =>
     Object.fromEntries(keys.map((k) => [k, rated[k] ? Math.round((100 * score[k]) / rated[k]) : null])) as Record<PillarKey, number | null>;
-  const indexOf = (a: Record<PillarKey, number>) => round(keys.reduce((s, k) => s + a[k] * pillars[k].weight, 0) / keys.reduce((s, k) => s + pillars[k].weight, 0));
+  // Equal-weight average of six mapped-service coverage measures. Bus-stop proximity is not transit quality.
+  const indexOf = (a: Record<PillarKey, number>) => round(indexPillars.reduce((s, k) => s + a[k], 0) / indexPillars.length);
   const countsOf = (f: (s: { muni: number; unit: number }) => boolean) => Object.fromEntries(keys.map((k) => [k, counted.filter((s) => s.pillar === k && f(s)).length])) as Record<PillarKey, number>;
   const floorKm2 = (w: number) => round(w / 1e6, 2);
   const attribution = '© OpenStreetMap contributors (ODbL)';
@@ -443,9 +445,9 @@ async function main() {
     floorKm2: floorKm2(totalW),
   };
 
-  await mkdir(new URL('src/data/cities/', ROOT), { recursive: true });
+  await mkdir(new URL('data/generated/cities/', ROOT), { recursive: true });
   await mkdir(new URL('public/data/cities/', ROOT), { recursive: true });
-  await writeFile(new URL('src/data/national.json', ROOT), JSON.stringify({ fetchedAt, attribution, license: 'ODbL-1.0', country, cities }));
+  await writeFile(new URL('data/generated/national.json', ROOT), JSON.stringify({ fetchedAt, attribution, license: 'ODbL-1.0', country, cities }));
   await writeFile(new URL('public/data/albania.json', ROOT), JSON.stringify({
     fetchedAt, attribution,
     cities: munis.map((m, mi) => ({ slug: m.slug, name: m.name, index: cities[mi].index, geometry: outline(m.polys, 250) })),
@@ -472,7 +474,7 @@ async function main() {
     const r = [...rows].sort((a, b) => b.index - a.index);
     const withRank = rows.map((row) => ({ ...row, rank: r.indexOf(row) + 1 }));
     const unitPos = new Map(own.map(({ i }, k) => [i, k]));
-    await writeFile(new URL(`src/data/cities/${m.slug}.json`, ROOT), JSON.stringify({ fetchedAt, attribution, license: 'ODbL-1.0', city: cities[mi], units: withRank }));
+    await writeFile(new URL(`data/generated/cities/${m.slug}.json`, ROOT), JSON.stringify({ fetchedAt, attribution, license: 'ODbL-1.0', city: cities[mi], units: withRank }));
     await writeFile(new URL(`public/data/cities/${m.slug}.json`, ROOT), JSON.stringify({
       fetchedAt, attribution, cell: CELL,
       municipality: outline(m.polys, 30),

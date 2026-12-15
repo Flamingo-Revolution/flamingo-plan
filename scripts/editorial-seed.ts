@@ -300,7 +300,7 @@ scandals.push(
   birn('lezhe', 'frrokaj', 'vendim', '2026-02', 'Tjetërsim pronash', 'Gjykata e Posaçme e Apelit e dënoi me 2 vjet e 8 muaj burg për tjetërsim pronash, në bashkëpunim me zyrtarë të tjerë vendorë.'),
 );
 
-import generated from './service-examples.json' with { type: 'json' };
+import generated from '../data/examples/service-examples.json' with { type: 'json' };
 
 /**
  * Example rows for the Shërbimet tab, in Durrës only, to show how the sheet overrides OpenStreetMap: ratings, OSM tags that put a
@@ -320,7 +320,7 @@ export const serviceExamples: ServiceExample[] = [
 ];
 
 /**
- * Generated example services, invented, written once to scripts/service-examples.json: one per pillar in the 250 m
+ * Generated example services, invented, written once to data/examples/service-examples.json: one per pillar in the 250 m
  * cells with the most homes beyond walking distance of it, up to 20 per pillar, in Durrës only. They raise the access
  * figures to show the map with data. Every name and note says "shembull". Empty the file ([]) to take them all out.
  */

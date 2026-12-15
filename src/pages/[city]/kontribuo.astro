@@ -1,0 +1,27 @@
+---
+/**
+ * /<city>/kontribuo/ is now part of Raporto: the detailed expert form is #kontribuo-me-detaje on /<city>/raporto/.
+ * This page keeps old links working, with their ?osm= or ?at= (from /harta/).
+ */
+import { cities, cityHref, allCities } from '../../data/cities.ts';
+
+export function getStaticPaths() {
+  return allCities.map((c) => ({ params: { city: c.slug } }));
+}
+const target = `${cityHref(Astro.params.city!, 'raporto')}#kontribuo-me-detaje`;
+---
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+    <title>Kontribuo · Plani27</title>
+    <script is:inline define:vars={{ target }}>
+      const [path, hash] = target.split('#');
+      location.replace(`${path}${location.search}#${hash}`);
+    </script>
+  </head>
+  <body><p><a href={target}>Kontribuo →</a></p></body>
+</html>

@@ -1,0 +1,71 @@
+---
+/**
+ * The sticky bar of a Metodologjia page: the three pages of the section (Kornizat, Koncepti, Guida) as tabs, then the
+ * parts of the current page, and the open/close-all toggle for its collapsible blocks. Also carries the section's
+ * behaviour: keeping the bar under the site's top bar, opening the block a link points to, and highlighting the part
+ * being read.
+ */
+import { methodHref, methodPages, type MethodPage } from '../data/methodology.ts';
+
+interface Props { current: MethodPage; parts: { id: string; label: string }[] }
+const { current, parts } = Astro.props;
+---
+<nav class="part-nav" aria-label="Metodologjia">
+  <div class="method-tabs" role="list">
+    {methodPages.map((p) => (
+      <a role="listitem" href={methodHref(p.slug)} class:list={['method-tab', { 'is-current': p.slug === current }]} aria-current={p.slug === current ? 'page' : undefined}>{p.label}</a>
+    ))}
+  </div>
+  <div class="part-nav__links">
+    {parts.map((p, i) => <a href={`#${p.id}`}><i>{i + 1}</i>{p.label}</a>)}
+  </div>
+  <button type="button" class="part-nav__toggle" data-toggle-all>Hap të gjitha</button>
+</nav>
+
+<style>
+  .method-tabs { display: flex; flex: none; gap: .2rem; padding: .2rem; border-radius: 999px; background: var(--paper-cool); }
+  .method-tab { padding: .35rem .8rem; border-radius: 999px; color: var(--text); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+  .method-tab:hover { background: var(--surface); }
+  .method-tab.is-current { background: var(--primary); color: var(--primary-ink); }
+  @media (max-width: 760px) {
+    .part-nav { flex-wrap: wrap; }
+    .method-tabs { width: 100%; justify-content: space-between; }
+  }
+</style>
+
+<script>
+  // Keep the part-nav just under the site's sticky bar.
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  const setTop = () => document.documentElement.style.setProperty('--topbar-h', `${topbar?.offsetHeight ?? 0}px`);
+  setTop();
+  addEventListener('resize', setTop);
+
+  // Open the block that holds a linked anchor.
+  const openFor = (hash: string) => {
+    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    const block = el?.closest('details');
+    if (block && !block.open) { block.open = true; el!.scrollIntoView(); }
+  };
+  openFor(location.hash);
+  addEventListener('hashchange', () => openFor(location.hash));
+
+  // Open or close every block at once; without blocks the button has nothing to do.
+  const blocks = [...document.querySelectorAll<HTMLDetailsElement>('.method-block')];
+  const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-all]');
+  if (toggle && !blocks.length) toggle.hidden = true;
+  const label = () => { if (toggle) toggle.textContent = blocks.every((b) => b.open) ? 'Mbyll të gjitha' : 'Hap të gjitha'; };
+  toggle?.addEventListener('click', () => { const open = !blocks.every((b) => b.open); blocks.forEach((b) => (b.open = open)); label(); });
+  blocks.forEach((b) => b.addEventListener('toggle', label));
+
+  // Highlight the part being read.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.part-nav__links a')].map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      const a = links.get(e.target.id);
+      if (a) { a.setAttribute('aria-current', 'true'); a.parentElement?.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+    }
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  document.querySelectorAll('.part').forEach((s) => spy.observe(s));
+</script>

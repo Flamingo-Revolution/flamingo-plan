@@ -4,7 +4,7 @@
  * (see scripts/editorial.ts).
  * Copy this file to src/editorial/cities/<slug>.ts for another city (the slug is the
  * city's URL: durres, shkoder, vlore…). Everything is optional: leave a field out and the page shows it as in
- * preparation. Unit slugs are those in the URLs of /tirane/plani27/<unit>/ (njesia-1 … njesia-11, kashar, dajt…).
+ * preparation. Unit slugs are those in the URLs of /tirane/programi/<unit>/ (njesia-1 … njesia-11, kashar, dajt…).
  *
  * Rules for this file:
  * - Facts about people (elections, pledges) need a public source. Elections and pledges without a source URL are not

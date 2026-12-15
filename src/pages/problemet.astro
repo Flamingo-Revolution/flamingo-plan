@@ -1,0 +1,230 @@
+---
+/**
+ * Problemet (navbar): everything about citizen reports on one page, top to bottom:
+ * - the hero, with the counts by status;
+ * - #harta: the 61 bashki coloured by their reports; a click opens that bashki on the full map, /harta/;
+ * - #lista: the newest reports, filterable by status, category and bashki, a few at a time with "Shfaq më shumë";
+ *   each shown card gets its own light tint (data-tint, by its place among the shown cards, light theme only);
+ * - #raporto: pick a bashki and report on its own page, /<city>/raporto/ (experts go to /raporto/#ekspertet).
+ * While no real report is published, the examples of src/data/example-reports.ts are shown and marked as such.
+ */
+import Base from '../layouts/Base.astro';
+import NationalMap from '../components/NationalMap.astro';
+import { cities, cityData, cityHref, counties } from '../data/cities.ts';
+import { reportCategories, reportStatuses, reportStatusKeys } from '../data/reports.ts';
+import { reportsOf } from '../editorial/index.ts';
+
+const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
+const categoryBy = new Map(reportCategories.map((c) => [c.value, c]));
+const reports = cities.flatMap((c) => {
+  const units = new Map(cityData(c.slug).units.map((u) => [u.slug, u.name]));
+  return reportsOf(c.slug).map((r) => ({ ...r, city: c, unitName: r.unit ? units.get(r.unit) ?? r.unit : undefined }));
+}).sort((a, b) => b.date.localeCompare(a.date));
+const examples = reports.some((r) => r.example);
+const counts = reportStatusKeys.map((k) => ({ k, ...reportStatuses[k], n: reports.filter((r) => r.status === k).length }));
+const withReports = cities.filter((c) => reports.some((r) => r.city.slug === c.slug));
+const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((s) => cities.find((c) => c.slug === s)).filter((c) => !!c);
+/** How many reports the list shows at first, and how many more each "Shfaq më shumë" adds. */
+const PAGE = 6;
+const mapModes = [{
+  id: 'raportimet', label: 'Raportime',
+  legend: [
+    { color: '#d9dde3', label: 'Asnjë' },
+    { color: '#f4b942', label: '1–2' },
+    { color: '#e67e45', label: '3–5' },
+    { color: '#c83e58', label: '6+' },
+  ],
+  cities: Object.fromEntries(cities.map((c) => {
+    const own = reports.filter((r) => r.city.slug === c.slug), n = own.length;
+    const color = n === 0 ? '#d9dde3' : n < 3 ? '#f4b942' : n < 6 ? '#e67e45' : '#c83e58';
+    const by = reportStatusKeys.map((k) => `${own.filter((r) => r.status === k).length} ${reportStatuses[k].plural.toLowerCase()}`).join(' · ');
+    return [c.slug, { color, tip: `${n} raportime${own.some((r) => r.example) ? ' · shembuj' : ''}<br>${by}`, href: `${import.meta.env.BASE_URL}harta/?bashkia=${c.slug}` }];
+  })),
+}];
+const day = (iso: string) => new Date(iso).toLocaleDateString('sq-AL', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Problemet · Plani27" description="Problemet që ngrenë qytetarët në 61 bashkitë: mungesat dhe idetë për lagjet, me statusin e secilit, të lexuara nga ekipi para publikimit.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Problemet</p>
+    <h1><span>Çfarë thonë</span><span class="pink">banorët</span></h1>
+    <p class="lead">Problemet, mungesat dhe idetë që dërgojnë banorët, pasi i lexon ekipi i qytetit. Emrat dhe kontaktet nuk publikohen kurrë.</p>
+    <dl class="facts">
+      <div><dt>Probleme</dt><dd>{reports.length}</dd></div>
+      {counts.map((c) => <div><dt><i style={`background:${swatch(c.color)}`}></i>{c.plural}</dt><dd>{c.n}</dd></div>)}
+    </dl>
+    <div class="actions">
+      <a class="button button--primary" href="#raporto">Raporto për lagjen tënde ↓</a>
+      <a class="button" href="#harta">Shiko në hartë ↓</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}data/raportime.json`}>Të dhënat (JSON)</a>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="harta">
+    <div class="section-heading">
+      <p class="eyebrow">61 bashki · në hartë</p>
+      <h2>Ku raportojnë banorët</h2>
+      <p>Bashkitë sipas numrit të raportimeve. Kliko një bashki për të parë raportimet e saj në hartën e plotë, vend për vend.</p>
+    </div>
+    <NationalMap modes={mapModes} label="Harta e raportimeve sipas bashkive" />
+    <a class="map-link" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën e plotë të raportimeve →</a>
+  </section>
+
+  <section class="section" id="lista">
+    <div class="section-heading">
+      <p class="eyebrow">Më të rejat</p>
+      <h2>Problemet e fundit</h2>
+    </div>
+    {examples && <p class="note examples"><b>Shembuj.</b> Ende nuk është publikuar asnjë raportim i vërtetë: këto janë shembuj që tregojnë si do të duken. <a href="#raporto">Bëhu i pari ↓</a></p>}
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Statusi">
+        <button type="button" aria-pressed="true" data-status="">Të gjitha</button>
+        {counts.filter((c) => c.n).map((c) => <button type="button" aria-pressed="false" data-status={c.k}>{c.plural}</button>)}
+      </div>
+      <div class="selects">
+        <select aria-label="Tema" data-category>
+          <option value="">Të gjitha temat</option>
+          {reportCategories.filter((c) => reports.some((r) => r.categories.includes(c.value))).map((c) => <option value={c.value}>{c.short}</option>)}
+        </select>
+        <select aria-label="Bashkia" data-city>
+          <option value="">Të gjitha bashkitë</option>
+          {withReports.map((c) => <option value={c.slug}>{c.name}</option>)}
+        </select>
+      </div>
+    </div>
+    <ol class="reports">
+      {reports.map((r) => (
+        <li class="card report" id={`r-${r.id}`} data-status={r.status} data-city={r.city.slug} data-categories={r.categories.join(' ')}>
+          <div class="report__meta">
+            <span class="report__status" style={`--c:${swatch(reportStatuses[r.status].color)}`}>{reportStatuses[r.status].label}</span>
+            <time datetime={r.date}>{day(r.date)}</time>
+          </div>
+          <h3><a href={cityHref(r.city.slug)}>{r.city.name}</a>{(r.unitName || r.place) && <small>{[r.unitName, r.place].filter(Boolean).join(' · ')}</small>}</h3>
+          <p>{r.text}</p>
+          {r.response && <p class="report__response"><b>Përgjigja:</b> {r.response}</p>}
+          <div class="report__foot">
+            <ul class="report__cats">{r.categories.map((c) => <li>{categoryBy.get(c)?.short ?? c}</li>)}</ul>
+            <a href={`${import.meta.env.BASE_URL}harta/#r-${r.id}`}>Në hartë →</a>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="note" data-none hidden>Asnjë raportim me këto kritere.</p>
+    <div class="more">
+      <button type="button" class="button" data-more data-page={PAGE}>Shfaq më shumë <span data-more-count></span></button>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="raporto">
+    <div class="section-heading">
+      <p class="eyebrow">Raporto · 61 bashki</p>
+      <h2>Çfarë duhet të ndryshojë?</h2>
+      <p>Ti e njeh lagjen më mirë se çdo hartë. Zgjidh bashkinë ku jeton dhe trego një problem, një mungesë ose një ide: e lexon ekipi i atij qyteti dhe e çon te Plani27.</p>
+    </div>
+    <form class="find" action={`${import.meta.env.BASE_URL}raporto/`} onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
+      <div class="find__row">
+        <label class="sr-only" for="report-city">Zgjidh bashkinë</label>
+        <select id="report-city" name="city" class="button" onchange="if(this.value)location.href=this.value">
+          <option value="">Zgjidh bashkinë…</option>
+          {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={cityHref(x.slug, 'raporto')}>{x.name}</option>)}</optgroup>)}
+        </select>
+        <button class="button button--primary" type="submit">Raporto →</button>
+      </div>
+    </form>
+    <ul class="quick" aria-label="Qytetet më të mëdha">
+      {quick.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}
+    </ul>
+    <p class="audience">Je ekspert, mësues, mjek, urbanist ose gazetar dhe ke kontrolluar shërbimet nga afër? <a href={`${import.meta.env.BASE_URL}raporto/#ekspertet`}>Formulari për ekspertët →</a></p>
+  </section>
+</Base>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>('.report')];
+  const statusButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-status]')].filter((b) => b.tagName === 'BUTTON');
+  const category = document.querySelector<HTMLSelectElement>('[data-category]')!;
+  const city = document.querySelector<HTMLSelectElement>('[data-city]')!;
+  const more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const page = Number(more.dataset.page) || 6;
+  /** How many tints the CSS below defines for the cards. */
+  const TINTS = 8;
+  let status = '';
+  let limit = page;
+  const apply = () => {
+    const matches = items.filter((el) => (!status || el.dataset.status === status) && (!category.value || el.dataset.categories!.split(' ').includes(category.value)) && (!city.value || el.dataset.city === city.value));
+    items.forEach((el) => (el.hidden = true));
+    matches.slice(0, limit).forEach((el, i) => { el.hidden = false; el.dataset.tint = String(i % TINTS); });
+    document.querySelector<HTMLElement>('[data-none]')!.hidden = matches.length > 0;
+    const rest = matches.length - limit;
+    more.hidden = rest <= 0;
+    more.querySelector('[data-more-count]')!.textContent = `(${rest})`;
+  };
+  /** A filter starts the list over from its first page. */
+  const refilter = () => { limit = page; apply(); };
+  more.addEventListener('click', () => { limit += page; apply(); });
+  // A link to one report (#r-<id>) shows the list far enough to reach it.
+  const target = location.hash.startsWith('#r-') ? items.findIndex((el) => `#${el.id}` === location.hash) : -1;
+  if (target >= 0) limit = Math.ceil((target + 1) / page) * page;
+  apply();
+  if (target >= 0) items[target].scrollIntoView();
+  statusButtons.forEach((b) => b.addEventListener('click', () => {
+    status = b.dataset.status!;
+    statusButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    refilter();
+  }));
+  category.addEventListener('change', refilter);
+  city.addEventListener('change', refilter);
+</script>
+
+<style>
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 2rem 0 0; }
+  .facts dt { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .facts dt i { width: .65rem; height: .65rem; border-radius: 999px; }
+  .facts dd { margin: .2rem 0 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; line-height: 1.1; }
+  .examples { max-width: 46rem; margin: 0 0 1.5rem; padding: .8rem 1rem; border-left: 4px solid var(--primary); border-radius: var(--radius); background: var(--surface); }
+  .examples a { color: var(--secondary); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chips button { padding: .45rem .9rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .chips button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .selects { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .selects select { padding: .55rem 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; }
+  .reports { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .report { display: grid; align-content: start; gap: .55rem; }
+  .report[hidden] { display: none; }
+  /* Light theme: each card in its own light colour, so neighbours never match. */
+  :global(html[data-theme='light']) .report { background: var(--tint, var(--surface)); }
+  .report[data-tint='0'] { --tint: #fef1f3; }
+  .report[data-tint='1'] { --tint: #fff8e0; }
+  .report[data-tint='2'] { --tint: #edf9f1; }
+  .report[data-tint='3'] { --tint: #edf4ff; }
+  .report[data-tint='4'] { --tint: #f5f1ff; }
+  .report[data-tint='5'] { --tint: #fff2e7; }
+  .report[data-tint='6'] { --tint: #ebf8f8; }
+  .report[data-tint='7'] { --tint: #f6f9e2; }
+  :global(html[data-theme='light']) .report .report__response { background: rgb(255 255 255 / .6); }
+  .report__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; color: var(--muted); font-size: .82rem; }
+  .report__status { padding: .1rem .55rem; border: 1.5px solid var(--c); border-radius: 999px; color: var(--text); font-weight: 600; }
+  .report h3 { margin: 0; font-size: 1.1rem; }
+  .report h3 a { color: var(--secondary); }
+  .report h3 small { display: block; margin-top: .1rem; color: var(--muted); font-size: .82rem; font-weight: 500; }
+  .report p { margin: 0; line-height: 1.55; }
+  .report__response { padding: .6rem .8rem; border-radius: var(--radius); background: var(--surface-alt); font-size: .9rem; }
+  .report__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .2rem; }
+  .report__cats { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: 0; list-style: none; }
+  .report__cats li { padding: .1rem .5rem; border: 1px solid var(--line); border-radius: 999px; font-size: .75rem; }
+  .report__foot a { color: var(--secondary); font-size: .88rem; font-weight: 600; }
+  .more { display: flex; justify-content: center; margin-top: 1.5rem; }
+  .more [hidden] { display: none; }
+  .more span { color: var(--muted); font-weight: 500; }
+  .map-link { display: inline-block; margin-top: 1rem; color: var(--secondary); font-weight: 600; }
+  .find { width: min(40rem, 100%); }
+  .find__row { display: flex; flex-wrap: wrap; gap: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-md); }
+  .find select { flex: 1 1 14rem; width: 100%; min-width: 0; border: 0; border-radius: 999px; background: transparent; appearance: auto; font-size: 1.02rem; }
+  .find select:hover { background: var(--surface-alt); }
+  .find .button--primary { border-radius: 999px; padding-inline: 1.5rem; }
+  @media (max-width: 560px) { .find__row { border-radius: var(--radius-lg); } .find .button--primary { flex: 1 1 100%; } }
+  .quick { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1.25rem 0 0; list-style: none; }
+  .quick a { display: inline-flex; padding: .4rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; font-weight: 500; transition: border-color 150ms ease, background-color 150ms ease; }
+  .quick a:hover, .quick a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
+  .audience { margin-top: 1.5rem; color: var(--muted); }
+  .audience a { color: var(--secondary); font-weight: 600; }
+</style>

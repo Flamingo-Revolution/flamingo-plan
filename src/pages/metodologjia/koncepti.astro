@@ -1,0 +1,270 @@
+---
+/**
+ * Metodologjia · Koncepti: the method as pseudocode, each step followed by why it is done that way. The rules and
+ * formulas mirror scripts/build-data.ts (from map to percentages) and src/data/recommendations.ts (from percentages to
+ * the programme).
+ * Anchors linked from elsewhere (#llogaritjet, #nderhyrjet and the blocks inside them) keep the ids they had on the
+ * single Metodologjia page.
+ */
+import Base from '../../layouts/Base.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import '../../styles/metodologjia.css';
+import { indexPillars, pillarKeys, pillars } from '../../data/pillars.ts';
+import { cities, country, fmt } from '../../data/cities.ts';
+import { competences, costLabels, quadrants, recommendations, tierLabels, weights } from '../../data/recommendations.ts';
+import { methodHref, refHref, refNo } from '../../data/methodology.ts';
+import { absorbedBy, listSq, receivers, reform } from '../../data/merger.ts';
+
+
+
+/** The method as pseudocode, kept as strings so the template does not read the braces and arrows as markup. */
+const w = weights;
+const code = {
+  whole: `për çdo bashki B:
+  njësitë     ← kufijtë e B                         # 1 · Kufijtë
+  shërbimet   ← OSM sipas rregullave ± korrigjimet  # 2 · Shërbimet
+  banesat     ← ndërtesat e banimit, me peshë       # 3 · Banesat
+  aksesi      ← sa banesa arrijnë çdo kategori      # 4 · Aksesi
+  për çdo pikë P të programit:
+    nëse P nuk kalon dy portat: hidhe              # Kornizat
+    prioriteti(P), realizueshmëria(P)             # 5 · Dy pikë, pa i shkrirë
+  programi(B) ← 6 pikat, një nga një               # 6 · Programi`,
+  units: `bashkitë ← kufij admin_level=7, emri fillon me "Bashkia"
+qarku(B) ← kufiri admin_level=6 që përmban një pikë të B
+njësitë  ← kufij admin_level=8
+  nëse ≥2 nën-njësi admin_level=9 mbulojnë > 90% të njësisë: zëvendësoje me to
+  nën-njësi pa njësi mëmë: njësi më vete
+  dy kufij me të njëjtin emër në një bashki: mbaj më të madhin
+urbane(N) ← N vjen nga ndarje urbane
+            ose N ka emrin e bashkisë
+            ose N përmban place=town|city`,
+  services: `për çdo objekt O me amenity|leisure|healthcare|tourism=museum|bus_stop|public_transport:
+  k ← kategoria e parë, rregulli i së cilës përputhet me O
+  nëse ekziston objekt me kategori k dhe emër të njëjtë brenda 150 m: kapërceje
+  hyrjet(O) ← pika             nëse O është pikë
+              ← skaji çdo ~40 m nëse O është sipërfaqe
+për çdo korrigjim K në sheets.json:
+  "nuk funksionon" | "nuk ekziston" → hiq O nga aksesi
+  kategori / koordinata të reja     → zëvendëso ato të OSM
+  rresht pa identifikues OSM        → shto shërbim të ri`,
+  dwellings: `banesë(D) ← building ∈ {yes, house, apartments, residential, …}
+            dhe D nuk ka amenity|shop|office|tourism|healthcare|…
+kate(D)   ← building:levels, ose 1; maksimumi 40
+pesha(D)  ← min(sipërfaqja e gjurmës në m², 20 000) × kate(D)
+nëse pesha(D) ≤ 15: përjashtoje`,
+  access: `për çdo kategori k dhe banesë D:
+  arrin(D, k) ← ekziston hyrje e një shërbimi k brenda pragut[k] nga qendra e D
+aksesi[k]  ← round(100 × Σ pesha(D | arrin) / Σ pesha(D), 1)
+treguesi   ← mesatarja e aksesi[k] për k në {${indexPillars.join(', ')}}
+cilësia[k] ← Σ pesha × vlerësimi më i mirë brenda pragut / Σ pesha
+             (vetëm banesat që arrijnë një shërbim të vlerësuar; pa asnjë: bosh, jo 0)`,
+  priority: `për çdo rekomandim R dhe bashki B:
+  N ← njësitë e B në fushëveprim të R, me ≥ 50 banesa
+  absolute ← Σ banesat(N) × max(0, (objektivi − aksesi(N)) / objektivi) / Σ banesat(N)
+  relative ← pjesa e 61 bashkive me absolute rreptësisht më të vogël
+  të_dhënat ← round(100 × (${w.need.absolute} × absolute + ${w.need.relative} × relative))
+  ekspertët ← (mesorja e notave 1–5 − 1) × 25    # vetëm me ≥ ${w.expert.minRaters} vlerësues
+  prioriteti ← (${w.priority.data} × të_dhënat + ${w.priority.expert} × ekspertët + ${w.priority.survey} × anketa)
+               / shuma e peshave të pjesëve që ekzistojnë
+  nëse asnjë shërbim k nuk është hartëzuar në N: shëno "?"   # mungesa mund të jetë e hartës`,
+  feasibility: `realizueshmëria(R, B) ← round(100 × (${w.feasibility.competence} × kompetenca(R)
+                                  + ${w.feasibility.affordability} × përballueshmëria(kostoja(R), popullsia(B))
+                                  + ${w.feasibility.time} × koha(R)))
+grupi ← matrica(prioriteti ≥ ${w.split.priority}, realizueshmëria ≥ ${w.split.feasibility}, "?")`,
+  program: `kandidatët ← R me prioritet ≥ ${w.tier.minPriority} dhe pa "?"
+zgjedhur ← []
+përsërit 6 herë:
+  për çdo R në kandidatët:
+    renditja(R) ← ${w.tier.priority} × prioriteti + ${w.tier.feasibility} × realizueshmëria
+                  − ${w.tier.domainPenalty} × (sa R në zgjedhur kanë të njëjtën fushë)
+  shto te zgjedhur R-në me renditjen më të lartë   # barazim: realizueshmëria
+nëse zgjedhur < 6: plotëso me pikat "?" dhe pastaj me ato të qeverisjes
+zgjedhur[0..2] → "${tierLabels.must.label}", zgjedhur[3..5] → "${tierLabels.second.label}"`,
+  merger: `për çdo bashki të re R = B₀ (marrësja) + B₁ … Bₙ (ato që i bashkohen):
+  njësitë(R)     ← njësitë(B₀) ∪ … ∪ njësitë(Bₙ)          # njësitë kalojnë të plota, pa u rillogaritur
+  banesat(R)     ← Σ banesat(Bᵢ)
+  sipërfaqja(R)  ← Σ sipërfaqja e banimit(Bᵢ)
+  aksesi(R)[k]   ← 100 × (1 − Σ pa_akses(Bᵢ)[k] / sipërfaqja(R))   # me peshë, jo mesatare e thjeshtë e bashkive
+  cilësia(R)[k]  ← mesatare e cilësia(Bᵢ)[k], me peshë sipërfaqen që arrin një shërbim të vlerësuar
+  treguesi(R)    ← mesatarja e aksesi(R)[k], si më sipër
+  popullsia(R)   ← Σ popullsia(Bᵢ)                       # Censusi 2023
+  renditja       ← mes ${reform.after} bashkive, jo ${reform.before}
+  prioriteti     ← relative mes ${reform.after} bashkive; njësitë e B₁ … Bₙ hyjnë si njësi të R`,
+};
+
+const parts = [
+  { id: 'ideja', label: 'Ideja' },
+  { id: 'rregullat', label: 'Rregullat' },
+  { id: 'llogaritjet', label: 'Nga harta te përqindjet' },
+  { id: 'nderhyrjet', label: 'Nga përqindjet te programi' },
+];
+---
+<Base title="Koncepti · Metodologjia · Plani27" description="Metoda e Plani27 si pseudokod: si nga harta e hapur dalin përqindjet e aksesit, prioritetet dhe programi i çdo bashkie, me arsyen e çdo zgjedhjeje.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Metodologjia · Koncepti</p>
+    <h1><span>Metoda,</span><span class="pink">hap pas hapi</span></h1>
+    <p class="lead">E gjithë metoda e shkruar si pseudokod: hapat që ndjek programi, në të njëjtin rend, që t'i ndjekësh me sy ose t'i rishkruash në një mjet tjetër. Pas çdo hapi, pse e bëjmë kështu dhe ku është kufiri. Si ta ekzekutosh vetë, e gjen te <a href={methodHref('guida')}>Guida</a>.</p>
+  </section>
+
+  <MethodNav current="koncepti" parts={parts} />
+
+  <!-- 1 · The idea -->
+  <section class="section part" id="ideja">
+    <div class="section-heading">
+      <p class="eyebrow">1 · Ideja</p>
+      <h2>Nga harta te programi</h2>
+      <p>Vlerësimi i një bashkie ka katër fusha: shërbimet, aksesi, cilësia dhe integriteti. Prej tyre nxjerrim prioritetet dhe programin. E gjithë rruga, në tetë rreshta:</p>
+    </div>
+    <pre class="pseudo"><code>{code.whole}</code></pre>
+    <div class="keypoints">
+      <div class="callout callout--pink">
+        <b>Asnjë notë e vetme.</b>
+        <p>Nuk publikojmë një renditje të “bashkisë më të mirë”. Treguesi i përbashkët është përmbledhje prove e afërsisë me gjashtë kategori shërbimesh, jo matje e performancës.</p>
+      </div>
+      <div class="callout">
+        <b>“Pa të dhëna” nuk është zero.</b>
+        <p>Kur nuk kemi të dhënë të verifikuar, shifra mbetet bosh. Një zero do të thoshte që e matëm dhe nuk ka; bosh do të thotë që nuk e dimë.</p>
+      </div>
+      <div class="callout">
+        <b>Çdo ndryshim ka version.</b>
+        <p>Peshat dhe pragjet janë provizore. Kur ndryshojnë, publikojmë versionin, arsyen dhe efektin; rezultatet e vjetra nuk zëvendësohen në heshtje.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Rules -->
+  <section class="section part" id="rregullat">
+    <div class="section-heading">
+      <p class="eyebrow">2 · Rregullat</p>
+      <h2>Shtatë kategori, secila me pragun e vet</h2>
+      <p>Cilat etiketa OSM i përkasin cilës kategori dhe sa larg numërohet një shërbim si i arritshëm. Tabela lexohet drejtpërdrejt nga <code>src/data/pillars.ts</code>, ndaj është gjithmonë ajo që përdor llogaritja.</p>
+    </div>
+    <div class="table-wrap table-card"><table class="rules">
+      <thead><tr><th>Kategoria</th><th>Rregulli</th><th>Pragu</th><th>Në tregues</th></tr></thead>
+      <tbody>{pillarKeys.map((k) => (
+        <tr><th>{pillars[k].label}<br /><small class="muted">{pillars[k].hint}</small></th><td><code>{pillars[k].match.toString()}</code></td><td>{pillars[k].walkM} m<br /><small class="muted">~{pillars[k].minutes} min</small></td><td>{indexPillars.includes(k) ? 'po' : 'jo'}</td></tr>
+      ))}</tbody>
+    </table></div>
+    <p class="why"><b>Pse kështu.</b> Pragu është distanca që një banor e bën në këmbë pa e menduar dy herë për atë shërbim: më i shkurtër për kopshtin, më i gjatë për spitalin. Një shërbim me <code>access=private</code> nuk numërohet te parqet dhe sporti. Transporti publik mat vetëm afërsinë me stacion autobusi; pa linja, shpeshtësi apo orare, nuk hyn në treguesin e përbashkët.</p>
+  </section>
+
+  <!-- 3 · Map to percentages -->
+  <section class="section part" id="llogaritjet">
+    <div class="section-heading">
+      <p class="eyebrow">3 · Nga harta te përqindjet</p>
+      <h2>Kufijtë, shërbimet, banesat, aksesi</h2>
+      <p>Katër hapa, në të njëjtin rend si skripti <code>scripts/build-data.ts</code>.<sup><a href={refHref('code')}>[{refNo.code}]</a></sup> Përfundimi: <b>{cities.length}</b> bashki, <b>{fmt(country.units)}</b> njësi, dhe për secilën përqindja e banesave që arrijnë çdo kategori. Hapi 3.5 tregon si mblidhen bashkitë që bashkon reforma territoriale e {reform.voted}.</p>
+    </div>
+
+    <div class="blocks">
+      <details class="method-block" id="kufijte">
+        <summary><span class="num">3.1</span><span><h3>Kufijtë: bashkitë dhe njësitë</h3><p>Nivelet administrative të OSM dhe rregulli qytet/fshat.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.units}</code></pre>
+          <p class="why"><b>Pse kështu.</b> OSM është e vetmja hartë e hapur me kufijtë e të 61 bashkive dhe njësive. Ndarjet e Tiranës (11 njësitë) janë në nivelin 9, ndaj zëvendësojnë njësinë mëmë kur e mbulojnë; kufijtë krahasohen me Open Data Tirana.<sup><a href={refHref('opendata')}>[{refNo.opendata}]</a></sup> Rregulli qytet/fshat duhet sepse pikat e qytetit dhe të fshatit janë të ndryshme.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="sherbimet">
+        <summary><span class="num">3.2</span><span><h3>Shërbimet: nga etiketat te regjistri</h3><p>Leximi, heqja e dublikatave dhe zbatimi i korrigjimeve.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.services}</code></pre>
+          <p class="why"><b>Pse kështu.</b> E njëjta shkollë shpesh hartëzohet dy herë, si pikë dhe si oborr: pa heqjen e dublikatave do të numërohej dyfish. Një park arrihet nga skaji, jo nga mesi. Korrigjimet e rishikuara janë mënyra si eksperti dhe banori e ndreqin hartën pa pritur OSM. Shërbimet afër kufirit numërohen edhe për bashkinë fqinje: një banor nuk e ndal ecjen te kufiri administrativ.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="banesat">
+        <summary><span class="num">3.3</span><span><h3>Banesat dhe pesha e tyre</h3><p>Cilat ndërtesa numërohen dhe pse një pallat peshon më shumë se një shtëpi.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.dwellings}</code></pre>
+          <p class="why"><b>Pse kështu.</b> Pesha është përafrim i sipërfaqes së banimit, jo numër banorësh: OSM nuk ka banorë, dhe Censusi nuk publikohet për ndërtesë. Kështu një pallat dhjetëkatësh peshon sa duhet më shumë se një shtëpi përdhese. Sipërfaqet llogariten në një projeksion metrik lokal (ekuidistant, me qendër 41,15° V); gabimi është nën 2% në gjithë Shqipërinë.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="aksesi">
+        <summary><span class="num">3.4</span><span><h3>Aksesi, cilësia dhe treguesi</h3><p>Formulat që japin përqindjet në faqe.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.access}</code></pre>
+          <p class="why"><b>Pse kështu.</b> Treguesi është mesatare e thjeshtë, pa pesha mes kategorive: çdo peshë do të ishte gjykim ynë për çfarë vlen më shumë, dhe atë e lëmë për prioritetet, ku duket hapur.</p>
+          <p class="limit"><b>Kufiri.</b> Distanca nuk ndjek rrugët: lumi, pjerrësia, trotuari dhe hyrjet e mbyllura mund ta zgjasin udhëtimin real. Prania në hartë nuk tregon kapacitet, orar ose nëse shërbimi funksionon, përveç kur ka korrigjim.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="bashkimi">
+        <summary><span class="num">3.5</span><span><h3>Bashkimi i bashkive: reforma e {reform.voted}</h3><p>Nga {reform.before} në {reform.after} bashki: si llogariten bashkitë e reja nga të vjetrat.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Më {reform.voted} Kuvendi votoi ndarjen e re territoriale: {reform.before} bashkitë bëhen {reform.after}, dhe ndryshimi pritet të zbatohet {reform.applies}. Pesëmbëdhjetë bashki i bashkohen një fqinje në të njëjtin qark:</p>
+          <ul>
+            {receivers.map((r) => <li><b>{r.name}</b> ← {listSq(absorbedBy(r.slug).map((c) => c.name))}</li>)}
+          </ul>
+          <p>Burimet: {reform.sources.map((s, i) => <>{i ? ', ' : ''}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></>)}. Do t'i krahasojmë me tekstin e ligjit në Fletoren Zyrtare.</p>
+          <pre class="pseudo"><code>{code.merger}</code></pre>
+          <p class="why"><b>Pse kështu.</b> Reforma i zhvendos njësitë administrative të plota, pa ndarë asnjë, ndaj bashkia e re është shuma e saktë e të vjetrave. Aksesi nuk mund të jetë mesatarja e thjeshtë e dy përqindjeve: një bashki e madhe me shumë banesa duhet të peshojë më shumë se një e vogël, ndaj mblidhen sipërfaqet e banimit me dhe pa akses, si në çdo hap tjetër. Shërbimet afër kufirit janë numëruar tashmë për fqinjin (hapi 3.2), ndaj bashkimi nuk e ndryshon aksesin e asnjë banese: ndryshojnë vetëm totalet dhe renditja.</p>
+          <p class="why"><b>Si shfaqet.</b> Zgjedhjet e 2027 mbahen me hartën e re, ndaj tabela kryesore, menuja e qyteteve dhe indeksi i lëkundjes tregojnë {reform.after} bashkitë e saj. Secila nga {receivers.length} bashkitë e bashkuara shënohet me një + pas emrit (p.sh. <a href={`${import.meta.env.BASE_URL}kavaje-plus/`}>Kavajë+</a> = Kavajë + Rrogozhinë) dhe llogaritet si më sipër. Faqet e {reform.before} bashkive të sotme mbeten, sepse ato qeverisin deri në 2027 dhe kanë kryetarët, skandalet dhe raportimet e tyre: hapen nga shiriti i reformës në krye të faqes së bashkisë së bashkuar. Skandalet, raportimet dhe korrigjimet e hartës së bashkisë së bashkuar janë ato të pjesëve të saj; kandidatët e 2027 do të shtohen kur të njihen.</p>
+          <p class="limit"><b>Kufiri.</b> Treguesi i bashkisë së bashkuar mblidhet nga vlerat e rrumbullakosura të pjesëve, ndaj mund të ndryshojë me një të dhjetën nga një rillogaritje e plotë nga harta. Nëse ligji ndryshon kufij brenda njësive (p.sh. njësia e re Rinas te Tirana, që përmendet në shtyp), ajo pjesë do të duhet rillogaritur nga harta, jo vetëm të mblidhet.</p>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <!-- 4 · Percentages to the programme -->
+  <section class="section part" id="nderhyrjet">
+    <div class="section-heading">
+      <p class="eyebrow">4 · Nga përqindjet te programi</p>
+      <h2>Dy pikë që nuk shkrihen</h2>
+      <p>Llogariten gjatë ndërtimit të faqes, nga <code>src/data/recommendations.ts</code>. Çdo pikë që ka kaluar <a href={methodHref('kornizat')}>dy portat</a> merr për çdo bashki dy pikë 0–100: <b>prioritetin</b> (sa ka nevojë bashkia) dhe <b>realizueshmërinë</b> (sa realiste brenda mandatit). Nuk i bashkojmë në një notë, sepse një nevojë e madhe që kërkon dhjetë vjet dhe një punë e vogël që bëhet nesër janë vendime të ndryshme.</p>
+    </div>
+
+    <div class="blocks">
+      <details class="method-block" id="prioriteti">
+        <summary><span class="num">4.1</span><span><h3>Prioriteti</h3><p>Mungesa absolute, mungesa relative, ekspertët dhe shenja “?”.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.priority}</code></pre>
+          <p class="why"><b>Pse dy mungesa.</b> Mungesa absolute mat sa larg është bashkia nga objektivi 2031. Por OSM është e paplotë: pa mungesën relative, pothuajse çdo bashki do të dilte me nevojë maksimale për kopshte. Për rekomandimet që janë vetë renditje (<code>ranked</code> në katalog), prioriteti është vetëm <code>round(100 × absolute)</code>. Disa rekomandime kanë matje tjetër, p.sh. madhësia e klasës nga INSTAT.<sup><a href={refHref('instat')}>[{refNo.instat}]</a></sup></p>
+          <p class="why"><b>Pse “?”.</b> Kur në asnjë njësi nuk është hartëzuar asnjë shërbim i asaj kategorie, ka më shumë gjasa që mungon harta sesa shërbimi. Pika shkon te “Verifiko së pari”, jo te “Fillo”. Qeverisja e mirë nuk ka ende tregues të krahasueshëm: prioritetin e merr vetëm nga ekspertët.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="ekspertet-pike">
+        <summary><span class="num">4.2</span><span><h3>Pjesa e ekspertëve</h3><p>Notat 1–5, mesorja, mospajtimi dhe verifikimi në terren.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Llogariten vetëm vlerësimet e rishikuara, me të paktën {weights.expert.minRaters} vlerësues. Përdorim mesoren, që një notë e skajshme të mos e zhvendosë rezultatin; kur ekspertët nuk pajtohen, faqja e shënon. Verifikimi në terren zgjidh shenjën “?”.</p>
+          <p>Si mblidhen këto vlerësime, e gjen te <a href={methodHref('guida', 'vleresimi-ekspert')}>Guida</a>.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="realizueshmeria">
+        <summary><span class="num">4.3</span><span><h3>Realizueshmëria dhe matrica</h3><p>Kompetenca, përballueshmëria, koha dhe pesë grupet.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.feasibility}</code></pre>
+          <h4>Kompetenca</h4>
+          <ul>{Object.values(competences).map((c) => <li>{c.label}: <b>{c.score}</b></li>)}</ul>
+          <p>Nga Ligji 139/2015; shiko <a href={methodHref('kornizat', 'ligji')}>kornizat vendore</a>.</p>
+          <p>Përballueshmëria krahason brezin e kostos ({costLabels[1]} deri {costLabels[3]}) me popullsinë e Censusit 2023; koha shkon nga 1 (deri në 12 muaj) te 0,2 (mbi 48 muaj).</p>
+          <h4 id="matrica">Matrica e vendimit</h4>
+          <ul class="quadrants">
+            {Object.entries(quadrants).map(([k, q]) => <li class={`q q--${k}`}><b>{q.label}</b><span>{q.hint}</span></li>)}
+          </ul>
+        </div>
+      </details>
+
+      <details class="method-block" id="programi">
+        <summary><span class="num">4.4</span><span><h3>Programi: si zgjidhen gjashtë të parat</h3><p>Algoritmi, pa zgjedhje me dorë.</p></span></summary>
+        <div class="method-block__body prose">
+          <pre class="pseudo"><code>{code.program}</code></pre>
+          <p class="why"><b>Pse penaltia.</b> Pa të, programi i një bashkie me shumë mungesa në arsim do të ishte gjashtë pika arsimi. Penaltia e shtrin programin në fusha të ndryshme, por është mjaft e vogël sa një nevojë e dobët të mos e kalojë një nevojë të fortë.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="standarde-vendore">
+        <summary><span class="num">4.5</span><span><h3>Pikat standarde dhe pikat vendore</h3><p>Çfarë vlen për të 61 bashkitë dhe çfarë vetëm për një.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Programi i çdo bashkie ka dy pjesë që nuk përzihen. <b>Pikat standarde</b> janë {recommendations.length} rekomandimet e katalogut, me të njëjtin tekst kudo: krahasohen mes 61 bashkive dhe renditen si më sipër. <b>Pikat vendore</b> i ka vetëm një qytet (në Durrës: përmbytjet dhe porti). Nuk ka me çfarë t'i krahasosh, ndaj nuk renditen: shfaqen te Programi i qytetit, ku banorët votojnë sa i përshtatet. Katalogu i plotë është te <a href={`${import.meta.env.BASE_URL}rekomandimet/`}>Rekomandimet</a>; si shkruhet një pikë vendore, te <a href={methodHref('guida', 'pike-vendore')}>Guida</a>.</p>
+        </div>
+      </details>
+
+    </div>
+
+  </section>
+</Base>

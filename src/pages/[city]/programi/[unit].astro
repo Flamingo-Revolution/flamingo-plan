@@ -1,0 +1,193 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AccessMap from '../../../components/AccessMap.astro';
+import { pillarKeys, pillars } from '../../../data/pillars.ts';
+import { cities, cityData, cityHref, densityLabel, fmt, grade, gradeLabels, pct, prioritiesOf, unitHref, type City, type Unit, allCities } from '../../../data/cities.ts';
+import { interventionsOf, programOf } from '../../../editorial/index.ts';
+
+export function getStaticPaths() {
+  return allCities.flatMap((c) => {
+    const d = cityData(c.slug);
+    return d.units.map((unit) => ({ params: { city: c.slug, unit: unit.slug }, props: { city: d.city, units: d.units, unit } }));
+  });
+}
+const { city, units, unit } = Astro.props as { city: City; units: Unit[]; unit: Unit };
+const program = programOf(city.slug);
+const own = interventionsOf(city.slug, unit.slug);
+const peers = units.filter((u) => u.kind === unit.kind).sort((a, b) => b.index - a.index);
+const priorities = prioritiesOf(unit, city);
+const strengths = pillarKeys.filter((k) => unit.access[k] >= 95);
+const kindLabel = unit.kind === 'urban' ? `Njësi urbane · Bashkia ${city.name}` : `Njësi administrative · Bashkia ${city.name}`;
+const title = `${unit.name} · Programi për ${city.name}`;
+---
+<Base title={title} description={`${unit.name}, ${city.name}: ndërhyrjet e programit dhe mbulimi i gjashtë shërbimeve. Treguesi ${Math.round(unit.index)}, vendi ${unit.rank} nga ${units.length}; afërsia me stacion autobusi raportohet veçmas.`} city={city} section="plani">
+  <section class="hero">
+    <div class="hero__grid">
+      <div>
+        <a class="back" href={`${cityHref(city.slug, 'programi')}#njesite`}>← Programi për {city.name}</a>
+        <p class="eyebrow eyebrow--display">{kindLabel}</p>
+        <h1><span>{unit.name}</span></h1>
+        {unit.places.length > 0 && (
+          <>
+            <p class="lead">{unit.kind === 'urban' ? 'Lagje dhe zona' : 'Fshatra dhe zona'} në hartë:</p>
+            <ul class="chip-list">{unit.places.slice(0, 18).map((p) => <li>{p}</li>)}{unit.places.length > 18 && <li>+{unit.places.length - 18}</li>}</ul>
+          </>
+        )}
+      </div>
+      <aside class="card score">
+        <div class={`score__index g${grade(unit.index)}`}><b>{Math.round(unit.index)}</b><span>mbulimi mesatar i 6 shërbimeve</span></div>
+        <p class="score__rank"><b>{unit.rank}</b> nga {units.length} njësive të Bashkisë {city.name}</p>
+        <dl>
+          <div><dt>Ndërtesa banimi</dt><dd>{fmt(unit.homes)}</dd></div>
+          <div><dt>Sipërfaqja</dt><dd>{fmt(unit.areaKm2, 1)} km²</dd></div>
+          <div><dt>Dendësia</dt><dd>{densityLabel(unit)}</dd></div>
+          <div><dt>Korsi biçiklete</dt><dd>{fmt(unit.cycleKm, 1)} km</dd></div>
+          {unit.population && <div><dt>Popullsia (2011)</dt><dd>{fmt(unit.population.value)}</dd></div>}
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Profili</p>
+      <h2>Çfarë arrihet në këmbë nga {unit.name}</h2>
+      <p>Shiriti tregon pjesën e sipërfaqes së banimit të njësisë brenda distancës; vija e zezë është mesatarja e Bashkisë {city.name}.</p>
+    </div>
+    <div class="profile">
+      {pillarKeys.map((k) => (
+        <div class="profile__row">
+          <div class="profile__label"><i style={`background:${pillars[k].color}`}></i><b>{pillars[k].label}</b><small>{pillars[k].minutes} min · {pillars[k].walkM} m</small></div>
+          <div class="bar"><i class={`g${grade(unit.access[k])}`} style={`width:${unit.access[k]}%`}></i><s style={`left:calc(${city.access[k]}% - 1.5px)`} title={`Mesatarja e Bashkisë ${city.name}: ${pct(city.access[k])}`}></s></div>
+          <div class="profile__value"><b>{pct(unit.access[k])}</b><span class="muted">{gradeLabels[grade(unit.access[k])]} · {unit.counts[k]} në njësi</span>{unit.quality?.[k] != null && <span class="muted" title={`Cilësia e shërbimit më të mirë të vlerësuar brenda distancës, për ${pct(unit.rated[k])} e banimit`}>Cilësia <b>{unit.quality[k]}/100</b> · vlerësuar për {unit.rated[k] < 1 ? '< 1%' : pct(unit.rated[k])}</span>}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Harta e njësisë</p>
+      <h2>Ku janë boshllëqet</h2>
+      <p>Katrorët rozë janë zona banimi ku mungojnë shërbime. Zgjidh një shtyllë për të parë ku ndodhen shërbimet e saj.</p>
+    </div>
+    <AccessMap city={city.slug} name={unit.name} focus={unit.slug} initial={priorities[0] ?? 'index'} />
+  </section>
+
+  <section class="section" id="nderhyrjet">
+    <div class="section-heading">
+      <p class="eyebrow">Ndërhyrjet e planifikuara</p>
+      <h2>Çfarë do të bëjmë në {unit.name}</h2>
+      {own.note && <p>{own.note}</p>}
+    </div>
+    {own.interventions.length > 0 ? (
+      <ol class="interventions">
+        {own.interventions.map((iv, i) => (
+          <li class="card">
+            <span class="interventions__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              {iv.pillar && <p class="pillar-top"><i style={`background:${pillars[iv.pillar].color}`}></i>{pillars[iv.pillar].label}</p>}
+              <h3>{iv.title} {iv.status === 'draft' && <span class="tag tag--draft">Draft</span>}</h3>
+              {iv.body && <p class="muted">{iv.body}</p>}
+              {(iv.where || iv.when || iv.cost) && (
+                <dl class="interventions__meta">
+                  {iv.where && <div><dt>Ku</dt><dd>{iv.where}</dd></div>}
+                  {iv.when && <div><dt>Kur</dt><dd>{iv.when}</dd></div>}
+                  {iv.cost && <div><dt>Kosto</dt><dd>{iv.cost}</dd></div>}
+                </dl>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="empty"><b>Ndërhyrjet konkrete janë në përgatitje</b><p>Ekipi po i përcakton bashkë me banorët: ku, kur dhe me çfarë kostoje. Deri atëherë, prioritetet më poshtë dalin nga të dhënat. <a href={cityHref(city.slug, 'raporto')}>Trego çfarë duhet në {unit.name}</a>.</p></div>
+    )}
+  </section>
+
+  <section class="section section--warm">
+    <div class="section-heading">
+      <p class="eyebrow">Prioritetet për {unit.name}, nga të dhënat</p>
+      <h2>{priorities.length ? 'Ku duhet ndërhyrë së pari' : 'Mbulim i plotë, detyra është cilësia'}</h2>
+      {strengths.length > 0 && <p>Pothuajse e plotë: {strengths.map((k) => pillars[k].label.toLowerCase()).join(', ')}.</p>}
+    </div>
+    {priorities.length > 0 ? (
+      <div class="grid-3">
+        {priorities.map((k, i) => (
+          <article class={`card `} style={i === 0 ? 'background:var(--accent-soft)' : ''}>
+            <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
+            <div class="stat"><b>{pct(unit.access[k])}</b><span>kundrejt {pct(city.access[k])} në Bashkinë {city.name}</span></div>
+            <h3>{program[k].title}</h3>
+            <p class="muted">{program[k].body}</p>
+            <p class="target"><b>Objektivi:</b> {program[k].target} {program[k].status === 'draft' && <span class="tag tag--draft">Draft</span>}</p>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="lead">Në {unit.name} të shtatë shërbimet arrihen në këmbë nga shumica e banesave. Pyetjet këtu janë kapaciteti (sa fëmijë pret një kopsht), mirëmbajtja dhe cilësia, që nuk duken në hartë.</p>
+    )}
+  </section>
+
+  {peers.length > 1 && <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Krahasimi</p>
+      <h2>{unit.kind === 'urban' ? `Njësitë urbane të Bashkisë ${city.name}` : `Njësitë rurale të Bashkisë ${city.name}`}</h2>
+    </div>
+    <ol class="peers">
+      {peers.map((p) => (
+        <li class={p.slug === unit.slug ? 'is-current' : ''}>
+          <a href={unitHref(city.slug, p.slug)}>{p.name}</a>
+          <div class="bar"><i class={`g${grade(p.index)}`} style={`width:${p.index}%`}></i></div>
+          <b>{Math.round(p.index)}</b>
+        </li>
+      ))}
+    </ol>
+    <p class="note">
+      Burimet: kufiri i njësisë <a href={`https://www.openstreetmap.org/relation/${unit.id}`} target="_blank" rel="noreferrer">në OpenStreetMap</a>
+      {unit.wikidata && <> · <a href={`https://www.wikidata.org/wiki/${unit.wikidata}`} target="_blank" rel="noreferrer">Wikidata</a></>}.
+      Mungon një kopsht, park apo stacion? <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Shtoje në hartë</a>.
+    </p>
+  </section>}
+</Base>
+
+<style>
+  .back { display: inline-block; margin-bottom: 1rem; font-weight: 600; color: var(--secondary); }
+  .score { display: grid; gap: 1rem; }
+  .score__index { display: flex; align-items: center; gap: 1rem; padding: .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: #111827; }
+  .score__index b { font-size: 4rem; font-weight: 600; line-height: .9; letter-spacing: -.04em; }
+  .score__index span { font-weight: 600; }
+  .score__rank { font-size: 1.5rem; }
+  .score__rank b { font-family: var(--font-body); font-style: normal; }
+  .score dl { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0; }
+  .score dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .score dd { margin: .15rem 0 0; font-size: 1.2rem; font-weight: 600; }
+  .profile { display: grid; gap: 1.1rem; max-width: 70rem; }
+  .profile__row { display: grid; grid-template-columns: minmax(12rem, 16rem) 1fr minmax(9rem, 12rem); gap: 1.2rem; align-items: center; }
+  .profile__label { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
+  .profile__label i { width: .9rem; height: .9rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .profile__label small { width: 100%; padding-left: 1.4rem; color: var(--muted); font-size: .8rem; }
+  .profile .bar { height: 1.4rem; }
+  .profile__value { display: grid; }
+  .profile__value b { font-size: 1.5rem; font-weight: 600; }
+  .profile__value span { font-size: .85rem; }
+  .profile__value span b { font-size: inherit; }
+  @media (max-width: 760px) { .profile__row { grid-template-columns: 1fr; gap: .4rem; } }
+  .pillar-top { margin-bottom: .6rem; }
+  .interventions { display: grid; gap: 1rem; max-width: 62rem; padding: 0; margin: 0; list-style: none; }
+  .interventions li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; }
+  .interventions__n { font-size: 2rem; font-weight: 600; line-height: 1; color: var(--accent-strong); }
+  .interventions h3 { margin-bottom: .4rem; }
+  .interventions p { line-height: 1.55; }
+  .interventions__meta { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: .7rem 0 0; }
+  .interventions__meta dt { color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .interventions__meta dd { margin: 0; font-weight: 600; }
+  .empty a { color: var(--secondary); font-weight: 500; }
+  .grid-3 article { display: grid; gap: .7rem; align-content: start; }
+  .grid-3 p { line-height: 1.55; }
+  .target { padding-top: .6rem; border-top: 1px dashed var(--line); }
+  .peers { display: grid; gap: .45rem; max-width: 52rem; padding: 0; margin: 0; list-style: none; }
+  .peers li { display: grid; grid-template-columns: 9rem 1fr 2.5rem; gap: .8rem; align-items: center; padding: .25rem .4rem; }
+  .peers li.is-current { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .peers a { font-weight: 600; }
+  .peers b { text-align: right; }
+</style>

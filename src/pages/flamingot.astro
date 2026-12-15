@@ -1,0 +1,194 @@
+---
+/**
+ * Flamingot (Motivimi menu): why people took to the streets, on one page. The 2026 Flamingo Revolution that Plani27
+ * grew out of; its protests day by day, with the coverage of each (src/data/protests.ts, #protestat); its demands
+ * (#kerkesat); every documented case in the 61 bashki, newest first, from the Skandalet tab (#skandalet), each linked
+ * to the people involved on the bashki's Kandidatët page; and how it all leads to Plani27 (#plani27, /rreth/).
+ * /protestat/ and /skandalet/ redirect to their section.
+ */
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
+import { fr, protests } from '../data/protests.ts';
+import { cities, cityHref } from '../data/cities.ts';
+import { scandalsOf, stageLabels, timelineOf } from '../editorial/index.ts';
+
+/** The protest's demands, copied from flamingo-revolution-site (src/data/site.ts hero.demands = v1, src/data/demands.ts demandsV2 = v2). Keep in step with that site. */
+const demandsV1 = [
+  'Dorëheqja e qeverisë',
+  'Shfuqizimi i statusit dhe i kuadrit ligjor që lidhet me investitorët strategjikë',
+  'Shfuqizimi i Paketës së Maleve',
+  'Anulimi i ndryshimeve në Ligjin për Zonat e Mbrojtura',
+  'Anulimi i ndryshimeve në Ligjin për Trashëgiminë Kulturore',
+];
+const demandsV2: { text: string; subitems?: string[] }[] = [
+  { text: 'Dorëheqjen e panegociueshme të Kryeministrit dhe të qeverisë.' },
+  { text: 'Krijimin e një qeverie teknike tranzitore, jopartiake, me mandat 12-mujor.' },
+  {
+    text: 'Ndryshime Kushtetuese, ku të gjithë shtetasit shqiptarë të jenë të barabartë para ligjit, si dhe miratimin e saj me referendum popullor, duke përfshirë ndër të tjera:',
+    subitems: [
+      'Ndryshimin e Kodit Zgjedhor.',
+      'Ndryshimin e ligjit për financimin e partive politike dhe organizatave të ndryshme.',
+      'Kufizimin e ushtrimit të detyrës së Kryeministrit në jo më shumë se dy mandate, të plota ose të pjesshme, gjatë gjithë jetës politike të një individi.',
+    ],
+  },
+  {
+    text: 'Paralelisht, kërkojmë:',
+    subitems: [
+      'Anulimin e ndryshimeve të bëra në ligjin për “Zonat e Mbrojtura”.',
+      'Anulimin e ndryshimeve të bëra në ligjin për “Trashëgiminë kulturore”.',
+      'Shfuqizimin e paketës ligjore të njohur si “Paketa e Maleve”.',
+      'Shfuqizimin e statusit dhe të kuadrit ligjor për “Investimet Strategjike”.',
+    ],
+  },
+  { text: 'Kontrata e re sociale mes qytetarëve dhe shtetit do të përpilohet pas konsultimit me intelektualë, ekspertë teknikë dhe qytetarë apartiakë, të propozuar nga sheshi i protestës.' },
+];
+const items = timelineOf(cities.map((c) => c.slug)).filter((i) => i.type === 'skandal');
+const byCity = cities.map((c) => ({ city: c, n: scandalsOf(c.slug).length })).filter((x) => x.n > 0)
+  .sort((a, b) => b.n - a.n || a.city.name.localeCompare(b.city.name, 'sq'));
+const stages = (Object.keys(stageLabels) as (keyof typeof stageLabels)[])
+  .map((k) => ({ label: stageLabels[k], n: cities.reduce((s, c) => s + scandalsOf(c.slug).filter((x) => x.stage === k).length, 0) }))
+  .filter((x) => x.n > 0);
+---
+<Base title="Flamingot · Plani27" description="Revolucioni Flamingo: protestat e 2026 për Nartën dhe Zvërnecin ditë pas dite, kërkesat e tyre, skandalet e dokumentuara në 61 bashkitë dhe si lindi prej tyre Plani27.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Flamingot</p>
+    <h1><span>Revolucioni</span><span class="pink">Flamingo</span></h1>
+    <p class="lead">Në maj 2026, banorët e Vlorës dolën të mbronin Nartën dhe Zvërnecin nga ndërtimet në zona të mbrojtura. Brenda pak javësh <a href={`${fr}/protestat/`} target="_blank" rel="noreferrer">Revolucioni Flamingo</a> u bë një lëvizje kombëtare, nga Akërni te Rrjolli dhe Mërturi, me 100 mijë njerëz në bulevardin e Tiranës dhe protesta në diasporë. Kërkesat u zgjeruan nga mjedisi te transparenca, llogaridhënia dhe shërbimet që mungojnë.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#protestat">Protestat, ditë pas dite ↓</a>
+      <a class="button" href="#kerkesat">Kërkesat</a>
+      <a class="button" href="#skandalet">Skandalet në bashki</a>
+      <a class="button button--ghost" href="#plani27">Nga protestat te Plani27 ↓</a>
+    </div>
+    <figure class="hero-photo">
+      <img src={`${import.meta.env.BASE_URL}images/flamingot/laguna-e-nartes.jpg`} alt="Tufë flamingosh duke fluturuar mbi Lagunën e Nartës" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <section class="section" id="protestat">
+    <div class="section-heading">
+      <p class="eyebrow">Protestat · 2026</p>
+      <h2>Ditë pas dite</h2>
+    </div>
+    <ol class="protests">
+      {protests.map((p) => (
+        <li class="card">
+          <img class="protests__img" src={p.img} alt={p.alt} loading="lazy" decoding="async" />
+          <p class="protests__when">{p.date} · {p.place}</p>
+          <h3>{p.title}</h3>
+          <p class="muted">{p.body}</p>
+          <a href={p.href} target="_blank" rel="noreferrer">Lexo lajmin ↗</a>
+        </li>
+      ))}
+    </ol>
+    <p class="photo-credit">Foto: Arbenllapashtica, Terfili, Albinfo, Matete Plays (Wikimedia Commons, CC BY / CC BY-SA 4.0); citizens.al, euronews.al, gazeta-shqip.com, voal.ch, birdlife.org. Përdorur për qëllime informuese, me lidhje te artikulli origjinal. Përzgjedhur nga <a href={fr} target="_blank" rel="noreferrer">flamingorevolution.eu</a>.</p>
+    <div class="actions">
+      <a class="button" href={`${fr}/protestat/`} target="_blank" rel="noreferrer">Kronologjia e plotë ↗</a>
+      <a class="button" href={`${fr}/blog/pse-nisi-protesta/`} target="_blank" rel="noreferrer">Pse nisi protesta ↗</a>
+    </div>
+  </section>
+
+  <section class="section section--cool demands" id="kerkesat">
+    <div class="section-heading">
+      <p class="eyebrow">Kërkesat</p>
+      <h2>Kërkesat e Revolucionit Flamingo</h2>
+      <p>Që nga nisja e protestave, kërkesat e drejtuara qeverisë janë artikuluar në dy formulime: një version fillestar, i lidhur drejtpërdrejt me shkakun që ndezi protestat, dhe një version i zgjeruar me kërkesa institucionale dhe kushtetuese.</p>
+    </div>
+    <div class="demands__cols">
+      <article class="card">
+        <p class="demands__tag">Versioni 2 · Kërkesat e zgjeruara</p>
+        <ol class="demands__list">
+          {demandsV2.map((d) => (
+            <li>
+              {d.text}
+              {d.subitems && <ul>{d.subitems.map((x) => <li>{x}</li>)}</ul>}
+            </li>
+          ))}
+        </ol>
+      </article>
+      <article class="card card--pink">
+        <p class="demands__tag">Versioni 1 · Kërkesat fillestare</p>
+        <ol class="demands__list">
+          {demandsV1.map((d) => <li>{d}</li>)}
+        </ol>
+        <img class="demands__img" src={`${import.meta.env.BASE_URL}images/flamingot/flamingo.jpg`} alt="Dy flamingo në ujërat e cekëta të një lagune" loading="lazy" decoding="async" />
+      </article>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href={`${fr}/protestat/#kerkesat`} target="_blank" rel="noreferrer">Kërkesat në faqen e Revolucionit Flamingo ↗</a>
+    </div>
+  </section>
+
+  <section class="section" id="skandalet">
+    <div class="section-heading">
+      <p class="eyebrow">Skandalet · 61 bashki</p>
+      <h2>Çfarë ka ndodhur në bashki</h2>
+      <p>Rastet e dokumentuara për kryetarë, kandidatë dhe administratat e bashkive, secili me burim publik dhe me fazën ku ndodhet. Një hetim ose një akuzë nuk është dënim.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Raste</dt><dd>{items.length}</dd></div>
+      <div><dt>Bashki</dt><dd>{byCity.length}</dd></div>
+      {stages.map((s) => <div><dt>{s.label}</dt><dd>{s.n}</dd></div>)}
+    </dl>
+    {byCity.length > 0 && (
+      <>
+        <h3 class="sub">Ku ka më shumë raste</h3>
+        <ul class="chip-list big">
+          {byCity.map((x) => <li><a href={`${cityHref(x.city.slug, 'kandidatet')}#skandalet`}>{x.city.name} <b>{x.n}</b></a></li>)}
+        </ul>
+      </>
+    )}
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Kronologjia</p>
+      <h2>Të gjitha rastet, nga më i riu</h2>
+      <p>Di për një rast me burim publik që mungon? <a href={`${import.meta.env.BASE_URL}raporto/#ekspertet`}>Na e dërgo</a>. Në hartë: <a href={`${import.meta.env.BASE_URL}harta/`}>Harta</a>, ngjyrosur sipas skandaleve.</p>
+    </div>
+    {items.length > 0 ? <Timeline items={items} /> : <p class="muted">Asnjë rast i dokumentuar ende.</p>}
+  </section>
+
+  <section class="section" id="plani27">
+    <div class="section-heading">
+      <p class="eyebrow">Pse ekziston Plani27</p>
+      <h2>Nga protestat te plani</h2>
+      <p>Shumë nga ato probleme janë vendore: toka publike që jepet pa transparencë, një kopsht që nuk ndërtohet, një lumë që askush nuk e mbron. Plani27 e çon atë energji te zgjedhjet vendore 2027: nga <i>"boll"</i> te një plan i matshëm për çdo bashki, dhe te pyetje që çdo kandidat duhet t'i përgjigjet.</p>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href={`${import.meta.env.BASE_URL}rreth/`}>Rreth Plani27 →</a>
+      <a class="button" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto për lagjen tënde</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead a { color: var(--secondary); font-weight: 600; }
+  #plani27 .actions { margin-top: 0; }
+  .demands__cols { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: start; }
+  @media (max-width: 760px) { .demands__cols { grid-template-columns: 1fr; } }
+  .demands .card--pink { background: var(--primary-soft); }
+  .demands__tag { margin: 0 0 .6rem; color: var(--primary); font-size: .82rem; font-weight: 600; }
+  .demands__list { display: grid; gap: .7rem; margin: 0; padding-left: 1.3rem; line-height: 1.55; }
+  .demands__list ul { display: grid; gap: .35rem; margin: .45rem 0 0; padding-left: 1.1rem; color: var(--muted, inherit); }
+  .hero-photo { margin: 2rem 0 0; border-radius: var(--radius-lg); overflow: hidden; }
+  .hero-photo img { display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+  .demands__img { display: block; width: 100%; margin-top: 1rem; border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; }
+
+  .protests { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .protests .card { display: grid; align-content: start; gap: .45rem; overflow: hidden; }
+  .protests__img { display: block; width: calc(100% + 2 * 1.5rem); max-width: none; margin: calc(-1 * 1.5rem) calc(-1 * 1.5rem) .4rem; aspect-ratio: 16 / 10; object-fit: cover; }
+  .protests__when { margin: 0; color: var(--primary); font-size: .82rem; font-weight: 600; }
+  .protests p { line-height: 1.5; }
+  .protests a { margin-top: .2rem; color: var(--secondary); font-size: .9rem; font-weight: 600; }
+  .photo-credit { margin: .8rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+  .photo-credit a { color: inherit; text-decoration: underline; }
+
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0; }
+  .facts dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .facts dd { margin: .2rem 0 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; line-height: 1.1; }
+  .sub { margin: 2rem 0 .8rem; }
+  .big li { padding: .5rem .8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm); }
+  .big b { margin-left: .3rem; color: var(--primary); }
+  .section-heading a { color: var(--secondary); font-weight: 500; }
+</style>

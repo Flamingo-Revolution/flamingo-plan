@@ -3,7 +3,7 @@
  * Interactive map of one bashkia: units shaded by the access index or by one pillar, the 250 m gap grid, and the
  * services of the chosen pillar. Loads public/data/cities/<city>.json. With `focus` it opens on one unit and keeps
  * the others faded. The services are those of OpenStreetMap with the team's corrections and quality checks from the
- * Shërbimet tab applied (src/editorial/sheets.json), so the map follows the sheet at every build.
+ * Shërbimet tab applied (data/editorial/sheets.json), so the map follows the sheet at every build.
  */
 import { pillarKeys, pillars } from '../data/pillars.ts';
 import { serviceEditsOf } from '../editorial/index.ts';
@@ -13,7 +13,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
 ---
 <div class="access-map" data-city={city} data-focus={focus ?? ''} data-initial={initial} data-edits={edits}>
   <div class="access-map__controls" role="group" aria-label="Çfarë tregon harta">
-    <button type="button" data-metric="index" class="button">Indeksi</button>
+    <button type="button" data-metric="index" class="button">Mbulimi (6)</button>
     {pillarKeys.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
   </div>
   <div class="access-map__toggles">
@@ -34,6 +34,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
 </div>
 
 <script>
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
   import { pillars, type PillarKey } from '../data/pillars.ts';
@@ -42,6 +43,8 @@ const edits = JSON.stringify(serviceEditsOf(city));
 
   interface MapData {
     municipality: any;
+    /** A merged bashki (Berat+): the border between its old bashki. */
+    inner?: any;
     units: { slug: string; name: string; kind: string; index: number; access: Record<PillarKey, number>; quality?: Record<PillarKey, number | null>; rated?: Record<PillarKey, number>; geometry: any }[];
     services: Service[];
     gaps: { c: [number, number]; h: number; u: number; m: PillarKey[] }[];
@@ -90,7 +93,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
     const canvas = root.querySelector<HTMLElement>('.access-map__canvas')!;
     let d: MapData;
     try {
-      const res = await fetch(`/data/cities/${city}.json`);
+      const res = await fetch(`${baseUrl}/data/cities/${city}.json`);
       if (!res.ok) throw new Error(String(res.status));
       d = await res.json();
       d.services = withEdits(d.services, JSON.parse(root.dataset.edits || '[]'));
@@ -111,11 +114,13 @@ const edits = JSON.stringify(serviceEditsOf(city));
     const unitLayer = L.geoJSON({ type: 'FeatureCollection', features: units.map((u) => ({ type: 'Feature', properties: u, geometry: u.geometry })) } as any, {
       style: () => ({}),
       onEachFeature: (f, layer) => {
-        layer.on('click', () => { if (f.properties.slug !== focus) location.href = `/${city}/plani27/${f.properties.slug}/`; });
+        layer.on('click', () => { if (f.properties.slug !== focus) location.href = `${baseUrl}/${city}/programi/${f.properties.slug}/`; });
         layer.on('mouseover', () => (layer as L.Path).setStyle({ weight: 4 }));
         layer.on('mouseout', () => paint());
       },
     }).addTo(map);
+    // A merged bashki (Berat+): where its old bashki meet, as yellow dots over the units, as on the national map.
+    if (d.inner) L.geoJSON(d.inner, { interactive: false, style: { color: '#f5c400', weight: 2.5, opacity: 1, dashArray: '1 6', lineCap: 'round' } }).addTo(map);
 
     const gapLayer = L.layerGroup().addTo(map);
     const serviceLayer = L.layerGroup().addTo(map);
@@ -138,7 +143,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
         const u = layer.feature.properties, v = valueOf(u), faded = focus && u.slug !== focus, q = qualityOfUnit(u);
         const fill = qOn ? (q == null ? 'transparent' : css(`--g${qualityGrade(q)}`)) : css(`--g${grade(v)}`);
         layer.setStyle({ color: css('--ink'), weight: u.slug === focus ? 4 : 1.5, fillColor: fill, fillOpacity: faded ? 0.15 : gapsOn() ? 0.35 : 0.6 });
-        const label = metric === 'index' ? 'Indeksi' : pillars[metric].label;
+        const label = metric === 'index' ? 'Mbulimi mesatar i 6 shërbimeve' : pillars[metric].label;
         const qLine = q == null ? 'Cilësia: pa vlerësim ende'
           : `Cilësia: <b>${q}/100</b>${metric !== 'index' && u.rated ? ` · vlerësuar për ${u.rated[metric] < 1 ? '< 1' : Math.round(u.rated[metric])}% të banimit` : ''}`;
         layer.bindTooltip(`<b>${u.name}</b><br>${label}: <b>${Math.round(v)}%</b><br>${qLine}`, { sticky: true });
@@ -178,7 +183,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
       root.querySelector('[data-legend-title]')!.textContent = qOn
         ? `Cilësia e ${metric === 'index' ? 'shërbimeve' : pillars[metric].label.toLowerCase()}, sipas vlerësimit në terren`
         : metric === 'index'
-        ? 'Indeksi i aksesit (mesatarja e 7 shtyllave)'
+        ? 'Mbulimi mesatar i 6 shërbimeve (pa transportin)'
         : `Banesa brenda ${pillars[metric].minutes} min (${pillars[metric].walkM} m) nga ${pillars[metric].label.toLowerCase()}`;
     }
     const gapsOn = () => (root.querySelector('[data-layer="gaps"]') as HTMLInputElement).checked;

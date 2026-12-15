@@ -1,0 +1,577 @@
+---
+/**
+ * Zgjedhjet, the three pages of the navbar's Zgjedhjet menu, one view each, sharing the data, script and styles:
+ * `situata` (/zgjedhjet/, Situata27), `historiku` (/zgjedhjet/historiku/) and `te-ndryshueshem`
+ * (/zgjedhjet/te-ndryshueshem/). Together: the 2027 local elections as a whole. The latest updates (by-elections, resignations, dismissals, rulings:
+ * the Ngjarjet tab, newest first), who holds the 61 bashki and how that changed since 2015, every race in one table,
+ * and everyone running; last, the swing index (src/data/swing.ts): where the 2027 race looks most open. Before 2015 (src/data/history.ts): every cycle since 2000, and who won each of the 61 bashki's old units. Everything comes from the data workbook (Mandatet, Kandidatët, Skandalet, Ngjarjet): nothing is written here.
+ */
+import Base from '../layouts/Base.astro';
+import Timeline from './Timeline.astro';
+import { allCities, cities, cityData, cityHref, fmt } from '../data/cities.ts';
+import { reform } from '../data/reform.ts';
+import { parties, partyOf } from '../data/parties.ts';
+import { swing, swingParts, swingYears, type SwingPart } from '../data/swing.ts';
+import { councilRecords as councils, cycles as history, historySources, unitRecords as records, type Council, type Side, type UnitRecord } from '../data/history.ts';
+import { candidatesOf, incumbentOf, mandatesOf, partyName, scandalsOf, timelineOf } from '../editorial/index.ts';
+
+export type View = 'situata' | 'historiku' | 'te-ndryshueshem';
+interface Props { view: View }
+const { view } = Astro.props;
+
+type Group = (typeof parties)[number];
+const short: Record<string, string> = { ps: 'PS', pd: 'PD', tjeter: 'Të tjera' };
+
+// The party that won each cycle: the first mandate that began in it (repeated elections count for their cycle).
+const cycles = ['2015', '2019', '2023'];
+const holderAt = (slug: string, i: number) => {
+  const end = cycles[i + 1] ?? '2027';
+  return mandatesOf(slug).find((m) => m.from.slice(0, 4) >= cycles[i] && m.from.slice(0, 4) < end);
+};
+
+const races = cities.map((c) => {
+  const mayor = incumbentOf(c.slug);
+  const held = cycles.map((_, i) => partyOf(holderAt(c.slug, i)?.party));
+  const now = partyOf(mayor?.party);
+  const line = [...held, now];
+  // Since when the bashki has been held by the party group that holds it today.
+  let since = cycles.length;
+  while (since > 0 && now && line[since - 1] === now) since--;
+  const running = candidatesOf(c.slug).filter((x) => x.side !== 'incumbent' && x.running !== 'nuk-kandidon');
+  // A mayor in office is taken to run again unless the sheet says otherwise.
+  const mayorRuns = mayor && mayor.running !== 'nuk-kandidon';
+  return {
+    city: c, mayor, now, held,
+    since: since < cycles.length ? cycles[since] : 'pas 2023',
+    changed: new Set(line.filter(Boolean)).size > 1,
+    running: mayorRuns ? [mayor, ...running] : running,
+    challengers: running.length,
+    cases: scandalsOf(c.slug).length,
+  };
+}).sort((a, b) => a.city.county.localeCompare(b.city.county, 'sq') || a.city.name.localeCompare(b.city.name, 'sq'));
+
+const split = (of: (r: (typeof races)[number]) => Group | undefined) =>
+  parties.map((p) => ({ ...p, n: races.filter((r) => of(r) === p).length })).filter((p) => p.n);
+const periods = [
+  ...cycles.map((y, i) => ({ label: `Pas ${y}`, parts: split((r) => r.held[i]) })),
+  { label: 'Sot', parts: split((r) => r.now) },
+];
+
+const declared = races.filter((r) => r.running.length);
+const candidateCount = declared.reduce((s, r) => s + r.running.length, 0);
+const challengerCount = races.reduce((s, r) => s + r.challengers, 0);
+const changedCount = races.filter((r) => r.changed).length;
+const caseCount = races.reduce((s, r) => s + r.cases, 0);
+const events = timelineOf(cities.map((c) => c.slug)).filter((i) => i.type === 'ngjarje');
+const latest = events[0] && new Date(events[0].date).toLocaleDateString('sq-AL', events[0].date.length > 7 ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' });
+// History since 2000, for all 61 bashki. Before 2015 each bashki was several units (a town and komuna, now its njësi):
+// a cell shows the mayor of its main town and how all its old units voted (data/elections/*.csv, read by src/data/history.ts);
+// after 2015 the Mandatet tab.
+const sideOf = Object.fromEntries(parties.map((p) => [p.id, p])) as Record<Side, Group>;
+const maxTurnout = Math.max(...history.map((c) => c.turnout));
+const oldYears = [2003, 2007, 2011];
+const tally = (list: UnitRecord[]) => parties.map((p) => ({ ...p, n: list.filter((r) => r.side === p.id).length })).filter((p) => p.n);
+type Part = Group & { n: number };
+// A council as parts of a bar; seats the source leaves out of its count are shown as unknown
+const unknown = { id: 'panjohur', label: 'Pa të dhëna', color: 'var(--line-strong)', match: () => false };
+const councilParts = (c?: Council): Part[] => c
+  ? [...parties.map((p) => ({ ...p, n: c[p.id as Side] })), { ...unknown, n: c.total - c.ps - c.pd - c.tjeter }].filter((p) => p.n > 0)
+  : [];
+const sumCouncils = (y: number) => {
+  const all = Object.values(councils).map((c) => c[y]).filter(Boolean);
+  return councilParts({ ps: 0, pd: 0, tjeter: 0, total: 0, ...Object.fromEntries((['ps', 'pd', 'tjeter', 'total'] as const).map((k) => [k, all.reduce((s, c) => s + c[k], 0)])) } as Council);
+};
+// Per cycle: who won the mayoralties, and the second line (komuna before 2015, council seats after)
+const won: Record<number, { label: string; parts: Part[] }[]> = Object.fromEntries([
+  ...oldYears.map((y) => {
+    const all = Object.values(records).flatMap((c) => c[y] ?? []);
+    return [y, [{ label: 'Bashki', parts: tally(all.filter((r) => r.town)) }, { label: 'Komuna', parts: tally(all.filter((r) => !r.town)) }]];
+  }),
+  ...cycles.map((y, i) => [Number(y), [{ label: 'Kryetarë bashkie', parts: split((r) => r.held[i]) }, { label: 'Vende në këshillat bashkiakë', parts: sumCouncils(Number(y)) }]]),
+]);
+const historyYears = [2000, 2003, 2007, 2011, 2015, 2019, 2023];
+const historyRows = races.map(({ city, mayor }) => {
+  const homes = new Map(cityData(city.slug).units.map((u) => [u.slug, u.homes]));
+  // The main town: the city-wide mayor where there is one, else the old town with the most homes
+  const mainOf = (list: UnitRecord[]) => list.find((r) => r.unit === null)
+    ?? [...list].filter((r) => r.town).sort((a, b) => (homes.get(b.unit!) ?? 0) - (homes.get(a.unit!) ?? 0))[0];
+  const cells = historyYears.map((y) => {
+    if (y === 2000) { const m = mainOf(records[city.slug]?.[y] ?? []); return { name: m?.mayor, side: m?.side && sideOf[m.side] }; }
+    if (y < 2015) {
+      const list = records[city.slug]?.[y] ?? [];
+      const main = mainOf(list);
+      // Tirana's and Kamëz's njësi are counted with the units, the city-wide mayor is the main town
+      return { name: main?.mayor, side: main?.side && sideOf[main.side], units: tally(list.filter((r) => r.unit !== null)), n: list.filter((r) => r.unit !== null).length };
+    }
+    const m = holderAt(city.slug, cycles.indexOf(String(y)));
+    const council = councils[city.slug]?.[y];
+    return { name: m?.name, side: partyOf(m?.party), council: councilParts(council), share: council?.sharePs };
+  });
+  cells.push({ name: mayor?.name, side: partyOf(mayor?.party) });
+  return { city, cells };
+});
+// Swing index: where the race looks most open (src/data/swing.ts)
+// On the new map of the reform: a merged bashki is one row, named after its parts and with no single mayor.
+const cityOf = new Map(allCities.map((c) => [c.slug, c]));
+const swingRows = swing.map((s) => {
+  const parts = s.members.map((m) => cityOf.get(m)!);
+  const merged = parts.length > 1;
+  return { ...s, city: cityOf.get(s.slug)!, parts, merged, mayor: merged ? undefined : incumbentOf(s.slug) };
+});
+const swingTop = swingRows.slice(0, 10);
+const partKeys = Object.keys(swingParts) as SwingPart[];
+const swingBand = (v: number) => (v >= 50 ? 'e hapur' : v >= 35 ? 'e lëkundshme' : v >= 20 ? 'pak e lëvizshme' : 'e qëndrueshme');
+const meta: Record<View, { title: string; description: string }> = {
+  situata: { title: 'Situata27 · Zgjedhjet Vendore 2027 · Plani27', description: 'Zgjedhjet vendore 2027 në 61 bashkitë e Shqipërisë: përditësimet e fundit, kush i qeveris sot, si ka ndryshuar pushteti që nga 2015 dhe kush kandidon.' },
+  historiku: { title: 'Historiku i zgjedhjeve vendore 2000–2023 · Plani27', description: 'Shtatë zgjedhje vendore në Shqipëri, nga 2000 te 2023: pjesëmarrja, fituesit dhe kush i ka mbajtur 61 bashkitë e sotme cikël pas cikli.' },
+  'te-ndryshueshem': { title: 'Të ndryshueshëm · Zgjedhjet Vendore 2027 · Plani27', description: 'Indeksi i lëkundjes: në cilat nga 46 bashkitë e hartës së re gara e 2027 duket më e hapur, nga ndryshimet e krahut, këshillat e 2023 dhe rastet e dokumentuara.' },
+};
+const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]), ['ndryshuan', 'Ndryshuan krah']];
+---
+<Base title={meta[view].title} description={meta[view].description}>
+  {view === 'situata' && (
+  <section class="hero">
+    <div class="hero__grid">
+      <div>
+        <p class="eyebrow eyebrow--display">Situata27 · Zgjedhjet Vendore 2027</p>
+        <h1><span>Zgjedhjet në</span><span class="pink">61 bashkitë</span></h1>
+        <p class="lead">Ku jemi sot, e përditësuar sapo ndodh diçka: kush e mban secilën bashki, si ka lëvizur pushteti që nga 2015 dhe kush kandidon.</p>
+        <div class="actions">
+          <a class="button button--primary" href="#perditesimet">Përditësimet →</a>
+          <a class="button" href="#bashkite">Bashki për bashki</a>
+          <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/historiku/`}>Historiku që nga 2000 →</a>
+        </div>
+      </div>
+      <aside class="card facts">
+        <dl>
+          <div><dt>Bashki</dt><dd>{races.length}</dd></div>
+          <div><dt>Kandidatë</dt><dd>{candidateCount || '–'} <small>{challengerCount} sfidues</small></dd></div>
+          <div><dt>Ndryshuan krah që nga 2015</dt><dd>{changedCount}</dd></div>
+          <div><dt>Raste të dokumentuara</dt><dd>{caseCount}</dd></div>
+        </dl>
+        <div class="party-bar" role="img" aria-label={`Sot: ${periods.at(-1)!.parts.map((p) => `${p.label} ${p.n}`).join(', ')}`}>
+          {periods.at(-1)!.parts.map((p) => <i style={`flex:${p.n};background:${p.color}`}></i>)}
+        </div>
+        <p class="facts__note">{periods.at(-1)!.parts.map((p) => `${short[p.id]} ${p.n}`).join(' · ')}: kush i qeveris sot</p>
+      </aside>
+    </div>
+  </section>
+  )}
+  {view === 'historiku' && (
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Historiku · 2000–2023</p>
+    <h1><span>Shtatë zgjedhje</span><span class="pink">vendore</span></h1>
+    <p class="lead">Çdo cikël që nga 2000: kur u votua, sa njerëz votuan, kush fitoi dhe çfarë ndodhi. Deri në 2015 Shqipëria kishte rreth 373 bashki e komuna; reforma territoriale i bashkoi në 61, dhe ato janë sot njësitë administrative të tyre.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#ciklet">Ciklet</a>
+      <a class="button" href="#bashkite-nder-vite">Bashkitë ndër vite</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/te-ndryshueshem/`}>Ku mund të ndryshojë në 2027 →</a>
+    </div>
+  </section>
+  )}
+  {view === 'te-ndryshueshem' && (
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Të ndryshueshëm · Indeksi i lëkundjes</p>
+    <h1><span>Ku mund të ndryshojë</span><span class="pink">gara në 2027</span></h1>
+    <p class="lead">Bashkitë ku gara duket më e hapur për një kandidat të pavarur: ato që kanë ndryshuar krah më parë, ku këshilli u nda ngushtë, ku votuesit zgjedhin tashmë jashtë PS dhe PD, dhe ku pushteti është tronditur. Është tregues nga të dhënat, jo parashikim: nuk ka sondazhe dhe as përqindje votash për çdo bashki pas 2015. Llogaritet mbi {reform.after} bashkitë e hartës së re ({reform.voted}): ku disa bashki bashkohen, gara është një dhe shifrat e tyre mblidhen; një + pas emrit (Berat+) shënon bashkinë e bashkuar.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#renditja">Renditja e plotë</a>
+      <a class="button" href="#si-llogaritet">Si llogaritet</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/historiku/`}>Historiku →</a>
+    </div>
+  </section>
+  )}
+
+  {view === 'situata' && (<>
+  <section class="section" id="perditesimet">
+    <div class="section-heading">
+      <p class="eyebrow">Përditësimet</p>
+      <h2>Çfarë po ndodh në zgjedhje</h2>
+      <p>Lajmet e zgjedhjeve sapo ndodhin, secili me burimin e vet: kandidatura, zgjedhje të pjesshme e të përsëritura, dorëheqje, shkarkime dhe vendime gjykate.{latest && <> Përditësimi i fundit: <b>{latest}</b>.</>} Skandalet janë te <a href={`${import.meta.env.BASE_URL}flamingot/#skandalet`}>Flamingot</a>.</p>
+    </div>
+    <Timeline items={events} initial={6} />
+  </section>
+
+  <section class="section" id="pushteti">
+    <div class="section-heading">
+      <p class="eyebrow">Pushteti</p>
+      <h2>Si ka ndryshuar harta që nga 2015</h2>
+      <p>Sa bashki fitoi secila palë në çdo cikël zgjedhjesh, dhe kush i qeveris sot pas zgjedhjeve të pjesshme e dorëheqjeve. Zgjedhjet e 2019 u bojkotuan nga opozita.</p>
+    </div>
+    <div class="card periods">
+      {periods.map((p) => (
+        <div class="period">
+          <span class="period__label">{p.label}</span>
+          <div class="party-bar" role="img" aria-label={p.parts.map((x) => `${x.label}: ${x.n}`).join(', ')}>
+            {p.parts.map((x) => <i style={`flex:${x.n};background:${x.color}`} title={`${x.label}: ${x.n}`}>{x.n >= 4 && <b>{x.n}</b>}</i>)}
+          </div>
+        </div>
+      ))}
+      <ul class="legend">{parties.map((p) => <li><i style={`background:${p.color}`}></i>{p.label}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="bashkite">
+    <div class="section-heading">
+      <p class="eyebrow">Bashki për bashki</p>
+      <h2>Të 61 bashkitë, një nga një</h2>
+      <p>Kush e mban bashkinë, që kur e mban krahu i tij, sa sfidues ka dalë kundër dhe sa raste të dokumentuara ka. Kliko një bashki për kandidatët e saj.</p>
+    </div>
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Shfaq">
+        {filters.map(([id, text], i) => <button type="button" aria-pressed={String(i === 0)} data-filter={id}>{text}</button>)}
+      </div>
+      <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë" data-race-search />
+    </div>
+    <div class="table-wrap">
+      <table class="races">
+        <thead>
+          <tr><th scope="col">Bashkia</th><th scope="col">Kryetari sot</th><th scope="col">Krahu që nga</th><th scope="col">Sfidues 2027</th><th scope="col">Raste</th></tr>
+        </thead>
+        <tbody>
+          {races.map((r) => (
+            <tr data-party={r.now?.id ?? ''} data-changed={String(r.changed)} data-name={r.city.name.toLowerCase()}>
+              <th scope="row"><a href={cityHref(r.city.slug, 'kandidatet')}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
+              <td>
+                {r.mayor ? <>{r.mayor.name}<small><i class="dot" style={`background:${r.now?.color ?? 'var(--line-strong)'}`}></i>{partyName(r.mayor.party) || 'I pavarur'}</small></> : <span class="muted">Në përgatitje</span>}
+              </td>
+              <td>
+                <span class="since">{r.now ? `${short[r.now.id]} ${r.since === 'pas 2023' ? r.since : `që nga ${r.since}`}` : '–'}</span>
+                <span class="trail" aria-label={`Fitues: ${r.held.map((h, i) => `${cycles[i]} ${h ? short[h.id] : 'pa të dhëna'}`).join(', ')}`}>
+                  {[...r.held, r.now].map((h) => <i style={`background:${h?.color ?? 'var(--line)'}`}></i>)}
+                </span>
+              </td>
+              <td>{r.challengers ? r.challengers : <span class="muted">–</span>}</td>
+              <td>{r.cases ? <a href={`${cityHref(r.city.slug, 'kandidatet')}#skandalet`}>{r.cases}</a> : <span class="muted">0</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-no-race hidden>Asnjë bashki me këto kritere.</p>
+    <p class="note">Shiritat tregojnë fituesin pas 2015, 2019, 2023 dhe kush qeveris sot. Rastet janë skandalet me burim publik për kryetarë e kandidatë të bashkisë; hetimi nuk është dënim.</p>
+  </section>
+
+  </>)}
+
+  {view === 'historiku' && (
+  <section class="section" id="historia">
+    <ol class="cycles" id="ciklet">
+      {history.map((c) => (
+        <li class={`card cycle ${c.year < 2015 ? 'cycle--old' : ''}`}>
+          <b class="cycle__year">{c.year}</b>
+          <span class="cycle__date">{c.date} · {c.units} {c.year < 2015 ? 'njësi' : 'bashki'}</span>
+          <span class="cycle__turnout" title={`Pjesëmarrja ${c.year}: ${fmt(c.turnout, 1)}%`}>
+            <span class="meter"><i style={`width:${(c.turnout / maxTurnout) * 100}%`}></i></span>
+            <span><b>{fmt(c.turnout, 1)}%</b> pjesëmarrje</span>
+          </span>
+          {won[c.year] && (
+            <dl class="cycle__won">
+              {won[c.year].map((w) => (
+                <div>
+                  <dt>{w.label}</dt>
+                  <dd>
+                    <span class="party-bar party-bar--thin" aria-hidden="true">{w.parts.map((p) => <i style={`flex:${p.n};background:${p.color}`}></i>)}</span>
+                    {w.parts.map((p) => `${short[p.id] ?? p.label} ${p.n}`).join(' · ')}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p>{c.note}</p>
+          {c.summary && <p class="cycle__summary">{c.summary}</p>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="section-heading seats-heading" id="bashkite-nder-vite">
+      <h2>Kush i ka mbajtur bashkitë, 2000–sot</h2>
+      <p>Të 61 bashkitë, cikël pas cikli. Para 2015 çdo bashki e sotme ishte disa njësi: qelia tregon kryetarin e qytetit kryesor dhe, poshtë, si votuan të gjitha njësitë e saj. Pas 2015 tregon kryetarin dhe, poshtë, vendet në këshillin bashkiak; koalicionet numërohen për partinë që i udhëhoqi (ASHE për PS, APPD për PD), por LSI numërohet veç, te të tjerat, si edhe kryetarët e saj. Për 2000 u gjetën vetëm disa kryetarë qytetesh, pa rezultatet e njësive. Ku burimi nuk jep partinë, emri shfaqet pa ngjyrë.</p>
+    </div>
+    <div class="toolbar">
+      <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë në historinë" data-history-search />
+    </div>
+    <div class="table-wrap table-wrap--tall">
+      <table class="seats">
+        <thead><tr><th scope="col">Bashkia</th>{historyYears.map((y) => <th scope="col">{y}</th>)}<th scope="col">Sot</th></tr></thead>
+        <tbody>
+          {historyRows.map((r) => (
+            <tr data-name={r.city.name.toLowerCase()}>
+              <th scope="row"><a href={cityHref(r.city.slug, 'kandidatet')}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
+              {r.cells.map((c) => (
+                <td class={c.side ? 'seat' : 'seat seat--none'} style={c.side ? `--side:${c.side.color}` : undefined}>
+                  {c.side && <span class="seat__party">{short[c.side.id]}</span>}
+                  <span class="seat__name">{c.name ?? (c.side || c.units?.length ? '' : '–')}</span>
+                  {c.council && c.council.length > 0 && (
+                    <span class="seat__units" title={`Këshilli: ${c.council.map((p) => `${short[p.id] ?? p.label} ${p.n}`).join(', ')}${c.share ? `; PS ${fmt(c.share, 1)}% e votave` : ''}`}>
+                      <span class="party-bar party-bar--thin">{c.council.map((p) => <i style={`flex:${p.n};background:${p.color}`}></i>)}</span>
+                      <small>Këshilli: {c.council.map((p) => `${short[p.id] ?? '?'} ${p.n}`).join(' · ')}</small>
+                    </span>
+                  )}
+                  {c.units && c.units.length > 0 && (
+                    <span class="seat__units" title={`Njësitë: ${c.units.map((p) => `${short[p.id]} ${p.n}`).join(', ')}`}>
+                      <span class="party-bar party-bar--thin">{c.units.map((p) => <i style={`flex:${p.n};background:${p.color}`}></i>)}</span>
+                      <small>{c.units.map((p) => `${short[p.id]} ${p.n}`).join(' · ')}</small>
+                    </span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-no-history hidden>Asnjë bashki me këtë emër.</p>
+    <details class="sources">
+      <summary>Burimet</summary>
+      <ul>{historySources.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul>
+      <p>2003 dhe 2007: dokumentet e KQZ për çdo njësi; 2011: tabelat sipas rretheve në Wikipedia. Këshillat 2015–2023: tabelat e Wikipedia-s për çdo bashki; në 2023 Bashkë Fitojmë dhe PD numërohen bashkë si PD. Ku burimi jep më shumë vende në total se sa liston, diferenca shfaqet gri. Për 2023, tabela e Wikipedia-s u jep shumë vende „partive të tjera dhe të pavarurve”, sidomos në veri (në 16 bashki më shumë se PS-së); këto shifra nuk janë krahasuar ende me KQZ. Emrat e KQZ janë pa diakritikë, siç i shkruan burimi. Pas 2015: tabela Mandatet e të dhënave, me burimin e secilit mandat në faqen Kandidatët të bashkisë.</p>
+    </details>
+  </section>
+  )}
+
+  {view === 'te-ndryshueshem' && (
+  <section class="section" id="lekundja">
+    <div class="section-heading">
+      <p class="eyebrow">Dhjetë më të hapurat</p>
+      <h2>Ku gara duket më e hapur</h2>
+    </div>
+    <ol class="swing-top">
+      {swingTop.map((s, i) => (
+        <li class="card">
+          <span class="swing-top__rank">{i + 1}</span>
+          <div>
+            <h3><a href={cityHref(s.city.slug, 'kandidatet')}>{s.city.name}</a></h3>
+            <small>{s.mayor ? `${s.mayor.name}, ${partyName(s.mayor.party) || 'i pavarur'}` : s.city.county}</small>
+          </div>
+          <b class="swing-top__index">{Math.round(s.index)}</b>
+        </li>
+      ))}
+    </ol>
+
+    <div class="section-heading seats-heading" id="renditja">
+      <h3>Të {reform.after} bashkitë e hartës së re</h3>
+    </div>
+    <div class="toolbar">
+      <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë në indeksin e lëkundjes" data-swing-search />
+    </div>
+    <div class="table-wrap table-wrap--tall">
+      <table class="swing">
+        <thead>
+          <tr>
+            <th scope="col">Bashkia</th>
+            <th scope="col">Indeksi</th>
+            {partKeys.map((k) => <th scope="col" title={swingParts[k].long}>{swingParts[k].label}</th>)}
+            <th scope="col" title="Krahu që e mbante pas 2003, 2007, 2011, 2015, 2023 dhe sot">Krahu ndër vite</th>
+          </tr>
+        </thead>
+        <tbody>
+          {swingRows.map((s) => (
+            <tr data-name={s.parts.map((p) => p.name).join(' ').toLowerCase()}>
+              <th scope="row"><a href={cityHref(s.city.slug, 'kandidatet')}>{s.city.name}</a><small>{s.city.county.replace(/^Qarku i /, '')}</small></th>
+              <td class="swing__index">
+                <b>{Math.round(s.index)}</b>
+                <span class="meter"><i style={`width:${s.index}%`}></i></span>
+                <small>{swingBand(s.index)}</small>
+              </td>
+              {partKeys.map((k) => (
+                <td class="swing__part">
+                  {s.parts[k] === null ? <span class="muted" title="Pa të dhëna: nuk hyn në mesatare">–</span> : <>
+                    <span>{Math.round(s.parts[k]!)}</span>
+                    <small>{
+                      k === 'changes' ? `${s.facts.changes} nga ${s.facts.pairs}`
+                      : k === 'closeness' || k === 'room' ? `PS ${s.facts.seats!.ps} · PD ${s.facts.seats!.pd} · të tjerë ${s.facts.seats!.tjeter}`
+                      : `${s.facts.cases} ${s.facts.cases === 1 ? 'rast' : 'raste'} · ${s.facts.events} ngjarje`
+                    }</small>
+                  </>}
+                </td>
+              ))}
+              <td>
+                {s.trails.map((trail, j) => (
+                  <span class="trail" aria-label={`${s.merged ? `${s.parts[j].name}: ` : ''}Krahu: ${trail.map((t, i) => `${swingYears[i]} ${t ? short[t] : 'pa të dhëna'}`).join(', ')}`}>
+                    {trail.map((t, i) => <i style={`background:${t ? sideOf[t].color : 'var(--line)'}`} title={`${s.merged ? `${s.parts[j].name}, ` : ''}${swingYears[i]}: ${t ? short[t] : 'pa të dhëna'}`}></i>)}
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-no-swing hidden>Asnjë bashki me këtë emër.</p>
+    <details class="sources" id="si-llogaritet">
+      <summary>Si llogaritet</summary>
+      <p>Indeksi është mesatarja e katër pjesëve, secila nga 0 në 100, me peshë të njëjtë. Një pjesë pa të dhëna nuk hyn në mesatare.</p>
+      <ul>
+        <li><b>Ndryshime</b>: sa herë ndryshoi krahu që e mbante bashkinë, ndër zgjedhjet e 2003, 2007, 2011, 2015, 2023 dhe sot, mbi sa krahasime kishte të dhëna. Para 2015 numërohet qyteti kryesor (ose shumica e njësive, ku nuk kishte qytet). 2019 lihet jashtë: opozita e bojkotoi. LSI numërohet te të tjerat, si kudo në këtë faqe.</li>
+        <li><b>Ngushtësia</b>: sa afër ishin dy krahët më të mëdhenj në këshillin e 2023. 100 kur kishin njësoj vende.</li>
+        <li><b>Hapësira</b>: përqindja e vendeve në këshillin e 2023 që nuk i fituan as PS as PD: votues që zgjedhin tashmë dikë tjetër.</li>
+        <li><b>Dobësia</b>: rastet e dokumentuara (me burim) dhe ngjarjet që nga maji 2023 (dorëheqje, shkarkime, vendime gjykate, zgjedhje të pjesshme), nga 0 në 3 e më shumë.</li>
+      </ul>
+      <p>Bashkimi: gara e 2027 llogaritet mbi {reform.after} bashkitë e reformës së {reform.voted}. Për një bashki të re që bashkon disa të vjetra, ndryshimet dhe krahasimet, vendet e këshillave 2023, rastet dhe ngjarjet e secilës mblidhen bashkë, pastaj pjesët llogariten si më sipër. Kolona „Krahu ndër vite” tregon një vijë për secilën bashki të vjetër, me marrësen të parën. <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#bashkimi`}>Si llogaritet bashkimi</a></p>
+      <p>Shkalla: 50 e lart „e hapur”, 35–50 „e lëkundshme”, 20–35 „pak e lëvizshme”, nën 20 „e qëndrueshme”. Shifrat e këshillave 2023 vijnë nga Wikipedia dhe nuk janë krahasuar ende me KQZ; një rregullim te <code>keshillat.csv</code> e ndryshon indeksin në ndërtimin e radhës.</p>
+    </details>
+  </section>
+  )}
+
+  <section class="section cta">
+    <h2>Zgjedhjet fillojnë në lagjen tënde</h2>
+    <p class="lead">Hap bashkinë tënde për të parë kush kandidon, çfarë i mungon dhe çfarë propozojmë ne.</p>
+    <div class="actions">
+      <a class="button button--primary" href={`${import.meta.env.BASE_URL}#qytetet`}>Zgjidh bashkinë</a>
+      <a class="button" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto →</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('.races tbody tr')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const search = document.querySelector<HTMLInputElement>('[data-race-search]');
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let filter = '';
+  const apply = () => {
+    const q = fold(search?.value.trim() ?? '');
+    let any = false;
+    for (const r of rows) {
+      const ok = (!filter || (filter === 'ndryshuan' ? r.dataset.changed === 'true' : r.dataset.party === filter)) && (!q || fold(r.dataset.name!).includes(q));
+      r.hidden = !ok; any ||= ok;
+    }
+    document.querySelector<HTMLElement>('[data-no-race]')!.hidden = any;
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter!;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }));
+  search?.addEventListener('input', apply);
+
+  const swingSearch = document.querySelector<HTMLInputElement>('[data-swing-search]');
+  swingSearch?.addEventListener('input', () => {
+    const q = fold(swingSearch.value.trim());
+    let any = false;
+    document.querySelectorAll<HTMLTableRowElement>('.swing tbody tr').forEach((r) => { r.hidden = !!q && !fold(r.dataset.name!).includes(q); any ||= !r.hidden; });
+    document.querySelector<HTMLElement>('[data-no-swing]')!.hidden = any;
+  });
+
+  // An anchor to a folded section (#si-llogaritet) opens it.
+  const openTarget = (id: string) => { const t = document.getElementById(id); if (t instanceof HTMLDetailsElement) t.open = true; };
+  if (location.hash) openTarget(location.hash.slice(1));
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener('click', () => openTarget(a.hash.slice(1))));
+
+  const historySearch = document.querySelector<HTMLInputElement>('[data-history-search]');
+  historySearch?.addEventListener('input', () => {
+    const q = fold(historySearch.value.trim());
+    let any = false;
+    document.querySelectorAll<HTMLTableRowElement>('.seats tbody tr').forEach((r) => { r.hidden = !!q && !fold(r.dataset.name!).includes(q); any ||= !r.hidden; });
+    document.querySelector<HTMLElement>('[data-no-history]')!.hidden = any;
+  });
+</script>
+
+<style>
+  .facts { display: grid; gap: 1rem; align-content: start; }
+  .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+  .facts dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .facts dd { margin: .2rem 0 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; line-height: 1.1; }
+  .facts dd small { color: var(--muted); font-family: var(--font-body); font-size: .9rem; font-weight: 500; }
+  .facts__note { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  .party-bar { display: flex; gap: 2px; height: 1.6rem; overflow: hidden; border-radius: var(--radius); }
+  .party-bar i { display: grid; place-items: center; min-width: 4px; color: #fff; font-style: normal; }
+  .party-bar b { font-size: .85rem; font-weight: 600; }
+
+  .periods { display: grid; gap: 1rem; max-width: 62rem; }
+  .period { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; }
+  .period__label { color: var(--muted); font-size: .9rem; font-weight: 600; }
+  .period:last-of-type .period__label { color: var(--text); }
+  .period .party-bar { height: 2rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: .8rem 0 0; margin: 0; border-top: 1.5px solid var(--line); list-style: none; font-size: .9rem; }
+  .legend i, .dot { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border-radius: 999px; vertical-align: 0; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chips button { padding: .45rem .9rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .chips button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .race-filter { flex: 0 1 20rem; min-width: 0; padding: .65rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+  .race-filter:focus { border-color: var(--secondary); outline: 3px solid var(--secondary-soft); }
+
+  .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); }
+  .races { width: 100%; min-width: 48rem; border-collapse: collapse; }
+  .seats { min-width: 56rem; }
+  .swing { min-width: 52rem; }
+  .races th, .races td { padding: .75rem .9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.4; }
+  .races thead th { background: var(--surface-alt); color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .races tbody th { font-weight: 600; }
+  .races tbody th a, .races td a { color: var(--secondary); }
+  .races small { display: block; margin-top: .15rem; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .races td:nth-child(n+4) { font-variant-numeric: tabular-nums; }
+  .since { display: block; white-space: nowrap; }
+  .trail { display: flex; gap: 3px; margin-top: .35rem; }
+  .trail i { width: 1.1rem; height: .45rem; border-radius: 2px; }
+  .trail i:last-child { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+  .muted { color: var(--muted); }
+
+  .empty { max-width: 46rem; }
+  .empty h3 { margin-bottom: .5rem; }
+  .empty a { color: var(--secondary); font-weight: 500; }
+
+  .cycles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .cycle { display: grid; gap: .55rem; align-content: start; }
+  .cycle--old { background: var(--surface-alt); }
+  .cycle__year { font-family: var(--font-display); font-size: 2rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .cycle__date { color: var(--muted); font-size: .85rem; }
+  .cycle__turnout { display: grid; gap: .3rem; font-size: .9rem; }
+  .meter { display: block; height: .5rem; border-radius: 999px; background: var(--line); }
+  .meter i { display: block; height: 100%; border-radius: 999px; background: var(--secondary); }
+  .cycle__won { display: grid; gap: .45rem; margin: 0; font-size: .82rem; }
+  .cycle__won dt { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .cycle__won dd { display: grid; gap: .2rem; margin: .15rem 0 0; }
+  .cycle__summary { font-size: .8rem !important; font-style: italic; }
+  .party-bar--thin { height: .45rem; gap: 1px; border-radius: 2px; }
+  .table-wrap--tall { max-height: 80vh; overflow: auto; }
+  .seats thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+  .seats tbody th small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
+  .seat__units { display: grid; gap: .15rem; margin-top: .3rem; }
+  .seat__units small { color: var(--muted); font-size: .68rem; white-space: nowrap; }
+  .cycle p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  .seats-heading { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+  .seats-heading h2, .seats-heading h3 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+  .seats { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: .82rem; }
+  .seats th, .seats td { padding: .45rem .5rem; text-align: left; vertical-align: top; line-height: 1.25; }
+  .seats thead th { color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .05em; }
+  .seats thead th:last-child, .seats td:last-child { font-weight: 600; }
+  .seats tbody th { white-space: nowrap; font-weight: 600; }
+  .seats tbody th a { color: var(--secondary); }
+  .seat { min-width: 6.5rem; border-left: 4px solid var(--side); border-radius: 4px; background: color-mix(in srgb, var(--side) 14%, var(--surface)); }
+  .seat--none { border-left-color: var(--line-strong); background: var(--surface-alt); color: var(--muted); }
+  .seat__party { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .04em; }
+  .sources { margin-top: 1rem; font-size: .88rem; color: var(--muted); }
+  .sources summary { cursor: pointer; font-weight: 600; }
+  .sources ul { display: grid; gap: .25rem; padding-left: 1.1rem; }
+  .sources a { color: var(--secondary); }
+
+  .swing-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; padding: 0; margin: 0 0 2rem; list-style: none; }
+  .swing-top li { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding: .9rem 1rem; }
+  .swing-top__rank { color: var(--muted); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .swing-top h3 { margin: 0; font-size: 1.05rem; }
+  .swing-top h3 a { color: inherit; }
+  .swing-top small { color: var(--muted); font-size: .8rem; }
+  .swing-top__index { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; line-height: 1; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .swing { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .swing th, .swing td { padding: .6rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .swing thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; cursor: help; }
+  .swing tbody th { font-weight: 600; white-space: nowrap; }
+  .swing tbody th a { color: var(--secondary); }
+  .swing tbody th small, .swing small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; }
+  .swing__index { min-width: 8rem; }
+  .swing__index b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .swing__index .meter { margin: .3rem 0 .2rem; }
+  .swing__index .meter i { background: var(--primary); }
+  .swing__part span { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .swing__part small { white-space: nowrap; }
+
+  .cta { display: grid; justify-items: center; text-align: center; }
+  .cta .lead { margin-inline: auto; }
+  .cta .actions { justify-content: center; }
+</style>

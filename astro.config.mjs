@@ -1,20 +1,42 @@
+import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 
 // The site began as Tirana27 (one city): keep its old addresses working.
-const tirane = JSON.parse(readFileSync(new URL('./src/data/cities/tirane.json', import.meta.url), 'utf8'));
-const legacy = Object.fromEntries(tirane.units.map((u) => [`/njesite/${u.slug}/`, `/tirane/plani27/${u.slug}/`]));
+const tirane = JSON.parse(readFileSync(new URL('./data/generated/cities/tirane.json', import.meta.url), 'utf8'));
+const legacy = Object.fromEntries(tirane.units.map((u) => [`/njesite/${u.slug}/`, `/tirane/programi/${u.slug}/`]));
 
-// The plan lived at /<city>/plani/ before it became Plani27.
-const citiesDir = new URL('./src/data/cities/', import.meta.url);
+// The plan lived at /<city>/plani/, then /<city>/plani27/, before /<city>/programi/.
+const citiesDir = new URL('./data/generated/cities/', import.meta.url);
 const oldPlan = Object.fromEntries(readdirSync(citiesDir).filter((f) => f.endsWith('.json')).flatMap((f) => {
   const { city, units } = JSON.parse(readFileSync(new URL(f, citiesDir), 'utf8'));
-  return [[`/${city.slug}/plani/`, `/${city.slug}/plani27/`], ...units.map((u) => [`/${city.slug}/plani/${u.slug}/`, `/${city.slug}/plani27/${u.slug}/`])];
+  return ['plani', 'plani27'].flatMap((old) => [
+    [`/${city.slug}/${old}/`, `/${city.slug}/programi/`],
+    ...units.map((u) => [`/${city.slug}/${old}/${u.slug}/`, `/${city.slug}/programi/${u.slug}/`]),
+  ]);
 }));
 
+// Where the code lives and where the site is served, from the build environment rather than written in, so a fork
+// publishes under its own name. REPO_URL, SITE_URL and BASE_PATH override; otherwise the repository is the one GitHub
+// Actions builds (GITHUB_REPOSITORY) or the local git remote, and the site is its owner's GitHub Pages address.
+const gitRemote = () => {
+  try { return execSync('git remote get-url origin', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; }
+};
+const repoUrl = (process.env.REPO_URL || (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : gitRemote()))
+  .replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '');
+const owner = repoUrl.match(/github\.com\/([^/]+)\//)?.[1];
+const site = process.env.SITE_URL || (owner ? `https://${owner.toLowerCase()}.github.io` : 'http://localhost:4321');
+// The site is served from /flamingo-plan/ whatever the repository is called. Astro does not add base to redirect
+// targets, so add it here.
+const base = (process.env.BASE_PATH || '/flamingo-plan').replace(/\/$/, '') || '/';
+// Read by the pages as import.meta.env.PUBLIC_REPO_URL (src/data/methodology.ts).
+process.env.PUBLIC_REPO_URL = repoUrl;
+const withBase = (routes) => Object.fromEntries(Object.entries(routes).map(([from, to]) => [from, `${base === '/' ? '' : base}${to}`]));
+
 export default defineConfig({
-  site: 'https://planiflamingo.al',
+  site,
+  base,
   output: 'static',
   trailingSlash: 'always',
-  redirects: { '/metodologjia/': '/si-funksionon/', '/kontribuo/': '/raporto/#kontribuo', '/njesite/': '/tirane/plani27/', '/programi/': '/tirane/plani27/', ...legacy, ...oldPlan },
+  redirects: withBase({ '/si-funksionon/': '/metodologjia/', '/kontribuo/': '/te-dhenat/#openstreetmap', '/raportime/': '/problemet/', '/raportimet/': '/problemet/', '/problematikat/': '/problemet/', '/protestat/': '/flamingot/#protestat', '/skandalet/': '/flamingot/#skandalet', '/njesite/': '/tirane/programi/', '/programi/': '/tirane/programi/', ...legacy, ...oldPlan }),
 });

@@ -3,25 +3,28 @@
  * The 61 bashki on one map; a click opens the city. Loads public/data/albania.json. Always has the access index; pass
  * `modes` for more ways to colour it (who governs, scandals…), shown as buttons above the map, the first one selected.
  * Colours are CSS values or custom property names (`--g1`), resolved in the browser so they follow the theme.
- * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its Statusi.
+ * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its Situata.
+ * `newMap` draws the 46 bashki of the 2026 reform (data/albania-2027.json, Berat+ as one shape) instead of the 61 of today.
  */
 export interface MapMode {
   id: string;
   label: string;
   legend: { color: string; label: string }[];
-  /** Per city slug: its colour, the tooltip under its name (HTML), and where a click goes (default: its Statusi). */
+  /** Per city slug: its colour, the tooltip under its name (HTML), and where a click goes (default: its Situata). On the new
+   * map a merged bashki (Berat+) is coloured as one unless the mode also gives its old bashki (berat, dimal…): then each
+   * keeps its own colour and tooltip line. */
   cities: Record<string, { color: string; tip: string; href?: string }>;
 }
-interface Props { modes?: MapMode[]; label?: string; page?: string }
-const { modes = [], label = 'Harta e 61 bashkive', page = '' } = Astro.props;
+interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean }
+const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false } = Astro.props;
 const index = {
-  id: 'indeksi', label: 'Aksesi në shërbime',
+  id: 'indeksi', label: 'Mbulimi (6 shërbime)',
   legend: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']].map(([color, label]) => ({ color, label })),
 };
 const all = [...modes.map(({ id, label, legend }) => ({ id, label, legend })), index];
 const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 ---
-<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page}>
+<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page} data-src={newMap ? 'albania-2027.json' : 'albania.json'}>
   {all.length > 1 && (
     <div class="national-map__modes" role="group" aria-label="Çfarë tregon harta">
       {all.map((m, i) => <button type="button" aria-pressed={String(i === 0)} data-mode={m.id}>{m.label}</button>)}
@@ -30,16 +33,18 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   <div class="national-map__canvas" role="region" aria-label={label}><p class="national-map__loading">Po ngarkohet harta…</p></div>
   {all.map((m, i) => (
     <div class="national-map__legend" data-legend={m.id} hidden={i > 0} aria-hidden="true">
-      <span>{m.id === 'indeksi' ? 'Indeksi i aksesit në këmbë' : m.label}</span>
+      <span>{m.id === 'indeksi' ? 'Mbulimi mesatar i 6 shërbimeve' : m.label}</span>
       <ol>{m.legend.map((l) => <li><i style={`background:${swatch(l.color)}`}></i>{l.label}</li>)}</ol>
     </div>
   ))}
 </div>
 
 <script>
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
   type MapMode = { id: string; cities: Record<string, { color: string; tip: string; href?: string }> };
+  type Lines = { type: 'MultiLineString'; coordinates: [number, number][][] };
 
   const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const color = (c: string) => (c.startsWith('--') ? css(c) : c);
@@ -58,9 +63,12 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     const modes: MapMode[] = JSON.parse(root.dataset.modes || '[]');
     let mode = modes[0]?.id ?? 'indeksi';
     const page = root.dataset.page ? `${root.dataset.page}/` : '';
-    let d: { cities: { slug: string; name: string; index: number; geometry: any }[] };
+    // A merged bashki of the new map has, instead of one geometry, the `parts` it is made of and its `outer` and `inner`
+    // border lines (data/albania-2027.json).
+    type Part = { slug: string; name: string; geometry: any };
+    let d: { cities: { slug: string; name: string; index: number; geometry?: any; parts?: Part[]; outer?: Lines; inner?: Lines }[] };
     try {
-      const res = await fetch('/data/albania.json');
+      const res = await fetch(`${baseUrl}/data/${root.dataset.src}`);
       if (!res.ok) throw new Error(String(res.status));
       d = await res.json();
     } catch {
@@ -76,21 +84,46 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     map.on('blur', () => map.scrollWheelZoom.disable());
 
     const current = (slug: string) => modes.find((m) => m.id === mode)?.cities[slug];
-    const layer = L.geoJSON({ type: 'FeatureCollection', features: d.cities.map((c) => ({ type: 'Feature', properties: c, geometry: c.geometry })) } as any, {
+    // Merged bashki: the area is drawn without a stroke, the outer border solid and the borders between its old bashki
+    // dotted, on top and not clickable.
+    const outers = new Map<string, L.GeoJSON>(), inners: L.GeoJSON[] = [];
+    type Props = { slug: string; name: string; index: number; part?: { slug: string; name: string } };
+    const merged = (p: Props) => !!p.part;
+    // The colour and tooltip of an area: its old bashki's own entry where the mode has one, else the bashki's.
+    const entry = (p: Props) => (p.part && current(p.part.slug)) || current(p.slug);
+    const features = d.cities.flatMap((c) => c.parts
+      ? c.parts.map((x) => ({ type: 'Feature', properties: { slug: c.slug, name: c.name, index: c.index, part: { slug: x.slug, name: x.name } }, geometry: x.geometry }))
+      : [{ type: 'Feature', properties: { slug: c.slug, name: c.name, index: c.index }, geometry: c.geometry }]);
+    const areas = new Map<string, L.Path[]>();
+    const layer = L.geoJSON({ type: 'FeatureCollection', features } as any, {
       onEachFeature: (f, l) => {
-        const p = f.properties;
-        l.bindTooltip(() => `<b>${p.name}</b><br>${current(p.slug)?.tip ?? (mode === 'indeksi' ? `Indeksi: <b>${Math.round(p.index)}</b>` : 'Pa të dhëna')}`, { sticky: true });
-        l.on('click', () => (location.href = current(p.slug)?.href ?? `/${p.slug}/${page}`));
-        l.on('mouseover', () => (l as L.Path).setStyle({ weight: 3.5, fillOpacity: 0.85 }));
+        const p: Props = f.properties;
+        areas.set(p.slug, [...(areas.get(p.slug) ?? []), l as L.Path]);
+        // An old bashki coloured on its own is named in the tooltip: "Berat+ · Dimal".
+        l.bindTooltip(() => `<b>${p.name}</b>${p.part && current(p.part.slug) ? ` · ${p.part.name}` : ''}<br>${entry(p)?.tip ?? (mode === 'indeksi' ? `Mbulimi mesatar i 6 shërbimeve: <b>${Math.round(p.index)}</b>` : 'Pa të dhëna')}`, { sticky: true });
+        l.on('click', () => (location.href = current(p.slug)?.href ?? `${baseUrl}/${p.slug}/${page}`));
+        // A merged bashki lights up as a whole.
+        l.on('mouseover', () => {
+          for (const a of areas.get(p.slug)!) a.setStyle(merged(p) ? { fillOpacity: 0.85 } : { weight: 3.5, fillOpacity: 0.85 });
+          outers.get(p.slug)?.setStyle({ weight: 3.5 });
+        });
         l.on('mouseout', paint);
       },
     }).addTo(map);
+    for (const c of d.cities) {
+      if (!c.outer || !c.inner) continue;
+      outers.set(c.slug, L.geoJSON(c.outer as any, { interactive: false }).addTo(map));
+      inners.push(L.geoJSON(c.inner as any, { interactive: false }).addTo(map));
+    }
     function paint() {
       layer.eachLayer((l: any) => {
-        const p = l.feature.properties;
-        const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(current(p.slug)?.color ?? '--surface-alt');
-        l.setStyle({ color: css('--ink'), weight: 1.2, fillColor: fill, fillOpacity: 0.7 });
+        const p: Props = l.feature.properties;
+        const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(entry(p)?.color ?? '--surface-alt');
+        l.setStyle({ color: css('--ink'), weight: merged(p) ? 0 : 1.2, fillColor: fill, fillOpacity: 0.7 });
       });
+      outers.forEach((o) => o.setStyle({ color: css('--ink'), weight: 1.2 }));
+      // The borders between the old bashki of a merged one: yellow dots, apart from the solid ink of the real borders.
+      inners.forEach((o) => o.setStyle({ color: '#f5c400', weight: 2, opacity: 1, dashArray: '1 5', lineCap: 'round' }));
     }
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
       mode = b.dataset.mode!;

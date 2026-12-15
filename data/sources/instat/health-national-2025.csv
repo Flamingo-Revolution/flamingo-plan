@@ -1,0 +1,9 @@
+year,indicator,value,unit
+2025,primary_healthcare_visits,9200000,visits
+2025,visits_at_health_centres,42.2,percent
+2025,visits_at_polyclinics,34.1,percent
+2025,visits_at_ambulances,23.7,percent
+2025,hospitals_total,75,institutions
+2025,hospitals_public,43,institutions
+2025,hospitals_private,32,institutions
+2025,public_hospital_beds_available,9065,beds

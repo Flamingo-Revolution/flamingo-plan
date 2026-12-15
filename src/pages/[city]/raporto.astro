@@ -1,157 +1,419 @@
 ---
+/**
+ * Raporto: four forms on one page, from the quickest to the most detailed. All POST JSON to PUBLIC_REPORT_ENDPOINT,
+ * the web app of scripts/apps-script.gs, which adds a row to the private reports workbook for the team to review (see
+ * README); `type` tells residents (Raportimet) from experts (Kontributet).
+ *
+ * - Raporto (open): one box of text, an optional place and an optional "my location". `type: "banor"`, `simple: true`.
+ * - #raporto-me-detaje: categories, unit, a pin on the map, a link and the contact. `type: "banor"`.
+ * - #kontribuo: for experts, a fact and its source, with who sends it. `type: "ekspert"`, `kind: "shkurt"`.
+ * - #kontribuo-me-detaje: a check of a service on the map, or a scandal, event, mandate, promise or correction, with
+ *   the columns of the matching tab of the data workbook, so an accepted one is applied as a row of it (a service check
+ *   over OpenStreetMap). `type: "ekspert"`, `kind: "sherbim" | "info"`.
+ *
+ * The three folded forms open from their hash, ?at=lat,lon and ?njesia= open the detailed report (from /harta/), and
+ * ?osm=node/123 the detailed contribution on that service. /<city>/kontribuo/ redirects to #kontribuo-me-detaje.
+ */
 import Base from '../../layouts/Base.astro';
 import { pillarKeys, pillars } from '../../data/pillars.ts';
 import { qualities, states } from '../../data/quality.ts';
-import { cities, cityData, cityHref, type CityData } from '../../data/cities.ts';
+import { cities, cityData, cityHref, type CityData, allCities } from '../../data/cities.ts';
+import { reportCategories } from '../../data/reports.ts';
+import { outcomeLabels, partyName, peopleOf, serviceEditsOf } from '../../editorial/index.ts';
 
 export function getStaticPaths() {
-  return cities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
+  return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
 }
 const { d } = Astro.props as { d: CityData };
 const { city, units } = d;
-/** Where reports are POSTed as JSON (see README). Without it the form explains it is not connected yet. */
+/** Where reports are POSTed as JSON (see README). Without it the forms explain they are not connected yet. */
 const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
-const categories = [
-  { value: 'sherbim', label: 'Një shërbim: kopsht, shkollë, park, autobus…', color: '#ff69b8' },
-  ...pillarKeys.map((k) => ({ value: k, label: pillars[k].short, color: pillars[k].color })),
-  { value: 'uji', label: 'Uji', color: '#4aa3c7' },
-  { value: 'mbetjet', label: 'Mbetjet', color: '#8a7f3a' },
-  { value: 'rruget', label: 'Rrugë & trotuare', color: '#7d7d7d' },
-  { value: 'ndricimi', label: 'Ndriçimi', color: '#f2d43b' },
-  { value: 'urbanistika', label: 'Ndërtime & urbanistikë', color: '#c46b3a' },
-  { value: 'qeverisja', label: 'Korrupsion & qeverisje', color: '#050505' },
-  { value: 'ide', label: 'Një ide', color: '#ff69b8' },
-  { value: 'tjeter', label: 'Tjetër', color: '#ffffff' },
-];
+const categories = reportCategories;
+/** The few topics a one-line report offers as one tap; the detailed form has them all. */
+const quickCategories = ['rruget', 'uji', 'mbetjet', 'ndricimi', 'sherbim', 'urbanistika', 'qeverisja', 'ide']
+  .map((v) => categories.find((c) => c.value === v)).filter((c) => !!c);
 const sorted = [...units].sort((a, b) => a.name.localeCompare(b.name, 'sq'));
 const [lon, lat] = city.center;
+const osmEdit = `https://www.openstreetmap.org/edit#map=14/${lat}/${lon}`;
+
+/** What the team already knows about each service, so a picked one shows its current state. */
+const edits = serviceEditsOf(city.slug).filter((e) => e.osm).map((e) => ({ osm: e.osm, state: e.state, quality: e.quality, checked: e.checked }));
+const fields = [
+  ['arsim', 'Arsim'], ['shendetesi', 'Shëndetësi'], ['urbanistike', 'Urbanistikë & transport'], ['mjedis', 'Mjedis & gjelbërim'],
+  ['gazetari', 'Gazetari'], ['kerkim', 'Kërkim & akademi'], ['administrate', 'Administratë vendore'], ['shoqeri-civile', 'Shoqëri civile'], ['tjeter', 'Tjetër'],
+];
+const methods = [
+  ['vizite', 'Vizitë në vend'], ['dokument', 'Dokument zyrtar'], ['media', 'Burim mediatik'], ['profesionale', 'Njohuri profesionale nga puna'],
+];
+const infoKinds = [
+  ['skandal', 'Skandal ose rast korrupsioni'], ['ngjarje', 'Ngjarje: zgjedhje, dorëheqje, shkarkim, vendim gjykate'],
+  ['mandat', 'Kryetari ose mandati'], ['premtim', 'Premtim i një kandidati dhe çfarë u bë'],
+  ['problem', 'Problem i dokumentuar i qytetit'], ['korrigjim', 'Korrigjim i një të dhëne në faqe'],
+];
+const today = new Date().toISOString().slice(0, 10);
+/** Who can have made a promise: everyone in the Kandidatët tab, those in the race first, then former mayors. */
+const people = peopleOf(city.slug);
+const sideLabel = { ours: 'Plani27', incumbent: 'në detyrë', other: 'kandidat', former: 'ish-kryetar' } as const;
+const personLabel = (c: (typeof people)[number]) => `${c.name}${c.party ? ` · ${partyName(c.party)}` : ''} (${sideLabel[c.side]})`;
+const inRace = people.filter((c) => c.side !== 'former').sort((a, b) => (a.side === 'incumbent' ? -1 : b.side === 'incumbent' ? 1 : a.name.localeCompare(b.name, 'sq')));
+const former = people.filter((c) => c.side === 'former').sort((a, b) => a.name.localeCompare(b.name, 'sq'));
+/** Outcome values as the Premtimet tab reads them (spaces, not dashes), with the labels the site shows. */
+const outcomes = Object.entries(outcomeLabels).map(([k, label]) => ({ value: k.replace('-', ' '), label }));
 ---
-<Base title={`Raporto · ${city.name} · Plani27`} description={`Trego çfarë duhet të ndryshojë në ${city.name}: një problem, një mungesë, një ide. Çdo raport ushqen planin për qytetin.`} city={city} section="raporto">
-  <section class="hero">
-    <div class="hero__grid">
-      <div>
-        <p class="eyebrow eyebrow--display">Raporto · {city.county}</p>
+<Base title={`Raporto · ${city.name} · Plani27`} description={`Trego çfarë duhet të ndryshojë në ${city.name}: një problem, një mungesë, një ide. Ose, si ekspert, kontrollo shërbimet dhe saktëso të dhënat.`} city={city} section="raporto">
+  <section class="hero report-hero">
+    <div class="report-hero__grid">
+      <div class="report-hero__intro">
+        <p class="eyebrow eyebrow--display">Raporto · {city.name}, {city.county}</p>
         <h1><span>Çfarë duhet</span><span class="pink">të ndryshojë?</span></h1>
-        <p class="lead">Ti e njeh lagjen më mirë se çdo hartë. Trego një problem, një mungesë ose një ide për {city.name}: e lexojmë, e lidhim me njësinë dhe e çojmë te plani.</p>
+        <p class="lead">Ti e njeh lagjen më mirë se çdo hartë. Trego një problem, një mungesë ose një ide: e lexojmë, e lidhim me njësinë dhe e çojmë te plani.</p>
+        <ul class="promises">
+          <li><span aria-hidden="true">✓</span> Pa emër, pa llogari</li>
+          <li><span aria-hidden="true">✓</span> Një minutë</li>
+          <li><span aria-hidden="true">✓</span> E lexon ekipi i {city.name}</li>
+        </ul>
+        <nav class="paths" aria-label="Mënyra të tjera për të raportuar">
+          <a href="#raporto-me-detaje"><b>Raporto me detaje</b><span>Kategoria, pika në hartë, foto ose link</span></a>
+          <a href="#kontribuo" class="paths__expert"><b>Je ekspert?</b><span>Mësues, mjek, urbanist, gazetar…</span></a>
+        </nav>
       </div>
-      <aside class="card how">
-        <p class="how__head">Çfarë ndodh me raportin</p>
-        <ol>
-          <li><b>E lexon ekipi</b> ynë në {city.name}, jo një algoritëm.</li>
-          <li><b>Lidhet me njësinë</b> dhe me vendin në hartë, nëse e shënon.</li>
-          <li><b>Hyn në plan</b> si ndërhyrje, ose në Statusi si problem i dokumentuar.</li>
-          <li><b>Korrigjon hartën</b> kur është për një shërbim: një kopsht i mbyllur nuk llogaritet më, një që mungon shtohet, cilësia shënohet.</li>
-        </ol>
-        <p class="note">Emri dhe kontakti nuk publikohen kurrë.</p>
-      </aside>
+
+      <!-- 1. Raporto: the quickest way to say something. -->
+      <form class="quick" id="raporto" data-quick-report data-endpoint={endpoint} data-city={city.slug} novalidate>
+        {!endpoint && (
+          <p class="quick__offline" role="note"><b>Formularët nuk janë lidhur ende.</b> Deri atëherë mund ta rregullosh hartën direkt në <a href={osmEdit} target="_blank" rel="noreferrer">OpenStreetMap ↗</a>.</p>
+        )}
+        <div class="quick__head">
+          <h2>Raporto</h2>
+          <p>Një fjali mjafton.</p>
+        </div>
+        <label class="field">
+          <span>Çfarë duhet të ndryshojë?</span>
+          <textarea name="text" rows="5" required minlength="10" maxlength="4000" data-count placeholder="p.sh. Kopshti i lagjes sonë ka 40 fëmijë për klasë dhe s'ka ngrohje."></textarea>
+          <span class="count" data-counter aria-hidden="true">0 / 4000</span>
+        </label>
+        <fieldset class="topics">
+          <legend>Për çfarë? <small>(opsionale)</small></legend>
+          <div class="chips chips--small">
+            {quickCategories.map((c) => (
+              <label class="chip"><input type="checkbox" name="categories" value={c.value} /><i style={`background:${c.color}`}></i>{c.short}</label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="quick__where">
+          <label class="field">
+            <span>Ku? <small>(opsionale)</small></span>
+            <input name="place" type="text" maxlength="160" placeholder="Rruga, lagjja ose fshati" />
+          </label>
+          <button type="button" class="button button--soft" data-quick-locate>📍 Vendndodhja ime</button>
+          <input type="hidden" name="lat" /><input type="hidden" name="lon" />
+        </div>
+        <label class="hp" aria-hidden="true">Mos e plotëso<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <button class="button button--primary quick__send" type="submit" disabled={!endpoint}>Dërgo raportin →</button>
+        <p class="report__status" role="status" aria-live="polite" data-status></p>
+        <p class="quick__fine">Duke e dërguar, pranon që ta lexojë ekipi i Planit Flamingo dhe ta publikojë në <a href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>Hartë</a>. Nuk kërkojmë emër as kontakt.</p>
+      </form>
     </div>
   </section>
 
-  <section class="section">
-    <form class="report" data-report data-endpoint={endpoint} data-city={city.slug} novalidate>
-      {!endpoint && (
-        <div class="empty report__offline" role="note"><b>Formulari nuk është lidhur ende</b><p>Raportet do të pranohen sapo të aktivizohet shërbimi. Deri atëherë mund të rregullosh hartën më poshtë.</p></div>
-      )}
-      <fieldset>
-        <legend><span>1</span> Për çfarë bëhet fjalë? <small>(zgjidh një ose më shumë)</small></legend>
-        <div class="chips">
-          {categories.map((c) => (
-            <label class="chip"><input type="checkbox" name="categories" value={c.value} /><i style={`background:${c.color}`}></i>{c.label}</label>
-          ))}
-        </div>
-      </fieldset>
+  <section class="section forms-section">
+    <div class="forms-layout">
+    <div class="forms">
+    <div class="forms__heading">
+      <p class="eyebrow">Ke më shumë për të thënë?</p>
+      <h2>Raporto me detaje, ose kontribuo si ekspert</h2>
+    </div>
 
-      <fieldset>
-        <legend><span>2</span> Ku?</legend>
-        <div class="row">
-          <label class="field">
-            <span>Njësia</span>
-            <select name="unit" class="button">
-              <option value="">Nuk e di / gjithë qyteti</option>
-              {sorted.map((u) => <option value={u.slug}>{u.name}{u.places.length ? ` (${u.places.slice(0, 2).join(', ')})` : ''}</option>)}
-            </select>
-          </label>
-          <label class="field">
-            <span>Rruga, lagjja ose fshati <small>(opsionale)</small></span>
-            <input name="place" type="text" maxlength="160" placeholder="p.sh. pranë shkollës…" />
-          </label>
-        </div>
-        <div class="pin">
-          <div class="pin__map" data-pin-map data-lat={lat} data-lon={lon} aria-label="Kliko në hartë për të shënuar vendin"></div>
-          <div class="pin__tools">
-            <button type="button" class="button" data-locate>📍 Vendndodhja ime</button>
-            <button type="button" class="button" data-clear-pin hidden>Hiq shënimin</button>
-            <span class="muted" data-pin-label>Kliko në hartë për të shënuar vendin (opsionale).</span>
-          </div>
-          <input type="hidden" name="lat" /><input type="hidden" name="lon" />
-        </div>
-      </fieldset>
-
-      <fieldset data-service hidden>
-        <legend><span>★</span> Shërbimi</legend>
-        <p class="muted small">Zgjidh llojin, pastaj kliko shërbimin në hartën sipër. Nëse nuk është në hartë, shëno vendin me një klik dhe zgjidh "mungon në hartë".</p>
-        <div class="row">
-          <label class="field">
-            <span>Lloji</span>
-            <select name="pillar" class="button">
-              <option value="">Zgjidh…</option>
-              {pillarKeys.map((k) => <option value={k}>{pillars[k].label}</option>)}
-            </select>
-          </label>
-          <label class="field">
-            <span>Emri <small>(opsional)</small></span>
-            <input name="serviceName" type="text" maxlength="160" placeholder="p.sh. Kopshti nr. 12" />
-          </label>
-        </div>
-        <p class="service__picked" data-service-picked>Asnjë shërbim i zgjedhur ende.</p>
-        <input type="hidden" name="osm" />
-        <div class="field">
-          <span>Gjendja</span>
+    <p class="forms__group">Për banorët</p>
+    <!-- 2. Raporto me detaje: categories, a pin on the map, a link and the contact. -->
+    <details class="fold" id="raporto-me-detaje" data-fold="report">
+      <summary>
+        <span class="fold__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <span class="fold__text">
+          <span class="fold__title">Raporto me detaje</span>
+          <span class="fold__hint">Kategoria, pika në hartë, një link ose dokument, dhe kontakti nëse do që të të kontaktojmë.</span>
+        </span>
+        <span class="fold__meta">~3 min</span>
+      </summary>
+      <form class="report" data-report data-endpoint={endpoint} data-city={city.slug} novalidate>
+        <fieldset>
+          <legend><span>1</span> Për çfarë bëhet fjalë? <small>(zgjidh një ose më shumë)</small></legend>
           <div class="chips">
-            {Object.entries(states).map(([k, v], i) => (
-              <label class="chip" data-state={k}><input type="radio" name="state" value={v.sheet} checked={i === 0} />{v.label}</label>
+            {categories.map((c) => (
+              <label class="chip"><input type="checkbox" name="categories" value={c.value} /><i style={`background:${c.color}`}></i>{c.label}</label>
             ))}
-            <label class="chip"><input type="radio" name="state" value="mungon" />Mungon në hartë, por ekziston</label>
           </div>
-        </div>
-        <div class="field">
-          <span>Cilësia</span>
-          <div class="chips">
-            {Object.values(qualities).map((v) => <label class="chip"><input type="radio" name="quality" value={v.sheet} />{v.label}</label>)}
-            <label class="chip"><input type="radio" name="quality" value="" checked />Nuk e di</label>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>2</span> Ku?</legend>
+          <div class="row">
+            <label class="field">
+              <span>Njësia</span>
+              <select name="unit" class="button">
+                <option value="">Nuk e di / gjithë qyteti</option>
+                {sorted.map((u) => <option value={u.slug}>{u.name}{u.places.length ? ` (${u.places.slice(0, 2).join(', ')})` : ''}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Rruga, lagjja ose fshati <small>(opsionale)</small></span>
+              <input name="place" type="text" maxlength="160" placeholder="p.sh. pranë shkollës…" />
+            </label>
           </div>
+          <div class="pin">
+            <div class="pin__map" data-pin-map data-lat={lat} data-lon={lon} aria-label="Kliko në hartë për të shënuar vendin"></div>
+            <div class="pin__tools">
+              <button type="button" class="button" data-locate>📍 Vendndodhja ime</button>
+              <button type="button" class="button" data-clear-pin hidden>Hiq shënimin</button>
+              <span class="muted" data-pin-label>Kliko në hartë për të shënuar vendin (opsionale).</span>
+            </div>
+            <input type="hidden" name="lat" /><input type="hidden" name="lon" />
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>3</span> Trego</legend>
+          <label class="field">
+            <span>Përshkrimi</span>
+            <textarea name="text" rows="6" required minlength="15" maxlength="4000" placeholder="Çfarë sheh, që kur, kë prek…"></textarea>
+          </label>
+          <label class="field">
+            <span>Një link ose dokument <small>(opsionale: artikull, foto, vendim)</small></span>
+            <input name="link" type="url" maxlength="500" placeholder="https://…" />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>4</span> Kontakti <small>(opsional)</small></legend>
+          <div class="row">
+            <label class="field"><span>Emri</span><input name="name" type="text" maxlength="120" autocomplete="name" /></label>
+            <label class="field"><span>Email ose telefon</span><input name="contact" type="text" maxlength="160" autocomplete="email" /></label>
+          </div>
+          <label class="check"><input type="checkbox" name="followUp" /> Dua të më kontaktoni për këtë raport.</label>
+        </fieldset>
+
+        <label class="hp" aria-hidden="true">Mos e plotëso<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" name="consent" required /> Pranoj që raporti të përdoret nga ekipi i Planit Flamingo për {city.name}. Emri dhe kontakti nuk publikohen.</label>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" disabled={!endpoint}>Dërgo raportin →</button>
+          <p class="report__status" role="status" aria-live="polite" data-status></p>
         </div>
-      </fieldset>
+      </form>
+    </details>
 
-      <fieldset>
-        <legend><span>3</span> Trego</legend>
-        <label class="field">
-          <span>Përshkrimi</span>
-          <textarea name="text" rows="6" required minlength="15" maxlength="4000" placeholder="Çfarë sheh, që kur, kë prek…"></textarea>
-        </label>
-        <label class="field">
-          <span>Një link ose dokument <small>(opsionale: artikull, foto, vendim)</small></span>
-          <input name="link" type="url" maxlength="500" placeholder="https://…" />
-        </label>
-      </fieldset>
-
-      <fieldset>
-        <legend><span>4</span> Kontakti <small>(opsional)</small></legend>
-        <div class="row">
-          <label class="field"><span>Emri</span><input name="name" type="text" maxlength="120" autocomplete="name" /></label>
-          <label class="field"><span>Email ose telefon</span><input name="contact" type="text" maxlength="160" autocomplete="email" /></label>
+    <p class="forms__group forms__group--expert">Për ekspertët</p>
+    <!-- 3. Kontribuo: for experts, a fact and its source. -->
+    <details class="fold fold--expert" id="kontribuo" data-fold="quick-contribute">
+      <summary>
+        <span class="fold__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        <span class="fold__text">
+          <span class="fold__title">Kontribuo</span>
+          <span class="fold__hint">Mësues, mjek, urbanist, gazetar, studiues? Na trego një fakt me burim: ekipi e verifikon dhe e çon te të dhënat.</span>
+        </span>
+        <span class="fold__meta">~2 min</span>
+      </summary>
+      <form class="report" data-quick-contribute data-endpoint={endpoint} data-city={city.slug} novalidate>
+        <fieldset>
+          <legend><span>1</span> Kush je <small>(nuk publikohet)</small></legend>
+          <div class="row">
+            <label class="field"><span>Emri dhe mbiemri</span><input name="name" type="text" required maxlength="120" autocomplete="name" /></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="160" autocomplete="email" /></label>
+          </div>
+          <label class="field"><span>Roli dhe organizata</span><input name="role" type="text" required maxlength="160" placeholder="p.sh. Mësuese, Shkolla 9-vjeçare Kashar" /></label>
+        </fieldset>
+        <fieldset>
+          <legend><span>2</span> Çfarë di</legend>
+          <label class="field">
+            <span>Fakti</span>
+            <textarea name="summary" rows="5" required minlength="20" maxlength="4000" placeholder="p.sh. Qendra shëndetësore e Kasharit është e mbyllur që nga shtatori; pacientët dërgohen në Tiranë."></textarea>
+          </label>
+          <label class="field">
+            <span>Burimi <small>(link; opsional nëse e ke parë vetë)</small></span>
+            <input name="source" type="url" maxlength="500" placeholder="https://…" />
+          </label>
+        </fieldset>
+        <label class="hp" aria-hidden="true">Mos e plotëso<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" name="consent" required /> Konfirmoj që informacioni është i saktë sipas dijes sime dhe pranoj që ekipi të më kontaktojë për ta verifikuar.</label>
+        <div class="actions">
+          <button class="button button--primary" type="submit" disabled={!endpoint}>Dërgo kontributin →</button>
+          <p class="report__status" role="status" aria-live="polite" data-status></p>
         </div>
-        <label class="check"><input type="checkbox" name="followUp" /> Dua të më kontaktoni për këtë raport.</label>
-      </fieldset>
+      </form>
+    </details>
 
-      <label class="hp" aria-hidden="true">Mos e plotëso<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-      <label class="check"><input type="checkbox" name="consent" required /> Pranoj që raporti të përdoret nga ekipi i Planit Flamingo për {city.name}. Emri dhe kontakti nuk publikohen.</label>
-
-      <div class="actions">
-        <button class="button button--primary" type="submit" disabled={!endpoint}>Dërgo raportin →</button>
-        <p class="report__status" role="status" aria-live="polite" data-status></p>
+    <!-- 4. Kontribuo me detaje: a check of a service, or information with the columns of its tab. -->
+    <details class="fold fold--expert" id="kontribuo-me-detaje" data-fold="contribute">
+      <summary>
+        <span class="fold__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg></span>
+        <span class="fold__text">
+          <span class="fold__title">Kontrollo një shërbim ose dërgo një fakt me burim</span>
+          <span class="fold__hint">Funksionon? Sa i mirë është? Mungon në hartë? Ose një skandal, ngjarje, mandat ose premtim. Pasi verifikohet, ndryshon hartën dhe indeksin.</span>
+        </span>
+        <span class="fold__meta">~5 min</span>
+      </summary>
+      <div class="fold__intro">
+        <ol>
+          <li><b>Një shërbim që nuk funksionon</b> nuk llogaritet më si akses; <b>një që nuk ekziston</b> hiqet nga harta; <b>një që mungon</b> shtohet.</li>
+          <li><b>Cilësia</b> që vlerëson hyn te indeksi i cilësisë së bashkisë.</li>
+          <li><b>Skandalet, ngjarjet dhe mandatet</b> shfaqen te Situata, Kandidatët dhe Harta, me burimin.</li>
+          <li><b>Asgjë nuk aplikohet pa verifikim</b>: ekipi e kontrollon dhe mund të të kontaktojë. Emri dhe emaili nuk publikohen; burimi po.</li>
+        </ol>
       </div>
-    </form>
+      <form class="report" data-contribute data-endpoint={endpoint} data-city={city.slug} data-edits={JSON.stringify(edits)} novalidate>
+        <fieldset>
+          <legend><span>1</span> Kush je</legend>
+          <div class="row">
+            <label class="field"><span>Emri dhe mbiemri</span><input name="name" type="text" required maxlength="120" autocomplete="name" /></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="160" autocomplete="email" /></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Roli dhe organizata</span><input name="role" type="text" required maxlength="160" placeholder="p.sh. Mësuese, Shkolla 9-vjeçare Kashar" /></label>
+            <label class="field">
+              <span>Fusha</span>
+              <select name="field" class="button" required>
+                <option value="">Zgjidh…</option>
+                {fields.map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>2</span> Çfarë kontribuon</legend>
+          <div class="kinds">
+            <label class="kind"><input type="radio" name="kind" value="sherbim" checked /><b>Kontroll i një shërbimi</b><small>Kopsht, shkollë, qendër shëndetësore, park, lojë, stacion, qendër kulturore: funksionon? sa i mirë është? mungon në hartë?</small></label>
+            <label class="kind"><input type="radio" name="kind" value="info" /><b>Informacion i përgjithshëm</b><small>Skandal, ngjarje, kryetari, premtim, problem i dokumentuar, ose një e dhënë e gabuar në faqe.</small></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-part="sherbim">
+          <legend><span>3</span> Shërbimi</legend>
+          <div class="row">
+            <label class="field">
+              <span>Lloji</span>
+              <select name="pillar" class="button">
+                <option value="">Zgjidh…</option>
+                {pillarKeys.map((k) => <option value={k}>{pillars[k].label}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Emri <small>(nëse nuk del nga harta)</small></span>
+              <input name="serviceName" type="text" maxlength="160" placeholder="p.sh. Kopshti nr. 12" />
+            </label>
+          </div>
+          <div class="pin">
+            <div class="pin__map" data-pin-map data-lat={lat} data-lon={lon} aria-label="Harta e shërbimeve: kliko një shërbim, ose vendin ku mungon"></div>
+            <p class="service__picked" data-picked>Zgjidh llojin: shërbimet e tij shfaqen në hartë. Kliko njërin, ose kliko vendin ku ekziston një që mungon në hartë.</p>
+            <input type="hidden" name="osm" /><input type="hidden" name="lat" /><input type="hidden" name="lon" />
+          </div>
+          <div class="field">
+            <span>Gjendja</span>
+            <div class="chips">
+              {Object.entries(states).map(([k, v], i) => (
+                <label class="chip"><input type="radio" name="state" value={v.sheet} checked={i === 0} />{v.label}</label>
+              ))}
+              <label class="chip"><input type="radio" name="state" value="mungon" />Ekziston, por mungon në hartë</label>
+            </div>
+          </div>
+          <div class="field">
+            <span>Cilësia</span>
+            <div class="chips">
+              {Object.values(qualities).map((v) => <label class="chip"><input type="radio" name="quality" value={v.sheet} />{v.label}</label>)}
+              <label class="chip"><input type="radio" name="quality" value="" checked />Pa vlerësim</label>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field"><span>Kontrolluar më</span><input name="checked" type="date" max={today} value={today} /></label>
+            <label class="field">
+              <span>Si e verifikove</span>
+              <select name="method" class="button">
+                {methods.map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Çfarë pe <small>(kapaciteti, ngrohja, gjendja e ndërtesës, oraret, stafi…)</small></span>
+            <textarea name="note" rows="4" maxlength="2000" placeholder="p.sh. 3 klasa për 120 fëmijë, pa ngrohje që nga 2024, oborri pa rrethim."></textarea>
+          </label>
+          <label class="field">
+            <span>Burimi <small>(link; i detyrueshëm për dokument ose media)</small></span>
+            <input name="source" type="url" maxlength="500" placeholder="https://…" />
+          </label>
+        </fieldset>
+
+        <fieldset data-part="info" hidden>
+          <legend><span>3</span> Informacioni</legend>
+          <div class="row">
+            <label class="field">
+              <span>Lloji</span>
+              <select name="infoKind" class="button">
+                {infoKinds.map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+            </label>
+            <label class="field"><span>Data <small>(e ngjarjes ose e dokumentit)</small></span><input name="infoDate" type="date" max={today} /></label>
+          </div>
+          <!-- Only for a promise: who made it, when, and what became of it (the Premtimet tab). -->
+          <div class="pledge" data-pledge hidden>
+            <div class="row">
+              <label class="field">
+                <span>Kush e dha premtimin</span>
+                <select name="pledgeBy" class="button">
+                  <option value="">Zgjidh…</option>
+                  {inRace.length > 0 && <optgroup label="Në garë dhe në detyrë">{inRace.map((c) => <option value={c.id}>{personLabel(c)}</option>)}</optgroup>}
+                  {former.length > 0 && <optgroup label="Ish-kryetarë dhe kandidatë të mëparshëm">{former.map((c) => <option value={c.id}>{personLabel(c)}</option>)}</optgroup>}
+                  <option value="tjeter">Dikush tjetër, nuk është në listë</option>
+                </select>
+              </label>
+              <label class="field"><span>Kur dhe ku u dha</span><input name="pledgeMade" type="text" maxlength="80" placeholder="p.sh. Fushata 2023, Buxheti 2024" /></label>
+            </div>
+            <label class="field" data-pledge-other hidden><span>Emri dhe partia</span><input name="pledgeByName" type="text" maxlength="160" placeholder="p.sh. Emër Mbiemër, Partia" /></label>
+            <div class="field">
+              <span>Çfarë u bë</span>
+              <div class="chips" role="radiogroup" aria-label="Rezultati i premtimit">
+                {outcomes.map((o) => <label class="chip"><input type="radio" name="pledgeOutcome" value={o.value} />{o.label}</label>)}
+              </div>
+            </div>
+          </div>
+          <label class="field"><span data-title-label>Titulli</span><input name="infoTitle" type="text" maxlength="200" placeholder="p.sh. SPAK hap hetim për tenderin e ujësjellësit" /></label>
+          <label class="field">
+            <span data-summary-label>Përmbledhja <small>(çfarë thotë burimi; hetimi nuk është dënim)</small></span>
+            <textarea name="summary" rows="5" maxlength="4000"></textarea>
+          </label>
+          <div class="row">
+            <label class="field"><span>Burimi</span><input name="infoSource" type="url" maxlength="500" placeholder="https://…" /></label>
+            <label class="field">
+              <span>Njësia <small>(opsionale)</small></span>
+              <select name="unit" class="button">
+                <option value="">Gjithë bashkia</option>
+                {sorted.map((u) => <option value={u.slug}>{u.name}</option>)}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="hp" aria-hidden="true">Mos e plotëso<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" name="consent" required /> Konfirmoj që informacioni është i saktë sipas dijes sime dhe pranoj që ekipi të më kontaktojë për ta verifikuar. Emri dhe emaili nuk publikohen.</label>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" disabled={!endpoint}>Dërgo kontributin →</button>
+          <p class="report__status" role="status" aria-live="polite" data-status></p>
+        </div>
+      </form>
+    </details>
+    </div>
+
+    <aside class="how" aria-label="Çfarë ndodh me raportin">
+      <p class="how__head">Çfarë ndodh me raportin</p>
+      <ol>
+        <li><b>E lexon ekipi</b> ynë në {city.name}, jo një algoritëm.</li>
+        <li><b>Lidhet me njësinë</b> dhe me vendin në hartë, nëse e shënon.</li>
+        <li><b>Hyn në plan</b> si ndërhyrje, ose te Situata si problem i dokumentuar.</li>
+        <li><b>Publikohet në <a href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>Hartë</a></b>, pa emrin dhe kontaktin, që ta ndjekin të gjithë.</li>
+      </ol>
+      <p class="how__privacy"><span aria-hidden="true">🔒</span> Emri dhe kontakti nuk publikohen kurrë.</p>
+    </aside>
+    </div>
   </section>
 
   <section class="section section--cool">
@@ -161,82 +423,155 @@ const [lon, lat] = city.center;
       <p>Një kopsht, park apo stacion që ekziston por nuk është në OpenStreetMap numërohet si mungesë. Shtoje dhe hyn në analizën e radhës për {city.name}.</p>
     </div>
     <div class="actions">
-      <a class="button button--primary" href={`https://www.openstreetmap.org/edit#map=14/${lat}/${lon}`} target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
-      <a class="button" href="/raporto/#kontribuo">Si të shtosh një shërbim →</a>
-      <a class="button button--ghost" href={cityHref(city.slug, 'plani27')}>Shiko planin</a>
+      <a class="button button--primary" href={osmEdit} target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
+      <a class="button" href="#kontribuo-me-detaje">Kontrollo një shërbim (ekspertët) ↑</a>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>{city.name} në hartë</a>
+      <a class="button button--ghost" href={cityHref(city.slug, 'programi')}>Shiko programin</a>
     </div>
   </section>
 </Base>
 
 <script>
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
 
+  const params = new URLSearchParams(location.search);
+  const tiles = (map: L.Map) => {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    map.on('focus', () => map.scrollWheelZoom.enable());
+  };
+  const cityFile = (slug: string) => fetch(`${baseUrl}/data/cities/${slug}.json`).then((r) => (r.ok ? r.json() : null));
+  /** The towns of the municipality, or all of it: where a map opens. */
+  const townsBounds = (d: any) => {
+    const towns = d.units.filter((u: any) => u.kind === 'urban');
+    return L.geoJSON((towns.length ? { type: 'FeatureCollection', features: towns.map((u: any) => ({ type: 'Feature', properties: {}, geometry: u.geometry })) } : d.municipality) as any).getBounds();
+  };
+  const outline = (d: any, map: L.Map) => {
+    // A merged bashki (Berat+): its own border in pink, and where its old bashki meet as yellow dots.
+    const line = L.geoJSON(d.outer ?? d.municipality, { style: { color: '#ef537d', weight: 2, fill: false }, interactive: false }).addTo(map);
+    if (d.inner) L.geoJSON(d.inner, { style: { color: '#f5c400', weight: 2.5, opacity: 1, dashArray: '1 6', lineCap: 'round' }, interactive: false }).addTo(map);
+    return line;
+  };
+  /**
+   * Sends JSON. To a Google Apps Script web app (scripts/apps-script.gs) as text/plain, which it reads the same and
+   * which needs no CORS preflight; Apps Script always answers 200, so its `ok: false` counts as a failure too.
+   */
+  async function post(endpoint: string, body: unknown) {
+    const appsScript = /^https:\/\/script\.google(usercontent)?\.com\//.test(endpoint);
+    const res = await fetch(endpoint, {
+      method: 'POST', body: JSON.stringify(body),
+      headers: { 'Content-Type': appsScript ? 'text/plain;charset=utf-8' : 'application/json', Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const reply = await res.json().catch(() => null);
+    if (reply?.ok === false) throw new Error(reply.error ?? 'rejected');
+  }
+
+  /** Shows a form's status, styled by state: busy while sending, ok once sent, error otherwise. */
+  const say = (el: HTMLElement, text: string, state: 'busy' | 'ok' | 'error' = 'error') => { el.textContent = text; el.dataset.state = state; };
+
+  /* The folded forms: each builds its map the first time it opens, at its real size. */
+  const folds = [...document.querySelectorAll<HTMLDetailsElement>('details.fold')];
+  const onOpen = new Map<string, () => void>();
+  folds.forEach((d) => d.addEventListener('toggle', () => { if (d.open) onOpen.get(d.dataset.fold!)?.(); }));
+  /** Open the fold a link points at (#kontribuo…), or the one a link from /harta/ needs. */
+  const openFromUrl = () => {
+    const byHash = folds.find((d) => `#${d.id}` === location.hash);
+    const target = byHash
+      ?? (params.has('osm') ? document.getElementById('kontribuo-me-detaje')
+        : params.has('at') || params.has('njesia') ? document.getElementById('raporto-me-detaje') : null);
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true;
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    }
+  };
+  window.addEventListener('hashchange', openFromUrl);
+
+  /* 1. Raporto: text, a place, maybe the reporter's location. */
+  const quick = document.querySelector<HTMLFormElement>('[data-quick-report]');
+  if (quick) {
+    const status = quick.querySelector<HTMLElement>('[data-status]')!;
+    const locate = quick.querySelector<HTMLButtonElement>('[data-quick-locate]')!;
+    const counter = quick.querySelector<HTMLElement>('[data-counter]')!;
+    const count = () => { const n = quick.text.value.length; counter.textContent = `${n} / 4000`; counter.dataset.short = String(n > 0 && n < 10); };
+    quick.text.addEventListener('input', count);
+    locate.addEventListener('click', () => {
+      locate.textContent = '📍 Po kërkohet…';
+      navigator.geolocation?.getCurrentPosition(
+        (p) => { quick.lat.value = p.coords.latitude.toFixed(5); quick.lon.value = p.coords.longitude.toFixed(5); locate.textContent = '📍 Vendndodhja u shtua ✓'; },
+        () => { locate.textContent = '📍 Vendndodhja nuk u gjet'; },
+      );
+    });
+    quick.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const endpoint = quick.dataset.endpoint;
+      if (!endpoint) return;
+      const f = new FormData(quick);
+      if (f.get('website')) return;
+      const text = String(f.get('text') ?? '').trim();
+      if (text.length < 10) { say(status, 'Shkruaj pak më shumë (të paktën 10 shkronja).', 'error'); quick.text.focus(); return; }
+      const body = {
+        type: 'banor', simple: true, city: quick.dataset.city, categories: f.getAll('categories').map(String), unit: null, place: f.get('place') || null,
+        location: f.get('lat') ? { lat: Number(f.get('lat')), lon: Number(f.get('lon')) } : null,
+        text, link: null, name: null, contact: null, followUp: false, createdAt: new Date().toISOString(),
+      };
+      const button = quick.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      button.disabled = true; say(status, 'Po dërgohet…', 'busy');
+      try {
+        await post(endpoint, body);
+        quick.reset(); locate.textContent = '📍 Vendndodhja ime'; count();
+        say(status, 'Faleminderit! Pasi ta lexojë ekipi, shfaqet në Hartë.', 'ok');
+      } catch {
+        say(status, 'Nuk u dërgua. Provo përsëri pas pak.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /* 2. Raporto me detaje. */
   const form = document.querySelector<HTMLFormElement>('[data-report]');
   if (form) {
     const status = form.querySelector<HTMLElement>('[data-status]')!;
     const el = form.querySelector<HTMLElement>('[data-pin-map]')!;
     const label = form.querySelector<HTMLElement>('[data-pin-label]')!;
     const clear = form.querySelector<HTMLButtonElement>('[data-clear-pin]')!;
-    const map = L.map(el, { scrollWheelZoom: false }).setView([Number(el.dataset.lat), Number(el.dataset.lon)], 13);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
-    map.on('focus', () => map.scrollWheelZoom.enable());
-    // Open on the towns of the municipality (or all of it), from the same file the access map uses.
-    fetch(`/data/cities/${form.dataset.city}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (!d) return;
-      const towns = d.units.filter((u: any) => u.kind === 'urban');
-      const shape = L.geoJSON((towns.length ? { type: 'FeatureCollection', features: towns.map((u: any) => ({ type: 'Feature', properties: {}, geometry: u.geometry })) } : d.municipality) as any);
-      map.fitBounds(shape.getBounds(), { padding: [10, 10] });
-      L.geoJSON(d.municipality, { style: { color: '#ef537d', weight: 2, fill: false }, interactive: false }).addTo(map);
-    }).catch(() => {});
-    // Services of the chosen kind, to pick the one the report is about.
-    const serviceBox = form.querySelector<HTMLElement>('[data-service]')!;
-    const picked = form.querySelector<HTMLElement>('[data-service-picked]')!;
-    const serviceLayer = L.layerGroup().addTo(map);
-    let services: { p: string; n?: string; c: [number, number]; o: string }[] = [];
-    fetch(`/data/cities/${form.dataset.city}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { services = d?.services ?? []; drawServices(); }).catch(() => {});
-    const pickNone = () => { form.osm.value = ''; picked.textContent = form.lat.value ? 'Vendi i shënuar, pa shërbim nga harta: zgjidh "Mungon në hartë" nëse nuk është aty.' : 'Asnjë shërbim i zgjedhur ende.'; };
-    function drawServices() {
-      serviceLayer.clearLayers();
-      const p = form.pillar.value;
-      if (serviceBox.hidden || !p) return;
-      for (const s of services.filter((x) => x.p === p)) {
-        L.circleMarker([s.c[1], s.c[0]], { radius: 6, color: '#050505', weight: 1.5, fillColor: '#ffffff', fillOpacity: 1, bubblingMouseEvents: false })
-          .bindTooltip(s.n ?? 'Pa emër në hartë')
-          .on('click', () => {
-            setPin(L.latLng(s.c[1], s.c[0]));
-            form.osm.value = s.o;
-            if (s.n) form.serviceName.value = s.n;
-            picked.innerHTML = '';
-            picked.append('Zgjedhur: ', Object.assign(document.createElement('b'), { textContent: s.n ?? 'pa emër' }), ` · OSM ${s.o}`);
-            if (form.state.value === 'mungon') (form.querySelector('[name="state"]') as HTMLInputElement).checked = true;
-          })
-          .addTo(serviceLayer);
-      }
-    }
-    const syncService = () => {
-      serviceBox.hidden = !form.querySelector<HTMLInputElement>('[name="categories"][value="sherbim"]')!.checked;
-      drawServices();
-    };
-    form.querySelector('[name="categories"][value="sherbim"]')!.addEventListener('change', syncService);
-    form.pillar.addEventListener('change', () => { pickNone(); drawServices(); });
-
+    // ?at=lat,lon: the place picked on /harta/ ("Raporto këtu"), marked before anything else.
+    const preset = params.get('at')?.split(',').map(Number);
+    const presetAt = !params.has('osm') && location.hash !== '#kontribuo-me-detaje' && preset?.length === 2 && preset.every(Number.isFinite) ? L.latLng(preset[0], preset[1]) : null;
+    let map: L.Map | null = null;
     let marker: L.CircleMarker | null = null;
     const setPin = (ll: L.LatLng) => {
+      if (!map) return;
       marker ??= L.circleMarker(ll, { radius: 9, color: '#050505', weight: 2.5, fillColor: '#ff69b8', fillOpacity: 1 }).addTo(map);
       marker.setLatLng(ll);
       form.lat.value = ll.lat.toFixed(5); form.lon.value = ll.lng.toFixed(5);
       label.textContent = `Shënuar: ${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`;
       clear.hidden = false;
     };
-    map.on('click', (e) => { setPin(e.latlng); if (form.osm.value) { form.serviceName.value = ''; } pickNone(); });
+    const buildMap = () => {
+      if (map) { map.invalidateSize(); return; }
+      map = L.map(el, { scrollWheelZoom: false }).setView([Number(el.dataset.lat), Number(el.dataset.lon)], 13);
+      tiles(map);
+      map.on('click', (e) => setPin(e.latlng));
+      if (presetAt) { setPin(presetAt); map.setView(presetAt, 16); }
+      cityFile(form.dataset.city!).then((d) => {
+        if (!d || !map) return;
+        if (!presetAt) map.fitBounds(townsBounds(d), { padding: [10, 10] });
+        outline(d, map);
+      }).catch(() => {});
+    };
+    onOpen.set('report', buildMap);
     clear.addEventListener('click', () => {
-      marker?.remove(); marker = null; form.lat.value = ''; form.lon.value = ''; clear.hidden = true; pickNone();
+      marker?.remove(); marker = null; form.lat.value = ''; form.lon.value = ''; clear.hidden = true;
       label.textContent = 'Kliko në hartë për të shënuar vendin (opsionale).';
     });
+    const presetUnit = params.get('njesia');
+    if (presetUnit && [...form.unit.options].some((o: HTMLOptionElement) => o.value === presetUnit)) form.unit.value = presetUnit;
     form.querySelector('[data-locate]')!.addEventListener('click', () => {
       navigator.geolocation?.getCurrentPosition(
-        (p) => { const ll = L.latLng(p.coords.latitude, p.coords.longitude); setPin(ll); map.setView(ll, 16); },
+        (p) => { const ll = L.latLng(p.coords.latitude, p.coords.longitude); setPin(ll); map?.setView(ll, 16); },
         () => { label.textContent = 'Vendndodhja nuk u gjet. Kliko në hartë.'; },
       );
     });
@@ -249,78 +584,422 @@ const [lon, lat] = city.center;
       if (!endpoint) return;
       if (f.get('website')) return;
       const categories = f.getAll('categories').map(String);
-      if (!categories.length) { status.textContent = 'Zgjidh të paktën një: për çfarë bëhet fjalë.'; return; }
-      if (text.length < 15) { status.textContent = 'Shkruaj pak më shumë në përshkrim (të paktën 15 shkronja).'; form.text.focus(); return; }
-      if (!f.get('consent')) { status.textContent = 'Duhet të pranosh kushtet për ta dërguar.'; return; }
-      // About a service: the fields of a row in the Shërbimet tab of the sheet, so the team can paste it in as it is.
-      let service = null;
-      if (categories.includes('sherbim')) {
-        const state = String(f.get('state') ?? ''), osm = String(f.get('osm') ?? '');
-        if (!f.get('pillar')) { status.textContent = 'Zgjidh llojin e shërbimit.'; form.pillar.focus(); return; }
-        if (!osm && !f.get('lat')) { status.textContent = 'Kliko shërbimin në hartë, ose shëno vendin ku është.'; return; }
-        if (!osm && state !== 'mungon') { status.textContent = 'Nuk zgjodhe një shërbim nga harta: kliko një, ose zgjidh "Mungon në hartë".'; return; }
-        service = {
-          osm: osm || null, shtylla: f.get('pillar'), emri: f.get('serviceName') || null,
-          koordinatat: f.get('lat') ? `${f.get('lat')}, ${f.get('lon')}` : null,
-          gjendja: state === 'mungon' ? 'funksionon' : state, cilësia: f.get('quality') || null, shënimi: text,
-        };
-      }
+      if (!categories.length) { say(status, 'Zgjidh të paktën një: për çfarë bëhet fjalë.', 'error'); return; }
+      if (text.length < 15) { say(status, 'Shkruaj pak më shumë në përshkrim (të paktën 15 shkronja).', 'error'); form.text.focus(); return; }
+      if (!f.get('consent')) { say(status, 'Duhet të pranosh kushtet për ta dërguar.', 'error'); return; }
       const body = {
-        city: form.dataset.city, categories, unit: f.get('unit') || null, place: f.get('place') || null,
+        type: 'banor', city: form.dataset.city, categories, unit: f.get('unit') || null, place: f.get('place') || null,
         location: f.get('lat') ? { lat: Number(f.get('lat')), lon: Number(f.get('lon')) } : null,
         text, link: f.get('link') || null, name: f.get('name') || null, contact: f.get('contact') || null,
-        followUp: !!f.get('followUp'), service, createdAt: new Date().toISOString(),
+        followUp: !!f.get('followUp'), createdAt: new Date().toISOString(),
       };
       const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
-      button.disabled = true; status.textContent = 'Po dërgohet…';
+      button.disabled = true; say(status, 'Po dërgohet…', 'busy');
       try {
-        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
-        if (!res.ok) throw new Error(String(res.status));
-        form.reset(); clear.click(); syncService();
-        status.textContent = 'Faleminderit! Raporti u dërgua.';
+        await post(endpoint, body);
+        form.reset(); clear.click();
+        say(status, 'Faleminderit! Raporti u dërgua. Pasi ta lexojë ekipi, shfaqet në Hartë, pa emrin dhe kontaktin tënd.', 'ok');
       } catch {
-        status.textContent = 'Raporti nuk u dërgua. Provo përsëri pas pak.';
+        say(status, 'Raporti nuk u dërgua. Provo përsëri pas pak.', 'error');
       } finally {
         button.disabled = false;
       }
     });
   }
+
+  /* 3. Kontribuo: a fact and its source, from someone the team can call back. */
+  const qc = document.querySelector<HTMLFormElement>('[data-quick-contribute]');
+  if (qc) {
+    const status = qc.querySelector<HTMLElement>('[data-status]')!;
+    const fail = (msg: string, field?: HTMLElement | null) => { say(status, msg, 'error'); field?.focus(); };
+    qc.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const endpoint = qc.dataset.endpoint;
+      if (!endpoint) return;
+      const f = new FormData(qc);
+      const v = (k: string) => String(f.get(k) ?? '').trim();
+      if (v('website')) return;
+      if (!v('name')) return fail('Shkruaj emrin.', qc.querySelector<HTMLElement>('[name="name"]'));
+      if (!/^\S+@\S+\.\S+$/.test(v('email'))) return fail('Shkruaj një email të vlefshëm.', qc.querySelector<HTMLElement>('[name="email"]'));
+      if (!v('role')) return fail('Shkruaj rolin dhe organizatën.', qc.querySelector<HTMLElement>('[name="role"]'));
+      if (v('summary').length < 20) return fail('Shkruaj faktin (të paktën 20 shkronja).', qc.querySelector<HTMLElement>('[name="summary"]'));
+      if (!f.get('consent')) return fail('Duhet ta konfirmosh për ta dërguar.');
+      const body = {
+        type: 'ekspert', city: qc.dataset.city, kind: 'shkurt',
+        contribution: { tab: null, përmbledhja: v('summary'), burimi: v('source') || null },
+        contributor: { name: v('name'), email: v('email'), role: v('role'), field: null },
+        createdAt: new Date().toISOString(),
+      };
+      const button = qc.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      button.disabled = true; say(status, 'Po dërgohet…', 'busy');
+      try {
+        await post(endpoint, body);
+        // Keep who sent it, ready for the next one.
+        for (const k of ['summary', 'source']) (qc.elements.namedItem(k) as HTMLInputElement).value = '';
+        say(status, 'Faleminderit! Ekipi e verifikon dhe mund të të kontaktojë.', 'ok');
+      } catch {
+        say(status, 'Kontributi nuk u dërgua. Provo përsëri pas pak.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /* 4. Kontribuo me detaje. */
+  type Service = { p: string; n?: string; c: [number, number]; o: string };
+  type Known = { osm: string; state?: string; quality?: string; checked?: string };
+  const stateLabel: Record<string, string> = { 'nuk-funksionon': 'nuk funksionon', 'nuk-ekziston': 'nuk ekziston' };
+  /** The tab of the data workbook each kind of information goes to; a correction the team applies wherever it belongs. */
+  const infoTabs: Record<string, string> = { skandal: 'Skandalet', ngjarje: 'Ngjarjet', mandat: 'Mandatet', premtim: 'Premtimet', problem: 'Problemet' };
+  const qualityLabel: Record<string, string> = { 'e-mire': 'e mirë', mesatare: 'mesatare', 'e-dobet': 'e dobët' };
+
+  const cf = document.querySelector<HTMLFormElement>('[data-contribute]');
+  if (cf) {
+    const fold = cf.closest('details')!;
+    const status = cf.querySelector<HTMLElement>('[data-status]')!;
+    const picked = cf.querySelector<HTMLElement>('[data-picked]')!;
+    const el = cf.querySelector<HTMLElement>('[data-pin-map]')!;
+    const known = new Map((JSON.parse(cf.dataset.edits ?? '[]') as Known[]).map((k) => [k.osm, k]));
+    const parts = { sherbim: cf.querySelector<HTMLElement>('[data-part="sherbim"]')!, info: cf.querySelector<HTMLElement>('[data-part="info"]')! };
+    const kind = () => (cf.querySelector<HTMLInputElement>('[name="kind"]:checked')!.value as 'sherbim' | 'info');
+
+    // The map only matters for a service; it is built the first time that part is shown open, at its real size.
+    let map: L.Map | null = null;
+    const layer = L.layerGroup();
+    let services: Service[] = [];
+    let marker: L.CircleMarker | null = null;
+
+    const setKind = () => {
+      parts.sherbim.hidden = kind() !== 'sherbim';
+      parts.info.hidden = kind() !== 'info';
+      if (kind() === 'sherbim' && fold.open) { buildMap(); map?.invalidateSize(); }
+    };
+    cf.querySelectorAll('[name="kind"]').forEach((r) => r.addEventListener('change', setKind));
+    onOpen.set('contribute', setKind);
+
+    // A promise asks who made it and what became of it; the title and summary say what they are for.
+    const pledge = cf.querySelector<HTMLElement>('[data-pledge]')!;
+    const pledgeOther = cf.querySelector<HTMLElement>('[data-pledge-other]')!;
+    const titleLabel = cf.querySelector<HTMLElement>('[data-title-label]')!;
+    const summaryLabel = cf.querySelector<HTMLElement>('[data-summary-label]')!;
+    const summaryDefault = summaryLabel.innerHTML;
+    const titleInput = cf.querySelector<HTMLInputElement>('[name="infoTitle"]')!;
+    const titleDefault = titleInput.placeholder;
+    const setInfoKind = () => {
+      const isPledge = cf.infoKind.value === 'premtim';
+      pledge.hidden = !isPledge;
+      titleLabel.textContent = isPledge ? 'Premtimi' : 'Titulli';
+      titleInput.placeholder = isPledge ? 'p.sh. 10 kopshte të reja deri në 2027' : titleDefault;
+      summaryLabel.innerHTML = isPledge ? 'Çfarë u premtua dhe çfarë u bë <small>(me shifra kur ka)</small>' : summaryDefault;
+    };
+    cf.infoKind.addEventListener('change', setInfoKind);
+    cf.pledgeBy.addEventListener('change', () => { pledgeOther.hidden = cf.pledgeBy.value !== 'tjeter'; });
+    setInfoKind();
+
+    const radio = (name: string, value: string) => {
+      const r = cf.querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]`);
+      if (r) r.checked = true;
+    };
+    const setPin = (ll: L.LatLng) => {
+      marker ??= L.circleMarker(ll, { radius: 10, color: '#050505', weight: 2.5, fillColor: '#ff69b8', fillOpacity: 1 }).addTo(map!);
+      marker.setLatLng(ll);
+      cf.lat.value = ll.lat.toFixed(5); cf.lon.value = ll.lng.toFixed(5);
+    };
+    /** A service from the map: its OSM id, and what the team already knows about it. */
+    const pick = (s: Service) => {
+      setPin(L.latLng(s.c[1], s.c[0]));
+      cf.osm.value = s.o;
+      cf.serviceName.value = s.n ?? '';
+      if (cf.pillar.value !== s.p) { cf.pillar.value = s.p; draw(); }
+      if (cf.state.value === 'mungon') radio('state', 'funksionon');
+      const k = known.get(s.o);
+      picked.innerHTML = '';
+      picked.append('Zgjedhur: ', Object.assign(document.createElement('b'), { textContent: s.n ?? 'pa emër në hartë' }), ` · OSM ${s.o}`);
+      if (k) picked.append(` · e kontrolluar më parë${k.checked ? ` (${k.checked})` : ''}: ${stateLabel[k.state ?? ''] ?? 'funksionon'}${k.quality ? `, cilësia ${qualityLabel[k.quality]}` : ''}`);
+    };
+    /** A place with no service from the map: one missing from OpenStreetMap. */
+    const pickPlace = (ll: L.LatLng) => {
+      setPin(ll);
+      cf.osm.value = '';
+      radio('state', 'mungon');
+      picked.textContent = `Vend i shënuar (${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}): një shërbim që ekziston, por mungon në hartë.`;
+    };
+    function draw() {
+      layer.clearLayers();
+      const p = cf!.pillar.value;
+      if (!p) return;
+      for (const s of services.filter((x) => x.p === p)) {
+        const k = known.get(s.o);
+        L.circleMarker([s.c[1], s.c[0]], {
+          radius: 6, color: '#050505', weight: 1.5, fillColor: k?.state ? '#9a9a9a' : '#ffffff', fillOpacity: 1, bubblingMouseEvents: false,
+        })
+          .bindTooltip(`${s.n ?? 'Pa emër në hartë'}${k ? ' · e kontrolluar' : ''}`)
+          .on('click', () => pick(s))
+          .addTo(layer);
+      }
+    }
+    function buildMap() {
+      if (map) return;
+      map = L.map(el, { scrollWheelZoom: false }).setView([Number(el.dataset.lat), Number(el.dataset.lon)], 13);
+      tiles(map);
+      layer.addTo(map);
+      map.on('click', (e) => pickPlace(e.latlng));
+      cityFile(cf!.dataset.city!).then((d) => {
+        if (!d) return;
+        services = d.services ?? [];
+        outline(d, map!);
+        // ?osm=: the service picked on /harta/; ?at=: a place (only when the link came for this form).
+        const fromOsm = params.get('osm') && services.find((s) => s.o === params.get('osm'));
+        const at = params.get('at')?.split(',').map(Number);
+        if (fromOsm) { pick(fromOsm); map!.setView([fromOsm.c[1], fromOsm.c[0]], 16); return; }
+        if (location.hash === '#kontribuo-me-detaje' && at?.length === 2 && at.every(Number.isFinite)) { pickPlace(L.latLng(at[0], at[1])); map!.setView([at[0], at[1]], 16); return; }
+        map!.fitBounds(townsBounds(d), { padding: [10, 10] });
+      }).catch(() => {});
+    }
+    cf.pillar.addEventListener('change', () => {
+      cf.osm.value = '';
+      if (marker) { marker.remove(); marker = null; cf.lat.value = ''; cf.lon.value = ''; }
+      picked.textContent = cf.pillar.value ? 'Kliko shërbimin në hartë, ose vendin ku ekziston një që mungon.' : 'Zgjidh llojin: shërbimet e tij shfaqen në hartë.';
+      draw();
+    });
+
+    const fail = (msg: string, field?: HTMLElement) => { say(status, msg, 'error'); field?.focus(); return false; };
+    cf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const endpoint = cf.dataset.endpoint;
+      if (!endpoint) return;
+      const f = new FormData(cf);
+      const v = (k: string) => String(f.get(k) ?? '').trim();
+      if (v('website')) return;
+      if (!v('name')) return fail('Shkruaj emrin.', cf.querySelector<HTMLElement>('[name="name"]')!);
+      if (!/^\S+@\S+\.\S+$/.test(v('email'))) return fail('Shkruaj një email të vlefshëm.', cf.querySelector<HTMLElement>('[name="email"]')!);
+      if (!v('role')) return fail('Shkruaj rolin dhe organizatën.', cf.querySelector<HTMLElement>('[name="role"]')!);
+      if (!v('field')) return fail('Zgjidh fushën.', cf.querySelector<HTMLElement>('[name="field"]')!);
+
+      // Each part carries the columns of its tab in the data workbook, so once the team accepts it, it is applied as a row of it.
+      let contribution: Record<string, unknown>;
+      if (kind() === 'sherbim') {
+        const state = v('state'), osm = v('osm');
+        if (!v('pillar')) return fail('Zgjidh llojin e shërbimit.', cf.pillar);
+        if (!osm && !v('lat')) return fail('Kliko shërbimin në hartë, ose vendin ku ndodhet.');
+        if (!osm && state !== 'mungon') return fail('Nuk zgjodhe një shërbim nga harta: kliko një, ose zgjidh "Ekziston, por mungon në hartë".');
+        if (osm && state === 'mungon') return fail('Shërbimi është në hartë: zgjidh gjendjen e tij.');
+        if (!osm && !v('serviceName')) return fail('Shkruaj emrin e shërbimit që mungon.', cf.serviceName);
+        if (state === 'funksionon' && !v('quality') && !v('note')) return fail('Shëno cilësinë ose shkruaj çfarë pe.', cf.note);
+        if (['dokument', 'media'].includes(v('method')) && !v('source')) return fail('Për një dokument ose burim mediatik shto linkun.', cf.source);
+        contribution = {
+          tab: 'Shërbimet', osm: osm || null, shtylla: v('pillar'), emri: v('serviceName') || null,
+          koordinatat: v('lat') ? `${v('lat')}, ${v('lon')}` : null,
+          gjendja: state === 'mungon' ? 'funksionon' : state, cilësia: v('quality') || null,
+          shënimi: v('note') || null, kontrolluar: v('checked') || null, metoda: v('method'), burimi: v('source') || null,
+        };
+      } else {
+        const isPledge = v('infoKind') === 'premtim';
+        if (isPledge) {
+          if (!v('pledgeBy')) return fail('Zgjidh kush e dha premtimin.', cf.pledgeBy);
+          if (v('pledgeBy') === 'tjeter' && !v('pledgeByName')) return fail('Shkruaj emrin e atij që e dha premtimin.', cf.pledgeByName);
+          if (!v('pledgeMade')) return fail('Shkruaj kur dhe ku u dha premtimi.', cf.pledgeMade);
+          if (!v('pledgeOutcome')) return fail('Zgjidh çfarë u bë me premtimin.');
+        }
+        if (!v('infoTitle')) return fail(isPledge ? 'Shkruaj premtimin.' : 'Shkruaj titullin.', cf.infoTitle);
+        if (v('summary').length < 20) return fail('Shkruaj një përmbledhje (të paktën 20 shkronja).', cf.summary);
+        if (!v('infoSource')) return fail('Shto burimin: informacioni publikohet vetëm me burim.', cf.infoSource);
+        contribution = {
+          tab: infoTabs[v('infoKind')] ?? null, lloji: v('infoKind'), titulli: v('infoTitle'), data: v('infoDate') || null, përmbledhja: v('summary'),
+          burimi: v('infoSource'), njësia: v('unit') || null,
+          // The columns of the Premtimet tab; `kandidati_emri` when the person is not in Kandidatët yet.
+          ...(isPledge ? {
+            kandidati: v('pledgeBy') === 'tjeter' ? null : v('pledgeBy'), kandidati_emri: v('pledgeBy') === 'tjeter' ? v('pledgeByName') : null,
+            dhënë: v('pledgeMade'), rezultati: v('pledgeOutcome'),
+          } : {}),
+        };
+      }
+      if (!f.get('consent')) return fail('Duhet ta konfirmosh për ta dërguar.');
+
+      const body = {
+        type: 'ekspert', city: cf.dataset.city, kind: kind(), contribution,
+        contributor: { name: v('name'), email: v('email'), role: v('role'), field: v('field') },
+        createdAt: new Date().toISOString(),
+      };
+      const button = cf.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      button.disabled = true; say(status, 'Po dërgohet…', 'busy');
+      try {
+        await post(endpoint, body);
+        // Keep who sent it, ready for the next contribution.
+        cf.querySelectorAll<HTMLInputElement>('[name="pledgeOutcome"]').forEach((r) => { r.checked = false; });
+        for (const k of ['serviceName', 'note', 'source', 'infoTitle', 'summary', 'infoSource', 'pledgeMade', 'pledgeByName', 'osm', 'lat', 'lon']) (cf.elements.namedItem(k) as HTMLInputElement).value = '';
+        marker?.remove(); marker = null;
+        picked.textContent = 'Kliko një shërbim tjetër, ose vendin ku mungon një.';
+        say(status, 'Faleminderit! Kontributi u dërgua. Ekipi e verifikon përpara se ta aplikojë në hartë dhe në indeks.', 'ok');
+      } catch {
+        say(status, 'Kontributi nuk u dërgua. Provo përsëri pas pak.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+      return true;
+    });
+  }
+
+  openFromUrl();
 </script>
 
 <style>
-  .how { display: grid; gap: .9rem; }
-  .how__head { padding-bottom: .7rem; border-bottom: 1px solid var(--line); font-size: 1.5rem; font-weight: 600; }
-  .how ol { display: grid; gap: .6rem; padding-left: 1.2rem; margin: 0; line-height: 1.5; }
-  .report { display: grid; gap: 1.6rem; max-width: 62rem; }
-  .report fieldset { display: grid; gap: 1rem; padding: 1.2rem; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
-  .report legend { display: flex; align-items: center; gap: .6rem; padding: 0 .4rem; font-size: 1.2rem; font-weight: 600; }
-  .report legend span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent); color: #111827; }
-  .report legend small, .field small { color: var(--muted); font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-strong); font-weight: 600; cursor: pointer; }
-  .chip i { width: .8rem; height: .8rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  /* Hero: the intro on the left, the quick report on the right, so reporting is the first thing on the page. */
+  .report-hero { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); background: linear-gradient(180deg, var(--paper) 0%, var(--band-2) 100%); }
+  .report-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 31rem); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  /* One column: the form right after the intro text, the shortcuts to the other forms after it. */
+  @media (max-width: 960px) {
+    .report-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .quick { margin-top: 1.75rem; }
+    .report-hero__intro { display: contents; }
+    .report-hero__intro > :not(.paths) { grid-column: 1; }
+    .paths { order: 2; margin-top: 1.25rem; }
+  }
+  .report-hero__intro { padding-top: clamp(0rem, 3vw, 2rem); }
+  .promises { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1.5rem 0 0; list-style: none; }
+  .promises li { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; font-weight: 500; }
+  .promises span { color: var(--primary); font-weight: 700; }
+  .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 2rem; max-width: 36rem; }
+  @media (max-width: 520px) { .paths { grid-template-columns: 1fr; } }
+  .paths a { display: grid; gap: .2rem; padding: .85rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: var(--radius); background: var(--surface); transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+  .paths a:hover, .paths a:focus-visible { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .paths b::after { content: ' ↓'; color: var(--muted); }
+  .paths span { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+  .paths .paths__expert { border-left-color: var(--secondary); }
+
+  /* 1. The quick report. */
+  .quick { display: grid; gap: 1.1rem; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-top: 5px solid var(--primary); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); scroll-margin-top: 5rem; }
+  .quick__offline { margin: 0; padding: .7rem .9rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  .quick__offline b { color: var(--text); }
+  .quick__offline a { color: var(--secondary); font-weight: 600; }
+  .quick__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+  .quick__head h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); }
+  .quick__head p { margin: 0; color: var(--muted); }
+  .quick textarea { font-size: 1.05rem; }
+  .quick .field { position: relative; }
+  .count { justify-self: end; color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .count[data-short='true'] { color: var(--primary); }
+  .topics { display: grid; gap: .5rem; padding: 0; margin: 0; border: 0; min-width: 0; }
+  .topics legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+  .topics legend small { color: var(--muted); font-weight: 500; }
+  .quick__where { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; }
+  @media (max-width: 480px) { .quick__where { grid-template-columns: minmax(0, 1fr); } }
+  .quick__send { width: 100%; min-height: 3.25rem; font-size: 1.08rem; font-weight: 600; }
+  .quick__fine { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+  .quick__fine a { color: var(--secondary); font-weight: 500; }
+  .quick .report__status:empty { display: none; }
+
+  /* The forms section: the folded forms beside a sticky "what happens" card. */
+  .forms-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  @media (max-width: 960px) { .forms-layout { grid-template-columns: minmax(0, 1fr); } }
+  .forms { display: grid; gap: .9rem; min-width: 0; }
+  .forms__heading { margin-bottom: .75rem; }
+  .forms__heading h2 { margin: 0; }
+  .forms__group { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; color: var(--primary); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .forms__group::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
+  .forms__group--expert { margin-top: 1.5rem; color: var(--secondary); }
+
+  .how { position: sticky; top: 6rem; display: grid; gap: 1rem; padding: 1.4rem; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); }
+  @media (max-width: 960px) { .how { position: static; } }
+  .how__head { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; }
+  .how ol { display: grid; gap: .85rem; padding: 0; margin: 0; list-style: none; counter-reset: how; }
+  .how li { position: relative; padding-left: 2.3rem; line-height: 1.5; font-size: .94rem; counter-increment: how; }
+  .how li::before { content: counter(how); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: .82rem; font-weight: 700; }
+  .how li a { color: var(--secondary); }
+  .how__privacy { margin: 0; padding: .7rem .85rem; border-radius: var(--radius); background: var(--secondary-soft); font-size: .88rem; font-weight: 500; }
+  .fold__intro ol { display: grid; gap: .6rem; padding-left: 1.2rem; margin: 0; line-height: 1.5; }
+
+  /* 2–4. The folded forms. */
+  .fold { border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); scroll-margin-top: 5rem; transition: box-shadow 150ms ease; }
+  .fold:hover, .fold[open] { box-shadow: var(--shadow-md); }
+  .fold--expert { border-left-color: var(--secondary); }
+  .fold > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.1rem 1.2rem; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 2px; border-radius: var(--radius-lg); }
+  .fold__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary); }
+  .fold--expert .fold__icon { background: var(--secondary-soft); color: var(--secondary); }
+  .fold__text { display: grid; gap: .2rem; }
+  .fold__title { font-size: 1.15rem; font-weight: 700; }
+  .fold__hint { color: var(--muted); font-size: .93rem; line-height: 1.45; }
+  .fold__meta { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+  .fold__meta::after { content: ''; width: .55rem; height: .55rem; margin-left: .2rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 200ms ease; }
+  .fold[open] .fold__meta::after { transform: rotate(-135deg) translateY(-2px); }
+  @media (max-width: 560px) { .fold > summary { grid-template-columns: auto minmax(0, 1fr); } .fold__meta { grid-column: 2; } .fold__icon { width: 2.25rem; height: 2.25rem; } }
+  .fold[open] > summary { border-bottom: 1px solid var(--line); }
+  .fold > .report, .fold__intro { padding: 1.4rem 1.4rem 1.6rem; }
+  .fold__intro { padding-bottom: 0; color: var(--muted); font-size: .95rem; }
+  .fold__intro b { color: var(--text); }
+
+  /* Steps inside a fold: flat, numbered, divided by a rule rather than boxed. */
+  .report { display: grid; gap: 0; }
+  .report fieldset { display: grid; gap: 1rem; min-width: 0; padding: 1.4rem 0; margin: 0; border: 0; border-bottom: 1px solid var(--line); }
+  .report fieldset:first-of-type { padding-top: 0; }
+  .report fieldset[hidden] { display: none; }
+  .report legend { display: flex; align-items: center; gap: .6rem; float: left; width: 100%; padding: 0; margin-bottom: 1rem; font-size: 1.1rem; font-weight: 600; }
+  .report legend + * { clear: both; }
+  .report legend span { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--primary); color: #fff; font-size: .85rem; font-weight: 700; }
+  .fold--expert .report legend span { background: var(--secondary); }
+  .report legend small, .field small { color: var(--muted); font-weight: 500; }
+  .report > .check { margin-top: 1.4rem; }
+  .report > .actions { margin-top: 1.2rem; }
+
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .kind { position: relative; display: grid; gap: .3rem; padding: .9rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+  .kind:hover { border-color: var(--muted); }
+  .kind input { position: absolute; opacity: 0; pointer-events: none; }
+  .kind b { font-size: 1.02rem; }
+  .kind small { color: var(--muted); line-height: 1.45; }
+  .kind:has(input:checked) { border-color: var(--secondary); background: var(--secondary-soft); box-shadow: inset 0 0 0 1px var(--secondary); }
+  .kind:has(input:focus-visible) { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.4rem; padding: .4rem .85rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: .93rem; font-weight: 500; cursor: pointer; user-select: none; transition: border-color 150ms ease, background-color 150ms ease; }
+  .chips--small .chip { min-height: 2.1rem; padding: .3rem .7rem; font-size: .88rem; }
+  .chip:hover { border-color: var(--muted); }
+  .chip i { width: .65rem; height: .65rem; border: 1px solid rgba(0, 0, 0, .15); border-radius: 50%; }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
-  .chip:has(input:checked) { background: var(--accent); color: #111827; box-shadow: var(--shadow-sm); }
+  .chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--text); font-weight: 600; }
+  .chip:has(input[type='checkbox']:checked)::before { content: '✓'; color: var(--primary); font-weight: 700; }
+  .chip:has(input:checked) i { display: none; }
+  .fold--expert .chip:has(input:checked) { border-color: var(--secondary); background: var(--secondary-soft); }
   .chip:has(input:focus-visible) { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
-  .field { display: grid; gap: .35rem; font-weight: 600; }
-  .field input, .field textarea, .field select { width: 100%; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-strong); color: var(--text); font: inherit; font-weight: 500; }
-  .field select { min-height: 0; box-shadow: none; appearance: auto; font-weight: 600; }
-  .field textarea { resize: vertical; line-height: 1.5; }
+  @media (max-width: 700px) { .row, .kinds { grid-template-columns: 1fr; } }
+  .field { display: grid; gap: .4rem; font-weight: 600; }
+  .field input, .field textarea, .field select { width: 100%; min-height: 2.9rem; padding: .7rem .85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 400; transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .75; }
+  .field input:hover, .field textarea:hover, .field select:hover { border-color: var(--muted); }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--primary-soft); outline: none; }
+  .fold--expert .field input:focus, .fold--expert .field textarea:focus, .fold--expert .field select:focus { border-color: var(--secondary); box-shadow: 0 0 0 4px var(--secondary-soft); }
+  .field select { box-shadow: none; appearance: auto; font-weight: 500; }
+  .field textarea { resize: vertical; line-height: 1.55; }
+
+  .button--soft { min-height: 2.9rem; border-color: var(--line-strong); background: var(--surface-alt); font-size: .92rem; white-space: nowrap; }
   .pin { display: grid; gap: .6rem; }
-  .pin__map { height: 320px; border: 1px solid var(--line); border-radius: var(--radius); z-index: 0; cursor: crosshair; }
+  .pin__map { height: 340px; border: 1.5px solid var(--line-strong); border-radius: var(--radius); z-index: 0; cursor: crosshair; }
   .pin__map :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
   :global(html[data-theme='dark']) .pin__map :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
   .pin__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-  .pin__tools .button { min-height: 2.4rem; padding: .4rem .7rem; box-shadow: var(--shadow-sm); font-size: .92rem; }
-  .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 600; line-height: 1.45; }
-  .check input { margin-top: .25rem; accent-color: var(--accent-strong); }
+  .pin__tools .button { min-height: 2.4rem; padding: .4rem .8rem; font-size: .9rem; }
+  .pin__tools .muted { font-size: .9rem; }
+  .service__picked { margin: 0; padding: .6rem .8rem; border-radius: var(--radius); background: var(--surface-alt); font-size: .92rem; font-weight: 500; }
+  .pledge { display: grid; gap: 1rem; padding: 1rem; border-radius: var(--radius); background: var(--surface-alt); }
+  .pledge[hidden], .field[hidden] { display: none; }
+  .check { display: flex; gap: .65rem; align-items: flex-start; font-weight: 500; line-height: 1.45; cursor: pointer; }
+  .check input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: var(--primary); }
   .hp { position: absolute; left: -9999px; }
-  .report__status { font-weight: 600; }
-  .service__picked { font-weight: 600; }
-  .report fieldset[hidden] { display: none; }
-  .report [data-service] .chip { font-size: .92rem; }
-  .report .actions { align-items: center; margin-top: 0; }
-  .report [type='submit']:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* Status after sending: quiet while busy, green when sent, pink when something is missing. */
+  .report__status { margin: 0; font-size: .95rem; font-weight: 600; line-height: 1.45; }
+  .report__status[data-state] { padding: .7rem .9rem; border-radius: var(--radius); }
+  .report__status[data-state='busy'] { background: var(--surface-alt); color: var(--muted); }
+  .report__status[data-state='ok'] { background: #e6f4ec; color: #1f6b43; }
+  .report__status[data-state='ok']::before { content: '✓ '; }
+  .report__status[data-state='error'] { background: var(--primary-soft); color: var(--primary-hover); }
+  :global(html[data-theme='dark']) .report__status[data-state='ok'] { background: rgba(63, 155, 107, .18); color: #8fd6ad; }
+  :global(html[data-theme='dark']) .report__status[data-state='error'] { color: var(--primary); }
+  .report .actions { align-items: center; gap: 1rem; }
+  .report .actions .report__status:empty { display: none; }
+  form [type='submit']:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 </style>

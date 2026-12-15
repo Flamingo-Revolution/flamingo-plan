@@ -1,24 +1,21 @@
 ---
 /**
  * Raporto + Kontribuo, one page for two audiences. Banorët: pick the bashki (list or map) and report on its own page,
- * /<city>/raporto/. Njerëzit e të dhënave (#kontribuo): fix the source, OpenStreetMap, and reuse the open data.
+ * /<city>/raporto/. Ekspertët (#ekspertet): check the services of a bashki. Fixing OpenStreetMap and reusing the
+ * data live on /te-dhenat/.
  */
 import Base from '../layouts/Base.astro';
 import NationalMap from '../components/NationalMap.astro';
-import { pillarKeys, pillars } from '../data/pillars.ts';
-import { cities, cityHref, counties, fetchedLabel } from '../data/cities.ts';
-
-/** Municipalities where two or more kinds of service are missing from the map altogether, or the index is very low. */
-const thin = cities.filter((c) => pillarKeys.filter((k) => c.counts[k] === 0).length >= 2 || c.index < 15).sort((a, b) => a.index - b.index);
+import { cities, cityHref, counties } from '../data/cities.ts';
 
 const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((s) => cities.find((c) => c.slug === s)).filter((c) => !!c);
 ---
-<Base title="Raporto · Plani27" description="Trego çfarë duhet të ndryshojë në bashkinë tënde, ose plotëso hartën dhe të dhënat e hapura në OpenStreetMap.">
+<Base title="Raporto · Plani27" description="Trego çfarë duhet të ndryshojë në bashkinë tënde: një problem, një mungesë ose një ide, që e lexon ekipi i atij qyteti.">
   <section class="hero report-hero">
     <p class="eyebrow eyebrow--display">Raporto · 61 bashki</p>
     <h1><span>Çfarë duhet</span><span class="pink">të ndryshojë?</span></h1>
     <p class="lead">Ti e njeh lagjen më mirë se çdo hartë. Zgjidh bashkinë ku jeton dhe trego një problem, një mungesë ose një ide: e lexon ekipi i atij qyteti dhe e çon te Plani27.</p>
-    <form class="find" action="/raporto/" onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
+    <form class="find" action={`${import.meta.env.BASE_URL}raporto/`} onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
       <div class="find__row">
         <label class="sr-only" for="report-city">Zgjidh bashkinë</label>
         <select id="report-city" name="city" class="button" onchange="if(this.value)location.href=this.value">
@@ -31,7 +28,7 @@ const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((
     <ul class="quick" aria-label="Qytetet më të mëdha">
       {quick.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}
     </ul>
-    <p class="audience">Punon me të dhëna, harta ose kod? <a href="#kontribuo">Kontribuo te burimi ↓</a></p>
+    <p class="audience">Je ekspert, mësues, mjek, urbanist ose gazetar dhe ke kontrolluar shërbimet nga afër? <a href="#ekspertet">Formulari për ekspertët ↓</a></p>
   </section>
 
   <section class="section section--cool">
@@ -42,65 +39,30 @@ const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((
     <NationalMap page="raporto" label="Harta e 61 bashkive: kliko një bashki për të raportuar" />
   </section>
 
-  <section class="section contribute" id="kontribuo">
+  <section class="section expert" id="ekspertet">
     <div class="section-heading">
-      <p class="eyebrow">Kontribuo · për njerëzit e të dhënave</p>
-      <h2>Mungon kopshti i lagjes? Ndoshta mungon vetëm në hartë</h2>
-      <p>Çdo shifër këtu vjen nga OpenStreetMap. Një shërbim që nuk është në hartë numërohet si mungesë. Çdo gjë që shton hyn në analizë herën tjetër që e rinisim, dhe ndihmon çdo aplikacion që përdor të njëjtën hartë.</p>
+      <p class="eyebrow">Kontribuo · për ekspertët</p>
+      <h2>Kontrollo shërbimet, saktëso të dhënat</h2>
+      <p>Raporti i një banori tregon një problem. Kontrolli i një eksperti ndryshon të dhënat: një kopsht që nuk funksionon nuk llogaritet më si akses, cilësia e vlerësuar hyn në indeks, një skandal ose një mandat me burim del në profilin e bashkisë. Gjithçka verifikohet nga ekipi përpara se të aplikohet.</p>
     </div>
-    <div class="actions">
-      <a class="button button--primary" href="https://www.openstreetmap.org/edit#map=8/41.15/20.05" target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
-      <a class="button button--ghost" href="https://streetcomplete.app" target="_blank" rel="noreferrer">StreetComplete në telefon ↗</a>
-    </div>
-    <h3 class="steps-title">Në tri hapa</h3>
-    <div class="grid-3">
-      <article class="card"><h3>1. Krijo llogari</h3><p class="muted">Në <a href="https://www.openstreetmap.org/user/new" target="_blank" rel="noreferrer">openstreetmap.org</a>, falas. Redaktori iD hapet në shfletues, pa instaluar asgjë.</p></article>
-      <article class="card" style="background:var(--accent-soft)"><h3>2. Shto atë që sheh</h3><p class="muted">Kërko vendin, kliko "Pikë" dhe zgjidh llojin: "Kindergarten", "Playground", "Bus Stop"… Jepi emrin. Mos kopjo nga Google Maps: vetëm atë që njeh vetë.</p></article>
-      <article class="card" style="background:var(--secondary-soft)"><h3>3. Ruaj me koment</h3><p class="muted">P.sh. "Shtova kopshtin publik nr. 12 në Kashar". Ndryshimi duket në OSM brenda minutash, në Planin Flamingo pas rifreskimit të radhës.</p></article>
-    </div>
-  </section>
-
-  <section class="section section--cool">
-    <div class="section-heading">
-      <p class="eyebrow">Çfarë të shtosh</p>
-      <h2>Etiketat që lexon analiza</h2>
-    </div>
-    <div class="grid-4">
-      {pillarKeys.map((k) => (
-        <article class="card">
-          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
-          <p class="muted">{pillars[k].hint}</p>
-        </article>
-      ))}
-      <article class="card ink-card">
-        <h3>Edhe banesat</h3>
-        <p>Shto ndërtesat që mungojnë dhe numrin e kateve (<code>building:levels</code>). Kjo e bën peshën e çdo lagjeje më të saktë.</p>
-      </article>
-    </div>
-  </section>
-
-  {thin.length > 0 && (
-    <section class="section">
-      <div class="section-heading">
-        <p class="eyebrow">Ku nevojitet më shumë</p>
-        <h2>Bashkitë me hartë të hollë</h2>
-        <p>Në këto bashki mungojnë në hartë lloje të tëra shërbimesh, ose indeksi është shumë i ulët. Disa mungojnë vërtet; të tjerat presin dikë që i njeh.</p>
+    <form class="find" action={`${import.meta.env.BASE_URL}raporto/`} onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
+      <div class="find__row">
+        <label class="sr-only" for="expert-city">Zgjidh bashkinë</label>
+        <select id="expert-city" name="city" class="button" onchange="if(this.value)location.href=this.value">
+          <option value="">Zgjidh bashkinë…</option>
+          {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={`${cityHref(x.slug, 'raporto')}#kontribuo`}>{x.name}</option>)}</optgroup>)}
+        </select>
+        <button class="button button--primary" type="submit">Kontribuo →</button>
       </div>
-      <ul class="chip-list big">{thin.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}</ul>
-    </section>
-  )}
-  <section class="section section--cool">
-    <div class="section-heading">
-      <p class="eyebrow">Të dhënat e hapura</p>
-      <h2>Merri, kontrolloji, ripërdori</h2>
-    </div>
-    <div class="grid-3">
-      <article class="card"><h3>Shifrat</h3><p class="muted"><a href="/data/albania.json">albania.json</a> për 61 bashkitë dhe <code>/data/cities/&lt;bashkia&gt;.json</code> për njësitë e secilës. Ekstrakti OSM i datës {fetchedLabel}.</p></article>
-      <article class="card"><h3>Metoda</h3><p class="muted">Rregullat, distancat, peshat dhe kufizimet janë te <a href="/si-funksionon/#llogaritja">Si funksionon</a>. Skripti <code>scripts/build-data.ts</code> i rillogarit të gjitha.</p></article>
-      <article class="card"><h3>Licenca</h3><p class="muted">© OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">ODbL 1.0</a>. Çdo ripërdorim duhet ta përmendë burimin.</p></article>
-    </div>
+    </form>
   </section>
+
 </Base>
+
+<script is:inline>
+  // The OpenStreetMap guide used to be #kontribuo on this page; old links follow it to /te-dhenat/.
+  if (location.hash === '#kontribuo') location.replace(`${document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? '/'}te-dhenat/#openstreetmap`);
+</script>
 
 <style>
   .find { width: min(40rem, 100%); margin-top: 2rem; }
@@ -114,14 +76,6 @@ const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((
   .quick a:hover, .quick a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
   .audience { margin-top: 1.5rem; color: var(--muted); }
   .audience a { color: var(--secondary); font-weight: 600; }
-  .contribute { border-top: 1px solid var(--line); }
-  .contribute .actions { margin-top: 0; }
-  .steps-title { margin: 2.5rem 0 1rem; }
-
-  .grid-3 p, .grid-4 p { margin-top: .6rem; line-height: 1.55; }
-  .grid-3 a { color: var(--secondary); font-weight: 500; }
-  .big li { padding: .5rem .8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm); }
-  .ink-card { color: #fff; background: var(--primary); border-color: transparent; box-shadow: var(--shadow-md); }
-  code { padding: .05rem .3rem; border: 1px solid currentColor; font-size: .9em; }
-  .grid-3 code { overflow-wrap: anywhere; }
+  .expert { border-top: 1px solid var(--line); }
+  .expert .find { margin-top: 0; }
 </style>

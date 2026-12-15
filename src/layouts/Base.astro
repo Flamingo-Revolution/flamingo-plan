@@ -1,30 +1,58 @@
 ---
 /**
  * The shell of every page. Without `city` it is the Plani27 landing shell; with `city` the navbar becomes that
- * city's app: its name with a switcher to every other bashki, then Statusi, Kandidatët, Plani27 and Raporto.
+ * city's app: its name with a switcher to every other bashki, then Situata, Kandidatët, Plani27 and Raporto.
  */
 import '../styles/global.css';
 import CitySwitcher from '../components/CitySwitcher.astro';
+import MergerNotice from '../components/MergerNotice.astro';
 import { cityHref, data, fetchedLabel, type City } from '../data/cities.ts';
 
 export type Section = 'statusi' | 'kandidatet' | 'plani' | 'raporto';
-interface Props { title: string; description: string; city?: City; section?: Section }
-const { title, description, city, section } = Astro.props;
-const path = Astro.url.pathname;
+/** `image`: a path to the page's share picture (og:image), e.g. a city's cover card. */
+interface Props { title: string; description: string; city?: City; section?: Section; image?: string }
+const { title, description, city, section, image } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL;
+const baseRoot = baseUrl.replace(/\/$/, '');
+const path = Astro.url.pathname.startsWith(baseRoot) ? `/${Astro.url.pathname.slice(baseRoot.length).replace(/^\//, '')}` : Astro.url.pathname;
+const siteHref = (href: string) => href.startsWith(baseUrl) ? href : `${baseUrl}${href.replace(/^\//, '')}`;
 
-const nav = city
+/** `also`: other pages under the same item, so it stays current there too (Problemet on /harta/ and /raporto/). */
+type Link = { href: string; label: string; key: string; cta?: boolean; also?: string[] };
+/** A dropdown in the landing bar: its pages in titled groups, each page a link of its own. */
+type Drop = { label: string; groups: { title: string; items: Link[] }[] };
+const nav: (Link | Drop)[] = city
   ? [
-      { href: cityHref(city.slug), label: 'Statusi', key: 'statusi' },
+      { href: cityHref(city.slug), label: 'Situata', key: 'statusi' },
       { href: cityHref(city.slug, 'kandidatet'), label: 'Kandidatët', key: 'kandidatet' },
-      { href: cityHref(city.slug, 'plani27'), label: 'Plani27', key: 'plani' },
+      { href: cityHref(city.slug, 'programi'), label: 'Programi', key: 'plani' },
       { href: cityHref(city.slug, 'raporto'), label: 'Raporto', key: 'raporto', cta: true },
     ]
   : [
-      { href: '/si-funksionon/', label: 'Si funksionon', key: '' },
-      { href: '/rreth/', label: 'Rreth nesh', key: '' },
-      { href: '/raporto/', label: 'Raporto', key: '', cta: true },
+      { href: '/problemet/', label: 'Problemet', key: '', also: ['/harta/', '/raporto/'] },
+      { href: '/rekomandimet/', label: 'Rekomandimet', key: '' },
+      { label: 'Info', groups: [
+        { title: 'Zgjedhjet', items: [
+          { href: '/zgjedhjet/', label: 'Situata27', key: '' },
+          { href: '/zgjedhjet/historiku/', label: 'Historiku', key: '' },
+          { href: '/zgjedhjet/te-ndryshueshem/', label: 'Të ndryshueshëm', key: '' },
+        ] },
+        { title: 'Projekti', items: [
+          { href: '/rreth/', label: 'Rreth Plani27', key: '' },
+          { href: '/flamingot/', label: 'Flamingot', key: '' },
+          { href: '/ekspertet/', label: 'Ekspertët', key: '' },
+          { href: '/te-dhenat/', label: 'Të dhënat e hapura', key: '' },
+        ] },
+        { title: 'Metodologjia', items: [
+          { href: '/metodologjia/kornizat/', label: 'Kornizat', key: '' },
+          { href: '/metodologjia/koncepti/', label: 'Koncepti', key: '' },
+          { href: '/metodologjia/guida/', label: 'Guida', key: '' },
+        ] },
+      ] },
     ];
-const current = (n: (typeof nav)[number]) => (city ? n.key === section : path.startsWith(n.href) && !n.href.includes('#'));
+const current = (n: Link) => (city ? n.key === section : [n.href, ...(n.also ?? [])].some((h) => path.startsWith(h) && !h.includes('#')));
+/** In a dropdown only the page itself is current: /zgjedhjet/ is not current on /zgjedhjet/historiku/. */
+const here = (n: Link) => path.replace(/\/?$/, '/') === n.href;
 ---
 <!doctype html>
 <html lang="sq" data-theme="light">
@@ -33,12 +61,17 @@ const current = (n: (typeof nav)[number]) => (city ? n.key === section : path.st
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="app-base" content={baseUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Plani27" />
     <meta property="og:locale" content="sq_AL" />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    {image && <meta property="og:image:width" content="1080" />}
+    {image && <meta property="og:image:height" content="1350" />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
+    <link rel="canonical" href={new URL(`${baseUrl}${path.replace(/^\//, '')}`, Astro.site)} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -51,38 +84,55 @@ const current = (n: (typeof nav)[number]) => (city ? n.key === section : path.st
     <div class="page-shell">
       <header class={`topbar ${city ? 'topbar--app' : ''}`}>
         <div class="topbar__start">
-          <a class={`brand ${city ? 'brand--small' : ''}`} href="/" aria-label="Plani27, kreu">
+          <a class={`brand ${city ? 'brand--small' : ''}`} href={`${import.meta.env.BASE_URL}`} aria-label="Plani27, kreu">
             <span class="brand__mark">
-              <img class="brand__logo brand__logo--light" src="/images/flamingo-wordmark-light.svg" alt="Flamingo Revolution .eu" width="426" height="187" />
-              <img class="brand__logo brand__logo--dark" src="/images/flamingo-wordmark-dark.svg" alt="" width="426" height="187" aria-hidden="true" />
+              <img class="brand__logo brand__logo--light" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-light.svg`} alt="Flamingo Revolution .eu" width="426" height="187" />
+              <img class="brand__logo brand__logo--dark" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-dark.svg`} alt="" width="426" height="187" aria-hidden="true" />
             </span>
             <span class="brand__sub">Plani27</span>
           </a>
         </div>
-        <nav class="site-menu" aria-label={city ? `Menuja: ${city.name}` : 'Kryesore'}>
+        <button class="mobile-menu-toggle" type="button" aria-label="Hap menunë" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+        <nav class="site-menu" id="site-menu" aria-label={city ? `Menuja: ${city.name}` : 'Kryesore'}>
           <CitySwitcher city={city} section={section} />
           <div class="site-menu__links">
-            {nav.map((n) => <a href={n.href} class={'cta' in n ? 'site-menu__cta' : undefined} aria-current={current(n) ? 'page' : undefined}>{n.label}</a>)}
+            {nav.map((n) => 'groups' in n ? (
+              <details class="nav-drop" data-nav-drop>
+                <summary class:list={{ 'is-current': n.groups.some((g) => g.items.some(here)) }}>{n.label} <i aria-hidden="true">▾</i></summary>
+                <div class="nav-drop__panel">
+                  {n.groups.map((g) => (
+                    <div class="nav-drop__group" role="group" aria-label={g.title}>
+                      <p class="nav-drop__title" aria-hidden="true">{g.title}</p>
+                      {g.items.map((x) => <a href={siteHref(x.href)} aria-current={here(x) ? 'page' : undefined}>{x.label}</a>)}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <a href={siteHref(n.href)} class={n.cta ? 'site-menu__cta' : undefined} aria-current={current(n) ? 'page' : undefined}>{n.label}</a>
+            ))}
           </div>
           <button class="theme-toggle" type="button" aria-label="Ndrysho temën" data-theme-toggle>◐</button>
         </nav>
       </header>
-      <main id="main" tabindex="-1"><slot /></main>
+      <main id="main" tabindex="-1">{city && <MergerNotice city={city} />}<slot /></main>
       <footer class="footer">
         <div>
-          <a class="brand footer__brand" href="/" aria-label="Plani27, kreu">
-            <img class="footer__logo" src="/images/flamingo-wordmark-dark.svg" alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
+          <a class="brand footer__brand" href={`${import.meta.env.BASE_URL}`} aria-label="Plani27, kreu">
+            <img class="footer__logo" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-dark.svg`} alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
             <span class="brand__sub">Plani27</span>
           </a>
           <p class="footer__kicker">{city ? `${city.name} · Zgjedhjet Vendore 2027` : 'Zgjedhjet Vendore 2027'}</p>
           <p class="display">Alternativa <mark>Flamingo</mark>: e matur, jo e supozuar.</p>
-          <p>Çdo shifër këtu llogaritet nga të dhëna të hapura dhe mund të kontrollohet. Gabimet rregullohen në burim, në <a href="/raporto/#kontribuo">OpenStreetMap</a>.</p>
-          <p>Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027. <a href="/rreth/">Rreth nesh</a></p>
-          {city && <p><a href="/">← Të 61 bashkitë</a></p>}
+          <p>Çdo shifër këtu llogaritet nga të dhëna të hapura dhe mund të kontrollohet. Gabimet rregullohen në burim, në <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>OpenStreetMap</a>.</p>
+          <p>Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027. <a href={`${import.meta.env.BASE_URL}rreth/`}>Rreth Plani27</a> · <a href={`${import.meta.env.BASE_URL}flamingot/`}>Flamingot</a></p>
+          {city && <p><a href={`${import.meta.env.BASE_URL}`}>← Të 61 bashkitë</a></p>}
         </div>
         <div>
           <p>Të dhënat: {data.attribution}, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">licenca ODbL</a>. Ekstrakti i {fetchedLabel}.</p>
-          <p><a href="/si-funksionon/">Si llogaritet</a> · <a href="/raporto/#kontribuo">Si të përmirësosh të dhënat</a></p>
+          <p><a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/`}>Si llogaritet</a> · <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Si të përmirësosh të dhënat</a></p>
         </div>
       </footer>
     </div>
@@ -93,6 +143,23 @@ const current = (n: (typeof nav)[number]) => (city ? n.key === section : path.st
         try { localStorage.setItem('theme', next); } catch {}
         window.dispatchEvent(new CustomEvent('themechange'));
       });
+      const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const closeMenu = () => {
+        document.querySelector('.topbar')?.removeAttribute('data-menu-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', 'Hap menunë');
+      };
+      menuToggle?.addEventListener('click', () => {
+        const open = document.querySelector('.topbar')?.toggleAttribute('data-menu-open');
+        menuToggle.setAttribute('aria-expanded', String(!!open));
+        menuToggle.setAttribute('aria-label', open ? 'Mbyll menunë' : 'Hap menunë');
+      });
+      document.querySelectorAll('#site-menu a').forEach((link) => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+      for (const drop of document.querySelectorAll<HTMLDetailsElement>('[data-nav-drop]')) {
+        document.addEventListener('click', (e) => { if (drop.open && !drop.contains(e.target as Node)) drop.open = false; });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drop.open) { drop.open = false; drop.querySelector('summary')!.focus(); } });
+      }
     </script>
   </body>
 </html>

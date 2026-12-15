@@ -21,9 +21,13 @@ jobs:
         with:
           node-version: 24
 
-      # Downloads each tab of the Google Sheet as CSV and writes src/editorial/sheets.json. Rows that cannot be read
-      # show as warnings on the run; a missing tab or column fails it and changes nothing.
-      - name: Download and validate the Google Sheet
+      # Reads the data workbook and the reviewed rows of the reports workbook from the web app of
+      # scripts/apps-script.gs, merges them over OpenStreetMap and writes data/editorial/sheets.json. Rows that cannot
+      # be read show as warnings on the run; a missing tab or column fails it and changes nothing.
+      # PUBLIC_REPORT_ENDPOINT is a repository variable (Settings → Secrets and variables → Actions → Variables).
+      - name: Download and validate both workbooks
+        env:
+          PUBLIC_REPORT_ENDPOINT: ${{ vars.PUBLIC_REPORT_ENDPOINT }}
         run: node scripts/editorial.ts
 
       - name: Commit updated editorial content
@@ -31,7 +35,7 @@ jobs:
           git config user.name "plani-flamingo-bot"
           git config user.email "plani-flamingo-bot@users.noreply.github.com"
 
-          git add src/editorial/sheets.json
+          git add data/editorial/sheets.json
 
           if git diff --cached --quiet; then
             echo "No editorial changes."

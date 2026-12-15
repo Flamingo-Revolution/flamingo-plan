@@ -1,0 +1,64 @@
+---
+/**
+ * Banner on every page of a bashki that the 9 October 2026 territorial reform touches: the old bashki on either side of
+ * a merger, and the merged ("Plus") bashki computed from them. On a merged bashki it is a boxed notice with one
+ * link card per old bashki, so the reader sees at once that the figures are summed and can open each part.
+ */
+import { cities, cityHref, fmt, type City } from '../data/cities.ts';
+import { listSq, mergerOf, plusOf, reform } from '../data/merger.ts';
+import { censusPopulation2023 } from '../data/population.ts';
+
+interface Props { city: City }
+const { city } = Astro.props;
+const m = mergerOf(city.slug);
+const link = (c: City) => `<a href="${cityHref(c.slug)}">${c.name}</a>`;
+const method = `${import.meta.env.BASE_URL}metodologjia/koncepti/#bashkimi`;
+const parts = city.plus?.map((s) => cities.find((c) => c.slug === s)!);
+const plus = m && plusOf(m.role === 'absorbed' ? m.into.slug : city.slug);
+---
+{parts ? (
+  <aside class="merger merger--plus" aria-label="Bashki e bashkuar nga reforma territoriale">
+    <p class="merger__tag">Bashki e bashkuar · Reforma {reform.voted}</p>
+    <p class="merger__lead"><b>{city.name}</b> bashkon {parts.length} bashki të sotme. Shifrat në këtë faqe janë llogaritur bashkë për të gjitha; kandidatët dhe kryetari merren nga {parts[0].name}. Zbatohet {reform.applies}.</p>
+    <ul class="merger__parts">
+      {parts.map((p, i) => (
+        <li>
+          <a href={cityHref(p.slug)}>
+            <span class="merger__name">{p.name} →</span>
+            <small>{i === 0 ? 'Bashkia qendrore' : 'I bashkohet'}{censusPopulation2023[p.slug] ? ` · ${fmt(censusPopulation2023[p.slug])} banorë` : ''}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="merger__more"><a href={method}>Si llogaritet bashkimi →</a></p>
+  </aside>
+) : m && (
+  <aside class="merger" aria-label="Reforma territoriale">
+    <p>
+      <b>Reforma {reform.voted}</b>{' · '}
+      {m.role === 'absorbed'
+        ? <Fragment set:html={`${city.name} i bashkohet bashkisë ${link(m.into)} ${reform.applies}. Shifrat këtu janë për kufijtë e sotëm.`} />
+        : <Fragment set:html={`${listSq(m.from.map(link))} ${m.from.length > 1 ? 'i bashkohen' : 'i bashkohet'} bashkisë ${city.name} ${reform.applies}. Shifrat këtu janë për kufijtë e sotëm.`} />}
+      {' '}{plus ? <a class="merger__go" href={cityHref(plus.slug)}>Shiko {plus.name} →</a> : <a href={method}>Si llogaritet →</a>}
+    </p>
+  </aside>
+)}
+
+<style>
+  .merger { margin: 1rem auto 0; width: min(100% - 2 * var(--pad-x), var(--container)); padding: .75rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); color: var(--text); font-size: .92rem; line-height: 1.6; }
+  .merger p { margin: 0; }
+  .merger b { font-weight: 600; }
+  .merger :global(a) { color: var(--secondary); font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+  .merger .merger__go { white-space: nowrap; }
+
+  .merger--plus { padding: 1rem 1.15rem 1.1rem; font-size: .98rem; }
+  .merger__tag { color: var(--accent-strong); font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .merger__lead { margin-top: .3rem !important; max-width: 52rem; }
+  .merger__parts { display: flex; flex-wrap: wrap; gap: .6rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+  .merger__parts a { display: grid; gap: .1rem; min-width: 9.5rem; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); text-decoration: none; transition: border-color .15s, transform .15s; }
+  .merger__parts a:hover, .merger__parts a:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+  .merger__parts li:first-child a { border-color: var(--accent); }
+  .merger__name { color: var(--text); font-size: 1.02rem; font-weight: 700; }
+  .merger__parts small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+  .merger__more { margin-top: .75rem !important; font-size: .88rem; }
+</style>

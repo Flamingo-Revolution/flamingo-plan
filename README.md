@@ -4,7 +4,7 @@ The election platform for the 2027 local elections in all 61 bashki of Albania. 
 analysis of Tirana's 24 units, and now applies the same method to every municipality. Site copy is in Albanian.
 
 It works like an app suite. The landing page describes the project and lists every city. Opening a city switches the
-navbar to that city's "app": its name (a dropdown to switch to any other bashki), then **Statusi**, **Kandidatët**,
+navbar to that city's "app": its name (a dropdown to switch to any other bashki), then **Situata**, **Kandidatët**,
 **Plani** and **Raporto**. Every city uses the same template.
 
 It uses the method of [Locals](../locals) and the design language of
@@ -14,15 +14,26 @@ It uses the method of [Locals](../locals) and the design language of
 
 | Route | Content |
 | --- | --- |
-| `/` | Landing: what Plani Flamingo is; who governs each bashki, with a map and a timeline of scandals and events; all 61 cities by county (filterable); ranking |
-| `/<city>/` | **Statusi**: summary, who governs and who runs (links to Kandidatët), main problems (computed + from the field), access map, unit ranking |
+| `/` | Landing: what Plani Flamingo is; who governs each bashki; a timeline of scandals and events; all 61 cities by county (filterable); ranking |
+| `/<city>/` | **Situata**: summary; **Kartat**, the city's share cards in rows (at a glance · what is missing · who governs), each with its sources, a download and a share button; access map; unit ranking |
+| `/<city>/kartat/<id>.png` | One share card, 1080 × 1350 (Instagram 4:5), built at build time from the same tree as the HTML card (`src/cards/`); the cover card is the city's `og:image` |
 | `/<city>/kandidatet/` | **Kandidatët**: everyone in the 2027 race and the mayor in office, with careers; positions per topic, side by side; past election results; past pledges and their outcome; documented scandals, tied to the people involved |
-| `/<city>/plani27/` | **Plani27**: the city's commitments, ordered by what is most missing, then the plan per unit |
-| `/<city>/plani27/<unit>/` | One unit (njësi): planned interventions, priorities from the data, profile, focused map, peers |
-| `/<city>/raporto/` | **Raporto**: citizen report form (one or more categories, unit, map pin, description, optional contact), and how to fix the map |
-| `/rreth/` | **Rreth nesh**: a community campaign for the 2027 local elections; what happens to reports, principles, how to help, FAQ |
-| `/si-funksionon/` | How the site works, the method and its limits |
-| `/raporto/` | Residents pick their city and report (map or list); `#kontribuo` is for data people: fixing OpenStreetMap, the open data |
+| `/<city>/programi/` | **Plani27**: first the city's local points (*Vetëm në …*, issues no other bashki has, each linking to its vote on /rekomandimet/); then the standard points of the catalogue, ordered by what is most missing; then the plan per unit |
+| `/<city>/programi/<unit>/` | One unit (njësi): planned interventions, priorities from the data, profile, focused map, peers |
+| `/<city>/raporto/` | Four forms, quickest first. **Raporto** (open): a box of text, an optional place and location. **Raporto me detaje** (`#raporto-me-detaje`, folded): categories, unit, map pin, description, link, optional contact; `?at=lat,lon` / `?njesia=` from /harta/ open it. Residents' reports are published on /harta/ after review. **Kontribuo** (`#kontribuo`, folded), for experts: a fact and its source, with name, email and role (never published). **Kontribuo me detaje** (`#kontribuo-me-detaje`, folded): check a service (state, quality, date, how verified, source) or add general information (scandal, event, mandate, promise, problem, correction; source required); changes the data and the indices after review. `?osm=<id>` opens it on a service, as linked from service pins on /harta/ |
+| `/<city>/kontribuo/` | Redirects to `/<city>/raporto/#kontribuo-me-detaje`, keeping `?osm=` / `?at=` |
+| `/zgjedhjet/` … | **Zgjedhjet** (a navbar menu; one component, `src/components/Elections.astro`, with a `view` per page): the 2027 elections as a whole, and where election news is posted. **Situata27** (`/zgjedhjet/`): the updates, who holds the 61 bashki, all 61 races and everyone running. **Historiku** (`/zgjedhjet/historiku/`): every cycle since 2000 and who held each bashki. **Të ndryshueshëm** (`/zgjedhjet/te-ndryshueshem/`): the swing index. Old `#historia` / `#lekundja` links are sent on. In detail: First the updates: the Ngjarjet tab (elections, resignations, dismissals, rulings), newest first, so a new row there is a new update at the next build. Then every local election since 2000 (date, turnout, mayoralties won by each side, what happened) and who held each of the 61 bashki in every cycle, from 2000 to today. Before 2015 a bashki was several units (a town and komuna, today's njësi): a cell shows the mayor of its main town and how all its old units voted; after 2015, the mayor (Mandatet tab) and the council seats per side. All of it is in three CSV files in `data/elections/` (elections, mayors before 2015, councils after), which anyone can fix in a spreadsheet; its README, in Albanian, explains each column and the rules. A malformed row stops the build with its file and line. The first import came from the KQZ results of 2003 and 2007 and the Wikipedia tables of 2011–2023, by `scripts/history-units.py` and `scripts/history-councils.py` (their headers say which files to download); they will not replace a CSV without `--overwrite`, since the files are now edited by hand. Then how many bashki each side won in 2015, 2019 and 2023 and holds today; all 61 races in one table (mayor, since when their side holds it, challengers, documented cases), filterable by party and by "changed hands"; everyone running, grouped by bashki (a mayor in office counts as running unless `running` is `nuk-kandidon`) Last, the **swing index** (`src/data/swing.ts`): how open each bashki's 2027 race looks for an independent, 0–100, the equal mean of four parts shown side by side: how often it changed hands since 2003 (2019, boycotted, left out), how close the 2023 council was, the share of 2023 council seats outside PS and PD, and documented cases plus disruptions since May 2023 (capped at 3). An indicator from the site's data, not a forecast; a fix in `keshillat.csv` changes it at the next build. |
+| `/rekomandimet/` | **Rekomandimet** (first in the navbar): every proposal on one board, a row each: the catalogue's standard points and every city's local points, with their EU frameworks, Flamingo principles and how many bashki each applies to (in scope on their Programi page). Filter standard / local, search, sort by reach or votes. Pro / Kundër votes go to the Apps Script (`POST { type: 'vote', id, vote }`, a row of the Votat tab of the reports workbook, created on the first vote) and the totals are read live (`GET ?votes=1`); one vote per proposal per browser, so an indicator, not a poll |
+| `/rreth/` | **Rreth Plani27** (Info menu): a community campaign for the 2027 local elections; what it does, what happens to reports, principles, how to help, FAQ |
+| `/metodologjia/` | **Metodologjia** (Info menu): how the site works, the method and its limits |
+| `/ekspertet/` | **Ekspertët** (Info menu): a call for experts to help write and check the Programi; joining is on the Flamingo Discord (`DISCORD` in the page) |
+| `/raporto/` | Residents pick their city and report (map or list); `#ekspertet` sends experts to their city's Kontribuo forms. Old `#kontribuo` links are sent on to `/te-dhenat/#openstreetmap` |
+| `/te-dhenat/` | **Të dhënat e hapura** (Info menu): the sources and how to improve or reuse them. OpenStreetMap (how to edit and where mapping is thin), ASIG facility layers (download pending account access), INSTAT municipal education and aggregate health indicators, citizen reports, KQZ, Open Data Albania (coming soon), then the downloads and the licence. `/kontribuo/` redirects here |
+| `/harta/` | **Harta**: everything on one full-screen workspace map (as flamingo-map). The bashki coloured by who governs, scandals and events, or the access index; citizen reports as a bubble per bashki (count, coloured by status) and pins when zoomed in; for the selected bashki, its njësi and its services. A floating panel holds the layers, the profile of the selected bashki (mayor, index per pillar, scandals and events, links) and the feed of reports. Street, satellite (Esri), satellite with labels and topographic base maps. `?bashkia=<slug>` opens one bashki, `#r-<id>` one report. Last item of the navbar's **Motivimi** menu |
+| `/flamingot/` | **Flamingot** (Motivimi): the 2026 Flamingo Revolution that Plani27 grew out of, on one page: the protests day by day with coverage (`src/data/protests.ts`, `#protestat`); the demands, kept in step with flamingo-revolution-site (`#kerkesat`); every documented scandal in the 61 bashki, newest first, with counts by stage and by bashki (`#skandalet`); and the bridge to Plani27 (`#plani27`). `/protestat/` and `/skandalet/` redirect to their section |
+| `/problemet/` | **Problemet** (Motivimi): the published citizen reports as a list, filterable by status, topic and bashki; each opens on /harta/. Examples are shown, marked, until a real one is published. `/raportime/`, `/raportimet/` and `/problematikat/` redirect here |
+| `/data/harta.json` | What the map shows per bashki: mayor, index, scandals, events, service corrections, reports |
+| `/data/raportime.json` | The published reports as open data, built from the Raportimet tab of the reports workbook |
 
 City slugs are the municipality name without diacritics: `tirane`, `durres`, `shkoder`, `malesi-e-madhe`…
 The old Tirana27 addresses (`/njesite/…`, `/programi/`) redirect to `/tirane/…`.
@@ -34,7 +45,19 @@ pillars is within walking distance. These are kindergartens, schools, health, pa
 and culture. Results are given per unit, city and country. Rules, distances and weights are in `src/data/pillars.ts`.
 The data drives the access index, the map, the "main problems" cards and each unit's priorities.
 
-**Written by the team**, in a public Google Sheet (one tab per kind of content, one row per item, a `qyteti` column
+### Three layers
+
+| Layer | Where | Who writes it | What it holds |
+| --- | --- | --- | --- |
+| 1. Index | OpenStreetMap, processed beforehand by `npm run data` | nobody: computed | every service, building and unit; the access figures |
+| 2. Reports | **reports workbook**, a private Google Sheet that the Apps Script creates | the open forms on `/<city>/raporto/`; the team reviews each row | Raportimet (residents), Kontributet (experts) |
+| 3. Data | **data workbook**, the Google Sheet you import, with `scripts/apps-script.gs` in it | the team (admin) only | Programi, Kandidatët, Skandalet… and Shërbimet, the team's own service corrections |
+
+`npm run editorial` merges them into `data/editorial/sheets.json`. For a service, each field is taken from the last
+layer that sets it: OpenStreetMap, then accepted contributions (oldest first), then the data workbook. A cell left
+empty keeps what came before. OpenStreetMap is never copied into a workbook: a row exists only where something differs.
+
+**Written by the team**, in the data workbook (one tab per kind of content, one row per item, a `qyteti` column
 with the city slug on every tab; the Udhëzime tab explains it in Albanian). It works like
 [flamingo-map](../flamingo-map)'s data pipeline:
 
@@ -52,13 +75,35 @@ with the city slug on every tab; the Udhëzime tab explains it in Albanian). It 
   stage (`raportim`, `hetim`, `akuzë`, `gjykim`, `vendim`, `mbyllur`).
 - **Ngjarjet**: elections and by-elections, resignations, dismissals and court rulings about who governs (`lloji`:
   `zgjedhje`, `dorëheqje`, `shkarkim`, `gjykatë`, `tjetër`), also published only with a source URL.
-- **Shërbimet**: every service on the map as OpenStreetMap has it (about 6,100), one row each, where the team overrides
-  OSM and rates quality. `gjendja`: blank or `funksionon`; `nuk funksionon` (closed or unusable: not counted as access,
+- **Premtimet**: what a candidate or mayor promised (`kandidati`: their id; `dhënë`: when and where, e.g. Fushata 2023)
+  and what became of it (`rezultati`: `mbajtur`, `pjesërisht`, `pa mbajtur`, `në proces`), shown on Kandidatët, only
+  with a source URL.
+- **Problemet**: the documented problems of each city, shown on Situata, optionally tied to `njësitë` (unit slugs,
+  comma-separated) and a `shtylla`. Many come from experts through `/<city>/raporto/#kontribuo-me-detaje`.
+- **Shërbimet**: the team's corrections to the services OpenStreetMap has, one row per service that differs (`osm`: the id,
+  or the "Shiko në OSM" link of the service's pin on /harta/). It overrides OSM and rates quality, and also overrides an accepted
+  contribution about the same service. `gjendja`: blank or `funksionon`; `nuk funksionon` (closed or unusable: not counted as access,
   shown hollow on the map); `nuk ekziston` (wrong in OSM: left out). `cilësia`: `e mirë` (100), `mesatare` (60),
   `e dobët` (30), with a `shënimi` and the date `kontrolluar`. `shtylla`, `emri` and `koordinatat` (lat, lon) override
-  OSM when changed. A row with an empty `osm` adds a service missing from OSM (needs `shtylla` and `koordinatat`).
-  Only what differs from OSM goes into `sheets.json`, so a pre-filled row left alone changes nothing. Vocabulary in
-  `src/data/quality.ts`.
+  OSM when filled in. A row with an empty `osm` adds a service missing from OSM (needs `shtylla` and `koordinatat`).
+  Only what differs from OSM goes into `sheets.json`. Writing `funksionon` undoes a contribution that said
+  `nuk funksionon`. Vocabulary in `src/data/quality.ts`.
+- **Vlerësimet**: the expert panel's scores of the recommendations in `src/data/catalogue.ts`, one row per expert,
+  recommendation and city: `nevoja` and `realizueshmëria` (1–5), `verifikimi` (`e konfirmuar` / `nuk konfirmohet`,
+  only for a gap measured on the map, after a field check), a required `shënimi` (shown on the site), date and source.
+  `vlerësuesi` is a code or role, never a name: the data tabs are served publicly. Only `final` rows count, and a score
+  only once `weights.expert.minRaters` (2) experts have given one; the median becomes the expert part of the priority on
+  `/<city>/programi/`, with the spread and any disagreement shown. Scoring in `src/data/recommendations.ts`, rules on
+  /metodologjia/#ekspertet-pike. The tab is optional while the live sheet lacks it: the update warns and reads it as
+  empty. Run `setup` in the Apps Script to add it.
+- **Pikat vendore**: the points of the programme only one city has (Durrës: the floods, the port), next to the standard
+  points of the catalogue that apply to all 61. One row per point: `id`, title, what we do, `situata` (today, with
+  figures and who says so), target, units, competence, cost band, months, `kornizat` (EU frameworks) and `flamingo`
+  (principles, `flamingoPrinciples` in `src/data/catalogue.ts`, drawn from the demands on /flamingot/), up to four
+  sources. Published only with a source URL, at least one framework and one principle. Shown on the city's Programi page
+  (*Vetëm në …*) and voted on at /rekomandimet/; not ranked against other cities. Points can also be written in
+  `src/editorial/cities/<slug>.ts` (`local`), as Durrës's are; `--template` copies them into the tab, and once the tab
+  has rows for a city they replace the file. Optional like Vlerësimet: run `setup` in the Apps Script to add it.
 
 **Every candidate inherits the record of their party** in their own bashki: the mandates it held there and the
 documented cases about its other mayors and candidates, plus a count of its cases elsewhere. A case counts against the
@@ -66,30 +111,46 @@ party of the people it is about, or against the `partia` written on the scandal;
 and LSI counts as Partia e Lirisë. Kandidatët shows it under each candidate, apart from their own cases, and says that
 it is not an accusation against them.
 
-**Service corrections and quality.** The map applies the Shërbimet edits at every build. The access figures use them the
+**Service corrections and quality.** The map applies the merged service edits (accepted contributions and the
+Shërbimet tab) at every build. The access figures use them the
 next time `npm run data` runs, because that needs the buildings: services that do not exist or do not work are left
 out, and added ones count. Besides presence, each unit and city gets a `quality` per pillar. It is the 0–100 score of
 the best rated service within walking distance of each home, averaged over the homes that reach a rated one (null if
 none). `rated` is the share of homes that reach a rated service. Unrated services count for presence but not for
 quality. Unit pages and the city's problem cards show quality where something is rated.
 
-Scandals and events of every city make up the timeline on the landing page, next to a map that shows who governs each
-bashki (party of the mayor), where scandals and events are, or the access index.
+Scandals and events of every city make up the timeline on the landing page. The full-screen map is at `/harta/`.
 
-`npm run editorial` (`scripts/editorial.ts`) downloads each tab as CSV and writes `src/editorial/sheets.json`, which is
-committed and is all the site reads. A row that cannot be read (unknown city or unit, a value outside the list, a
-scandal without a URL) is skipped with a warning and the rest is kept. A missing tab or column stops the script without
+`npm run editorial` (`scripts/editorial.ts`) reads every tab of the data workbook and the reviewed rows of the reports
+workbook from `PUBLIC_REPORT_ENDPOINT`, and writes `data/editorial/sheets.json`, which is committed and is all the site reads. A row that
+cannot be read (unknown city or unit, a value outside the list, a scandal without a URL, an accepted contribution
+missing a column its tab needs) is skipped with a warning naming its tab and row, and the rest is kept. A missing tab or column stops the script without
 changing anything. Columns marked (info) and rows whose `qyteti` starts with `#` are ignored. Links must be written out
-as text (`https://…`): the CSV export drops hyperlinks behind words.
+as text (`https://…`): a hyperlink behind a word is read as the word.
 
 The workflow `.github/workflows/update-editorial.yml` runs it every 6 hours (or by hand from the Actions tab) and
 commits `sheets.json` when it changed; skipped rows show as warnings on the run.
 
-Setting up the sheet, once: `node scripts/editorial.ts --template` writes `.cache/plani-flamingo.xlsx`, pre-filled for
-all 61 cities, including the mayor in office in each (from `scripts/editorial-seed.ts`, with sources). Import it into a
-new Google Sheet, share it as "Anyone with the link: Viewer", then put its id and the
-`gid` of each tab (the number after `#gid=` in the tab's URL) at the top of `scripts/editorial.ts`.
-`node scripts/editorial.ts --xlsx <file>` reads a local workbook with the same tabs instead of the sheet.
+### Setting up, once
+
+Everything runs on one Google Sheet and one Apps Script, with one setting.
+
+1. **The sheet.** `node scripts/editorial.ts --template` writes `.cache/plani-flamingo.xlsx`, the data workbook,
+   pre-filled for all 61 cities (the mayor in office in each, from `scripts/editorial-seed.ts`, with sources). In Google
+   Sheets: File → Import → Upload it → "Replace spreadsheet". There is no need to share it.
+2. **The script.** In the sheet: Extensions → Apps Script. Replace the code with `scripts/apps-script.gs`, save, choose
+   `setup` in the toolbar and Run (allow access when asked). It creates the private reports workbook, "Plani Flamingo ·
+   Raportimet", in your Drive, and logs its link.
+3. **The URL.** Deploy → New deployment → type Web app, "Execute as: Me", "Who has access: Anyone" → Deploy. Copy the
+   `/exec` URL and set it as `PUBLIC_REPORT_ENDPOINT` in two places: in `.env` (or wherever the site is built), and in
+   GitHub, Settings → Secrets and variables → Actions → Variables, for the workflow.
+
+When `scripts/apps-script.gs` changes, paste it again and choose Deploy → Manage deployments → edit → Version: New
+version, so the URL stays the same. If the reports columns changed, or a data tab was added after the sheet was
+imported (Vlerësimet), run `setup` again: it adds the missing tabs and columns and changes nothing else. (`--template` keeps the columns in the script in step with `scripts/editorial.ts`.)
+
+Offline: `node scripts/editorial.ts --xlsx <data.xlsx> --reports <raportimet.xlsx>` reads local workbooks instead.
+`--template` also writes an empty `.cache/raportimet.xlsx` for this.
 
 The rest is still written per city in `src/editorial/cities/<slug>.ts` (copy `tirane.ts`; types and rules in
 `src/editorial/types.ts`): `summary`, `comparison` (positions per topic, keyed by candidate id), `elections` (past KQZ
@@ -98,33 +159,95 @@ Every field is optional, and the page shows "në përgatitje" for anything missi
 
 Use `status: 'draft'` (shown as a "Draft" tag) until the text is agreed.
 
-## Citizen reports
+## Reports and expert contributions
 
-The site is static, so `/<city>/raporto/` POSTs JSON to `PUBLIC_REPORT_ENDPOINT` (see `.env.example`). Any service that
-accepts JSON will do: a form backend, a serverless function, or a small API. The payload:
+The site is static, so the forms POST JSON to `PUBLIC_REPORT_ENDPOINT`: the web app of `scripts/apps-script.gs`, which
+adds one row per submission to the private reports workbook, with an `id`, the time it arrived (`marrë`) and the status
+"në shqyrtim". (Any other service that accepts JSON will do if it fills a workbook with the same tabs; to an Apps Script
+URL the forms send `text/plain`, to avoid a CORS preflight.) `type` tells the tabs apart. The script's GET serves only
+reviewed rows and drops every column marked `(privat)`: names, emails, contacts and the team's notes never leave the
+workbook.
+
+Without the variable, the form says it is not connected yet and cannot be submitted.
+
+### Residents: Raportimet, published on /harta/
+
+`/<city>/raporto/`, `type: "banor"`. The quick form sends `simple: true` with empty `categories` and no contact. A
+resident's report changes no figure: once read, it is published on /harta/.
 
 ```json
-{ "city": "durres", "categories": ["sherbim", "rruget"], "unit": "sukth", "place": "…", "location": { "lat": 41.3, "lon": 19.5 },
-  "text": "…", "link": null, "name": null, "contact": null, "followUp": false,
-  "service": { "osm": "node/123", "shtylla": "kopshte", "emri": "Kopshti nr. 12", "koordinatat": "41.32750, 19.81870",
-               "gjendja": "nuk funksionon", "cilësia": "e dobët", "shënimi": "…" },
+{ "type": "banor", "city": "durres", "categories": ["sherbim", "rruget"], "unit": "sukth", "place": "…",
+  "location": { "lat": 41.3, "lon": 19.5 }, "text": "…", "link": null, "name": null, "contact": null, "followUp": false,
   "createdAt": "2026-12-13T18:00:00Z" }
 ```
 
-A report about a service (the category `sherbim`) carries `service`, picked on the form's map: an OSM service, or a
-place where one is missing (`osm: null`). Its fields are the columns of the Shërbimet tab, so once the team has checked
-it, it goes into the sheet as a row (or over the existing row of that `osm`). From there it overrides OSM: the map
-follows at the next build, the access and quality figures at the next `npm run data`. The endpoint can also append
-these straight to a review tab of the sheet. They are not applied without review, because one report is not a check.
+The team reads each row, edits `përshkrimi` to remove personal details, picks `kategoritë` for quick reports, and sets
+`statusi`:
 
-Without the variable, the form says it is not connected yet and cannot be submitted.
+| statusi | On the site |
+| --- | --- |
+| empty, `në shqyrtim` | not published (being reviewed) |
+| `i hapur` | published: verified, waiting for a fix |
+| `në proces` | published: the team or the municipality is acting on it |
+| `i zgjidhur` | published: fixed |
+| `nuk publikohet` | never published: spam, personal attacks, unverifiable |
+
+Columns: `id, marrë, qyteti, statusi, data, forma, kategoritë` (the form's category values, comma-separated), `njësia,
+vendi, koordinatat, përshkrimi` (the text as published), `lidhja, përgjigjja` (what was done, shown under the report),
+`përditësuar`, then `emri, kontakti, ndjekje (privat)`. Categories and statuses are defined once in
+`src/data/reports.ts`. A report is published with the `id` the form gave it (`/harta/#r-<id>`). A row typed in by hand
+without one gets an id from its city, date and text.
+
+### Experts: Kontributet, applied to the data
+
+`/<city>/raporto/#kontribuo…`, `type: "ekspert"`. The short form sends `kind: "shkurt"` with
+`contribution: { tab: null, përmbledhja, burimi }` and `field: null`. The detailed one sends, in `contribution`, the
+tab of the data workbook it belongs to and that tab's columns:
+
+```json
+{ "type": "ekspert", "city": "tirane", "kind": "sherbim",
+  "contribution": { "tab": "Shërbimet", "osm": "node/123", "shtylla": "kopshte", "emri": "Kopshti nr. 12",
+                    "koordinatat": "41.32750, 19.81870", "gjendja": "nuk funksionon", "cilësia": "e dobët",
+                    "shënimi": "…", "kontrolluar": "2026-12-14", "metoda": "vizite", "burimi": null },
+  "contributor": { "name": "…", "email": "…", "role": "…", "field": "arsim" }, "createdAt": "…" }
+```
+
+- `kind: "sherbim"`: a service picked on the form's map, or a place where one is missing (`osm: null`).
+  `metoda` is `vizite`, `dokument`, `media` or `profesionale`; `burimi` is required for the middle two.
+- `kind: "info"`: `{ tab, lloji, titulli, data, përmbledhja, burimi, njësia }`, with `tab` one of Skandalet, Ngjarjet,
+  Mandatet, Premtimet, Problemet, or `null` for a correction. `burimi` is required. A promise also carries the
+  Premtimet columns: `kandidati` (an id from Kandidatët, picked on the form, or `null` with `kandidati_emri` for
+  someone not listed yet), `dhënë` and `rezultati` (`mbajtur`, `pjesërisht`, `pa mbajtur`, `në proces`).
+
+In the workbook the row records what was sent (`forma`: `shkurt`, `sherbim` or the info kind) and where it goes
+(`fleta`). The team checks it, fills in what its tab needs, and sets `shqyrtimi`:
+
+| shqyrtimi | Effect |
+| --- | --- |
+| empty, `në shqyrtim` | nothing yet |
+| `pranuar` | applied by `npm run editorial` as a row of `fleta`, with `statusi` final |
+| `aplikuar me dorë` | the team copied it into the data workbook itself; the script leaves it |
+| `refuzuar` | not applied |
+
+- **Shërbimet**: the check overrides OpenStreetMap for that service: the map follows at the next build, the access
+  and quality figures at the next `npm run data`. If the Shërbimet tab of the data workbook also has the service, its
+  filled cells win.
+- **Skandalet, Ngjarjet, Premtimet, Problemet**: a row of that tab, checked by that tab's rules. Before accepting,
+  fill `faza` (Skandalet), `lloji` (Ngjarjet), `kandidati` (Premtimet, after adding the person to Kandidatët) and a
+  source URL in `burimi`. For Problemet, `përmbledhja` becomes `përshkrimi` and `njësia` becomes `njësitë`.
+- **Short contributions, corrections and mandates** have no tab, or need more than the form asks. Set `fleta` and
+  fill the columns, or apply it by hand and mark it `aplikuar me dorë`. An accepted row without `fleta` is skipped
+  with a warning.
+
+Nothing is applied without review, and the `(privat)` columns (`kontribuuesi, email, roli, fusha, shënimi i ekipit`)
+never reach the site.
 
 ## Data
 
 `npm run data` writes:
 
-- `src/data/national.json`: all cities and the country (build time)
-- `src/data/cities/<slug>.json`: the units of one city (build time)
+- `data/generated/national.json`: all cities and the country (build time)
+- `data/generated/cities/<slug>.json`: the units of one city (build time)
 - `public/data/albania.json`: municipality outlines for the national map (runtime)
 - `public/data/cities/<slug>.json`: one city's unit outlines, services and 250 m gap grid, fetched by its map (runtime)
 
@@ -137,15 +260,27 @@ Njësia 1–11, Kamëz). A unit counts as urban when it belongs to such a split,
 Requires Node 22.18+ and, for refreshing data, GDAL (`ogr2ogr`).
 
 ```sh
-npm install
+npm ci             # reproducible install from package-lock.json
 npm run dev        # http://localhost:4321
-npm run build      # static site in dist/ (~570 pages)
-npm run editorial  # download the team's Google Sheet into src/editorial/sheets.json
+npm run build      # static site in dist/ (~630 pages)
+npm run editorial  # merge the data and reports workbooks into data/editorial/sheets.json
 npm run data       # rebuild the data from OpenStreetMap, ~1.5 min for the whole country
 ```
 
 `npm run data` downloads the Geofabrik Albania extract to `.cache/` on first run (or set `FLAMINGO_PBF=/path/to.osm.pbf`,
 for example to reuse the Locals cache). The generated JSON is committed, so builds need no network.
+
+The site's address and the repository it links to are not written in the code, so a fork publishes under its own name.
+By default the repository is the one GitHub Actions builds (`GITHUB_REPOSITORY`) or, locally, the `origin` remote; the
+site is its owner's GitHub Pages address (`https://<owner>.github.io`) and is served from `/flamingo-plan/`. Override
+with `REPO_URL`, `SITE_URL` (with no path) and `BASE_PATH` (for example `/` on a custom domain); in GitHub Actions set
+the last two as repository variables.
+
+### Publishing
+
+`.github/workflows/deploy.yml` builds the site and publishes it on GitHub Pages on every push to `main` and after each
+editorial update. Once, in the repository: Settings → Pages → Source: **GitHub Actions**, and set the repository variable
+`PUBLIC_REPORT_ENDPOINT` (the Apps Script web app URL) so the report forms work.
 
 ## Licence
 

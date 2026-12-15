@@ -1,0 +1,11 @@
+---
+import Elections from '../../components/Elections.astro';
+---
+<Elections view="situata" />
+
+<script is:inline>
+  // Historiku and the swing index used to be sections of this page; old links follow them.
+  const base = document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? '/';
+  const moved = { '#historia': `${base}zgjedhjet/historiku/`, '#lekundja': `${base}zgjedhjet/te-ndryshueshem/` }[location.hash];
+  if (moved) location.replace(moved);
+</script>
