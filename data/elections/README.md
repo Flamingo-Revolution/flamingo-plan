@@ -1,6 +1,6 @@
 # Historia e zgjedhjeve vendore, 2000–2023
 
-Këto tre skedarë CSV janë të dhënat e seksionit „Shtatë zgjedhje vendore” në faqen `/zgjedhjet/`. Faqja i lexon
+Këta skedarë CSV janë të dhënat e seksionit „Shtatë zgjedhje vendore” në faqen `/zgjedhjet/`. Faqja i lexon
 drejtpërdrejt: një rregullim këtu del në faqe në ndërtimin e radhës.
 
 Hapini me Excel, LibreOffice ose Google Sheets dhe ruajini si **CSV (UTF-8)**, me presje si ndarës. Mos e ndryshoni
@@ -60,6 +60,8 @@ ose nga arkivi) është i mirëpritur.
 | `gjithsej` | sa anëtarë ka këshilli |
 | `ps_perqindja` | vetëm 2019: përqindja e votave të PS për këshillin |
 | `burimi_emri`, `burimi` | burimi |
+| `kryetari_keshillit`, `partia_kryetarit` | kush u zgjodh kryetar i këshillit në mbledhjen e parë, dhe partia e tij |
+| `burimi_kryetarit_emri`, `burimi_kryetarit` | burimi për kryetarin e këshillit (vendimi i këshillit, faqja e bashkisë) |
 | `kontrolluar_me_kqz` | data kur e krahasuat rreshtin me KQZ, p.sh. `2027-01-15`; bosh nëse jo |
 | `shenim` | çfarë u ndryshua dhe pse |
 
@@ -70,3 +72,49 @@ ose nga arkivi) është i mirëpritur.
 **Për t'u kontrolluar.** Shifrat e 2023 vijnë nga Wikipedia dhe nuk janë krahasuar ende me KQZ: në 16 bashki të veriut
 ato u japin „partive të tjera dhe të pavarurve” më shumë vende se PS-së. Nëse keni vendimet e KQZ për shpërndarjen e
 mandateve, rregulloni rreshtat dhe plotësoni `kontrolluar_me_kqz`.
+
+## keshillat_partite.csv: vendet e çdo partie në këshill
+
+Një rresht për çdo parti (ose listë) që mori vende, sipas vendimit të KQZ për shpërndarjen e mandateve të këshillit.
+
+| Kolona | Çfarë mban |
+| --- | --- |
+| `viti`, `bashkia` | si te `keshillat.csv` |
+| `partia` | emri i partisë siç e shkruan KQZ: „Partia Socialiste e Shqipërisë”, „Lëvizja Socialiste për Integrim” |
+| `krahu` | `ps`, `pd` ose `tjeter`, me rregullat e mësipërme |
+| `vende` | vendet e partisë |
+| `burimi_emri`, `burimi` | vendimi i KQZ |
+| `shenim` | çfarë u ndryshua dhe pse |
+
+**Kontrolli.** Vendet e partive të një këshilli, të mbledhura sipas krahut, duhet të jenë të barabarta me `ps`, `pd` dhe
+`te_tjera` në `keshillat.csv`. Nëse nuk janë, ndërtimi ndalon: rregulloni skedarin që nuk pajtohet me KQZ dhe plotësoni
+`kontrolluar_me_kqz`. Me këto rreshta faqja llogarit edhe nëse kryetari kishte shumicë kur partia e tij nuk është PS
+ose PD.
+
+## keshillat_ngjarje.csv: si funksionoi këshilli
+
+Një rresht për çdo ngjarje të rëndësishme gjatë mandatit të këshillit.
+
+| Kolona | Çfarë mban |
+| --- | --- |
+| `viti` | viti i zgjedhjeve të këshillit: 2015, 2019 ose 2023 |
+| `bashkia` | si më sipër |
+| `data`, `deri` | kur ndodhi (`2021`, `2021-03` ose `2021-03-15`); `deri` vetëm kur zgjati, p.sh. një bojkot |
+| `lloji` | `bojkot`, `shperndarje` (këshilli u shpërnda), `shkarkim` (kryetari i bashkisë u shkarkua ose u pezullua), `kryetar-keshilli` (u ndërrua kryetari i këshillit), `doreheqje`, `tjeter` |
+| `pershkrimi` | një fjali: çfarë ndodhi |
+| `burimi_emri`, `burimi` | vendimi (KQZ, këshilli, Këshilli i Ministrave, gjykata) ose lajmi |
+| `shenim` | çfarë u ndryshua dhe pse |
+
+## keshillat_aktiviteti.csv: mbledhjet dhe vendimet çdo vit
+
+Një rresht për çdo bashki dhe vit kalendarik, nga regjistri i vendimeve të këshillit (zakonisht në faqen e bashkisë).
+Faqja e lidh vitin me këshillin që ishte në detyrë: 2015–2018 me këshillin e 2015, 2019–2022 me atë të 2019, 2023 e
+tutje me atë të 2023.
+
+| Kolona | Çfarë mban |
+| --- | --- |
+| `bashkia`, `viti` | bashkia dhe viti kalendarik |
+| `mbledhje` | sa mbledhje mbajti këshilli; bosh nëse nuk dihet |
+| `vendime` | sa vendime miratoi; bosh nëse nuk dihet |
+| `burimi_emri`, `burimi` | regjistri ose faqja ku u numëruan |
+| `shenim` | çfarë u ndryshua dhe pse |

@@ -1,14 +1,16 @@
 ---
 /**
- * The program for one bashki as one plain list: every proposal that applies here (the city's own points first, then the
- * catalogue in programme order, then the team's extra commitments), each with the residents' vote on how well it fits
- * this city (Shumë / Pak / Aspak, keyed <city>:<id>). Once the totals load, the list is ordered by them.
+ * The program for one bashki, in three lists under the basics of the plan (F1–F3, src/data/groups.ts): every proposal
+ * that applies here (the city's own points first, then the catalogue in programme order, then the team's extra
+ * commitments), each with the residents' vote on how well it fits this city (Shumë / Pak / Aspak, keyed <city>:<id>).
+ * Once the totals load, each list is ordered by them. Each list shows its first four until opened.
  * Each row keeps its id, so /<city>/programi/#<id> opens it directly.
  */
 import Base from '../../../layouts/Base.astro';
 import { cities, cityData, cityHref, unitHref, type CityData, allCities } from '../../../data/cities.ts';
 import { editorialOf } from '../../../editorial/index.ts';
 import { domainInfo, programTiers, scoreCity, type Domain } from '../../../data/recommendations.ts';
+import { groups, groupKeys, type GroupKey } from '../../../data/groups.ts';
 
 export function getStaticPaths() {
   return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
@@ -18,30 +20,41 @@ const { city, units } = d;
 const ed = editorialOf(city.slug);
 const { must, second, others } = programTiers(scoreCity(city));
 
-interface Item { id: string; title: string; tag: string; color: string; line: string; body: string; target?: string; draft?: boolean }
+interface Item { id: string; group: GroupKey; title: string; tag: string; color: string; line: string; body: string; target?: string; draft?: boolean }
 const domainLabel = (k: Domain) => domainInfo(k).label;
 const domainColor = (k: Domain) => domainInfo(k).color;
 
 /** Points only this city has, kept when they are sourced and rest on an EU framework and a Flamingo principle. */
 const local = (ed.local ?? []).filter((p) => p.sources.some((x) => /^https?:\/\//.test(x.url)) && p.frameworks.length && p.flamingo.length);
 const items: Item[] = [
-  ...local.map((p) => ({ id: p.id, title: p.title, tag: `Vetëm në ${city.name}`, color: 'var(--secondary)', line: p.situation, body: p.body, target: p.target, draft: p.status === 'draft' })),
-  ...[...must, ...second, ...others].map((s) => ({ id: s.rec.id, title: s.rec.title, tag: domainLabel(s.rec.domain), color: domainColor(s.rec.domain), line: s.basis, body: s.rec.body, draft: s.rec.draft })),
-  ...(ed.extra ?? []).map((c) => ({ id: c.id, title: c.title, tag: c.label, color: 'var(--ink)', line: '', body: c.body, target: c.target, draft: c.status === 'draft' })),
+  ...local.map((p) => ({ id: p.id, group: p.group, title: p.title, tag: `Vetëm në ${city.name}`, color: 'var(--secondary)', line: p.situation, body: p.body, target: p.target, draft: p.status === 'draft' })),
+  ...[...must, ...second, ...others].map((s) => ({ id: s.rec.id, group: s.rec.group, title: s.rec.title, tag: domainLabel(s.rec.domain), color: domainColor(s.rec.domain), line: s.basis, body: s.rec.body, draft: s.rec.draft })),
+  ...(ed.extra ?? []).map((c) => ({ id: c.id, group: c.group, title: c.title, tag: c.label, color: 'var(--ink)', line: '', body: c.body, target: c.target, draft: c.status === 'draft' })),
 ];
+const byGroup = groupKeys.map((key) => ({ key, ...groups[key], items: items.filter((it) => it.group === key) })).filter((g) => g.items.length);
 const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
 ---
 <Base title={`Programi për ${city.name}`} description={`Programi për ${city.name} 2027–2031: ${items.length} propozime, të votuara nga banorët sipas sa i përshtaten ${city.name}.`} city={city} section="plani">
   <section class="hero hero--compact">
     <p class="eyebrow eyebrow--display">Programi · 2027–2031 · {city.county}</p>
     <h1><span>Programi për</span> <span class="pink">{city.name}</span></h1>
-    <p class="lead">{items.length} propozime për {city.name}. Voto sa i përshtatet secili qytetit tënd: lista renditet sipas votave.</p>
+    <p class="lead">{items.length} propozime për {city.name}, të ndara sipas tre bazave të planit. Voto sa i përshtatet secili qytetit tënd: çdo listë renditet sipas votave.</p>
     <p class="hero__note"><span class="tag tag--draft">Provizor</span> {endpoint ? 'Një votë për propozim nga çdo shfletues: tregon prirjen, nuk është sondazh.' : 'Votimi hapet së shpejti.'}</p>
   </section>
 
-  <section class="section section--tight" id="programi">
+  <section class="section section--tight" id="programi" data-programi>
+    <nav class="jump" aria-label="Bazat e planit">
+      {byGroup.map((g) => <a href={`#${g.key}`}><b>{g.key}</b> {g.yes} <small>{g.items.length}</small></a>)}
+    </nav>
+    {byGroup.map((g) => (
+    <section class="group" id={g.key} data-group>
+      <header class="group__head">
+        <span class="group__key">{g.key}</span>
+        <h2><b>{g.yes},</b> <span>jo {g.no}</span> <small>{g.items.length}</small></h2>
+        <p>{g.text}</p>
+      </header>
     <ol class="list" data-list>
-      {items.map((it, i) => (
+      {g.items.map((it, i) => (
         <li id={it.id} class="item" data-item data-order={i} style={`--dom:${it.color}`}>
           <details>
             <summary>
@@ -62,6 +75,9 @@ const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
         </li>
       ))}
     </ol>
+    <button type="button" class="group__more" data-more aria-expanded="false" hidden></button>
+    </section>
+    ))}
     <p class="muted small foot">Ke një propozim tjetër për {city.name}? <a href={cityHref(city.slug, 'raporto')}>Dërgoje</a>. Të gjitha propozimet: <a href={`${import.meta.env.BASE_URL}rekomandimet/`}>Rekomandimet</a>.</p>
   </section>
 
@@ -82,8 +98,28 @@ const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
   const STORE = 'plani27-fit';
   const mine: Record<string, Fit> = JSON.parse(localStorage.getItem(STORE) || '{}');
   const tally: Record<string, Partial<Record<Fit, number>>> = {};
-  const list = document.querySelector<HTMLElement>('[data-list]')!;
-  const items = [...list.querySelectorAll<HTMLElement>('[data-item]')];
+  const root = document.querySelector<HTMLElement>('[data-programi]')!;
+  const lists = [...root.querySelectorAll<HTMLElement>('[data-list]')];
+  const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  const groupEls = [...root.querySelectorAll<HTMLElement>('[data-group]')];
+  const TOP = 4;
+  /** Each group lists its first TOP rows, in their current order, until opened. */
+  const fold = () => {
+    for (const g of groupEls) {
+      const rows = [...g.querySelectorAll<HTMLElement>('[data-item]')], open = g.dataset.open === 'true';
+      rows.forEach((li, i) => li.classList.toggle('is-extra', !open && i >= TOP));
+      const more = g.querySelector<HTMLButtonElement>('[data-more]')!, rest = rows.length - TOP;
+      more.hidden = rest <= 0;
+      more.textContent = open ? 'Shfaq më pak' : `Shiko edhe ${rest} →`;
+      more.setAttribute('aria-expanded', String(open));
+    }
+  };
+  for (const g of groupEls) g.querySelector('[data-more]')!.addEventListener('click', () => {
+    const open = g.dataset.open !== 'true';
+    g.dataset.open = String(open);
+    fold();
+    if (!open) g.scrollIntoView({ block: 'start' });
+  });
   const boxOf = (li: HTMLElement) => li.querySelector<HTMLElement>('[data-fit]')!;
 
   const paint = () => {
@@ -96,20 +132,22 @@ const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
       box.classList.toggle('is-voted', !!mine[key]);
     }
   };
-  /** Shumë minus Aspak, then the number of votes, then the original order. */
+  /** Within each of F1–F3: Shumë minus Aspak, then the number of votes, then the original order. */
   const sort = () => {
     const score = (li: HTMLElement) => { const t = tally[boxOf(li).dataset.fit!] || {}; return [(t.shume ?? 0) - (t.aspak ?? 0), FITS.reduce((a, f) => a + (t[f] ?? 0), 0)]; };
-    list.append(...items.slice().sort((a, b) => {
+    for (const list of lists) list.append(...[...list.querySelectorAll<HTMLElement>('[data-item]')].sort((a, b) => {
       const [sa, na] = score(a), [sb, nb] = score(b);
       return sb - sa || nb - na || Number(a.dataset.order) - Number(b.dataset.order);
     }));
+    fold();
   };
 
   // /<city>/programi/#<id> opens that row.
   const fromHash = () => {
     const li = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (li?.matches('[data-item]')) { li.querySelector('details')!.open = true; li.scrollIntoView({ block: 'center' }); }
+    if (li?.matches('[data-item]')) { li.closest<HTMLElement>('[data-group]')!.dataset.open = 'true'; fold(); li.querySelector('details')!.open = true; li.scrollIntoView({ block: 'center' }); }
   };
+  fold();
   fromHash();
   window.addEventListener('hashchange', fromHash);
   paint();
@@ -121,7 +159,7 @@ const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
       paint();
       fromHash();
     }).catch(() => {});
-    list.addEventListener('click', async (e) => {
+    root.addEventListener('click', async (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-fit-vote]');
       const box = b?.closest<HTMLElement>('[data-fit]');
       if (!b || !box) return;
@@ -159,6 +197,24 @@ const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
   .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); padding-bottom: clamp(1.4rem, 3vw, 2.2rem); }
   .small { font-size: .88rem; }
   .foot { margin-top: 1rem; }
+
+  .jump { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .jump a { display: inline-flex; align-items: baseline; gap: .35rem; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: .9rem; text-decoration: none; }
+  .jump a:hover { border-color: var(--ink); }
+  .jump small { color: var(--muted); }
+  .group { scroll-margin-top: 6rem; }
+  .group + .group { margin-top: clamp(2rem, 4vw, 3rem); }
+  .group__head { display: grid; gap: .35rem; margin-bottom: .9rem; }
+  .group__key { justify-self: start; display: inline-grid; place-items: center; min-width: 2.5rem; height: 2rem; padding-inline: .6rem; border-radius: 999px; background: var(--flamingo-soft); font-family: var(--font-display); font-weight: 600; }
+  .group__head h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; }
+  .group__head h2 b { font-weight: 600; }
+  .group__head h2 span { color: var(--muted); font-weight: 500; }
+  .group__head h2 small { margin-left: .3rem; color: var(--muted); font-size: .55em; font-weight: 600; }
+  .group__more { margin-top: .75rem; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .group__more:hover { border-color: var(--ink); }
+  .group__more[hidden] { display: none; }
+  .item.is-extra { display: none; }
+  .group__head p { max-width: 60ch; margin: 0; color: var(--muted); }
 
   .list { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
   .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: start; padding: .75rem 1rem; border-left: 4px solid var(--dom); scroll-margin-top: 6rem; }

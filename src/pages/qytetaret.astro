@@ -1,0 +1,145 @@
+---
+/**
+ * Qytetarët: six groups of residents (students, young couples, families, pupils, the elderly, commuting workers) and
+ * how well each bashki of the new map serves them, from the same walking-distance access as the rest of the site.
+ */
+import Base from '../layouts/Base.astro';
+import { cityHref, country, grade, newMapCities } from '../data/cities.ts';
+import { pillars, type PillarKey } from '../data/pillars.ts';
+import { profileKeys, profiles, profileScores, type ProfileKey } from '../data/profiles.ts';
+
+const base = import.meta.env.BASE_URL;
+const rows = newMapCities.map((c) => {
+  const s = profileScores(c.access);
+  const order = [...profileKeys].sort((a, b) => s[a] - s[b]);
+  return { city: c, s, worst: order[0], gap: s[order[order.length - 1]] - s[order[0]] };
+}).sort((a, b) => a.city.name.localeCompare(b.city.name, 'sq'));
+const national = profileScores(country.access);
+const extremes = (k: ProfileKey) => {
+  const by = [...rows].sort((a, b) => b.s[k] - a.s[k]);
+  return { best: by[0], worst: by[by.length - 1], behind: rows.filter((r) => r.worst === k).length };
+};
+const weights = (k: ProfileKey) => (Object.entries(profiles[k].weights) as [PillarKey, number][]).sort((a, b) => b[1] - a[1]);
+const r = Math.round;
+---
+<Base title="Qytetarët · Plani27" description="Studentët, çiftet e reja, familjet, të moshuarit dhe punëtorët: sa u shërben secila bashki secilit grup.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Qytetarët</p>
+    <h1><span>E njëjta bashki, </span><span class="pink">jetë të ndryshme</span></h1>
+    <p class="lead">Një student, një nënë me fëmijë në kopsht dhe një pensionist nuk kanë nevojë për të njëjtat gjëra. Këtu matim, për secilin grup, sa nga shërbimet që i duhen janë në këmbë nga shtëpia, në {newMapCities.length} bashkitë e 2027.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">{profileKeys.length} profile</p>
+      <h2>Kush janë dhe çfarë u duhet</h2>
+      <p>Çdo grup ka peshat e veta: shërbimi që i duhet më shumë numërohet më shumë. Shifra është mesatarja e ponderuar e mbulimit, 0–100. Bashkia e fortë dhe e dobët janë mes {newMapCities.length} bashkive.</p>
+    </div>
+    <div class="grid-3">
+      {profileKeys.map((k) => { const p = profiles[k], e = extremes(k); return (
+        <article class="card profile">
+          <header><h3>{p.label}</h3><b class={`cell g${grade(national[k])}`} title="Mesatarja kombëtare">{r(national[k])}</b></header>
+          <p class="muted">{p.who}</p>
+          <ul class="weights">{weights(k).map(([x, w]) => <li style={`--c:${pillars[x].color}`}>{pillars[x].short}{' '}<span aria-label={`pesha ${w}`}>{'●'.repeat(w)}</span></li>)}</ul>
+          <dl>
+            <div><dt>Më mirë</dt><dd><a href={cityHref(e.best.city.slug)}>{e.best.city.name}</a> {r(e.best.s[k])}</dd></div>
+            <div><dt>Më keq</dt><dd><a href={cityHref(e.worst.city.slug)}>{e.worst.city.name}</a> {r(e.worst.s[k])}</dd></div>
+            <div><dt>Mbetet i fundit</dt><dd>në {e.behind} bashki</dd></div>
+          </dl>
+          <p class="missing"><b>Nuk matet ende:</b> {p.missing}</p>
+        </article>
+      ); })}
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">{newMapCities.length} bashki × {profileKeys.length} grupe</p>
+      <h2>Krahaso grupet në çdo bashki</h2>
+      <p>Kliko një kolonë për ta renditur. <b>Hendeku</b> është diferenca mes grupit më të shërbyer dhe atij më pak të shërbyer: sa më i madh, aq më e pabarabartë është bashkia për banorët e saj.</p>
+    </div>
+    <div class="rank-wrap">
+      <table class="rank" data-profiles>
+        <thead>
+          <tr>
+            <th scope="col" data-sort="name" aria-sort="ascending"><button type="button">Bashkia</button></th>
+            {profileKeys.map((k) => <th scope="col" data-sort={k} title={profiles[k].label}><button type="button">{profiles[k].short}</button></th>)}
+            <th scope="col" data-sort="gap" title="Grupi më i shërbyer minus grupi më pak i shërbyer"><button type="button">Hendeku</button></th>
+            <th scope="col">Mbetet pas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr data-name={x.city.name} data-gap={x.gap} {...Object.fromEntries(profileKeys.map((k) => [`data-${k}`, x.s[k]]))}>
+              <th scope="row"><a href={cityHref(x.city.slug)}>{x.city.name}</a><small>{x.city.county.replace(/^Qarku i /, '')}</small></th>
+              {profileKeys.map((k) => <td><b class:list={['cell', `g${grade(x.s[k])}`, { worst: k === x.worst }]}>{r(x.s[k])}</b></td>)}
+              <td>{r(x.gap)}</td>
+              <td class="behind">{profiles[x.worst].short}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Shqipëria</th>
+            {profileKeys.map((k) => <td><b>{r(national[k])}</b></td>)}
+            <td></td><td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="note">Mbulimi i çdo shërbimi vjen nga OpenStreetMap: pjesa e sipërfaqes së banimit brenda distancës në këmbë. Transporti tregon vetëm afërsinë me stacionin, jo linjat. Si llogaritet: <a href={`${base}metodologjia/koncepti/`}>Koncepti</a>.</p>
+  </section>
+</Base>
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('table[data-profiles]')) {
+    const body = table.tBodies[0];
+    table.querySelectorAll<HTMLElement>('th[data-sort]').forEach((th) => th.querySelector('button')!.addEventListener('click', () => {
+      const key = th.dataset.sort!;
+      // Scores start worst-first: the reader is looking for who is left behind.
+      const asc = th.getAttribute('aria-sort') ? th.getAttribute('aria-sort') === 'descending' : key !== 'gap';
+      table.querySelectorAll('th[data-sort]').forEach((o) => o.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      const rows = [...body.rows].sort((a, b) => {
+        const x = a.dataset[key]!, y = b.dataset[key]!;
+        const c = key === 'name' ? x.localeCompare(y, 'sq') : Number(x) - Number(y);
+        return asc ? c : -c;
+      });
+      body.append(...rows);
+    }));
+  }
+</script>
+
+<style>
+  .profile { display: grid; gap: .75rem; align-content: start; }
+  .profile header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .profile h3 { margin: 0; }
+  .profile p { margin: 0; }
+  .weights { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+  .weights li { padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 999px; font-size: .82rem; font-weight: 500; }
+  .weights span { color: var(--c); letter-spacing: -.1em; }
+  .profile dl { display: grid; gap: .3rem; margin: 0; font-size: .92rem; }
+  .profile dl div { display: flex; justify-content: space-between; gap: 1rem; }
+  .profile dt { color: var(--muted); }
+  .profile dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .profile dd a { color: var(--secondary); font-weight: 600; }
+  .missing { color: var(--muted); font-size: .85rem; }
+  .rank-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface); }
+  .rank { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .rank th, .rank td { padding: .5rem .55rem; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  .rank tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); text-align: left; }
+  .rank thead th { position: sticky; top: 0; background: var(--surface-alt); color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .rank thead tr > :first-child { z-index: 3; background: var(--surface-alt); }
+  .rank thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .rank thead th[aria-sort] button::after { content: ' ↓'; color: var(--accent); }
+  .rank thead th[aria-sort='ascending'] button::after { content: ' ↑'; }
+  .rank tbody th a { color: var(--secondary); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .rank tbody th small { margin-left: .5rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
+  .rank tbody tr:hover { background: var(--accent-soft); }
+  .rank tfoot th, .rank tfoot td { background: var(--surface-alt); font-weight: 600; }
+  .cell { display: inline-block; min-width: 2.6rem; padding: .15rem .45rem; border-radius: 999px; background: var(--fill); color: #111827; font-weight: 600; }
+  .cell.worst { outline: 2px solid var(--text); outline-offset: 1px; }
+  .behind { color: var(--muted); font-size: .9em; }
+  .note { margin-top: 1rem; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 640px) { .rank tbody th small { display: block; margin: 0; } }
+</style>

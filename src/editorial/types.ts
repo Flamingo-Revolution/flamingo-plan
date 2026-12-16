@@ -17,7 +17,7 @@ export interface Source { label: string; url: string; date?: string }
 
 /** Someone running for mayor in 2027, or who governs the city today. */
 export interface Candidate {
-  /** Short key used to tie comparisons, elections, promises and scandals to this person: 'veliaj', 'ne'… */
+  /** Short key used to tie elections, promises and scandals to this person: 'veliaj', 'ne'… */
   id: string;
   status: Status;
   /**
@@ -38,9 +38,6 @@ export interface Candidate {
   career?: { years: string; role: string; sources?: Source[] }[];
   links?: Source[];
 }
-
-/** One topic, compared across candidates: positions keyed by candidate id. Missing ids show as "pa qëndrim publik". */
-export interface Comparison { topic: string; positions: Record<string, string>; sources?: Source[] }
 
 /** A past local election in this municipality, from KQZ results. */
 export interface Election {
@@ -254,7 +251,6 @@ export interface CityEditorial {
   summary?: string;
   /** Everyone in the race and the mayor in office, shown on Kandidatët. */
   candidates?: Candidate[];
-  comparison?: Comparison[];
   /** Past local elections, newest first. */
   elections?: Election[];
   /** Promises from past campaigns and mandates, and their outcome. */
@@ -268,7 +264,7 @@ export interface CityEditorial {
   /** Replaces the national commitment for a pillar in this city. */
   program?: Partial<Record<PillarKey, Commitment>>;
   /** Commitments beyond the seven pillars (water, waste, roads…). */
-  extra?: (Commitment & { id: string; label: string })[];
+  extra?: (Commitment & { id: string; label: string; /** F1–F3, the section of the city's Programi it is listed in. */ group: GroupKey })[];
   /** Corrections and quality checks of the services on the map. */
   services?: ServiceEdit[];
   /** Published citizen reports. */

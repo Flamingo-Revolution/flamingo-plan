@@ -39,7 +39,7 @@ const list: Example[] = [
   { city: 'berat', status: 'ne-proces', date: '2026-11-12', categories: ['rruget'], place: 'Gorica', at: [19.9465, 40.7041], text: 'Kalldrëmi i rrugicës është prishur dhe të moshuarit rrëzohen.', response: 'Kërkesa është në listën e punimeve të dimrit.', updated: '2026-11-26' },
   { city: 'sarande', status: 'hapur', date: '2026-12-04', categories: ['transport'], text: 'Nuk ka asnjë autobus urban në dimër për lagjet e sipërme.' },
   { city: 'kamez', status: 'hapur', date: '2026-11-27', categories: ['shkolla', 'kopshte'], place: 'Bathore', at: [19.7869, 41.3797], text: 'Shkolla punon me dy turne dhe klasat kanë mbi 40 nxënës.' },
-  // F2 · Qytetari, jo parti: transparency, hiring and permits.
+  // F2 · Qytetarët, jo partia: transparency, hiring and permits.
   { city: 'durres', status: 'hapur', date: '2026-12-09', categories: ['qeverisja'], text: 'Bashkia punësoi 14 punonjës të rinj në ndërmarrjen e pastrimit pa asnjë njoftim për konkurs. Askush në lagje nuk e dinte se kishte vende pune.' },
   { city: 'shkoder', status: 'ne-proces', date: '2026-11-24', categories: ['qeverisja'], text: 'Buxheti i vitit 2027 u miratua në këshill pa u publikuar më parë në faqen e bashkisë dhe pa asnjë dëgjesë me banorët.', response: 'Kërkuam me shkrim dokumentin e plotë. Bashkia u përgjigj se do ta publikojë deri më 20 dhjetor.', updated: '2026-12-05' },
   { city: 'elbasan', status: 'hapur', date: '2026-12-06', categories: ['urbanistika', 'qeverisja'], place: 'Rruga Qemal Stafa', text: 'Po ndërtohet një pallat 9-katësh në vend të një shtëpie dykatëshe. Leja nuk gjendet në regjistrin publik dhe në kantier nuk ka tabelë.' },

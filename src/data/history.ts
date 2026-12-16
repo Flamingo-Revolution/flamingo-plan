@@ -1,16 +1,22 @@
 /**
- * The history of local elections since 2000, for /zgjedhjet/, read from three CSV files in data/elections/ that
+ * The history of local elections since 2000, for /zgjedhjet/, read from the CSV files in data/elections/ that
  * anyone can fix in Excel or LibreOffice (see the README there):
  *   zgjedhjet.csv  one row per election: date, turnout, notes, sources
  *   kryetaret.csv  one row per mayor elected: before 2015 every old unit (a bashki or komuna, today a njësi), with the
  *                  bashki it belongs to now; 2000 has only some county seats
- *   keshillat.csv  one row per council after 2015: seats per side
+ *   keshillat.csv  one row per council after 2015: seats per side, and who chaired it
+ *   keshillat_partite.csv    seats per party in each council, from KQZ; must add up to the sides in keshillat.csv
+ *   keshillat_ngjarje.csv    what happened in each council: boycotts, dissolution, dismissals, a new chair
+ *   keshillat_aktiviteti.csv sessions and decisions of each council per calendar year
  * After 2015 the mayors come from the Mandatet tab, not from here. A malformed row stops the build with its line number.
  */
 import type { Source } from '../editorial/types.ts';
 import cyclesCsv from '../../data/elections/zgjedhjet.csv?raw';
 import mayorsCsv from '../../data/elections/kryetaret.csv?raw';
 import councilsCsv from '../../data/elections/keshillat.csv?raw';
+import partiesCsv from '../../data/elections/keshillat_partite.csv?raw';
+import eventsCsv from '../../data/elections/keshillat_ngjarje.csv?raw';
+import activityCsv from '../../data/elections/keshillat_aktiviteti.csv?raw';
 
 /** `ps` / `pd`: the party, or the coalition it led. */
 export type Side = 'ps' | 'pd' | 'tjeter';
@@ -116,6 +122,8 @@ export interface Council {
   source?: Source;
   /** When someone checked the row against KQZ, if they did. */
   checked?: string;
+  /** The chair of the council (kryetari i këshillit) elected at its first session. */
+  chair?: { name: string; party?: string; source?: Source };
 }
 export const councilRecords: Record<string, Record<number, Council>> = {};
 for (const r of parseCsv(councilsCsv, 'keshillat.csv')) {
@@ -123,12 +131,70 @@ for (const r of parseCsv(councilsCsv, 'keshillat.csv')) {
   const c: Council = { ps: n('ps'), pd: n('pd'), tjeter: n('te_tjera'), total: n('gjithsej'), source: source(r.burimi_emri, r.burimi), checked: r.kontrolluar_me_kqz || undefined };
   if (r.ps_perqindja) c.sharePs = Number(r.ps_perqindja.replace(',', '.'));
   if (c.ps + c.pd + c.tjeter > c.total) fail('keshillat.csv', r._line, `ps + pd + te_tjera is more than gjithsej (${c.total})`);
+  if (r.kryetari_keshillit) c.chair = { name: r.kryetari_keshillit, party: r.partia_kryetarit || undefined, source: source(r.burimi_kryetarit_emri, r.burimi_kryetarit) };
   (councilRecords[r.bashkia] ??= {})[int(r.viti, 'keshillat.csv', r._line, 'viti')] = c;
 }
+
+/** Council years after 2015, and the calendar years each council sat (a council elected in June sits until the next). */
+export const councilYears = [2015, 2019, 2023] as const;
+export const councilOfYear = (year: number) => [...councilYears].reverse().find((y) => year >= y);
+
+/** keshillat_partite.csv: the seats of each party (or list) in a council, as KQZ allocated them. */
+export interface PartySeats { party: string; side: Side; seats: number; source?: Source }
+export const partySeats: Record<string, Record<number, PartySeats[]>> = {};
+for (const r of parseCsv(partiesCsv, 'keshillat_partite.csv')) {
+  const f = 'keshillat_partite.csv';
+  if (!r.partia) fail(f, r._line, 'partia is empty');
+  const s = side(r.krahu, f, r._line) ?? fail(f, r._line, 'krahu is empty');
+  ((partySeats[r.bashkia] ??= {})[int(r.viti, f, r._line, 'viti')] ??= []).push({ party: r.partia, side: s, seats: int(r.vende, f, r._line, 'vende'), source: source(r.burimi_emri, r.burimi) });
+}
+// The parties of a council must add up to its sides in keshillat.csv: a mismatch means one of the two files is wrong
+for (const [slug, years] of Object.entries(partySeats)) for (const [year, list] of Object.entries(years)) {
+  const c = councilRecords[slug]?.[Number(year)];
+  const sum = (s: Side) => list.filter((p) => p.side === s).reduce((n, p) => n + p.seats, 0);
+  const got = { ps: sum('ps'), pd: sum('pd'), tjeter: sum('tjeter') };
+  if (!c) throw new Error(`data/elections/keshillat_partite.csv: ${slug} ${year} has parties but no row in keshillat.csv`);
+  if (got.ps !== c.ps || got.pd !== c.pd || got.tjeter !== c.tjeter)
+    throw new Error(`data/elections/keshillat_partite.csv: ${slug} ${year} adds up to ps ${got.ps}, pd ${got.pd}, te_tjera ${got.tjeter}; keshillat.csv says ${c.ps}, ${c.pd}, ${c.tjeter}. Fix the one that disagrees with KQZ.`);
+}
+
+/** keshillat_ngjarje.csv: what happened in a council: boycotts, dissolution, the mayor dismissed, the chair replaced. */
+export const councilEventTypes = {
+  bojkot: 'Bojkot',
+  shperndarje: 'Këshilli u shpërnda',
+  shkarkim: 'Shkarkim i kryetarit të bashkisë',
+  'kryetar-keshilli': 'Ndryshim i kryetarit të këshillit',
+  doreheqje: 'Dorëheqje',
+  tjeter: 'Tjetër',
+} as const;
+export type CouncilEventType = keyof typeof councilEventTypes;
+export interface CouncilEvent { date: string; until?: string; type: CouncilEventType; text: string; source?: Source }
+export const councilEvents: Record<string, Record<number, CouncilEvent[]>> = {};
+for (const r of parseCsv(eventsCsv, 'keshillat_ngjarje.csv')) {
+  const f = 'keshillat_ngjarje.csv';
+  if (!(r.lloji in councilEventTypes)) fail(f, r._line, `lloji must be one of ${Object.keys(councilEventTypes).join(', ')}, not "${r.lloji}"`);
+  if (!/^\d{4}(-\d\d(-\d\d)?)?$/.test(r.data)) fail(f, r._line, `data must be 2021, 2021-03 or 2021-03-15, not "${r.data}"`);
+  if (!r.pershkrimi) fail(f, r._line, 'pershkrimi is empty');
+  ((councilEvents[r.bashkia] ??= {})[int(r.viti, f, r._line, 'viti')] ??= []).push({ date: r.data, until: r.deri || undefined, type: r.lloji as CouncilEventType, text: r.pershkrimi, source: source(r.burimi_emri, r.burimi) });
+}
+for (const y of Object.values(councilEvents)) for (const list of Object.values(y)) list.sort((a, b) => a.date.localeCompare(b.date));
+
+/** keshillat_aktiviteti.csv: sessions held and decisions passed by a council in a calendar year. */
+export interface CouncilYear { year: number; sessions?: number; decisions?: number; source?: Source }
+export const councilActivity: Record<string, CouncilYear[]> = {};
+for (const r of parseCsv(activityCsv, 'keshillat_aktiviteti.csv')) {
+  const f = 'keshillat_aktiviteti.csv';
+  const opt = (col: string) => (r[col] ? int(r[col], f, r._line, col) : undefined);
+  (councilActivity[r.bashkia] ??= []).push({ year: int(r.viti, f, r._line, 'viti'), sessions: opt('mbledhje'), decisions: opt('vendime'), source: source(r.burimi_emri, r.burimi) });
+}
+for (const list of Object.values(councilActivity)) list.sort((a, b) => a.year - b.year);
 
 /** Every source the history cites, once. */
 export const historySources: Source[] = [...new Map([
   ...cycles.flatMap((c) => c.sources),
   ...Object.values(unitRecords).flatMap((y) => Object.values(y).flat().map((r) => r.source)),
-  ...Object.values(councilRecords).flatMap((y) => Object.values(y).map((c) => c.source)),
+  ...Object.values(councilRecords).flatMap((y) => Object.values(y).flatMap((c) => [c.source, c.chair?.source])),
+  ...Object.values(partySeats).flatMap((y) => Object.values(y).flat().map((p) => p.source)),
+  ...Object.values(councilEvents).flatMap((y) => Object.values(y).flat().map((e) => e.source)),
+  ...Object.values(councilActivity).flat().map((a) => a.source),
 ].filter((s): s is Source => !!s).map((s) => [s.url, s])).values()];

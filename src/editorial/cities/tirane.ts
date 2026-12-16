@@ -17,10 +17,6 @@ import type { CityEditorial } from '../types.ts';
 const tirane: CityEditorial = {
   // summary: 'Një fjali që përmbledh gjendjen e qytetit.',
 
-  comparison: [
-    // { topic: 'Kopshtet', positions: { kryetari: 'Çfarë ka bërë, me burim.', ne: 'Çfarë propozojmë.' }, sources: [{ label: '', url: '' }] },
-  ],
-
   // Past local elections from KQZ, shown only with a source URL. `candidate` links a result to someone running again.
   elections: [
     // { year: 2023, turnout: 0, results: [{ name: '', party: '', share: 0, votes: 0, candidate: 'kryetari' }], sources: [{ label: 'KQZ', url: '' }] },
