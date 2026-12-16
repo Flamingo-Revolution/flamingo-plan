@@ -6,10 +6,9 @@
  * Each row keeps its id, so /<city>/programi/#<id> opens it directly.
  */
 import Base from '../../../layouts/Base.astro';
-import { pillars } from '../../../data/pillars.ts';
 import { cities, cityData, cityHref, unitHref, type CityData, allCities } from '../../../data/cities.ts';
 import { editorialOf } from '../../../editorial/index.ts';
-import { programTiers, scoreCity } from '../../../data/recommendations.ts';
+import { domainInfo, programTiers, scoreCity, type Domain } from '../../../data/recommendations.ts';
 
 export function getStaticPaths() {
   return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
@@ -20,8 +19,8 @@ const ed = editorialOf(city.slug);
 const { must, second, others } = programTiers(scoreCity(city));
 
 interface Item { id: string; title: string; tag: string; color: string; line: string; body: string; target?: string; draft?: boolean }
-const domainLabel = (k: string) => (k === 'qeverisja' ? 'Qeverisja e mirë' : pillars[k as keyof typeof pillars].label);
-const domainColor = (k: string) => (k === 'qeverisja' ? 'var(--ink)' : pillars[k as keyof typeof pillars].color);
+const domainLabel = (k: Domain) => domainInfo(k).label;
+const domainColor = (k: Domain) => domainInfo(k).color;
 
 /** Points only this city has, kept when they are sourced and rest on an EU framework and a Flamingo principle. */
 const local = (ed.local ?? []).filter((p) => p.sources.some((x) => /^https?:\/\//.test(x.url)) && p.frameworks.length && p.flamingo.length);

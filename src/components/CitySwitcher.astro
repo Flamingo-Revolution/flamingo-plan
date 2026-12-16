@@ -103,16 +103,15 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
   }
   .city-switch__flag .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .city-switch__all { justify-self: start; font-weight: 600; color: var(--secondary); }
-  /* On mobile the city list floats over the expanded navigation as a bounded picker panel. */
+  /* On mobile the city list opens in place inside the menu, below its button, and scrolls on its own. */
   @media (max-width: 860px) {
     .city-switch { position: static; margin-right: 0; }
     .city-switch summary { max-width: 100%; padding: .4rem .65rem; gap: .35rem; }
     .city-switch summary b { min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
     .city-switch__panel {
-      position: absolute; top: .5rem; left: var(--gutter); right: var(--gutter); z-index: 1200;
-      width: auto; max-height: min(75dvh, 36rem); padding: .85rem; border-radius: var(--radius-lg);
-      box-shadow: 0 1rem 3rem rgba(0, 0, 0, .28);
+      position: static; width: auto; max-height: 55dvh; margin-top: .5rem; padding: .75rem; box-shadow: none;
     }
+    .city-switch__groups { columns: 2 9rem; }
     .city-switch__group a { padding: .4rem .3rem; }
   }
 </style>

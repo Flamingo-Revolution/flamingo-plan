@@ -42,7 +42,7 @@ import { program as national } from '../src/data/program.ts';
 import { events as seedEvents, formers, mandates as seedMandates, mayors, scandals as seedScandals, serviceExamples } from './editorial-seed.ts';
 import { qualities, states, type Quality, type ServiceState } from '../src/data/quality.ts';
 import { reportCategories, reportStatuses, unpublishedSheet, type ReportStatus } from '../src/data/reports.ts';
-import { costLabels, expertiseAreas, expertiseKeys, flamingoKeys, flamingoPrinciples, frameworkKeys, frameworks, recommendationIds, recommendations, type Competence, type CostBand } from '../src/data/catalogue.ts';
+import { costLabels, expertiseAreas, expertiseKeys, flamingoKeys, flamingoPrinciples, frameworkKeys, frameworks, mapless, recommendationIds, recommendations, type Competence, type CostBand } from '../src/data/catalogue.ts';
 import { readdir } from 'node:fs/promises';
 import type { Assessment, CitizenReport, Candidate, CityEditorial, CityEvent, Commitment, LocalPoint, Mandate, Intervention, Pledge, Problem, Scandal, ServiceEdit, Source, Status } from '../src/editorial/types.ts';
 
@@ -593,7 +593,7 @@ function convert(tables: Record<SheetName, Table>, reports: Record<ReportSheetNa
     const field = fv ? fieldChecks[fv] ?? r.fail('verifikimi', `"${fv}" duhet ${Object.keys(fieldChecks).join(' ose ')}, ose bosh.`) : undefined;
     if (need == null && feasibility == null && !field) return;
     const rc = recommendations.find((x) => x.id === rec)!;
-    if (field && (rc.domain === 'qeverisja' || rc.need)) r.fail('verifikimi', `"${rec}" nuk mat një mungesë në hartë: lëre bosh.`);
+    if (field && (mapless(rc.domain) || rc.need)) r.fail('verifikimi', `"${rec}" nuk mat një mungesë në hartë: lëre bosh.`);
     const by = required(r, 'vlerësuesi');
     // Names must not be published: a capitalised "First Last" is flagged for the team, not dropped (a role can look alike).
     if (/^\p{Lu}\p{Ll}+\s+\p{Lu}\p{Ll}+$/u.test(by)) warn(`${r.where}, vlerësuesi: "${by}" duket si emër. Fleta lexohet publikisht: përdor një kod ose rol.`);
@@ -872,7 +872,7 @@ async function template() {
     [`Pikat vendore, ekspertiza: ${expertiseKeys.map((k) => `${k} (${expertiseAreas[k]})`).join(', ')}`, false],
     ['', false],
     ['Katalogu i rekomandimeve (kolona `rekomandimi` te Vlerësimet)', true],
-    ...recommendations.map((x): [string, boolean] => [`${x.id}: ${x.title} (${x.domain === 'qeverisja' ? 'qeverisja' : pillars[x.domain].label}${x.scope === 'all' ? '' : x.scope === 'rural' ? ', njësitë rurale' : ', qyteti'})`, false]),
+    ...recommendations.map((x): [string, boolean] => [`${x.id}: ${x.title} (${mapless(x.domain) ? x.domain : pillars[x.domain].label}${x.scope === 'all' ? '' : x.scope === 'rural' ? ', njësitë rurale' : ', qyteti'})`, false]),
   ]);
 
   const listValues: Record<string, string[]> = {

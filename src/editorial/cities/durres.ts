@@ -13,7 +13,7 @@ import type { CityEditorial } from '../types.ts';
 const durres: CityEditorial = {
   local: [
     {
-      id: 'permbytjet',
+      id: 'permbytjet', group: 'F3',
       status: 'draft',
       title: 'Durrësi pa përmbytje: kanalizime të pastra, hartë e rrezikut publike, ndihmë e shpejtë',
       body: 'Çdo kolektor dhe pusetë e ujërave të shiut inventarizohet dhe pastrohet para çdo sezoni shirash, me kalendar dhe raport të publikuar. '
@@ -39,7 +39,7 @@ const durres: CityEditorial = {
       ],
     },
     {
-      id: 'porti',
+      id: 'porti', group: 'F2',
       status: 'draft',
       title: 'Porti i Durrësit për qytetin, jo për pak njerëz: dritë mbi Porto Romanon dhe marinën',
       body: 'Porti është kompetencë e qeverisë, por qyteti jeton me pasojat. Bashkia kërkon zyrtarisht dhe publikon kontratën e Durrës Yachts & Marina, studimet e fizibilitetit dhe vlerësimet e ndikimit në mjedis të të dy projekteve, '

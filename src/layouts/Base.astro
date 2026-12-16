@@ -114,7 +114,7 @@ const here = (n: Link) => path.replace(/\/?$/, '/') === n.href;
               <a href={siteHref(n.href)} class={n.cta ? 'site-menu__cta' : undefined} aria-current={current(n) ? 'page' : undefined}>{n.label}</a>
             ))}
           </div>
-          <button class="theme-toggle" type="button" aria-label="Ndrysho temën" data-theme-toggle>◐</button>
+          <button class="theme-toggle" type="button" aria-label="Ndrysho temën" data-theme-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg></button>
         </nav>
       </header>
       <main id="main" tabindex="-1">{city && <MergerNotice city={city} />}<slot /></main>

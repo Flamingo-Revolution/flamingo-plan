@@ -5,6 +5,7 @@
  */
 import { pillars, type PillarKey } from './pillars.ts';
 import type { City, Unit } from './cities.ts';
+import type { GroupKey } from './groups.ts';
 
 // ---------------------------------------------------------------------------------------------- EU frameworks
 
@@ -110,7 +111,14 @@ export const competences: Record<Competence, { label: string; score: number }> =
 export type CostBand = 1 | 2 | 3;
 export const costLabels: Record<CostBand, string> = { 1: '< 200 mijë €', 2: '200 mijë – 2 mln €', 3: '> 2 mln €' };
 
-export type Domain = PillarKey | 'qeverisja';
+export type Domain = PillarKey | 'qeverisja' | 'ekonomia';
+/** Domains that are not a service on the map, so no coverage gap is measured for them. */
+export const mapless = (d: Domain): d is 'qeverisja' | 'ekonomia' => d === 'qeverisja' || d === 'ekonomia';
+/** How a domain is named and coloured on the site. */
+export const domainInfo = (d: Domain): { label: string; color: string } =>
+  d === 'qeverisja' ? { label: 'Qeverisja e mirë', color: 'var(--ink)' }
+  : d === 'ekonomia' ? { label: 'Ekonomia vendore', color: '#178f8f' }
+  : { label: pillars[d].label, color: pillars[d].color };
 
 /** What a need is computed from: the city, its units, its population, and INSTAT figures. */
 export interface Ctx {
@@ -122,6 +130,8 @@ export interface Ctx {
 export interface Recommendation {
   id: string;
   domain: Domain;
+  /** The basic of the Flamingo plan it belongs to (src/data/groups.ts). */
+  group: GroupKey;
   title: string;
   body: string;
   /** Which units it is for: rural, urban, or every unit. */
@@ -149,13 +159,15 @@ export interface Recommendation {
   evidence: { expert: string; survey: string };
   /** Not yet reviewed by the team and the expert panel: shown with a "Draft" tag. */
   draft?: boolean;
+  /** One of the few points its group (F1–F3) leads with: listed first on Rekomandimet. */
+  focus?: boolean;
 }
 
 const cover = (p: PillarKey, target: number) => `Pjesa e banimit ${'{scope}'} pa ${pillars[p].label.toLowerCase()} brenda ${pillars[p].minutes} min, kundrejt objektivit ${target}%.`;
 
 export const recommendations: Recommendation[] = [
   {
-    id: 'kopsht-modular', domain: 'kopshte', scope: 'urban', target: 90,
+    id: 'kopsht-modular', group: 'F1', domain: 'kopshte', scope: 'urban', target: 90,
     title: 'Kopshte modulare në lagjet pa kopsht',
     body: 'Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash.',
     basis: cover('kopshte', 90), competence: 'vendore', cost: 2, months: 18,
@@ -163,7 +175,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Lista e pritjes, kapaciteti i kopshteve ekzistuese, truallet publike të lira.', survey: 'Sa familje me fëmijë 0–6 vjeç nuk gjejnë vend ose udhëtojnë larg.' },
   },
   {
-    id: 'grupe-parashkollore', domain: 'kopshte', scope: 'rural', target: 90,
+    id: 'grupe-parashkollore', group: 'F1', domain: 'kopshte', scope: 'rural', target: 90,
     title: 'Grupe parashkollore në godinat e shkollave të fshatit',
     body: 'Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri.',
     basis: cover('kopshte', 90), competence: 'vendore', cost: 1, months: 9,
@@ -171,7 +183,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Klasat bosh, numri i fëmijëve 3–6 vjeç sipas fshatit, edukatorët e disponueshëm.', survey: 'A do ta përdornin familjet një grup kopshti në shkollën e fshatit.' },
   },
   {
-    id: 'transport-shkollor', domain: 'shkolla', scope: 'rural', target: 90,
+    id: 'transport-shkollor', group: 'F1', domain: 'shkolla', scope: 'rural', target: 90,
     title: 'Transport shkollor i garantuar nga fshatrat larg shkollës',
     body: 'Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet.',
     basis: cover('shkolla', 90), competence: 'e-ndarë', cost: 1, months: 6,
@@ -179,7 +191,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Nxënësit që udhëtojnë mbi 2 km, rrugët dhe kontratat ekzistuese të transportit.', survey: 'Kohëzgjatja dhe siguria e udhëtimit të fëmijëve për në shkollë.' },
   },
   {
-    id: 'kapacitet-shkollor', domain: 'shkolla', scope: 'all',
+    id: 'kapacitet-shkollor', group: 'F1', domain: 'shkolla', scope: 'all',
     title: 'Kapacitet shtesë ku klasat janë më të mbingarkuara',
     body: 'Zgjerim ose godinë e re shkolle aty ku madhësia e klasës është ndër më të lartat në vend.',
     need: ({ classSize, classSizes }) => (classSize != null && Number.isFinite(classSize) ? percentile(classSize, classSizes) : null),
@@ -190,7 +202,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Klasat me dy turne, gjendja e godinave, parashikimi demografik.', survey: 'Kënaqësia e prindërve me kushtet në shkollë.' },
   },
   {
-    id: 'pike-shendetesore', domain: 'shendeti', scope: 'rural', target: 85,
+    id: 'pike-shendetesore', group: 'F1', domain: 'shendeti', scope: 'rural', target: 85,
     title: 'Pikë shëndetësore me orar fiks dhe mjek sipas grafikut',
     body: 'Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara.',
     basis: cover('shendeti', 85), competence: 'e-ndarë', cost: 1, months: 6,
@@ -198,7 +210,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Mbulimi nga qendrat shëndetësore të Operatorit, stafi dhe grafiku aktual.', survey: 'Sa larg dhe sa shpesh shkojnë banorët te mjeku; nevojat e të moshuarve.' },
   },
   {
-    id: 'lulishte-xhepi', domain: 'gjelberim', scope: 'urban', target: 85,
+    id: 'lulishte-xhepi', group: 'F3', domain: 'gjelberim', scope: 'urban', target: 85,
     title: 'Lulishte xhepi në truallin bosh publik',
     body: 'Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije.',
     basis: cover('gjelberim', 85), competence: 'vendore', cost: 1, months: 12,
@@ -206,23 +218,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Inventari i trojeve publike dhe statusi i tyre ligjor; rreziku nga nxehtësia.', survey: 'Sa shpesh përdoren hapësirat e gjelbra dhe çfarë mungon në to.' },
   },
   {
-    id: 'oborre-te-hapura', domain: 'loje', scope: 'all', target: 90,
-    title: 'Oborret e shkollave të hapura pas mësimit',
-    body: 'Oborret dhe palestrat e shkollave hapen pasdite dhe në fundjavë si hapësira loje e sporti, me roje dhe mirëmbajtje.',
-    basis: cover('loje', 90), competence: 'vendore', cost: 1, months: 6,
-    frameworks: ['coe12', 'qol'], flamingo: ['sherbimet', 'mjedisi'], expertise: ['arsim', 'juridik'], principles: [3, 8],
-    evidence: { expert: 'Gjendja e oborreve, siguria, kostoja e rojes dhe pastrimit.', survey: 'Ku luajnë fëmijët sot dhe sa larg është hapësira më e afërt.' },
-  },
-  {
-    id: 'kende-me-banoret', domain: 'loje', scope: 'urban', target: 90,
-    title: 'Kënde lojërash të projektuara me banorët e lagjes',
-    body: 'Çdo kënd i ri zgjidhet dhe projektohet në takim me banorët; mirëmbajtja ka buxhet të caktuar.',
-    basis: cover('loje', 90), competence: 'vendore', cost: 1, months: 12,
-    frameworks: ['coe12', 'qol'], flamingo: ['sherbimet', 'pjesemarrja'], expertise: ['arkitekture', 'pjesemarrje'], principles: [1, 2],
-    evidence: { expert: 'Këndet ekzistuese dhe gjendja e tyre; standardet e sigurisë.', survey: 'Prioritetet e familjeve të lagjes për lojë dhe sport.' },
-  },
-  {
-    id: 'linja-periferike', domain: 'transport', scope: 'rural', target: 90,
+    id: 'linja-periferike', group: 'F3', domain: 'transport', scope: 'rural', target: 90,
     title: 'Linja autobusi periferike me orar të publikuar',
     body: 'Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit.',
     basis: cover('transport', 90), competence: 'vendore', cost: 2, months: 12,
@@ -230,7 +226,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Linjat dhe licencat ekzistuese, kërkesa e udhëtimit, gjendja e rrugëve.', survey: 'Si udhëtojnë banorët e fshatit për punë, shkollë e shëndet; kostoja e udhëtimit.' },
   },
   {
-    id: 'orare-te-hapura', domain: 'transport', scope: 'urban', target: 90,
+    id: 'orare-te-hapura', group: 'F3', domain: 'transport', scope: 'urban', target: 90,
     title: 'Stacione të shënuara dhe orare të hapura (GTFS)',
     body: 'Çdo stacion me tabelë dhe orar; linjat, oraret dhe shpeshtësia publikohen në format të hapur për hartat.',
     basis: cover('transport', 90), competence: 'vendore', cost: 1, months: 6,
@@ -238,7 +234,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Regjistri i linjave dhe stacioneve; detyrimet e operatorëve.', survey: 'Besueshmëria e orarit dhe koha e pritjes.' },
   },
   {
-    id: 'qendra-komunitare', domain: 'kulture', scope: 'rural',
+    id: 'qendra-komunitare', group: 'F1', domain: 'kulture', scope: 'rural',
     title: 'Ish-godinat e komunave si qendra komunitare dhe biblioteka',
     body: 'Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë.',
     need: ({ units }) => share(units.filter((u) => u.kind === 'rural' && u.homes >= 50), (u) => u.counts.kulture === 0),
@@ -248,15 +244,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Godinat publike bosh dhe gjendja e tyre; organizatat vendore që mund t’i drejtojnë.', survey: 'Ku mblidhen banorët dhe të rinjtë sot; çfarë aktivitetesh duan.' },
   },
   {
-    id: 'biblioteka-shkollore', domain: 'kulture', scope: 'urban', target: 70,
-    title: 'Bibliotekat e shkollave të hapura për lagjen',
-    body: 'Bibliotekat shkollore qëndrojnë hapur pasdite për banorët, me një bibliotekar të përbashkët për disa shkolla.',
-    basis: cover('kulture', 70), competence: 'vendore', cost: 1, months: 6,
-    frameworks: ['coe12', 'qol'], flamingo: ['sherbimet'], expertise: ['kulture', 'arsim'], principles: [3, 8],
-    evidence: { expert: 'Fondi i librave, stafi dhe orari i bibliotekave shkollore.', survey: 'Sa banorë përdorin bibliotekë dhe çfarë i pengon.' },
-  },
-  {
-    id: 'rruge-te-sigurta-shkolle', domain: 'shkolla', scope: 'all',
+    id: 'rruge-te-sigurta-shkolle', group: 'F3', domain: 'shkolla', scope: 'all',
     title: 'Rrugë të sigurta për në shkollë',
     body: 'Kalime të ngritura, trotuare të lira dhe kufizim shpejtësie pranë shkollave, të përcaktuara bashkë me nxënësit dhe prindërit.',
     basis: 'Pa tregues të krahasueshëm ende: siguria e rrugës për në shkollë nuk matet në katalogun e hartës.',
@@ -265,7 +253,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Harta e aksidenteve, kalimet dhe trotuaret rreth shkollave; konsultimi me shkollat.', survey: 'Si shkojnë fëmijët në shkollë dhe ku ndihen të pasigurt.' },
   },
   {
-    id: 'hije-ne-rruge', domain: 'gjelberim', scope: 'urban', target: 85,
+    id: 'hije-ne-rruge', group: 'F3', domain: 'gjelberim', scope: 'urban', target: 85,
     title: 'Pemë dhe hije përgjatë rrugëve të ecjes',
     body: 'Mbjellje pemësh dhe strehëza hijeje në rrugët drejt shkollave, stacioneve dhe shërbimeve, me plan ujitjeje e mirëmbajtjeje.',
     basis: cover('gjelberim', 85), competence: 'vendore', cost: 2, months: 18,
@@ -273,7 +261,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Rrugët me ekspozimin më të lartë ndaj nxehtësisë, trojet dhe rrjeti i ujitjes.', survey: 'Rrugët që banorët shmangin në vapë dhe ku kërkojnë më shumë hije.' },
   },
   {
-    id: 'ndarja-mbetjeve', domain: 'qeverisja', scope: 'all',
+    id: 'ndarja-mbetjeve', group: 'F3', domain: 'qeverisja', scope: 'all',
     title: 'Ndarje e mbetjeve me raportim publik të rezultateve',
     body: 'Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill.',
     basis: 'Pa tregues të krahasueshëm ende: sasia e mbetjeve të ndara sipas bashkisë nuk është pjesë e katalogut.',
@@ -282,7 +270,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Kontratat dhe të dhënat e operatorit për mbledhjen, ndarjen dhe destinacionin e mbetjeve.', survey: 'A kanë banorët pika të përdorshme ndarjeje dhe besim se mbetjet riciklohen.' },
   },
   {
-    id: 'leje-ndertimi-hapur', domain: 'qeverisja', scope: 'all',
+    id: 'leje-ndertimi-hapur', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Hartë publike e lejeve të ndërtimit dhe konsultimeve',
     body: 'Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet; konsultimet dhe kundërshtimet publikohen para miratimit.',
     basis: 'Pa tregues të krahasueshëm ende: lejet dhe konsultimet nuk janë krahasuar në katalogun e bashkive.',
@@ -291,7 +279,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Regjistri i lejeve, dokumentet e publikuara, afatet e konsultimit dhe ankesat.', survey: 'A mund t’i gjejnë banorët planet për lagjen dhe të japin mendim para vendimit.' },
   },
   {
-    id: 'trotuare-pa-pengesa', domain: 'qeverisja', scope: 'all',
+    id: 'trotuare-pa-pengesa', group: 'F3', domain: 'qeverisja', scope: 'all',
     title: 'Trotuare të kalueshme për karroca dhe karrige me rrota',
     body: 'Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme.',
     basis: 'Pa tregues të krahasueshëm ende: vazhdimësia dhe aksesueshmëria e trotuareve nuk maten në hartën e shërbimeve.',
@@ -300,7 +288,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Auditim në terren i trotuareve, kalimeve, bordurave dhe pengesave; planifikimi i punimeve.', survey: 'Rrugët ku personat me aftësi të kufizuara, prindërit me karroca dhe të moshuarit hasin pengesa.' },
   },
   {
-    id: 'kujdes-shtepiak', domain: 'qeverisja', scope: 'all',
+    id: 'kujdes-shtepiak', group: 'F1', domain: 'qeverisja', scope: 'all',
     title: 'Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm',
     body: 'Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse.',
     basis: 'Pa tregues të krahasueshëm ende: nevojat për kujdes në shtëpi nuk janë matur në katalogun e bashkive.',
@@ -309,7 +297,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Shërbimet sociale ekzistuese, numri i përfituesve dhe kriteret e referimit.', survey: 'Të moshuarit që jetojnë vetëm dhe ndihma që u mungon në përditshmëri.' },
   },
   {
-    id: 'plane-permbytjesh', domain: 'qeverisja', scope: 'all',
+    id: 'plane-permbytjesh', group: 'F3', domain: 'qeverisja', scope: 'all',
     title: 'Plan lagje më lagje për parandalimin e përmbytjeve',
     body: 'Pastrohen kanalet dhe pusetat sipas një kalendari publik; hartëzohen pikat që përmbyten dhe njoftohen banorët për masat e rrezikut.',
     basis: 'Pa tregues të krahasueshëm ende: pikat e përmbytjes dhe gatishmëria e mirëmbajtjes nuk janë mbledhur për katalogun.',
@@ -318,7 +306,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Pikat e përmbytura, kapaciteti i kanaleve, kalendari i pastrimit dhe planet e emergjencës.', survey: 'Lagjet dhe banesat e prekura nga përmbytjet; njoftimet dhe ndihma që morën banorët.' },
   },
   {
-    id: 'tualete-publike', domain: 'qeverisja', scope: 'all',
+    id: 'tualete-publike', group: 'F3', domain: 'qeverisja', scope: 'all',
     title: 'Tualete publike të pastra dhe të aksesueshme',
     body: 'Hapen tualete publike pranë tregjeve, parqeve dhe stacioneve kryesore, me orar, mirëmbajtje dhe akses për persona me aftësi të kufizuara.',
     basis: 'Pa tregues të krahasueshëm ende: vendndodhja dhe funksionimi i tualeteve publike nuk janë pjesë e hartës.',
@@ -328,7 +316,7 @@ export const recommendations: Recommendation[] = [
   },
   // Governance: no comparable open data yet. Priority comes from the expert panel and the survey.
   {
-    id: 'buxhet-i-hapur', domain: 'qeverisja', scope: 'all',
+    id: 'buxhet-i-hapur', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Buxheti dhe shpenzimet në format të hapur, çdo muaj',
     body: 'Buxheti i miratuar, ndryshimet dhe pagesat publikohen si tabela të lexueshme nga makina, sipas njësisë dhe funksionit.',
     basis: 'Pa tregues të krahasueshëm ende: transparenca buxhetore e bashkive nuk është matur.',
@@ -337,7 +325,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Çfarë publikohet sot, me çfarë vonese dhe në çfarë formati.', survey: 'A dinë banorët ku shkojnë taksat vendore.' },
   },
   {
-    id: 'buxhetim-pjesemarres', domain: 'qeverisja', scope: 'all',
+    id: 'buxhetim-pjesemarres', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Buxhetim me pjesëmarrje në çdo njësi administrative',
     body: 'Një pjesë e investimeve vendoset çdo vit nga banorët e njësisë, me votim të hapur dhe raport zbatimi.',
     basis: 'Pa tregues të krahasueshëm ende: pjesëmarrja publike nuk është matur.',
@@ -346,7 +334,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Dëgjesat publike të mbajtura, pjesëmarrja dhe çfarë ndryshoi pas tyre.', survey: 'A ndihen banorët të dëgjuar nga bashkia.' },
   },
   {
-    id: 'regjistri-kontratave', domain: 'qeverisja', scope: 'all',
+    id: 'regjistri-kontratave', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Regjistër publik i kontratave dhe ndryshimeve të tyre',
     body: 'Çdo kontratë e bashkisë dhe e ndërmarrjeve të saj, me ofertuesit, vlerën, shtesat dhe zbatimin.',
     basis: 'Pa tregues të krahasueshëm ende: të dhënat e prokurimit nuk janë lidhur me bashkitë.',
@@ -355,7 +343,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Tenderët me një ofertues, procedurat pa thirrje, ndryshimet e kontratave.', survey: 'Përvoja e bizneseve vendore me tenderët e bashkisë.' },
   },
   {
-    id: 'ndjekja-auditimit', domain: 'qeverisja', scope: 'all',
+    id: 'ndjekja-auditimit', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Ndjekje publike e rekomandimeve të KLSH-së',
     body: 'Çdo rekomandim i auditimit publikohet me afat, përgjegjës dhe gjendje zbatimi.',
     basis: 'Pa tregues të krahasueshëm ende: gjetjet e auditimit nuk janë mbledhur për bashkitë.',
@@ -364,7 +352,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Raportet e KLSH-së për bashkinë dhe sa rekomandime janë zbatuar.', survey: '—' },
   },
   {
-    id: 'afatet-pergjigjes', domain: 'qeverisja', scope: 'all',
+    id: 'afatet-pergjigjes', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave',
     body: 'Çdo kërkesë merr numër ndjekjeje; afatet dhe përqindja e përgjigjeve në kohë publikohen çdo tremujor.',
     basis: 'Pa tregues të krahasueshëm ende: koha e përgjigjes nuk është matur.',
@@ -373,7 +361,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Regjistri i kërkesave për informim dhe ankesave; koha mesatare e përgjigjes.', survey: 'Përvoja e fundit e banorit me zyrat e bashkisë.' },
   },
   {
-    id: 'etika-interesi', domain: 'qeverisja', scope: 'all',
+    id: 'etika-interesi', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Kod etike dhe deklarim publik i konfliktit të interesit',
     body: 'Zyrtarët që vendosin për leje, tenderë dhe punësim deklarojnë interesat; deklaratat dhe vetëpërjashtimet publikohen.',
     basis: 'Pa tregues të krahasueshëm ende.',
@@ -382,7 +370,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Rregullat ekzistuese dhe zbatimi i tyre; rastet e dokumentuara.', survey: 'Përvoja dhe perceptimi i favorizimit (pyetjet e EQI).' },
   },
   {
-    id: 'vetevleresim-12', domain: 'qeverisja', scope: 'all',
+    id: 'vetevleresim-12', group: 'F2', domain: 'qeverisja', scope: 'all',
     title: 'Vetëvlerësim i bashkisë sipas 12 parimeve',
     body: 'Bashkia vlerëson veten me metodën e benchmark-ut ELoGE: vetëvlerësim, prova dhe pyetësor për banorët e këshilltarët.',
     basis: 'Pa tregues të krahasueshëm ende.',
@@ -391,7 +379,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Provat për secilin parim; krahasimi me bashki të ngjashme.', survey: 'Pyetësori i banorëve i benchmark-ut ELoGE.' },
   },
   {
-    id: 'aksesueshmeria', domain: 'qeverisja', scope: 'all',
+    id: 'aksesueshmeria', group: 'F3', domain: 'qeverisja', scope: 'all',
     title: 'Auditim i aksesueshmërisë së godinave dhe shërbimeve publike',
     body: 'Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm; rezultatet publikohen.',
     basis: 'Pa tregues të krahasueshëm ende.',
@@ -401,7 +389,7 @@ export const recommendations: Recommendation[] = [
   },
   // Drafts from the Flamingo demands and the documented cases (2026-12-14), to be reviewed by the team and the experts.
   {
-    id: 'prona-publike', domain: 'qeverisja', scope: 'all', draft: true,
+    id: 'prona-publike', group: 'F2', domain: 'qeverisja', scope: 'all', draft: true,
     title: 'Regjistër publik i pronave të bashkisë; asnjë tjetërsim pa ankand dhe votim në këshill',
     body: 'Çdo tokë, godinë dhe lokal i bashkisë publikohet në hartë me statusin, përdoruesin dhe qiranë. Asnjë pronë nuk shitet, jepet me qira ose kalon te të tjerë pa ankand publik dhe vendim të këshillit bashkiak.',
     basis: 'Pa tregues të krahasueshëm ende: pronat e bashkive nuk janë në katalog. Rastet e dokumentuara në Himarë, Lezhë, Lushnjë dhe Has kanë të bëjnë me prona publike.',
@@ -410,7 +398,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Inventari i pronave të paluajtshme, kontratat e qirasë dhe tjetërsimet e viteve të fundit.', survey: 'A dinë banorët cilat prona publike ka lagjja dhe si përdoren.' },
   },
   {
-    id: 'punesim-me-konkurs', domain: 'qeverisja', scope: 'all', draft: true,
+    id: 'punesim-me-konkurs', group: 'F2', domain: 'qeverisja', scope: 'all', draft: true,
     title: 'Punësim me konkurs publik në bashki dhe në ndërmarrjet e saj',
     body: 'Çdo vend pune shpallet publikisht me kriteret; renditja e kandidatëve dhe vendimi publikohen. Numri i punonjësve publikohet çdo tremujor, edhe në muajt para zgjedhjeve.',
     basis: 'Pa tregues të krahasueshëm ende: punësimi në bashki nuk është matur.',
@@ -419,7 +407,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Shpalljet, konkurset dhe emërimet e përkohshme të viteve të fundit; numri i punonjësve sipas muajve.', survey: 'Perceptimi i banorëve për punësimin me lidhje në bashki (pyetjet e EQI).' },
   },
   {
-    id: 'konsultim-para-vendimit', domain: 'qeverisja', scope: 'all', draft: true,
+    id: 'konsultim-para-vendimit', group: 'F2', domain: 'qeverisja', scope: 'all', draft: true,
     title: 'Konsultim publik para çdo plani dhe projekti të madh',
     body: 'Para miratimit të planeve të territorit, rregulloreve dhe projekteve të mëdha mbahet dëgjesë e hapur me njoftim paraprak; procesverbali dhe një përgjigje me shkrim për çdo propozim publikohen.',
     basis: 'Pa tregues të krahasueshëm ende: konsultimet publike nuk janë matur.',
@@ -428,7 +416,7 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Dëgjesat e mbajtura, njoftimi paraprak, sa propozime morën përgjigje dhe çfarë ndryshoi pas tyre.', survey: 'A kanë marrë pjesë banorët në një konsultim dhe a u morën parasysh.' },
   },
   {
-    id: 'ndricimi-rrugeve', domain: 'qeverisja', scope: 'all', draft: true,
+    id: 'ndricimi-rrugeve', group: 'F3', domain: 'qeverisja', scope: 'all', draft: true,
     title: 'Ndriçim publik në rrugët dhe stacionet pa dritë',
     body: 'Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED; defektet raportohen dhe riparohen brenda një afati të publikuar.',
     basis: 'Pa tregues të krahasueshëm ende: ndriçimi publik nuk është në katalogun e hartës.',
@@ -437,13 +425,124 @@ export const recommendations: Recommendation[] = [
     evidence: { expert: 'Harta e ndriçimit ekzistues, defektet e raportuara dhe kostoja e energjisë.', survey: 'Ku ndihen banorët të pasigurt në mbrëmje.' },
   },
   {
-    id: 'uji-24-ore', domain: 'qeverisja', scope: 'all', draft: true,
+    id: 'uji-24-ore', group: 'F3', domain: 'qeverisja', scope: 'all', draft: true,
     title: 'Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë',
     body: 'Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet.',
     basis: 'Pa tregues të krahasueshëm ende: furnizimi me ujë sipas zonave nuk është në katalog.',
     competence: 'e-ndarë', cost: 3, months: 48,
     frameworks: ['qol', 'eurostat', 'coe12'], flamingo: ['sherbimet', 'transparenca'], expertise: ['hidraulike', 'te-dhena'], principles: [2, 4, 9],
     evidence: { expert: 'Të dhënat e ujësjellësit për orarin, humbjet dhe analizat; raportet e Entit Rregullator të Ujit.', survey: 'Sa orë në ditë kanë ujë banorët dhe a e pinë ujin e rubinetit.' },
+  },
+  // Economic development for F1 (2026-12-16): drafts, to be reviewed by the team and the experts. The four marked focus
+  // are the ones F1 leads with.
+  {
+    id: 'tregje-fermeret', group: 'F1', focus: true, domain: 'ekonomia', scope: 'rural', draft: true,
+    title: 'Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje',
+    body: 'Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës.',
+    basis: 'Pa tregues të krahasueshëm ende: tregjet dhe pikat e grumbullimit nuk janë në katalogun e hartës.',
+    competence: 'vendore', cost: 2, months: 18,
+    frameworks: ['coe12', 'charter'], flamingo: ['sherbimet', 'barazia'], expertise: ['ekonomi', 'inxhinieri'], principles: [2, 9, 11],
+    evidence: { expert: 'Tregjet ekzistuese, sa fermerë i përdorin, humbjet pas vjeljes dhe kostoja e ftohjes.', survey: 'Ku i shesin fermerët prodhimet dhe sa u merr ndërmjetësi.' },
+  },
+  {
+    id: 'prokurim-lote', group: 'F1', focus: true, domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Tenderat e bashkisë në lote të vogla, që të konkurrojnë bizneset vendore',
+    body: 'Brenda ligjit të prokurimit, shërbimet dhe punimet ndahen në lote sipas lagjes ose njësisë kur kjo nuk e rrit koston, me kritere kualifikimi të thjeshta; çdo vit publikohet sa fituan firmat e vogla dhe vendore.',
+    basis: 'Pa tregues të krahasueshëm ende: pjesa e firmave të vogla në tenderat e bashkive nuk është matur.',
+    competence: 'vendore', cost: 1, months: 6,
+    frameworks: ['procurement', 'oecd', 'sigma'], flamingo: ['barazia', 'transparenca'], expertise: ['prokurim', 'ekonomi'], principles: [3, 4, 10],
+    evidence: { expert: 'Tenderat e tre viteve të fundit: madhësia e loteve, numri i ofertuesve dhe fituesit.', survey: 'A kanë provuar bizneset vendore të konkurrojnë dhe çfarë i pengoi.' },
+  },
+  {
+    id: 'taksa-biznese-reja', group: 'F1', focus: true, domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Taksa vendore më të ulëta për bizneset e reja në dy vitet e para',
+    body: 'Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para; lista e përfituesve publikohet.',
+    basis: 'Pa tregues të krahasueshëm ende: taksat vendore për bizneset e vogla nuk janë krahasuar mes bashkive.',
+    competence: 'e-ndarë', cost: 1, months: 6,
+    frameworks: ['charter', 'coe12', 'sigma'], flamingo: ['barazia', 'transparenca'], expertise: ['financa', 'ekonomi', 'juridik'], principles: [9, 10, 11],
+    evidence: { expert: 'Të ardhurat nga taksat vendore të bizneseve të vogla dhe kostoja e lehtësisë për buxhetin.', survey: 'Sa ndikojnë taksat vendore në vendimin për të hapur një biznes.' },
+  },
+  {
+    id: 'zyra-kthimit', group: 'F1', focus: true, domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Zyra e kthimit dhe e diasporës',
+    body: 'Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën. Diaspora e bashkisë ka një regjistër vullnetar dhe një mënyrë të thjeshtë për të investuar në projekte të qytetit.',
+    basis: 'Pa tregues të krahasueshëm ende: kthimi nga emigracioni sipas bashkive nuk është në katalog.',
+    competence: 'vendore', cost: 1, months: 6,
+    frameworks: ['coe12', 'charter', 'eqi'], flamingo: ['sherbimet', 'pjesemarrja'], expertise: ['administrate', 'sociale', 'ekonomi'], principles: [2, 8, 11],
+    evidence: { expert: 'Sa njerëz janë kthyer në bashki (INSTAT, Censusi 2023) dhe cilat procedura i vonojnë.', survey: 'Çfarë do t’i bënte emigrantët e bashkisë të ktheheshin.' },
+  },
+  // Bringing back diaspora experts (2026-12-16): drafts, to be reviewed by the team and the experts.
+  {
+    id: 'bursa-kthimit', group: 'F1', domain: 'qeverisja', scope: 'all', draft: true,
+    title: 'Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës',
+    body: 'Bashkia hap çdo vit një konkurs publik për ekspertë shqiptarë që punojnë jashtë (planifikim, ujë, inxhinieri, IT, financa), për kontrata 12–24 mujore me pagë të krahasueshme me tregun, me detyra e objektiva të publikuara. Lista e fituesve dhe çfarë realizuan publikohen në fund.',
+    basis: 'Pa tregues të krahasueshëm ende: ekspertët e diasporës në administratën vendore nuk janë matur.',
+    competence: 'vendore', cost: 1, months: 9,
+    frameworks: ['sigma', 'coe12', 'eqi'], flamingo: ['sherbimet', 'barazia'], expertise: ['administrate', 'juridik', 'financa'], principles: [3, 7, 8],
+    evidence: { expert: 'Vendet e lira që bashkia nuk arrin t’i plotësojë dhe kufijtë ligjorë për kontratat me afat dhe pagat.', survey: 'Sa ekspertë të diasporës nga bashkia do të ktheheshin për 1–2 vjet dhe me çfarë kushtesh.' },
+  },
+  {
+    id: 'keshill-diaspores', group: 'F2', domain: 'qeverisja', scope: 'all', draft: true,
+    title: 'Këshilli i ekspertëve të diasporës, në distancë',
+    body: 'Ekspertët e diasporës regjistrohen vullnetarisht dhe japin mendim online, para vendimit, për planet, projektet e mëdha dhe tenderat në fushën e tyre. Mendimet publikohen bashkë me përgjigjen e bashkisë; kush ka konflikt interesi e deklaron.',
+    basis: 'Pa tregues të krahasueshëm ende: konsultimi me ekspertë jashtë vendit nuk është matur.',
+    competence: 'vendore', cost: 1, months: 6,
+    frameworks: ['coe12', 'aarhus', 'oecd'], flamingo: ['pjesemarrja', 'transparenca'], expertise: ['pjesemarrje', 'administrate', 'te-dhena'], principles: [1, 4, 8],
+    evidence: { expert: 'Cilat vendime kanë më shumë nevojë për një mendim të pavarur teknik dhe si shmanget konflikti i interesit.', survey: 'A do të jepnin ekspertët e diasporës disa orë në muaj për qytetin e tyre.' },
+  },
+  {
+    id: 'banesa-profesionistet', group: 'F1', domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Banesë me qira të ulët për mjekët, mësuesit dhe inxhinierët që kthehen',
+    body: 'Banesat e bashkisë dhe ato të banimit social që mbeten bosh u jepen me qira të ulët, për 3 vitet e para, profesionistëve që kthehen ose vijnë të punojnë aty ku mungojnë më shumë, sidomos në njësitë rurale. Kriteret dhe përfituesit publikohen.',
+    basis: 'Pa tregues të krahasueshëm ende: mungesa e mjekëve dhe mësuesve sipas njësive nuk është në katalog.',
+    competence: 'e-ndarë', cost: 2, months: 12,
+    frameworks: ['coe12', 'charter', 'qol'], flamingo: ['sherbimet', 'barazia'], expertise: ['shendetesi', 'arsim', 'sociale'], principles: [2, 9, 11],
+    evidence: { expert: 'Vendet e lira për mjekë e mësues sipas njësisë dhe banesat publike që mund të përdoren.', survey: 'A do të punonte një mjek ose mësues në fshat nëse strehimi i sigurohej.' },
+  },
+  {
+    id: 'qender-pune-distance', group: 'F1', domain: 'ekonomia', scope: 'urban', draft: true,
+    title: 'Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë',
+    body: 'Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre. Aty mbahen edhe takime me studentët dhe bizneset vendore.',
+    basis: 'Pa tregues të krahasueshëm ende: puna në distancë sipas bashkive nuk është në katalog.',
+    competence: 'vendore', cost: 1, months: 9,
+    frameworks: ['coe12', 'qol'], flamingo: ['sherbimet', 'barazia'], expertise: ['ekonomi', 'arkitekture'], principles: [8, 9, 11],
+    evidence: { expert: 'Godinat e lira të bashkisë, kostoja e internetit dhe e mirëmbajtjes, shembuj nga qytete të tjera.', survey: 'Sa nga ata që punojnë online do të ktheheshin nëse kishin një vend pune në qytet.' },
+  },
+  {
+    id: 'leje-nje-sportel', group: 'F1', domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Lejet vendore për biznes në një sportel, brenda 10 ditëve',
+    body: 'Lejet dhe tarifat vendore të një biznesi (zënie e hapësirës publike, tabela, orare) merren në një sportel ose online, me afat maksimal 10 ditë pune, i publikuar dhe i matur çdo muaj.',
+    basis: 'Pa tregues të krahasueshëm ende: kohët e lejeve vendore nuk janë matur.',
+    competence: 'vendore', cost: 1, months: 9,
+    frameworks: ['sigma', 'eqi', 'coe12'], flamingo: ['llogaridhenia', 'barazia'], expertise: ['administrate', 'juridik', 'te-dhena'], principles: [2, 3, 8],
+    evidence: { expert: 'Lejet vendore që i duhen një biznesi, kohët reale të marrjes dhe ankesat.', survey: 'Sa kohë dhe sa vizita u desh për lejen e fundit.' },
+  },
+  {
+    id: 'punetori-prona-publike', group: 'F1', domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Godinat bosh të bashkisë, punëtori me qira të ulët',
+    body: 'Lokalet dhe godinat e papërdorura të bashkisë jepen me ankand të hapur dhe qira të ulët për zejtarë, punëtori dhe biznese të reja, me kontrata 3–5 vjeçare dhe kritere të publikuara.',
+    basis: 'Pa tregues të krahasueshëm ende: godinat bosh të bashkive nuk janë në katalog.',
+    competence: 'vendore', cost: 2, months: 12,
+    frameworks: ['coe12', 'sigma', 'oecd'], flamingo: ['barazia', 'transparenca'], expertise: ['ekonomi', 'juridik', 'arkitekture'], principles: [4, 8, 10],
+    evidence: { expert: 'Inventari i godinave bosh të bashkisë dhe kostoja e rikthimit në përdorim.', survey: 'Sa biznese të vogla kërkojnë hapësirë dhe çfarë qiraje përballojnë.' },
+  },
+  {
+    id: 'agroturizem', group: 'F1', domain: 'ekonomia', scope: 'rural', draft: true,
+    title: 'Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat',
+    body: 'Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët.',
+    basis: 'Pa tregues të krahasueshëm ende: shtigjet dhe bujtinat nuk janë në katalogun e hartës.',
+    competence: 'e-ndarë', cost: 1, months: 12,
+    frameworks: ['coe12', 'qol'], flamingo: ['mjedisi', 'sherbimet'], expertise: ['ekonomi', 'mjedis', 'kulture'], principles: [8, 9, 11],
+    evidence: { expert: 'Shtigjet ekzistuese, bujtinat e regjistruara dhe numri i vizitorëve.', survey: 'A do të hapnin familjet bujtinë dhe çfarë u mungon.' },
+  },
+  {
+    id: 'praktika-me-page', group: 'F1', domain: 'ekonomia', scope: 'all', draft: true,
+    title: 'Praktika me pagesë për të rinjtë në bizneset vendore',
+    body: 'Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve.',
+    basis: 'Pa tregues të krahasueshëm ende: papunësia e të rinjve sipas bashkive nuk është në katalog.',
+    competence: 'vendore', cost: 2, months: 9,
+    frameworks: ['coe12', 'eqi', 'charter'], flamingo: ['barazia', 'transparenca'], expertise: ['ekonomi', 'sociale'], principles: [7, 8, 11],
+    evidence: { expert: 'Papunësia e të rinjve në bashki dhe programet e punësimit që ekzistojnë.', survey: 'Sa të rinj do të qëndronin për një punë të parë të paguar.' },
   },
 ];
 

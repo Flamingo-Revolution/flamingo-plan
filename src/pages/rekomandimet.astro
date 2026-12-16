@@ -1,113 +1,141 @@
 ---
 /**
- * Rekomandimet: every proposal of the programme on one page, one row each. The standard ones are the
- * catalogue (src/data/catalogue.ts), with the number of bashki each applies to (those where it is in scope, as on their
- * Programi page); the local ones are the points only one city has (Pikat vendore). Each row shows the EU frameworks and
- * Flamingo principles it rests on, and tags for the kind of expertise needed to judge it.
+ * Rekomandimet: every proposal of the catalogue (src/data/catalogue.ts) on one page, one row each, grouped under the
+ * three basics of the plan (F1–F3), with the number of bashki each applies to (those where it is in scope, as on their
+ * Programi page). Local points (Pikat vendore) are not listed here: they stay on their city's Programi page. Each row
+ * shows the EU frameworks and Flamingo principles it rests on, and tags for the kind of expertise needed to judge it.
  *
  * No votes here: residents vote on how well a proposal fits their own city, on that city's Programi page.
  */
 import Base from '../layouts/Base.astro';
-import { pillars } from '../data/pillars.ts';
-import { cities, cityHref } from '../data/cities.ts';
-import { expertiseAreas, flamingoPrinciples, frameworks, recommendations, scoreCity, type ExpertiseKey, type FlamingoKey, type FrameworkKey } from '../data/recommendations.ts';
-import { editorialOf } from '../editorial/index.ts';
+import { cities } from '../data/cities.ts';
+import { domainInfo, expertiseAreas, flamingoPrinciples, frameworks, recommendations, scoreCity, type Domain, type ExpertiseKey, type FlamingoKey, type FrameworkKey } from '../data/recommendations.ts';
+import { groups, groupKeys, type GroupKey } from '../data/groups.ts';
 
 interface Row {
-  /** The catalogue id, or city:id for a local point. */
+  /** The catalogue id. */
   key: string;
   title: string;
   body: string;
-  kind: 'standard' | 'local';
+  /** F1–F3: the basic of the plan it falls under, and the group it is listed in. */
+  group: GroupKey;
   domain: string;
+  domainKey: string;
   color: string;
   frameworks: FrameworkKey[];
   flamingo: FlamingoKey[];
   expertise: ExpertiseKey[];
-  /** Bashki it applies to; for a local point, its city. */
+  /** Bashki it applies to. */
   cities: number;
-  city?: { name: string; href: string };
   draft?: boolean;
+  /** Listed first in its group. */
+  focus: boolean;
 }
 
 const inScope = new Map<string, number>();
 for (const c of cities) for (const s of scoreCity(c)) inScope.set(s.rec.id, (inScope.get(s.rec.id) ?? 0) + 1);
 
-const rows: Row[] = [
-  ...recommendations.map((r): Row => ({
-    key: r.id, title: r.title, body: r.body, kind: 'standard',
-    domain: r.domain === 'qeverisja' ? 'Qeverisja e mirë' : pillars[r.domain].label,
-    color: r.domain === 'qeverisja' ? 'var(--ink)' : pillars[r.domain].color,
+const rows: Row[] = recommendations.map((r): Row => ({
+    key: r.id, title: r.title, body: r.body, group: r.group,
+    domain: domainInfo(r.domain).label, domainKey: r.domain, color: domainInfo(r.domain).color, focus: !!r.focus,
     frameworks: r.frameworks, flamingo: r.flamingo, expertise: r.expertise, cities: inScope.get(r.id) ?? 0, draft: r.draft,
-  })),
-  ...cities.flatMap((c) => (editorialOf(c.slug).local ?? []).map((p): Row => ({
-    key: `${c.slug}:${p.id}`, title: p.title, body: p.body, kind: 'local',
-    domain: 'Vendore', color: 'var(--secondary)',
-    frameworks: p.frameworks, flamingo: p.flamingo, expertise: p.expertise ?? [], cities: 1,
-    city: { name: c.name, href: `${cityHref(c.slug, 'programi')}#${p.id}` }, draft: p.status === 'draft',
-  }))),
-].sort((a, b) => b.cities - a.cities || a.title.localeCompare(b.title, 'sq'));
+  })).sort((a, b) => Number(b.focus) - Number(a.focus) || b.cities - a.cities || a.title.localeCompare(b.title, 'sq'));
 
-const xpCounts = new Map<ExpertiseKey, number>();
-for (const r of rows) for (const x of r.expertise) xpCounts.set(x, (xpCounts.get(x) ?? 0) + 1);
-const xpOptions = [...xpCounts].sort((a, b) => expertiseAreas[a[0]].localeCompare(expertiseAreas[b[0]], 'sq'));
+// The filters: one multiple-choice dropdown each. A row matches a filter if it has any of the ticked options, and is
+// shown if it matches every filter that has something ticked.
+const values = {
+  baza: (r: Row) => [r.group],
+  fusha: (r: Row) => [r.domainKey],
+  xp: (r: Row) => r.expertise,
+  be: (r: Row) => r.frameworks,
+  fl: (r: Row) => r.flamingo,
+};
+type FilterId = keyof typeof values;
+const optionsOf = (id: FilterId, label: (v: string) => string, sorted = true) => {
+  const n = new Map<string, number>();
+  for (const r of rows) for (const v of values[id](r)) n.set(v, (n.get(v) ?? 0) + 1);
+  const list = [...n].map(([v, count]) => ({ v, label: label(v), count }));
+  return sorted ? list.sort((a, b) => a.label.localeCompare(b.label, 'sq')) : list;
+};
+const domainLabel = (d: string) => domainInfo(d as Domain).label;
+const filters: { id: FilterId; label: string; options: { v: string; label: string; count: number }[] }[] = [
+  { id: 'baza', label: 'Baza', options: groupKeys.map((k) => ({ v: k, label: `${k} · ${groups[k].yes}`, count: rows.filter((r) => r.group === k).length })) },
+  { id: 'fusha', label: 'Fusha', options: optionsOf('fusha', domainLabel) },
+  { id: 'xp', label: 'Ekspertiza', options: optionsOf('xp', (v) => expertiseAreas[v as ExpertiseKey]) },
+  { id: 'be', label: 'Kornizat e BE-së', options: optionsOf('be', (v) => frameworks[v as FrameworkKey].name) },
+  { id: 'fl', label: 'Parimet e Flamingos', options: optionsOf('fl', (v) => flamingoPrinciples[v as FlamingoKey].label) },
+];
 
-const counts = { standard: rows.filter((r) => r.kind === 'standard').length, local: rows.filter((r) => r.kind === 'local').length };
+const byGroup = groupKeys.map((key) => ({ key, ...groups[key], rows: rows.filter((r) => r.group === key) }));
+
 ---
 <Base title="Rekomandimet · Plani27" description="Të gjitha propozimet e Planit27 në një vend: sa bashki prek secili, mbi cilat korniza të BE-së dhe parime të Flamingos mbështetet, dhe ku votohet për secilin.">
   <section class="hero hero--compact">
     <p class="eyebrow eyebrow--display">Rekomandimet · 2027–2031</p>
     <h1><span>Çfarë</span> <span class="pink">propozojmë</span></h1>
-    <p class="lead">{rows.length} propozime: {counts.standard} që vlejnë për shumë bashki dhe {counts.local} që i ka vetëm një qytet. Secili mbështetet te të paktën një kornizë e BE-së dhe një parim i Flamingos. Sa i përshtatet qytetit tënd e voton te Programi i bashkisë.</p>
+    <p class="lead">{rows.length} propozime, të ndara sipas tre bazave të planit. Secili mbështetet te të paktën një kornizë e BE-së dhe një parim i Flamingos. Sa i përshtatet qytetit tënd e voton te Programi i bashkisë.</p>
   </section>
 
   <section class="section section--tight">
-    <div class="tools" role="group" aria-label="Filtro dhe rendit">
-      <div class="seg" data-kinds>
-        <button type="button" aria-pressed="true" data-kind="">Të gjitha <b>{rows.length}</b></button>
-        <button type="button" aria-pressed="false" data-kind="standard">Standarde <b>{counts.standard}</b></button>
-        <button type="button" aria-pressed="false" data-kind="local">Vendore <b>{counts.local}</b></button>
+    <div class="tools" role="group" aria-label="Filtro propozimet">
+      <input type="search" class="search" placeholder="Kërko një propozim…" aria-label="Kërko" data-search />
+      <div class="filters">
+        {filters.map((f) => (
+          <details class="dd" data-dd={f.id}>
+            <summary>{f.label} <b class="dd__n" data-n hidden></b></summary>
+            <div class="dd__panel">
+              {f.options.map((o) => (
+                <label class="dd__opt"><input type="checkbox" value={o.v} /> <span>{o.label}</span> <small>{o.count}</small></label>
+              ))}
+            </div>
+          </details>
+        ))}
       </div>
-      <input type="search" class="search" placeholder="Kërko një propozim ose ekspertizë…" aria-label="Kërko" data-search />
-    </div>
-    <div class="tags" role="group" aria-label="Filtro sipas ekspertizës" data-xp-filter>
-      <span class="tags__label">Ekspertiza:</span>
-      {xpOptions.map(([x, n]) => <button type="button" aria-pressed="false" data-xp-opt={x}>{expertiseAreas[x]} <b>{n}</b></button>)}
-      <button type="button" class="tags__clear" data-xp-clear hidden>Pastro</button>
+      <p class="tools__status" aria-live="polite"><span><span data-shown>{rows.length}</span> nga {rows.length} propozime</span> <button type="button" class="tools__clear" data-clear hidden>Pastro filtrat</button></p>
     </div>
 
-    <div class="board" role="table" aria-label="Propozimet">
-      <div class="board__head" role="row">
-        <span role="columnheader">Propozimi</span>
-        <span role="columnheader">BE</span>
-        <span role="columnheader">Flamingo</span>
-      </div>
-      {rows.map((r) => (
-        <div class="post" role="row" id={r.key.replace(':', '-')} data-row data-key={r.key} data-kind={r.kind} data-xp={r.expertise.join(' ')} data-cities={r.cities} data-text={`${r.title} ${r.body} ${r.city?.name ?? ''} ${r.expertise.map((x) => expertiseAreas[x]).join(' ')}`.toLowerCase()} style={`--dom:${r.color}`}>
-          <div class="post__main" role="cell">
-            <p class="post__meta"><i></i>{r.domain}{r.city ? <> · <a href={r.city.href}>{r.city.name}</a></> : <span class="post__reach"> · {r.cities} nga {cities.length} bashki</span>}{r.draft && <span class="tag tag--draft">Draft</span>}</p>
-            <button type="button" class="post__title" data-open>{r.title}</button>
-            {r.expertise.length > 0 && <ul class="xp" aria-label="Ekspertiza që duhet">{r.expertise.map((x) => <li><button type="button" data-xp-tag={x} title="Shfaq vetëm propozimet me këtë ekspertizë">{expertiseAreas[x]}</button></li>)}</ul>}
-            <template data-detail>
-              <p class="pop__meta" style={`--dom:${r.color}`}><i></i>{r.domain}{r.city && <> · <a href={r.city.href}>{r.city.name}</a></>}{r.draft && <span class="tag tag--draft">Draft</span>}</p>
-              <h2 class="pop__title">{r.title}</h2>
-              <p class="pop__body">{r.body}</p>
-              <h3 class="pop__h"><span class="yes">✓</span> Kornizat e BE-së</h3>
-              <ul class="pop__list">{r.frameworks.map((f) => <li><a href={frameworks[f].url} target="_blank" rel="noreferrer">{frameworks[f].name}</a></li>)}</ul>
-              <h3 class="pop__h"><span class="yes yes--fl">✓</span> Parimet e Flamingos</h3>
-              <ul class="pop__list">{r.flamingo.map((f) => <li><b>{flamingoPrinciples[f].label}</b>{flamingoPrinciples[f].hint && <span class="muted"> · {flamingoPrinciples[f].hint}</span>}</li>)}</ul>
-              {r.expertise.length > 0 && <><h3 class="pop__h">Ekspertiza që duhet</h3><ul class="xp">{r.expertise.map((x) => <li>{expertiseAreas[x]}</li>)}</ul></>}
-            </template>
+    {byGroup.map((g) => (
+      <section class="group" id={g.key} data-group>
+        <header class="group__head">
+          <span class="group__key">{g.key}</span>
+          <h2><b>{g.yes},</b> <span>jo {g.no}</span> <small data-group-count>{g.rows.length}</small></h2>
+          <p>{g.text}</p>
+        </header>
+          <div class="board" role="table" aria-label={`${g.key}: ${g.yes}, jo ${g.no}`}>
+            <div class="board__head" role="row">
+              <span role="columnheader">Propozimi</span>
+              <span role="columnheader">BE</span>
+              <span role="columnheader">Flamingo</span>
+            </div>
+            {g.rows.map((r) => (
+              <div class="post" role="row" id={r.key.replace(':', '-')} data-row data-key={r.key} data-baza={r.group} data-fusha={r.domainKey} data-xp={r.expertise.join(' ')} data-be={r.frameworks.join(' ')} data-fl={r.flamingo.join(' ')} data-cities={r.cities} data-text={`${r.title} ${r.body} ${r.expertise.map((x) => expertiseAreas[x]).join(' ')}`.toLowerCase()} style={`--dom:${r.color}`}>
+                <div class="post__main" role="cell">
+                  <p class="post__meta"><i></i>{r.domain}<span class="post__reach"> · {r.cities} nga {cities.length} bashki</span>{r.draft && <span class="tag tag--draft">Draft</span>}</p>
+                  <button type="button" class="post__title" data-open>{r.title}</button>
+                  {r.expertise.length > 0 && <ul class="xp" aria-label="Ekspertiza që duhet">{r.expertise.map((x) => <li><button type="button" data-xp-tag={x} title="Shfaq vetëm propozimet me këtë ekspertizë">{expertiseAreas[x]}</button></li>)}</ul>}
+                  <template data-detail>
+                    <p class="pop__meta" style={`--dom:${r.color}`}><i></i>{r.domain}{r.draft && <span class="tag tag--draft">Draft</span>}</p>
+                    <h2 class="pop__title">{r.title}</h2>
+                    <p class="pop__body">{r.body}</p>
+                    <h3 class="pop__h"><span class="yes">✓</span> Kornizat e BE-së</h3>
+                    <ul class="pop__list">{r.frameworks.map((f) => <li><a href={frameworks[f].url} target="_blank" rel="noreferrer">{frameworks[f].name}</a></li>)}</ul>
+                    <h3 class="pop__h"><span class="yes yes--fl">✓</span> Parimet e Flamingos</h3>
+                    <ul class="pop__list">{r.flamingo.map((f) => <li><b>{flamingoPrinciples[f].label}</b>{flamingoPrinciples[f].hint && <span class="muted"> · {flamingoPrinciples[f].hint}</span>}</li>)}</ul>
+                    {r.expertise.length > 0 && <><h3 class="pop__h">Ekspertiza që duhet</h3><ul class="xp">{r.expertise.map((x) => <li>{expertiseAreas[x]}</li>)}</ul></>}
+                  </template>
+                </div>
+                <div class="post__eu" role="cell">
+                  <button type="button" class="yes" data-open aria-label={`Kornizat e BE-së: ${r.title}`} title="Shiko kornizat e BE-së">✓</button>
+                </div>
+                <div class="post__fl" role="cell">
+                  <button type="button" class="yes yes--fl" data-open aria-label={`Parimet e Flamingos: ${r.title}`} title="Shiko parimet e Flamingos">✓</button>
+                </div>
+              </div>
+            ))}
           </div>
-          <div class="post__eu" role="cell">
-            <button type="button" class="yes" data-open aria-label={`Kornizat e BE-së: ${r.title}`} title="Shiko kornizat e BE-së">✓</button>
-          </div>
-          <div class="post__fl" role="cell">
-            <button type="button" class="yes yes--fl" data-open aria-label={`Parimet e Flamingos: ${r.title}`} title="Shiko parimet e Flamingos">✓</button>
-          </div>
-        </div>
-      ))}
-    </div>
+          <button type="button" class="group__more" data-more aria-expanded="false" hidden></button>
+      </section>
+    ))}
     <dialog class="pop" data-pop aria-label="Detajet e propozimit">
       <button type="button" class="pop__close" data-close aria-label="Mbyll">×</button>
       <div data-pop-body></div>
@@ -118,49 +146,77 @@ const counts = { standard: rows.filter((r) => r.kind === 'standard').length, loc
 
 <script>
   const rows = [...document.querySelectorAll('[data-row]')];
-  const board = document.querySelector('.board');
+  const groupEls = [...document.querySelectorAll('[data-group]')];
 
-  // Filter and search.
-  let kind = '';
+  // Search, and one multiple-choice dropdown per filter: any ticked option matches, every filter must match.
   const search = document.querySelector('[data-search]');
-  // Expertise tags: several can be on; a row shows only if it needs all of them.
-  const xpFilter = document.querySelector('[data-xp-filter]');
-  const xpClear = xpFilter.querySelector('[data-xp-clear]');
-  const xpOn = new Set();
-  const toggleXp = (x) => {
-    if (xpOn.has(x)) xpOn.delete(x); else if (x) xpOn.add(x);
-    for (const b of xpFilter.querySelectorAll('[data-xp-opt]')) b.setAttribute('aria-pressed', String(xpOn.has(b.dataset.xpOpt)));
-    xpClear.hidden = xpOn.size === 0;
-    apply();
-  };
+  const dds = [...document.querySelectorAll('[data-dd]')];
+  const shown = document.querySelector('[data-shown]');
+  const clear = document.querySelector('[data-clear]');
+  const TOP = 4;
+  const ticked = (dd) => [...dd.querySelectorAll('input:checked')].map((i) => i.value);
   const apply = () => {
     const q = search.value.trim().toLowerCase();
-    for (const r of rows) r.hidden = (kind && r.dataset.kind !== kind) || (xpOn.size > 0 && ![...xpOn].every((x) => r.dataset.xp.split(' ').includes(x))) || (q && !r.dataset.text.includes(q));
+    const on = dds.map((dd) => [dd.dataset.dd, ticked(dd)]).filter(([, v]) => v.length);
+    for (const dd of dds) {
+      const n = ticked(dd).length, badge = dd.querySelector('[data-n]');
+      badge.textContent = String(n);
+      badge.hidden = n === 0;
+    }
+    for (const r of rows) r.hidden = !!(q && !r.dataset.text.includes(q)) || !on.every(([id, v]) => r.dataset[id].split(' ').some((x) => v.includes(x)));
+    // A group shows how many of its rows match, hides when none do, and lists only the first few until opened.
+    for (const g of groupEls) {
+      const match = [...g.querySelectorAll('[data-row]')].filter((r) => !r.hidden), open = g.dataset.open === 'true';
+      match.forEach((r, i) => r.classList.toggle('is-extra', !open && i >= TOP));
+      g.querySelector('[data-group-count]').textContent = String(match.length);
+      g.hidden = match.length === 0;
+      const more = g.querySelector('[data-more]'), rest = match.length - TOP;
+      more.hidden = rest <= 0;
+      more.textContent = open ? 'Shfaq më pak' : `Shiko edhe ${rest} →`;
+      more.setAttribute('aria-expanded', String(open));
+    }
+    shown.textContent = String(rows.filter((r) => !r.hidden).length);
+    clear.hidden = !q && on.length === 0;
   };
-  xpFilter.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-xp-opt]');
-    if (b) toggleXp(b.dataset.xpOpt);
+  const tickXp = (x) => {
+    const box = document.querySelector(`[data-dd="xp"] input[value="${x}"]`);
+    if (box) { box.checked = !box.checked; apply(); }
+  };
+  for (const dd of dds) {
+    dd.addEventListener('change', apply);
+    // One dropdown open at a time.
+    dd.addEventListener('toggle', () => { if (dd.open) for (const o of dds) if (o !== dd) o.open = false; });
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-dd]')) for (const dd of dds) dd.open = false; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = dds.find((dd) => dd.open);
+    if (open) { open.open = false; open.querySelector('summary').focus(); }
   });
-  xpClear.addEventListener('click', () => { xpOn.clear(); toggleXp(''); });
-  document.querySelector('[data-kinds]').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    kind = b.dataset.kind;
-    for (const x of e.currentTarget.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+  clear.addEventListener('click', () => {
+    search.value = '';
+    for (const i of document.querySelectorAll('[data-dd] input')) i.checked = false;
     apply();
   });
   search.addEventListener('input', apply);
-  // ?lloji=vendore or ?lloji=standarde opens on that list (the Programi page links here).
-  const from = { vendore: 'local', standarde: 'standard' }[new URLSearchParams(location.search).get('lloji')];
-  if (from) document.querySelector(`[data-kinds] [data-kind="${from}"]`).click();
+  for (const g of groupEls) g.querySelector('[data-more]').addEventListener('click', () => {
+    const open = g.dataset.open !== 'true';
+    g.dataset.open = String(open);
+    apply();
+    if (!open) g.scrollIntoView({ block: 'start' });
+  });
+  // A link to one proposal (#id) opens its group, so the row is not hidden past the first few.
+  const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (target?.matches('[data-row]')) target.closest('[data-group]').dataset.open = 'true';
+  apply();
 
   // Details: the title or either ✓ opens the row's details in one shared dialog.
   const pop = document.querySelector('[data-pop]');
   const popBody = pop.querySelector('[data-pop-body]');
-  board.addEventListener('click', (e) => {
-    // A tag chip on a row toggles that expertise in the filter.
+  for (const g of groupEls) g.addEventListener('click', (e) => {
+    // A tag chip on a row ticks or unticks that expertise in the filter.
     const tag = e.target.closest('[data-xp-tag]');
-    if (tag) { toggleXp(tag.dataset.xpTag); return; }
+    if (tag) { tickXp(tag.dataset.xpTag); return; }
     const b = e.target.closest('[data-open]');
     if (!b) return;
     const row = b.closest('[data-row]');
@@ -179,20 +235,39 @@ const counts = { standard: rows.filter((r) => r.kind === 'standard').length, loc
   .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); }
   .small { font-size: .88rem; }
 
-  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: 1rem; }
-  .seg { display: inline-flex; padding: .2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
-  .seg button { padding: .35rem .85rem; border: 0; border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
-  .seg button b { margin-left: .2rem; color: var(--muted); font-size: .78rem; }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-reverse); }
-  .seg button[aria-pressed="true"] b { color: inherit; opacity: .7; }
-  .search { flex: 1 1 14rem; min-width: 0; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.5rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dd { position: relative; }
+  .dd summary { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .85rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: .9rem; font-weight: 600; list-style: none; cursor: pointer; user-select: none; }
+  .dd summary::-webkit-details-marker { display: none; }
+  .dd summary::after { content: ''; width: .4rem; height: .4rem; margin: -.2rem 0 0 .1rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .6; }
+  .dd[open] summary::after { margin-top: .2rem; transform: rotate(225deg); }
+  .dd summary:hover, .dd[open] summary { border-color: var(--ink); }
+  .dd:has(input:checked) summary { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .dd__n { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding-inline: .3rem; border-radius: 999px; background: var(--flamingo-soft); color: var(--text); font-size: .72rem; }
+  .dd__n[hidden] { display: none; }
+  .dd__panel { position: absolute; z-index: 20; top: calc(100% + .35rem); left: 0; display: grid; width: max-content; min-width: 14rem; max-width: min(24rem, calc(100vw - 2rem)); max-height: 20rem; overflow-y: auto; padding: .35rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); }
+  .dd__opt { display: flex; align-items: center; gap: .55rem; padding: .4rem .5rem; border-radius: calc(var(--radius) / 2); font-size: .9rem; cursor: pointer; }
+  .dd__opt:hover { background: var(--surface-alt); }
+  .dd__opt input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); }
+  .dd__opt span { flex: 1; }
+  .dd__opt small { color: var(--muted); font-size: .78rem; font-weight: 600; }
+  .tools__status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; flex: 1 1 100%; margin: 0; color: var(--muted); font-size: .85rem; }
+  .tools__clear { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 560px) {
+    .filters { width: 100%; }
+    .dd { position: static; }
+    .tools { position: relative; }
+    .dd__panel { left: 0; right: 0; width: auto; max-width: none; }
+  }
+  .search { flex: 1 1 100%; min-width: 0; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
 
   .board { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
   .board__head, .post { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 5.5rem; gap: 1rem; align-items: start; padding: .8rem 1rem; }
   .board__head { padding-block: .55rem; border-bottom: 2px solid var(--ink); background: var(--surface-alt); color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .post { border-left: 4px solid var(--dom); scroll-margin-top: 6rem; }
   .post + .post { border-top: 1px solid var(--line); }
-  .post[hidden] { display: none; }
+  .post[hidden], .post.is-extra { display: none; }
   .post:target { background: var(--primary-soft); }
   .post__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 .2rem; color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
   .post__meta i { width: .65rem; height: .65rem; border-radius: 2px; background: var(--dom); }
@@ -201,25 +276,37 @@ const counts = { standard: rows.filter((r) => r.kind === 'standard').length, loc
   .post__title:hover { text-decoration: underline; }
   /* Tags for the expertise a point needs: plain outlined chips, quieter than the title. */
   .xp { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; padding: 0; list-style: none; }
-  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: -.3rem 0 1rem; }
-  .tags__label { margin-right: .2rem; color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-  .tags button { padding: .2rem .6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
-  .tags button b { margin-left: .15rem; color: var(--muted); font-size: .72rem; }
-  .tags button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
-  .tags button[aria-pressed="true"] b { color: inherit; opacity: .7; }
-  .tags .tags__clear { border-style: dashed; color: var(--muted); }
   .xp button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .xp button:hover { color: var(--text); text-decoration: underline; }
   .xp li { padding: .1rem .5rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); font-size: .74rem; font-weight: 600; }
   .post__eu, .post__fl { display: flex; align-items: flex-start; }
-  .yes { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: var(--secondary); color: #fff; font: inherit; font-size: .8rem; font-weight: 700; }
+  .yes { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: 50%; background: #3b6fd4; color: #fff; font: inherit; font-size: .8rem; font-weight: 700; }
   button.yes { cursor: pointer; }
   button.yes:hover { outline: 2px solid var(--text); outline-offset: 2px; }
   .yes--fl { background: var(--primary); }
 
-  .pop { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); padding: 1.5rem 1.6rem 1.4rem; border: 0; border-top: 4px solid var(--dom, var(--ink)); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  /* F1–F3: one board per basic of the plan */
+  .group { scroll-margin-top: 6rem; }
+  .group[hidden] { display: none; }
+  .group + .group { margin-top: clamp(2rem, 4vw, 3rem); }
+  .group__head { display: grid; gap: .35rem; margin-bottom: .9rem; }
+  .group__key { justify-self: start; display: inline-grid; place-items: center; min-width: 2.5rem; height: 2rem; padding-inline: .6rem; border-radius: 999px; background: var(--flamingo-soft); font-family: var(--font-display); font-weight: 600; }
+  .group__head h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; }
+  .group__head h2 b { font-weight: 600; }
+  .group__head h2 span { color: var(--muted); font-weight: 500; }
+  .group__head h2 small { margin-left: .3rem; color: var(--muted); font-size: .55em; font-weight: 600; }
+  .group__more { margin-top: .75rem; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .group__more:hover { border-color: var(--ink); }
+  .group__more[hidden] { display: none; }
+  .group__head p { max-width: 60ch; margin: 0; color: var(--muted); }
+
+  .pop { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 4rem); padding: 1.5rem 1.6rem 1.4rem; border: 0; border-top: 4px solid var(--dom, var(--ink)); border-radius: var(--radius); background: var(--surface); color: var(--text); }
   .pop::backdrop { background: rgb(0 0 0 / .45); }
-  .pop__close { position: absolute; top: .5rem; right: .7rem; padding: .1rem .4rem; border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  /* Phones: the details open as a sheet from the bottom, as tall as the visible screen allows, and scroll inside. */
+  @media (max-width: 560px) {
+    .pop { width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; padding: 1.2rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); border-radius: var(--radius-lg) var(--radius-lg) 0 0; overscroll-behavior: contain; }
+  }
+  .pop__close { position: sticky; top: 0; z-index: 1; float: right; margin: -.9rem -1rem 0 .25rem; padding: .1rem .45rem; border: 0; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
   .pop__close:hover { color: var(--text); }
   .pop__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 2rem .3rem 0; color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
   .pop__meta i { width: .65rem; height: .65rem; border-radius: 2px; background: var(--dom); }

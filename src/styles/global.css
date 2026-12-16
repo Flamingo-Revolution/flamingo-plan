@@ -180,6 +180,9 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
   border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
 }
 .theme-toggle:hover { background: var(--paper-cool); }
+.theme-toggle svg { width: 1.1rem; height: 1.1rem; }
+/* Map tooltips wrap on narrow screens instead of running off the side of the map. */
+@media (max-width: 640px) { .leaflet-tooltip { max-width: min(16rem, 70vw); white-space: normal; } }
 .mobile-menu-toggle { display: none; }
 .site-menu__links { display: flex; align-items: center; gap: .25rem; }
 /* Info: a small dropdown in the landing bar for the pages about the project */
@@ -217,8 +220,16 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
     background: var(--surface); color: var(--text); cursor: pointer;
   }
   .mobile-menu-toggle span { display: block; width: 1.15rem; height: 2px; border-radius: 2px; background: currentColor; }
-  .site-menu { display: none; position: absolute; top: 100%; left: 0; right: 0; align-items: stretch; flex-direction: column; gap: .5rem; padding: .75rem var(--gutter) 1rem; border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-md); }
+  /* The open menu scrolls on its own and the page behind it stays put, so a long Info list or city list never runs
+     off the bottom of the screen out of reach. */
+  .site-menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; align-items: stretch; flex-direction: column; flex-wrap: nowrap; gap: .5rem;
+    max-height: calc(100dvh - 3.8rem); padding: .75rem var(--gutter) 1rem; overflow-y: auto; overscroll-behavior: contain;
+    border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-md);
+  }
   .topbar[data-menu-open] .site-menu { display: flex; }
+  .site-menu > * { flex: none; }
+  html:has(.topbar[data-menu-open]) { overflow: hidden; }
   .topbar .city-switch { align-self: stretch; margin: 0; }
   .topbar .city-switch summary { width: 100%; justify-content: space-between; }
   .site-menu__links { display: flex; flex-direction: column; align-items: stretch; gap: .15rem; }
@@ -227,7 +238,10 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
   .site-menu__links a.site-menu__cta { justify-content: center; margin: .25rem 0 0; }
   .nav-drop { position: static; }
   .nav-drop summary { justify-content: space-between; }
-  .nav-drop__panel { position: static; min-width: 0; margin: .15rem 0 .4rem; box-shadow: none; }
+  /* Info opens in place as an indented list, not a second box inside the menu. */
+  .nav-drop__panel { position: static; min-width: 0; margin: 0 0 .4rem .75rem; padding: 0 0 0 .5rem; border: 0; border-left: 2px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .site-menu .nav-drop__panel a { padding: .45rem .75rem; }
+  .nav-drop__title { padding-inline: .75rem; }
   .theme-toggle { align-self: flex-start; margin: .15rem 0 0; }
   .brand { gap: .55rem; }
   .brand__sub { padding-left: .55rem; }

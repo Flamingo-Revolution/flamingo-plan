@@ -16,7 +16,7 @@ import type { PillarKey } from './pillars.ts';
 import { educationStatsByCity, educationStatsOf } from './instat.ts';
 import { censusPopulation2023 } from './population.ts';
 import { assessmentsOf, type Assessment } from '../editorial/index.ts';
-import { competences, percentile, recommendations, type CostBand, type Ctx, type Recommendation } from './catalogue.ts';
+import { competences, mapless, percentile, recommendations, type CostBand, type Ctx, type Recommendation } from './catalogue.ts';
 
 export * from './catalogue.ts';
 
@@ -50,7 +50,7 @@ const inScope = (r: Recommendation, units: Unit[]) =>
 
 /** Homes-weighted gap below the target in the units the recommendation is for, 0–1; null when no unit is in scope. */
 function coverageGap(r: Recommendation, units: Unit[]) {
-  if (r.domain === 'qeverisja' || r.target == null) return null;
+  if (mapless(r.domain) || r.target == null) return null;
   const list = inScope(r, units);
   const homes = list.reduce((s, u) => s + u.homes, 0);
   if (!homes) return null;
@@ -181,7 +181,7 @@ export function scoreCity(city: City): Scored[] {
     const feasibilityModel = Math.round(100 * (w.competence * parts.competence + w.affordability * parts.affordability + w.time * parts.time));
     const share = weights.expert.feasibilityShare;
     const feasibility = experts.feasibility == null ? feasibilityModel : Math.round((1 - share) * feasibilityModel + share * experts.feasibility);
-    const p = rec.domain === 'qeverisja' ? null : rec.domain;
+    const p = mapless(rec.domain) ? null : rec.domain;
     const mapGap = p != null && !rec.need && scoped.length > 0 && scoped.every((u) => u.counts[p] === 0);
     const lowConfidence = mapGap && !experts.field;
     const s = weights.split;

@@ -8,6 +8,7 @@ import type { PillarKey } from '../data/pillars.ts';
 import type { Quality, ServiceState } from '../data/quality.ts';
 import type { ReportStatus } from '../data/reports.ts';
 import type { Competence, CostBand, ExpertiseKey, FlamingoKey, FrameworkKey } from '../data/catalogue.ts';
+import type { GroupKey } from '../data/groups.ts';
 
 export type Status = 'draft' | 'final';
 
@@ -226,6 +227,8 @@ export interface LocalPoint {
   /** Unique in the city; /<city>/programi/#<id> opens it, and it is voted on as <city>:<id>. */
   id: string;
   status: Status;
+  /** The basic of the Flamingo plan it belongs to (src/data/groups.ts). */
+  group: GroupKey;
   title: string;
   /** What we commit to do. */
   body: string;
