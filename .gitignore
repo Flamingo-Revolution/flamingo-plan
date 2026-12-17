@@ -7,6 +7,7 @@ node_modules/
 # Build output (GitHub Actions builds and deploys the site; see .github/workflows/deploy.yml)
 dist/
 .astro/
+.wrangler/
 
 # Downloads and working files of npm run data / npm run editorial: large, rebuilt on demand.
 # raportimet.xlsx holds unreviewed resident reports and must never be committed.

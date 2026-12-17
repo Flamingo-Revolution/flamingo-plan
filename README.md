@@ -298,6 +298,17 @@ the last two as repository variables.
 editorial update. Once, in the repository: Settings → Pages → Source: **GitHub Actions**, and set the repository variable
 `PUBLIC_REPORT_ENDPOINT` (the Apps Script web app URL) so the report forms work.
 
+The production site at [flamingorevolution.eu/flamingo-plan](https://www.flamingorevolution.eu/flamingo-plan/) uses the `flamingo-plan` Worker in the Flamingo Revolution Cloudflare account. In that Worker's Builds settings, connect this repository with `main` as the production branch and enable Preview Builds. Use these settings:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Production deploy command | `npx --yes wrangler@4.175.0 deploy` |
+| Preview command | `npx --yes wrangler@4.175.0 preview` |
+| Build variables | `NODE_VERSION=24`, `SITE_URL=https://www.flamingorevolution.eu`, `BASE_PATH=/flamingo-plan` |
+
+Set `PUBLIC_REPORT_ENDPOINT` as a production build variable to enable report forms. For previews, supply a test Apps Script endpoint if you need to test submissions. Cloudflare updates the branch's preview on each push and posts its URL on the pull request.
+
 ## Licence
 
 Data © OpenStreetMap contributors, ODbL 1.0: every page credits it.
