@@ -307,7 +307,7 @@ The production site at [flamingorevolution.eu/flamingo-plan](https://www.flaming
 | Preview command | `npx --yes wrangler@4.175.0 preview` |
 | Build variables | `NODE_VERSION=24`, `SITE_URL=https://www.flamingorevolution.eu`, `BASE_PATH=/flamingo-plan` |
 
-Set `PUBLIC_REPORT_ENDPOINT` as a production build variable to enable report forms. For previews, supply a test Apps Script endpoint if you need to test submissions. Cloudflare posts a preview URL on the pull request after the first successful branch build. Subsequent pushes update the same URL.
+Set `PUBLIC_REPORT_ENDPOINT` as a production build variable to enable report forms. For previews, supply a test Apps Script endpoint if you need to test submissions. Cloudflare posts a `workers.dev` preview URL on the pull request after the first successful branch build. The URL is public and subsequent pushes update it.
 
 ## Licence
 
