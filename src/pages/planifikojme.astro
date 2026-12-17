@@ -1,0 +1,728 @@
+---
+/**
+ * Planifikojmë (/planifikojme/, once /board/): a map for the people planning the campaign, to draw where
+ * interventions are needed. MapLibre shows a bashki
+ * of the 2027 map (the 46, by county; `?bashkia=<slug>` opens one) over satellite or street tiles, with its data as map
+ * layers from /data/cities/<slug>.json: the border (and, in a merged bashki, the border between its old bashki), the
+ * njësi and their names, the 250 m cells where homes lack a service, and the services of each pillar. It is laid out
+ * as /harta/: the map fills the screen and one panel floats on the left (folding away with the tab at its edge), with
+ * the drawing tools, the picked drawing, the layers (Shtresat) and the downloads.
+ *
+ * Drawing is Terra Draw: points, lines, areas, rectangles, circles and freehand, in a colour, each with an optional
+ * note shown on the map. Drawings are in real coordinates, so they stay in place when another bashki is opened.
+ * Nothing is stored: a drawing lasts while the page is open; it can be downloaded as GeoJSON (and opened again later)
+ * or as a picture.
+ *
+ * A drawing, once picked or finished, is measured (area, length, or the point's coordinates) in the panel; for an area the box also counts, in the open bashki's data, the cells without services inside it and the
+ * services of each pillar. The download carries the same measure. Two layers from the national map, off at first,
+ * lie under the drawings: the protected areas and the bashki that declared Mountain Package zones.
+ *
+ * Politika, in the Shtresat fold, colours the map by one election layer at a time, worked out here at build time from
+ * the same data as /zgjedhjet/: over every bashki of today (the 61, so a merged one shows each of its old bashki) the
+ * party of the mayor, the 2023 council (whether one side holds a majority), the swing index for 2027 and the documented
+ * scandals; over the njësi of the open bashki, who won each old unit in 2011, 2007 or 2003, before the 2015 merger.
+ */
+import Base from '../layouts/Base.astro';
+import { cities, newCounties, newMapCities } from '../data/cities.ts';
+import { pillarKeys, pillars } from '../data/pillars.ts';
+import { parties, partyOf } from '../data/parties.ts';
+import { councilRecords, unitRecords, type Side } from '../data/history.ts';
+import { swing } from '../data/swing.ts';
+import { governanceOf, scandalsOf } from '../editorial/index.ts';
+
+const first = 'tirane';
+const tileChoices = [['satelit-emra', 'Satelit', 'Satelit me emra e rrugë'], ['satelit', 'Pastër', 'Vetëm satelit'], ['harta', 'Rrugët', 'Harta e rrugëve (OpenStreetMap)'], ['', 'Asnjë', 'Pa hartë poshtë']];
+const dataLayers = [['kufiri', 'Kufiri i bashkisë', true], ['njesite', 'Njësitë', true], ['emrat', 'Emrat e njësive', true], ['zonat', 'Zonat pa shërbime', true], ['shenimet', 'Shënimet e vizatimeve', true], ['mbrojtura', 'Zonat e mbrojtura', false], ['maleve', 'Paketa e Maleve', false]] as const;
+const tools = [['static', 'Lëviz', '✋'], ['select', 'Zgjidh / ndrysho', '↖'], ['point', 'Pikë', '●'], ['linestring', 'Vijë', '╱'], ['polygon', 'Zonë', '⬠'], ['rectangle', 'Drejtkëndësh', '▭'], ['circle', 'Rreth', '◯'], ['freehand', 'Dorë e lirë', '✎']];
+const colors = ['#1971c2', '#2f9e44', '#f08c00', '#e03131', '#9c36b5'];
+
+// ---------------------------------------------------------------------------------------------- Politika
+type Shade = { color: string; tip: string };
+interface PoliticsLayer { label: string; legend: [string, string][]; bashki?: Record<string, Shade>; units?: Record<string, Record<string, Shade>> }
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const grey = '#aeb4bd';
+const sideColor = Object.fromEntries(parties.map((p) => [p.id, p.color])) as Record<Side, string>;
+const sideName: Record<Side, string> = { ps: 'PS', pd: 'PD', tjeter: 'Të tjerë' };
+const partyLegend: [string, string][] = [[sideColor.ps, 'Partia Socialiste'], [sideColor.pd, 'Partia Demokratike'], [sideColor.tjeter, 'Të tjera'], [grey, 'Pa të dhëna']];
+/** Each bashki of the new map with the old bashki it is made of (just itself when the reform leaves it alone). */
+const members = newMapCities.map((c) => ({ city: c, old: c.plus ?? [c.slug] }));
+/** A value of a bashki of the new map, given to each of its old bashki, as the 61 shapes are drawn. */
+const spread = (f: (c: (typeof newMapCities)[number]) => Shade) => Object.fromEntries(members.flatMap(({ city, old }) => {
+  const shade = f(city);
+  return old.map((s) => [s, shade]);
+}));
+const bins = (n: number, cuts: number[], palette: string[]) => palette[cuts.filter((c) => n >= c).length];
+const swingPalette = ['#ece7f6', '#c6b4e6', '#9171d1', '#5b3aa6'];
+const swingBand = (v: number) => (v >= 50 ? 'e hapur' : v >= 35 ? 'e lëkundshme' : v >= 20 ? 'pak e lëvizshme' : 'e qëndrueshme');
+const countPalette = ['#d9dde3', '#f4b942', '#e67e45', '#c83e58'];
+const noMajority = '#f4b942';
+
+const unitsIn = (year: number) => Object.fromEntries(members.map(({ city, old }) => [city.slug, Object.fromEntries(old.flatMap((s) =>
+  (unitRecords[s]?.[year] ?? []).filter((u) => u.unit).map((u) => [u.unit!, {
+    color: u.side ? sideColor[u.side] : grey,
+    tip: `${year}: ${esc(u.mayor)}${u.party ? ` · ${esc(u.party)}` : ''}${u.town ? ' (bashki)' : ' (komunë)'}`,
+  }]),
+))]));
+
+const politics: Record<string, PoliticsLayer> = {
+  kryetari: {
+    label: 'Kryetari sot', legend: partyLegend,
+    bashki: Object.fromEntries(cities.map((c) => {
+      const m = governanceOf(c.slug).mayor;
+      return [c.slug, { color: partyOf(m?.party)?.color ?? grey, tip: m ? `Kryetari: ${esc(m.name)}${m.party ? ` · ${esc(m.party)}` : ''}` : 'Pa të dhëna për kryetarin' }];
+    })),
+  },
+  keshilli: {
+    label: 'Këshilli 2023',
+    legend: [[sideColor.ps, 'Shumicë PS'], [sideColor.pd, 'Shumicë PD'], [sideColor.tjeter, 'Shumicë të tjerë'], [noMajority, 'Pa shumicë'], [grey, 'Pa të dhëna']],
+    bashki: Object.fromEntries(cities.map((c) => {
+      const k = councilRecords[c.slug]?.[2023];
+      if (!k) return [c.slug, { color: grey, tip: 'Pa të dhëna për këshillin 2023' }];
+      const top = (['ps', 'pd', 'tjeter'] as Side[]).find((x) => k[x] > k.total / 2);
+      const chair = k.chair ? `<br>Kryetari i këshillit: ${esc(k.chair.name)}${k.chair.party ? ` · ${esc(k.chair.party)}` : ''}` : '';
+      return [c.slug, {
+        color: top ? sideColor[top] : noMajority,
+        tip: `Këshilli 2023: PS ${k.ps} · PD ${k.pd} · Të tjerë ${k.tjeter} (nga ${k.total})<br>${top ? `Shumicë ${sideName[top]}` : 'Asnjë krah s’ka shumicë'}${chair}`,
+      }];
+    })),
+  },
+  lekundja: {
+    label: 'Lëkundja 2027', legend: [[swingPalette[3], 'E hapur (50+)'], [swingPalette[2], 'E lëkundshme (35–50)'], [swingPalette[1], 'Pak e lëvizshme (20–35)'], [swingPalette[0], 'E qëndrueshme (< 20)']],
+    bashki: spread((c) => {
+      const sw = swing.find((x) => x.slug === c.slug);
+      if (!sw) return { color: grey, tip: 'Pa indeks' };
+      return { color: bins(sw.index, [20, 35, 50], swingPalette), tip: `Indeksi i lëkundjes${c.plus ? ` (${esc(c.name)})` : ''}: <b>${Math.round(sw.index)}</b>/100, ${swingBand(sw.index)}` };
+    }),
+  },
+  skandalet: {
+    label: 'Skandale', legend: [[countPalette[0], 'Asnjë i dokumentuar'], [countPalette[1], '1–2'], [countPalette[2], '3–5'], [countPalette[3], '6+']],
+    bashki: spread((c) => {
+      const n = scandalsOf(c.slug).length;
+      return { color: bins(n, [1, 3, 6], countPalette), tip: `${n} ${n === 1 ? 'skandal i dokumentuar' : 'skandale të dokumentuara'}${c.plus ? ` në ${esc(c.name)}` : ''}` };
+    }),
+  },
+  ...Object.fromEntries([2011, 2007, 2003].map((y) => [`njesite-${y}`, { label: `Njësitë: fituesi ${y}`, legend: partyLegend, units: unitsIn(y) }])),
+};
+// In a <script type="application/json">: no `<` may close it early.
+const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
+---
+<Base title="Planifikojmë · Plani27" description="Planifikojmë: vizato mbi hartën e bashkisë ku duhen ndërhyrjet.">
+  <section class="board" data-first={first} aria-label="Planifikojmë">
+    <div class="board__map" data-map></div>
+    <button type="button" class="board__open" data-panel-open hidden><span aria-hidden="true">✎</span> Planifikojmë</button>
+    <aside class="board__panel" id="board-panel" data-panel aria-label="Vizatimi dhe shtresat">
+      <header class="board__head">
+        <label class="board__pick"><span class="board__eyebrow">Planifikojmë · bashkia</span>
+          <select data-pick>
+            {newCounties.map((c) => (
+              <optgroup label={c.short}>
+                {c.cities.map((x) => <option value={x.slug} selected={x.slug === first}>{x.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <button type="button" class="board__icon" data-panel-close title="Mbyll panelin" aria-controls="board-panel" aria-expanded="true">‹</button>
+      </header>
+
+      <div class="board__tools" role="toolbar" aria-label="Mjetet e vizatimit">
+        {tools.map(([mode, label, icon]) => <button type="button" data-tool={mode} title={label} aria-label={label} aria-pressed={mode === 'static' ? 'true' : 'false'}>{icon}</button>)}
+      </div>
+      <div class="board__colors" role="group" aria-label="Ngjyra">
+        {colors.map((c, i) => <button type="button" class="board__swatch" data-color={c} title="Ngjyra" aria-label={`Ngjyra ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${c}`}></button>)}
+        <span class="board__actions">
+          <button type="button" class="board__icon" data-export title="Shkarko vizatimet (GeoJSON). Asgjë nuk ruhet në faqe." aria-label="Shkarko GeoJSON">⤓</button>
+          <label class="board__icon" title="Hap vizatime të shkarkuara më parë (GeoJSON)" aria-label="Hap GeoJSON">⤒<input type="file" accept=".geojson,.json,application/geo+json,application/json" data-import hidden /></label>
+          <button type="button" class="board__icon" data-image title="Shkarko hartën si foto" aria-label="Shkarko foto">▣</button>
+        </span>
+      </div>
+
+      <div class="board__scroll">
+        <section class="board__selected" data-selected hidden>
+          <div class="board__info" data-info aria-live="polite"></div>
+          <div class="board__row">
+            <button type="button" class="board__pill" data-note>✍ Shënim</button>
+            <button type="button" class="board__pill" data-delete>Fshi</button>
+          </div>
+        </section>
+        <details class="board__fold" data-layers>
+          <summary>Shtresat</summary>
+          <div class="board__modes" role="radiogroup" aria-label="Harta">
+            {tileChoices.map(([v, label, title], i) => <label title={title}><input type="radio" name="tiles" value={v} checked={i === 0} class="sr-only" />{label}</label>)}
+          </div>
+          <label class="board__politics">Politika
+            <select data-politics-pick>
+              <option value="">Asnjë</option>
+              <optgroup label="Bashkitë">{Object.entries(politics).filter(([, l]) => l.bashki).map(([k, l]) => <option value={k}>{l.label}</option>)}</optgroup>
+              <optgroup label="Njësitë e bashkisë, para 2015">{Object.entries(politics).filter(([, l]) => l.units).map(([k, l]) => <option value={k}>{l.label}</option>)}</optgroup>
+            </select>
+          </label>
+          <ul class="board__legend" data-politics-legend hidden></ul>
+          <div class="board__checks">
+            {dataLayers.map(([k, label, on]) => <label><input type="checkbox" data-layer={k} checked={on} /> {label}</label>)}
+          </div>
+          <div class="board__checks board__checks--svc">
+            {pillarKeys.map((k) => <label title={pillars[k].label}><input type="checkbox" data-layer={`svc-${k}`} checked /> <i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</label>)}
+          </div>
+        </details>
+      </div>
+    </aside>
+    <p class="board__status" data-status hidden></p>
+    <script type="application/json" data-politics set:html={politicsJson}></script>
+  </section>
+</Base>
+
+<style>
+  /* The workspace of /harta/: the map fills the screen under the site bar; one small panel floats over it. */
+  .board { position: relative; height: calc(100dvh - var(--rws-top, 4.5rem)); min-height: 480px; overflow: hidden; background: var(--surface-alt); }
+  .board__map { position: absolute; inset: 0; z-index: 0; }
+
+  .board__panel {
+    position: absolute; z-index: 5; top: .75rem; left: .75rem; width: 17.5rem; max-height: calc(100% - 1.5rem);
+    display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--surface) 94%, transparent); color: var(--text); box-shadow: var(--shadow-lg); backdrop-filter: blur(8px);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .board.is-collapsed .board__panel { opacity: 0; transform: translateX(-.5rem); pointer-events: none; }
+  .board__open {
+    position: absolute; z-index: 5; top: .75rem; left: .75rem; display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .9rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-md);
+    font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+  }
+
+  .board__head { display: flex; align-items: center; gap: .4rem; padding: .55rem .55rem .45rem .85rem; }
+  .board__pick { display: grid; flex: 1; min-width: 0; }
+  .board__eyebrow { color: var(--muted); font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .board__pick select {
+    min-width: 0; margin-left: -.15rem; padding: 0 .15rem; border: 0; border-radius: var(--radius-sm); outline: 0; background: transparent; color: var(--text);
+    font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; cursor: pointer;
+  }
+  .board__pick select:focus-visible { box-shadow: 0 0 0 2px var(--primary); }
+
+  .board__icon {
+    display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer;
+  }
+  .board__icon:hover { background: var(--surface-alt); color: var(--text); }
+
+  .board__tools { display: grid; grid-template-columns: repeat(8, 1fr); gap: .15rem; margin: 0 .55rem; padding: .2rem; border-radius: 999px; background: var(--paper-cool); }
+  .board__tools button { height: 1.9rem; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .95rem; cursor: pointer; }
+  .board__tools button:hover { color: var(--text); }
+  .board__tools button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  .board__colors { display: flex; align-items: center; gap: .4rem; padding: .5rem .55rem .5rem .85rem; }
+  .board__swatch { width: 1.1rem; height: 1.1rem; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
+  .board__swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--text); }
+  .board__actions { display: flex; margin-left: auto; }
+
+  .board__scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
+  .board__selected { display: grid; gap: .5rem; padding: .7rem .85rem; border-bottom: 1px solid var(--line); }
+  .board__selected[hidden] { display: none; }
+  .board__row { display: flex; gap: .3rem; }
+  .board__pill {
+    padding: .25rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text);
+    font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+  }
+  .board__pill:hover { border-color: var(--text); }
+
+  .board__info { font-size: .82rem; line-height: 1.45; }
+  .board__info :global(p) { margin: .3rem 0 0; }
+  .board__info :global(.board__measure) { display: flex; align-items: baseline; gap: .5rem; margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+  .board__info :global(.board__measure small) { color: var(--muted); font-family: var(--font-body); font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .board__info :global(ul) { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .78rem; }
+  .board__info :global(li) { display: flex; justify-content: space-between; gap: .4rem; }
+  .board__info :global(li b) { font-variant-numeric: tabular-nums; }
+  .board__info :global(li.is-none) { color: var(--danger); }
+  .board__info :global(i) { display: inline-block; width: .5rem; height: .5rem; margin-right: .4rem; border-radius: 999px; }
+  .board__info :global(small) { color: var(--muted); font-size: .72rem; }
+
+  .board__fold { padding: .55rem .85rem; }
+  .board__fold > summary { display: flex; color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .board__fold > summary::-webkit-details-marker { display: none; }
+  .board__fold > summary::after { content: '＋'; margin-left: auto; }
+  .board__fold[open] > summary::after { content: '−'; }
+  .board__fold > :not(summary) { margin-top: .55rem; }
+  .board__modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .1rem; padding: .15rem; border-radius: 999px; background: var(--paper-cool); }
+  .board__modes label { padding: .3rem .1rem; border-radius: 999px; color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+  .board__modes label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .board__modes label:has(input:focus-visible) { outline: 2px solid var(--primary); }
+  .board__politics { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 600; }
+  .board__politics select { flex: 1; min-width: 0; padding: .3rem .5rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; }
+  .board__legend { display: flex; flex-wrap: wrap; gap: .2rem .7rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .72rem; color: var(--muted); }
+  .board__legend[hidden] { display: none; }
+  .board__legend :global(i) { display: inline-block; width: .7rem; height: .55rem; margin-right: .3rem; border-radius: 2px; vertical-align: -1px; }
+  .board__checks { display: grid; gap: .2rem; font-size: .8rem; }
+  .board__checks--svc { grid-template-columns: 1fr 1fr; padding-top: .55rem; border-top: 1px dashed var(--line); }
+  .board__checks label { display: flex; align-items: center; gap: .4rem; cursor: pointer; }
+  .board__checks input { margin: 0; accent-color: var(--primary); }
+  .board__checks label:has(input:disabled) { color: var(--muted); cursor: default; }
+  .board__checks i { display: inline-block; width: .5rem; height: .5rem; border-radius: 999px; }
+
+  .board__status {
+    position: absolute; left: 50%; bottom: 2rem; z-index: 6; transform: translateX(-50%); margin: 0; padding: .4rem .9rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); font-size: .82rem; font-weight: 600;
+  }
+
+  /* MapLibre's controls and popups in the site's look, as the Leaflet ones on /harta/. */
+  .board :global(.maplibregl-ctrl-group) { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  .board :global(.maplibregl-popup-content) { padding: .5rem .75rem; border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; color: #1c1c1c; font-family: var(--font-body); font-size: .85rem; }
+  .board :global(.maplibregl-popup-tip) { display: none; }
+  .board :global(.maplibregl-ctrl-scale) { border-color: var(--text); background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text); font-family: var(--font-body); }
+
+  @media (max-width: 760px) {
+    .board { height: calc(100dvh - var(--rws-top, 4rem)); }
+    .board__panel { top: .5rem; left: .5rem; width: min(17.5rem, calc(100% - 4rem)); max-height: calc(100% - 5rem); }
+    .board__open { top: .5rem; left: .5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .board__panel { transition: none; }
+  }
+</style>
+
+<script>
+  import { Map as MapLibre, NavigationControl, Popup, ScaleControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
+  // MapLibre 6 runs its worker from a separate module; Vite bundles it and gives its address.
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import {
+    TerraDraw, TerraDrawCircleMode, TerraDrawFreehandMode, TerraDrawLineStringMode, TerraDrawPointMode,
+    TerraDrawPolygonMode, TerraDrawRectangleMode, TerraDrawSelectMode, type GeoJSONStoreFeatures,
+  } from 'terra-draw';
+  import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
+  import { pillarKeys, pillars, type PillarKey } from '../data/pillars.ts';
+
+  type Point = [number, number];
+  type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: any[] };
+  interface MapFile {
+    municipality: Geometry;
+    outer?: { type: 'MultiLineString'; coordinates: Point[][] };
+    inner?: { type: 'MultiLineString'; coordinates: Point[][] };
+    units: { slug: string; name: string; geometry: Geometry }[];
+    services: { p: PillarKey; n?: string; c: Point }[];
+    gaps: { c: Point; m: PillarKey[] }[];
+    cell: number;
+  }
+
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const section = document.querySelector<HTMLElement>('.board')!;
+  const pick = section.querySelector<HTMLSelectElement>('[data-pick]')!;
+  const status = section.querySelector<HTMLElement>('[data-status]')!;
+  const say = (text: string) => { status.textContent = text; status.hidden = !text; };
+  const flash = (text: string) => { say(text); setTimeout(() => say(''), 3000); };
+
+  // The board fills the screen below the header, as /harta/.
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  const fitScreen = () => section.style.setProperty('--rws-top', `${topbar?.offsetHeight ?? 72}px`);
+  addEventListener('resize', fitScreen);
+  fitScreen();
+
+  // The panel folds into a small "Planifikojmë" button at the top left.
+  const panel = section.querySelector<HTMLElement>('[data-panel]')!;
+  const opener = section.querySelector<HTMLButtonElement>('[data-panel-open]')!;
+  const closer = section.querySelector<HTMLButtonElement>('[data-panel-close]')!;
+  const panelOpen = () => !section.classList.contains('is-collapsed');
+  function setOpen(open: boolean) {
+    section.classList.toggle('is-collapsed', !open);
+    panel.inert = !open;
+    opener.hidden = open;
+    closer.setAttribute('aria-expanded', String(open));
+    (open ? closer : opener).focus({ preventScroll: true });
+  }
+  opener.addEventListener('click', () => setOpen(true));
+  closer.addEventListener('click', () => setOpen(false));
+
+  // ---------------------------------------------------------------------------------------------- the map
+  const esri = (s: string) => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+  const raster = (url: string, attribution?: string) => ({ type: 'raster' as const, tiles: [url], tileSize: 256, maxzoom: 19, ...(attribution ? { attribution } : {}) });
+  const empty = (): GeoJSON.FeatureCollection => ({ type: 'FeatureCollection', features: [] });
+  const font = ['Noto Sans Medium'];
+  const style: StyleSpecification = {
+    version: 8,
+    glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      imagery: raster(esri('World_Imagery'), 'Imazhe © Esri, Maxar, Earthstar Geographics'),
+      roads: raster(esri('Reference/World_Transportation')),
+      places: raster(esri('Reference/World_Boundaries_and_Places')),
+      osm: raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
+      gaps: { type: 'geojson', data: empty() },
+      units: { type: 'geojson', data: empty() },
+      names: { type: 'geojson', data: empty() },
+      border: { type: 'geojson', data: empty() },
+      inner: { type: 'geojson', data: empty() },
+      services: { type: 'geojson', data: empty() },
+      notes: { type: 'geojson', data: empty() },
+      // Loaded on the first tick in the panel.
+      parks: { type: 'geojson', data: empty() },
+      bashki: { type: 'geojson', data: empty() },
+      mountain: { type: 'geojson', data: empty() },
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#f4f3ef' } },
+      { id: 'imagery', type: 'raster', source: 'imagery' },
+      { id: 'roads', type: 'raster', source: 'roads' },
+      { id: 'places', type: 'raster', source: 'places' },
+      { id: 'osm', type: 'raster', source: 'osm', layout: { visibility: 'none' } },
+      { id: 'mountain', type: 'fill', source: 'mountain', paint: { 'fill-color': '#8a5a00', 'fill-opacity': 0.15 } },
+      { id: 'mountain-line', type: 'line', source: 'mountain', paint: { 'line-color': '#8a5a00', 'line-width': 2.5, 'line-dasharray': [3, 2] } },
+      { id: 'parks', type: 'fill', source: 'parks', paint: { 'fill-color': '#2f9e6b', 'fill-opacity': 0.35 } },
+      { id: 'parks-line', type: 'line', source: 'parks', paint: { 'line-color': '#14563a', 'line-width': 1.5 } },
+      // Politika: one election layer at a time, over the bashki of today or the njësi of the open one.
+      { id: 'politics', type: 'fill', source: 'bashki', layout: { visibility: 'none' }, paint: { 'fill-color': '#aeb4bd', 'fill-opacity': 0.5 } },
+      { id: 'politics-line', type: 'line', source: 'bashki', layout: { visibility: 'none' }, paint: { 'line-color': '#fff', 'line-opacity': 0.8, 'line-width': 1 } },
+      { id: 'units-politics', type: 'fill', source: 'units', layout: { visibility: 'none' }, paint: { 'fill-color': '#aeb4bd', 'fill-opacity': 0.55 } },
+      // Redder the more pillars are missing.
+      { id: 'gaps', type: 'fill', source: 'gaps', paint: { 'fill-color': '#e03131', 'fill-opacity': ['min', 0.65, ['+', 0.1, ['*', 0.08, ['get', 'n']]]] } },
+      { id: 'units-casing', type: 'line', source: 'units', paint: { 'line-color': '#000', 'line-opacity': 0.35, 'line-width': 3 } },
+      { id: 'units', type: 'line', source: 'units', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [3, 2] } },
+      { id: 'inner', type: 'line', source: 'inner', paint: { 'line-color': '#f08c00', 'line-width': 3, 'line-dasharray': [1, 1.5] } },
+      { id: 'border', type: 'line', source: 'border', paint: { 'line-color': '#e64980', 'line-width': 3.5 } },
+      ...pillarKeys.map((k) => ({
+        id: `svc-${k}`, type: 'circle' as const, source: 'services', filter: ['==', ['get', 'p'], k] as any,
+        paint: { 'circle-color': pillars[k].color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 15, 6] as any, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 },
+      })),
+      { id: 'names', type: 'symbol', source: 'names', layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13 }, paint: { 'text-color': '#fff', 'text-halo-color': '#000', 'text-halo-width': 1.5 } },
+      { id: 'notes', type: 'symbol', source: 'notes', layout: { 'text-field': ['get', 'note'], 'text-font': font, 'text-size': 14, 'text-offset': [0, 1.2], 'text-max-width': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#111', 'text-halo-color': '#fff', 'text-halo-width': 2 } },
+    ],
+  };
+  setWorkerUrl(workerUrl);
+  const map = new MapLibre({
+    container: section.querySelector<HTMLElement>('[data-map]')!, style, center: [19.82, 41.33], zoom: 9, maxZoom: 20,
+    canvasContextAttributes: { preserveDrawingBuffer: true }, // for the picture download
+  });
+  map.addControl(new NavigationControl({ visualizePitch: false }), 'bottom-right');
+  map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
+  const geo = (id: string) => map.getSource(id) as GeoJSONSource;
+
+  // ---------------------------------------------------------------------------------------------- layers panel
+  const tileLayers: Record<string, string[]> = { 'satelit-emra': ['imagery', 'roads', 'places'], satelit: ['imagery'], harta: ['osm'], '': [] };
+  const groups: Record<string, string[]> = {
+    kufiri: ['border', 'inner'], njesite: ['units-casing', 'units'], emrat: ['names'], zonat: ['gaps'], shenimet: ['notes'],
+    mbrojtura: ['parks', 'parks-line'], maleve: ['mountain', 'mountain-line'],
+    ...Object.fromEntries(pillarKeys.map((k) => [`svc-${k}`, [`svc-${k}`]])),
+  };
+  const show = (ids: string[], on: boolean) => ids.forEach((id) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  function applyPanel() {
+    const tiles = section.querySelector<HTMLInputElement>('input[name="tiles"]:checked')?.value ?? '';
+    for (const [k, ids] of Object.entries(tileLayers)) if (k !== tiles) show(ids, false);
+    show(tileLayers[tiles], true);
+    for (const i of section.querySelectorAll<HTMLInputElement>('[data-layer]')) {
+      show(groups[i.dataset.layer!], i.checked);
+      if (i.checked && i.dataset.layer! in extra) loadExtra(i.dataset.layer!);
+    }
+    // While a Politika layer is shown the service cells stay hidden: their red reads as PS. The tick is kept for after.
+    const politicsOn = !!section.querySelector<HTMLSelectElement>('[data-politics-pick]')!.value;
+    const cells = section.querySelector<HTMLInputElement>('[data-layer="zonat"]')!;
+    cells.disabled = politicsOn;
+    cells.parentElement!.title = politicsOn ? 'Fshehur sa është ndezur Politika' : '';
+    if (politicsOn) show(groups.zonat, false);
+  }
+  /** The national layers, fetched once, when first shown. */
+  const extra: Record<string, [source: string, file: string]> = { mbrojtura: ['parks', 'zonat-e-mbrojtura'], maleve: ['mountain', 'paketa-e-maleve'] };
+  const loaded = new Set<string>();
+  function loadExtra(key: string) {
+    if (loaded.has(key)) return;
+    loaded.add(key);
+    const [source, file] = extra[key];
+    geo(source).setData(`${baseUrl}/data/${file}.geojson`);
+  }
+  let ready = false;
+  section.querySelector('[data-layers]')!.addEventListener('change', () => ready && applyPanel());
+
+  // ---------------------------------------------------------------------------------------------- a bashki's data
+  const polys = (g: Geometry): Point[][][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+  const feature = (geometry: any, properties: Record<string, unknown> = {}): GeoJSON.Feature => ({ type: 'Feature', geometry, properties });
+  const collection = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => ({ type: 'FeatureCollection', features });
+  const mean = (pts: Point[]): Point => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+
+  let current = '', data: MapFile | null = null;
+  async function open(slug: string) {
+    if (![...pick.options].some((o) => o.value === slug)) slug = section.dataset.first!;
+    current = pick.value = slug;
+    history.replaceState(null, '', `?bashkia=${slug}`);
+    say('Po ngarkohet…');
+    let d: MapFile;
+    try {
+      const res = await fetch(`${baseUrl}/data/cities/${slug}.json`);
+      if (!res.ok) throw new Error(String(res.status));
+      d = await res.json();
+    } catch {
+      say('Të dhënat e bashkisë nuk u ngarkuan. Provo të rifreskosh faqen.');
+      return;
+    }
+    if (slug !== current) return; // another bashki was picked meanwhile
+    data = d;
+    // A cell is `cell` metres square around its centre.
+    const lat = d.gaps[0]?.c[1] ?? 41, dx = d.cell / 2 / (111320 * Math.cos((lat * Math.PI) / 180)), dy = d.cell / 2 / 110574;
+    geo('gaps').setData(collection(d.gaps.map((g) => {
+      const [x, y] = g.c;
+      return feature({ type: 'Polygon', coordinates: [[[x - dx, y - dy], [x + dx, y - dy], [x + dx, y + dy], [x - dx, y + dy], [x - dx, y - dy]]] }, { n: g.m.length });
+    })));
+    geo('units').setData(collection(d.units.map((u) => feature(u.geometry, { name: u.name, slug: u.slug }))));
+    geo('names').setData(collection(d.units.map((u) => {
+      const ring = polys(u.geometry).map((p) => p[0]).sort((a, b) => b.length - a.length)[0];
+      return feature({ type: 'Point', coordinates: mean(ring) }, { name: u.name });
+    })));
+    geo('border').setData(collection([feature(d.outer ?? d.municipality)]));
+    geo('inner').setData(collection(d.inner ? [feature(d.inner)] : []));
+    geo('services').setData(collection(d.services.map((s) => feature({ type: 'Point', coordinates: s.c }, { p: s.p, n: s.n ?? '' }))));
+    const all = polys(d.municipality).flat(2) as Point[];
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 50, bottom: 50, right: 60, left: panelOpen() ? panel.offsetWidth + 60 : 50 }, duration: 0 });
+    say('');
+    if (selected != null) describe(selected); // the same area, counted in this bashki's data
+    applyPolitics(); // the njësi layers are the open bashki's
+  }
+  pick.addEventListener('change', () => open(pick.value));
+
+  // ---------------------------------------------------------------------------------------------- drawing
+  const drawModes = ['point', 'linestring', 'polygon', 'rectangle', 'circle', 'freehand'];
+  let color = '#1971c2', selected: string | number | null = null;
+  let draw: TerraDraw | null = null;
+  /** Each drawing keeps its own colour; one being drawn takes the colour picked now. */
+  const colorOf = (f: GeoJSONStoreFeatures) => ((f.properties.color as string) || color) as `#${string}`;
+  const area = { fillColor: colorOf, outlineColor: colorOf, fillOpacity: 0.25, outlineWidth: 3 };
+  const editable = { feature: { draggable: true, coordinates: { draggable: true, midpoints: true, deletable: true } } };
+
+  /** The drawings only, without Terra Draw's helper points. */
+  const drawings = () => (draw?.getSnapshot() ?? []).filter((f) => drawModes.includes(f.properties.mode as string));
+  /** The notes, as labels: on a point, the middle of a line, or the middle of an area's outline. */
+  function refreshNotes() {
+    const notes = drawings().filter((f) => f.properties.note).map((f) => {
+      const g = f.geometry as any;
+      const at: Point = g.type === 'Point' ? g.coordinates : g.type === 'LineString' ? g.coordinates[Math.floor(g.coordinates.length / 2)] : mean(g.coordinates[0]);
+      return feature({ type: 'Point', coordinates: at }, { note: f.properties.note });
+    });
+    geo('notes').setData(collection(notes));
+  }
+  function askNote(id: string | number) {
+    const f = draw?.getSnapshotFeature(id);
+    if (!f) return;
+    const note = prompt('Shënim: çfarë duhet këtu dhe pse? (bosh = pa shënim)', (f.properties.note as string) ?? '');
+    if (note === null) return;
+    draw!.updateFeatureProperties(id, { note: note.trim() || undefined });
+    refreshNotes();
+    if (id === selected || id === shown) describe(id);
+  }
+
+  // ---------------------------------------------------------------------------------------------- Politika
+  type Shade = { color: string; tip: string };
+  interface PoliticsLayer { label: string; legend: [string, string][]; bashki?: Record<string, Shade>; units?: Record<string, Record<string, Shade>> }
+  const politics: Record<string, PoliticsLayer> = JSON.parse(section.querySelector('[data-politics]')!.textContent!);
+  const politicsPick = section.querySelector<HTMLSelectElement>('[data-politics-pick]')!;
+  const politicsLegend = section.querySelector<HTMLElement>('[data-politics-legend]')!;
+  /** The tips of the layer shown now, by bashki or njësi slug, for the popup. */
+  let tips: Record<string, Shade> = {};
+  /** A colour per slug, as a MapLibre expression; grey for the rest. */
+  const colorBy = (shades: Record<string, Shade>) => {
+    const pairs = Object.entries(shades).flatMap(([slug, x]) => [slug, x.color]);
+    return pairs.length ? ['match', ['get', 'slug'], ...pairs, '#aeb4bd'] as any : '#aeb4bd';
+  };
+  /** The outlines of the 61 bashki of today, fetched the first time a bashki layer is shown. */
+  let bashkiLoaded: Promise<void> | null = null;
+  const loadBashki = () => (bashkiLoaded ??= fetch(`${baseUrl}/data/albania.json`).then((r) => r.json()).then((d: { cities: { slug: string; name: string; geometry: Geometry }[] }) => {
+    geo('bashki').setData(collection(d.cities.map((c) => feature(c.geometry, { slug: c.slug, name: c.name }))));
+  }).catch(() => { bashkiLoaded = null; flash('Kufijtë e bashkive nuk u ngarkuan.'); }));
+  async function applyPolitics() {
+    if (!ready) return;
+    const l = politics[politicsPick.value];
+    politicsLegend.hidden = !l;
+    politicsLegend.innerHTML = l ? l.legend.map(([c, label]) => `<li><i style="background:${c}"></i>${label}</li>`).join('') : '';
+    tips = l?.bashki ?? l?.units?.[current] ?? {};
+    show(['politics', 'politics-line'], !!l?.bashki);
+    show(['units-politics'], !!l?.units);
+    applyPanel(); // hides or brings back the service cells
+    if (l?.bashki) { map.setPaintProperty('politics', 'fill-color', colorBy(l.bashki)); await loadBashki(); }
+    if (l?.units) {
+      map.setPaintProperty('units-politics', 'fill-color', colorBy(tips));
+      if (!Object.keys(tips).length) flash('Për njësitë e kësaj bashkie s’ka të dhëna për këtë vit.');
+    }
+  }
+  politicsPick.addEventListener('change', applyPolitics);
+
+  // ---------------------------------------------------------------------------------------------- measuring
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const R = 6378137, rad = (d: number) => (d * Math.PI) / 180;
+  const num = (n: number, digits = 0) => n.toLocaleString('sq-AL', { maximumFractionDigits: digits });
+  /** Area of a ring on the sphere, in m² (the formula Turf uses). */
+  function ringArea(ring: Point[]) {
+    let t = 0;
+    for (let i = 0; i < ring.length - 1; i++) t += rad(ring[i + 1][0] - ring[i][0]) * (2 + Math.sin(rad(ring[i][1])) + Math.sin(rad(ring[i + 1][1])));
+    return Math.abs((t * R * R) / 2);
+  }
+  const polyArea = (rings: Point[][]) => ringArea(rings[0]) - rings.slice(1).reduce((a, r) => a + ringArea(r), 0);
+  function lineLength(pts: Point[]) {
+    let m = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]], dLat = rad(b[1] - a[1]), dLon = rad(b[0] - a[0]);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLon / 2) ** 2;
+      m += 2 * R * Math.asin(Math.sqrt(h));
+    }
+    return m;
+  }
+  const showArea = (m2: number) => (m2 < 10000 ? `${num(m2)} m²` : m2 < 1e6 ? `${num(m2 / 1e4, 1)} ha` : `${num(m2 / 1e6, 2)} km²`);
+  const showLength = (m: number) => (m < 1000 ? `${num(m)} m` : `${num(m / 1000, 2)} km`);
+  function inRing([x, y]: Point, ring: Point[]) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  const inPoly = (p: Point, rings: Point[][]) => inRing(p, rings[0]) && !rings.slice(1).some((r) => inRing(p, r));
+  /** What the download records about a drawing: its area in hectares, length in metres. */
+  function measure(f: GeoJSONStoreFeatures): Record<string, number> {
+    const g = f.geometry as any;
+    if (g.type === 'Polygon') return { siperfaqja_ha: Math.round(polyArea(g.coordinates) / 100) / 100 };
+    if (g.type === 'LineString') return { gjatesia_m: Math.round(lineLength(g.coordinates)) };
+    return {};
+  }
+
+  const info = section.querySelector<HTMLElement>('[data-info]')!;
+  const infoBox = section.querySelector<HTMLElement>('[data-selected]')!;
+  /** The panel's "Vizatimi i zgjedhur": the drawing's size and, for an area, what the open bashki's data has inside it. */
+  function describe(id: string | number | null) {
+    const f = id == null ? undefined : draw?.getSnapshotFeature(id);
+    shown = f ? id : null;
+    infoBox.hidden = !f;
+    if (!f) return;
+    const g = f.geometry as any, note = f.properties.note ? `<p>${esc(f.properties.note)}</p>` : '';
+    if (g.type === 'Point') {
+      const [x, y] = g.coordinates as Point;
+      info.innerHTML = `<p class="board__measure"><small>Pikë</small>${y.toFixed(5)}, ${x.toFixed(5)}</p>${note}`;
+    } else if (g.type === 'LineString') {
+      info.innerHTML = `<p class="board__measure"><small>Vijë</small>${showLength(lineLength(g.coordinates))}</p>${note}`;
+    } else {
+      const rings = g.coordinates as Point[][];
+      let html = `<p class="board__measure"><small>Zonë</small>${showArea(polyArea(rings))}</p>${note}`;
+      if (data) {
+        const cells = data.gaps.filter((c) => inPoly(c.c, rings));
+        const missing = pillarKeys.map((k) => [k, cells.filter((c) => c.m.includes(k)).length] as const).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+        html += cells.length
+          ? `<p><b>${num(cells.length)}</b> qeliza 250 m me banesa ku mungon të paktën një shërbim. Mungojnë më shpesh: ${missing.slice(0, 3).map(([k, n]) => `${pillars[k].short} (${num(n)})`).join(', ')}.</p>`
+          : '<p>Asnjë qelizë me banesa pa shërbime brenda.</p>';
+        const inside = data.services.filter((s) => inPoly(s.c, rings));
+        html += `<ul>${pillarKeys.map((k) => {
+          const n = inside.filter((s) => s.p === k).length;
+          return `<li class="${n ? '' : 'is-none'}" title="${pillars[k].label}"><span><i style="background:${pillars[k].color}"></i>${pillars[k].short}</span><b>${num(n)}</b></li>`;
+        }).join('')}</ul><p><small>Shërbimet brenda, sipas të dhënave të ${esc(pick.selectedOptions[0]?.text)}.</small></p>`;
+      }
+      info.innerHTML = html;
+    }
+  }
+  let shown: string | number | null = null;
+  describe(null);
+
+  // While moving around (no drawing tool), a click on a service or a cell says what it is.
+  map.on('click', (e) => {
+    if (draw?.getMode() !== 'static') return;
+    const layers = [...pillarKeys.map((k) => `svc-${k}`), 'gaps', 'parks', 'mountain', 'units-politics', 'politics'].filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
+    const hit = map.queryRenderedFeatures(e.point, { layers })[0];
+    if (!hit) return;
+    const p = hit.properties as { p?: PillarKey; n?: string | number; name?: string; kategoria?: string; slug?: string };
+    const id = hit.layer.id;
+    const html = id === 'gaps'
+      ? `Zonë 250 m me banesa: mungojnë <b>${p.n}</b> nga 7 shërbimet afër`
+      : id === 'parks' ? `<b>${esc(p.name)}</b><br>${esc(p.kategoria)}`
+      : id === 'politics' || id === 'units-politics' ? `<b>${esc(p.name)}</b><br>${tips[p.slug!]?.tip ?? 'Pa të dhëna'}`
+      : id === 'mountain' ? `<b>${esc(p.name)}</b><br>Paketa e Maleve: bashkia ka shpallur zona me përparësi zhvillimi`
+      : `<b>${esc(p.n || pillars[p.p!].label)}</b><br>${pillars[p.p!].label}`;
+    new Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(html).addTo(map);
+  });
+
+  map.on('load', () => {
+    ready = true;
+    applyPanel();
+    draw = new TerraDraw({
+      adapter: new TerraDrawMapLibreGLAdapter({ map }),
+      modes: [
+        new TerraDrawSelectMode({
+          flags: {
+            point: { feature: { draggable: true } }, linestring: editable, polygon: editable, freehand: { feature: { draggable: true } },
+            rectangle: { feature: { draggable: true, coordinates: { draggable: true, resizable: 'opposite' } } },
+            circle: { feature: { draggable: true, coordinates: { draggable: true, resizable: 'center-fixed' } } },
+          },
+        }),
+        new TerraDrawPointMode({ styles: { pointColor: colorOf, pointWidth: 7, pointOutlineColor: '#ffffff', pointOutlineWidth: 2 } }),
+        new TerraDrawLineStringMode({ styles: { lineStringColor: colorOf, lineStringWidth: 4 } }),
+        new TerraDrawPolygonMode({ styles: area }),
+        new TerraDrawRectangleMode({ styles: area }),
+        new TerraDrawCircleMode({ styles: area }),
+        new TerraDrawFreehandMode({ styles: area }),
+      ],
+    });
+    draw.start();
+    draw.on('finish', (id, ctx) => {
+      if (ctx.action !== 'draw') { refreshNotes(); return describe(id); }
+      draw!.updateFeatureProperties(id, { color });
+      askNote(id);
+      describe(id);
+    });
+    draw.on('change', (_ids, type) => { if (type === 'delete') { refreshNotes(); describe(selected); } });
+    draw.on('select', (id) => { selected = id; describe(id); });
+    draw.on('deselect', () => { selected = null; describe(null); });
+    open(new URLSearchParams(location.search).get('bashkia') ?? section.dataset.first!);
+  });
+
+  const toolButtons = [...section.querySelectorAll<HTMLButtonElement>('[data-tool]')];
+  for (const b of toolButtons) b.addEventListener('click', () => {
+    if (!draw) return;
+    draw.setMode(b.dataset.tool!);
+    for (const o of toolButtons) o.setAttribute('aria-pressed', String(o === b));
+  });
+  const swatches = [...section.querySelectorAll<HTMLButtonElement>('[data-color]')];
+  for (const b of swatches) b.addEventListener('click', () => {
+    color = b.dataset.color!;
+    for (const o of swatches) o.setAttribute('aria-pressed', String(o === b));
+    if (draw && selected != null) draw.updateFeatureProperties(selected, { color });
+  });
+  const needSelection = () => flash('Zgjidh fillimisht një vizatim me ↖.');
+  section.querySelector('[data-note]')!.addEventListener('click', () => (selected != null ? askNote(selected) : needSelection()));
+  section.querySelector('[data-delete]')!.addEventListener('click', () => {
+    if (!draw || selected == null) return needSelection();
+    const id = selected;
+    draw.deselectFeature(id);
+    draw.removeFeatures([id]);
+    refreshNotes();
+    describe(null);
+  });
+
+  // ---------------------------------------------------------------------------------------------- download / open
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  function download(blob: Blob, name: string) {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  section.querySelector('[data-export]')!.addEventListener('click', () => {
+    const features = drawings();
+    if (!features.length) return flash('Ende nuk ka vizatime.');
+    const measured = features.map((f) => ({ ...f, properties: { ...f.properties, ...measure(f) } }));
+    download(new Blob([JSON.stringify(collection(measured as GeoJSON.Feature[]), null, 1)], { type: 'application/geo+json' }), `plani27-${current}-${stamp()}.geojson`);
+  });
+  section.querySelector('[data-image]')!.addEventListener('click', () => {
+    map.once('render', () => map.getCanvas().toBlob((b) => b && download(b, `plani27-${current}-${stamp()}.png`)));
+    map.triggerRepaint();
+  });
+  /** A GeoJSON downloaded here, or any GeoJSON of points, lines and areas: each becomes a drawing. */
+  section.querySelector<HTMLInputElement>('[data-import]')!.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement, file = input.files?.[0];
+    input.value = '';
+    if (!file || !draw) return;
+    try {
+      const json = JSON.parse(await file.text());
+      const list: GeoJSON.Feature[] = json.type === 'FeatureCollection' ? json.features : json.type === 'Feature' ? [json] : [];
+      const byType: Record<string, string> = { Point: 'point', LineString: 'linestring', Polygon: 'polygon' };
+      const features = list.filter((f) => f.geometry && byType[f.geometry.type]).map((f) => ({
+        ...f, id: crypto.randomUUID(),
+        properties: { ...f.properties, mode: drawModes.includes(f.properties?.mode) ? f.properties!.mode : byType[f.geometry.type] },
+      })) as GeoJSONStoreFeatures[];
+      const ok = draw.addFeatures(features).filter((r) => r.valid).length;
+      refreshNotes();
+      flash(`U hapën ${ok} vizatime${ok < list.length ? ` (${list.length - ok} u lanë jashtë)` : ''}.`);
+    } catch {
+      flash('Skedari nuk u lexua: duhet të jetë GeoJSON.');
+    }
+  });
+
+  addEventListener('beforeunload', (e) => { if (drawings().length) e.preventDefault(); });
+</script>

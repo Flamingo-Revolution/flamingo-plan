@@ -5,6 +5,9 @@
  * Colours are CSS values or custom property names (`--g1`), resolved in the browser so they follow the theme.
  * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its Situata.
  * `newMap` draws the 46 bashki of the 2026 reform (data/albania-2027.json, Berat+ as one shape) instead of the 61 of today.
+ * `protectedAreas` adds checkboxes that lay extra layers over the bashki: the protected areas (data/zonat-e-mbrojtura.geojson,
+ * from OSM) and the bashki that declared Mountain Package zones (data/paketa-e-maleve.geojson; whole bashki, the zones
+ * themselves are not mapped yet).
  */
 export interface MapMode {
   id: string;
@@ -15,8 +18,8 @@ export interface MapMode {
    * keeps its own colour and tooltip line. */
   cities: Record<string, { color: string; tip: string; href?: string }>;
 }
-interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean }
-const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false } = Astro.props;
+interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean; protectedAreas?: boolean }
+const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false, protectedAreas = false } = Astro.props;
 const index = {
   id: 'indeksi', label: 'Mbulimi (6 shërbime)',
   legend: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']].map(([color, label]) => ({ color, label })),
@@ -28,6 +31,12 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   {all.length > 1 && (
     <div class="national-map__modes" role="group" aria-label="Çfarë tregon harta">
       {all.map((m, i) => <button type="button" aria-pressed={String(i === 0)} data-mode={m.id}>{m.label}</button>)}
+    </div>
+  )}
+  {protectedAreas && (
+    <div class="national-map__overlays" role="group" aria-label="Shtresa mbi hartë">
+      <label><input type="checkbox" data-overlay="zonat-e-mbrojtura" /><i class="is-parks" aria-hidden="true"></i>Zonat e mbrojtura</label>
+      <label><input type="checkbox" data-overlay="paketa-e-maleve" /><i class="is-maleve" aria-hidden="true"></i>Paketa e Maleve (bashkitë me zona të shpallura)</label>
     </div>
   )}
   <div class="national-map__canvas" role="region" aria-label={label}><p class="national-map__loading">Po ngarkohet harta…</p></div>
@@ -131,6 +140,39 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       root.querySelectorAll<HTMLElement>('[data-legend]').forEach((g) => (g.hidden = g.dataset.legend !== mode));
       paint();
     }));
+    // Extra layers, each fetched on its first tick and drawn in its own pane above the bashki (the parks over the Mountain
+    // Package, which mostly overlaps them). While shown they take the pointer with their own tooltip, so a click on a
+    // bashki underneath needs the layer off.
+    const overlays: Record<string, { z: number; style: L.PathOptions; tip: (p: any) => string }> = {
+      'paketa-e-maleve': {
+        z: 440, style: { color: '#8a5a00', weight: 2.5, dashArray: '6 4', fillColor: '#8a5a00', fillOpacity: 0.15 },
+        tip: (p) => `<b>${p.name}</b><br>Paketa e Maleve: bashkia ka shpallur zona me përparësi zhvillimi`,
+      },
+      'zonat-e-mbrojtura': {
+        z: 450, style: { color: '#14563a', weight: 1.2, fillColor: '#2f9e6b', fillOpacity: 0.45 },
+        tip: (p) => `<b>${p.name}</b><br>${p.kategoria}`,
+      },
+    };
+    const drawn = new Map<string, L.GeoJSON>();
+    root.querySelectorAll<HTMLInputElement>('[data-overlay]').forEach((box) => box.addEventListener('change', async () => {
+      const id = box.dataset.overlay!, o = overlays[id];
+      if (!box.checked) { drawn.get(id)?.remove(); return; }
+      if (!drawn.has(id)) {
+        map.createPane(id).style.zIndex = String(o.z);
+        try {
+          const res = await fetch(`${baseUrl}/data/${id}.geojson`);
+          if (!res.ok) throw new Error(String(res.status));
+          drawn.set(id, L.geoJSON(await res.json(), {
+            pane: id, style: o.style, onEachFeature: (f, l) => l.bindTooltip(o.tip(f.properties), { sticky: true }),
+          }));
+        } catch {
+          box.checked = false;
+          box.parentElement!.title = 'Shtresa nuk u ngarkua. Provo përsëri.';
+          return;
+        }
+      }
+      if (box.checked) drawn.get(id)!.addTo(map);
+    }));
     map.fitBounds(layer.getBounds(), { padding: [8, 8] });
     paint();
     window.addEventListener('themechange', paint);
@@ -142,6 +184,11 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   .national-map__modes { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
   .national-map__modes button { padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
   .national-map__modes button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .national-map__overlays { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .92rem; font-weight: 600; }
+  .national-map__overlays label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
+  .national-map__overlays i { display: inline-block; width: 1rem; height: .8rem; border-radius: var(--radius); }
+  .national-map__overlays .is-parks { border: 1.5px solid #14563a; background: rgb(47 158 107 / .55); }
+  .national-map__overlays .is-maleve { border: 2px dashed #8a5a00; background: rgb(138 90 0 / .15); }
   .national-map__canvas { height: min(80vh, 720px); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface-alt); z-index: 0; }
   .national-map__loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
   .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }

@@ -38,6 +38,22 @@ It uses the method of [Locals](../locals) and the design language of
 City slugs are the municipality name without diacritics: `tirane`, `durres`, `shkoder`, `malesi-e-madhe`…
 The old Tirana27 addresses (`/njesite/…`, `/programi/`) redirect to `/tirane/…`.
 
+## Planifikojmë (planning board)
+
+**`/planifikojme/`** (navbar: Info → Projekti → Planifikojmë; `/board/` redirects here) is the planning map in the browser, built with MapLibre and Terra Draw: pick a bashki of
+the 2027 map (`?bashkia=<slug>`) and draw points, lines, areas, rectangles, circles or freehand shapes, in a colour,
+each with an optional note shown on the map. Under it lies satellite, satellite with names, the street map or nothing,
+and the city's data from `/data/cities/<slug>.json` as layers (border, njësi, names, cells without services, each
+pillar's services), each shown or hidden from the Shtresat fold; the protected areas and the Mountain Package bashki
+can be laid over them too, and Politika colours the map by one election layer (from the same data as `/zgjedhjet/`):
+over every bashki the mayor's party, the 2023 council majority, the 2027 swing index or the documented scandals; over
+the njësi of the open bashki, who won each old unit in 2011, 2007 or 2003. A click on a shape says what it is. While a Politika layer is on, the
+service cells are hidden (their red reads as PS) and come back when it is off. A picked drawing is measured (area, length, or coordinates), and for an area the panel counts
+the cells without services inside it, the services most often missing there, and each pillar's services inside. The
+page looks like `/harta/`: one small panel floats at the top left and folds into a "Planifikojmë" button. Drawings are in real
+coordinates and stay when another bashki is opened. Nothing is stored: they are downloaded as GeoJSON (with their area
+or length, and opened again with ⤒) or as a picture.
+
 ## What is computed and what is written
 
 **Computed** (`npm run data`, from OpenStreetMap): for every residential building, whether one service of each of seven
