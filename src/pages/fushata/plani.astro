@@ -1,0 +1,108 @@
+---
+/**
+ * Fushata → Plani (/fushata/plani/): the campaign plan step by step, for the people running it. Seven phases, each a
+ * list of steps with a state: what the site already gives (gati), gives in part (pjesërisht), or is still missing
+ * (mungon), with a link to where it lives. Edit the `phases` list below to change the plan.
+ */
+import Base from '../../layouts/Base.astro';
+
+const b = import.meta.env.BASE_URL;
+type State = 'gati' | 'pjeserisht' | 'mungon';
+const states: Record<State, string> = { gati: 'Gati', pjeserisht: 'Pjesërisht', mungon: 'Mungon' };
+interface Step { title: string; body: string; state: State; href?: string; link?: string }
+interface Phase { id: string; title: string; when: string; goal: string; steps: Step[] }
+
+const phases: Phase[] = [
+  { id: 'mesazhi', title: 'Mesazhi dhe materialet', when: 'Tani', goal: 'Një zë i njëjtë në 46 bashki, me fjalët dhe shifrat e çdo qyteti.', steps: [
+    { title: 'Mesazhi kryesor dhe sloganet', body: 'Një rresht kombëtar dhe një rresht vendor për çdo bashki. Baza: “Të korruptuar, jipni dorëheqjen”.', state: 'pjeserisht', href: `${b}rreth/`, link: 'Parimet' },
+    { title: 'Programi i çdo bashkie', body: 'Pikat standarde dhe pikat vendore, të votuara nga banorët.', state: 'gati', href: `${b}rekomandimet/`, link: 'Rekomandimet' },
+    { title: 'Materialet e standardizuara', body: 'Poster, fletëpalosje, njoftim për tabelë, distinktivë, ngjitëse, karta për rrjetet.', state: 'pjeserisht', href: `${b}fushata/materiale/`, link: 'Materiale' },
+    { title: 'Përgjigje për pyetjet e vështira', body: 'Kush ju financon? A jeni parti? Pse t’ju votoj? Përgjigje të shkurtra për vullnetarët.', state: 'mungon' },
+  ] },
+  { id: 'njerezit', title: 'Njerëzit', when: 'Tani → 3 muaj para', goal: 'Një koordinator për çdo bashki dhe ekipe për njësitë.', steps: [
+    { title: 'Regjistrimi i vullnetarëve', body: 'Emri, bashkia, njësia dhe çfarë mund të bëjë: derë më derë, rrjete sociale, evente, vëzhgues. Tani bashkimi bëhet në Discord; një regjistër i përbashkët mungon ende.', state: 'pjeserisht', href: `${b}fushata/vullnetaret/`, link: 'Vullnetarët' },
+    { title: 'Koordinatorët e bashkive', body: 'Një person përgjegjës për çdo bashki, pastaj ekipe sipas njësive.', state: 'mungon' },
+    { title: 'Ekspertët', body: 'Mësues, mjekë, urbanistë, juristë që kontrollojnë programin.', state: 'gati', href: `${b}ekspertet/`, link: 'Ekspertët' },
+    { title: 'Kandidatët dhe listat', body: 'Kush kandidon, listat e këshilltarëve dhe rregullat e verifikimit (pa skandale, pa konflikt interesi).', state: 'pjeserisht', href: `${b}zgjedhjet/`, link: 'Situata27' },
+  ] },
+  { id: 'guida', title: 'Guida dhe fleta e bashkisë', when: '3 muaj para', goal: 'Çdo vullnetar di çfarë të thotë dhe çfarë jo.', steps: [
+    { title: 'Guida e vullnetarit', body: 'Si flitet në derë, çfarë nuk premtohet, si raportohet një bisedë.', state: 'mungon' },
+    { title: 'Fleta njëfaqëshe e bashkisë', body: '3 probleme, 3 propozime dhe një histori vendore, nga të dhënat e Situatës.', state: 'pjeserisht', href: `${b}tirane/`, link: 'Situata (shembull)' },
+  ] },
+  { id: 'terreni', title: 'Terreni', when: '2 muaj para → votimi', goal: 'Të arrijmë njësitë e harruara para të tjerëve.', steps: [
+    { title: 'Ku shkojmë së pari', body: 'Njësitë më larg shërbimeve dhe bashkitë më të ndryshueshme.', state: 'gati', href: `${b}zgjedhjet/te-ndryshueshem/`, link: 'Të ndryshueshëm' },
+    { title: 'Harta e punës', body: 'Vizato zonat, rrugët dhe pikat e stendave në hartën e bashkisë.', state: 'gati', href: `${b}planifikojme/`, link: 'Harta' },
+    { title: 'Ndjekja e kontakteve', body: 'Dyer të trokitura, biseda, përgjigje, në një tabelë të përbashkët.', state: 'mungon' },
+    { title: 'Kalendari i eventeve', body: 'Takime lagjesh, stenda, protesta, për çdo bashki.', state: 'mungon' },
+    { title: 'Zëri i banorëve', body: 'Raportet dhe votat për programin mblidhen gjatë gjithë fushatës.', state: 'gati', href: `${b}raporto/`, link: 'Raporto' },
+  ] },
+  { id: 'media', title: 'Media dhe komunikimi', when: 'Gjatë gjithë fushatës', goal: 'Një postim në ditë për çdo bashki, me fakte.', steps: [
+    { title: 'Kalendari i postimeve', body: 'Çfarë postohet çdo ditë, nga kartat e gatshme të çdo bashkie.', state: 'pjeserisht', href: `${b}tirane/#kartat`, link: 'Kartat (shembull)' },
+    { title: 'Grupet e bashkive', body: 'Një grup WhatsApp ose Telegram për çdo bashki, me postimin e fiksuar.', state: 'mungon' },
+    { title: 'Kiti për mediat', body: 'Kontakte, foto, logo, një njoftim standard për shtyp.', state: 'mungon' },
+    { title: 'Verifikimi i premtimeve', body: 'Premtimet dhe skandalet e dokumentuara të kandidatëve, me burim.', state: 'gati', href: `${b}flamingot/#skandalet`, link: 'Skandalet' },
+  ] },
+  { id: 'paraja', title: 'Paraja dhe ligji', when: 'Para nisjes zyrtare', goal: 'Transparencë: çdo lek i dhuruar dhe i shpenzuar, publik.', steps: [
+    { title: 'Dhurimet', body: 'Si mblidhen dhe si raportohen, sipas rregullave të financimit të fushatës.', state: 'mungon' },
+    { title: 'Buxheti publik i çdo bashkie', body: 'Sa shpenzohet dhe për çfarë: printime, evente, reklama.', state: 'mungon' },
+    { title: 'Afatet dhe rregullat', body: 'Regjistrimi i kandidatëve në KQZ, afatet, rregullat për materialet elektorale dhe periudha zyrtare e fushatës. Të kontrollohen në Kodin Zgjedhor.', state: 'mungon' },
+  ] },
+  { id: 'votimi', title: 'Dita e votimit', when: 'Javët e fundit', goal: 'Çdo qendër votimi e vëzhguar, çdo rezultat i mbledhur.', steps: [
+    { title: 'Vëzhguesit', body: 'Rekrutimi, trajnimi dhe një formular raportimi për çdo qendër votimi.', state: 'mungon' },
+    { title: 'Nxitja e votimit', body: 'Kujtesa dhe ndihmë për ata që kanë nevojë të shkojnë në votim.', state: 'mungon' },
+    { title: 'Rezultatet në kohë reale', body: 'Rezultati i çdo qendre, i mbledhur nga vëzhguesit.', state: 'mungon' },
+  ] },
+];
+const count = (s: State) => phases.reduce((n, p) => n + p.steps.filter((x) => x.state === s).length, 0);
+---
+<Base title="Plani i fushatës · Fushata · Plani27" description="Plani i fushatës për zgjedhjet vendore 2027, hap pas hapi: mesazhi, njerëzit, terreni, media, paraja dhe dita e votimit.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Fushata · Plani</p>
+    <h1><span>Fushata, </span><span class="pink">hap pas hapi</span></h1>
+    <p class="lead">Çfarë duhet për fushatën në çdo bashki, me radhë. Për çdo hap: çfarë jep tashmë faqja, çfarë jep pjesërisht dhe çfarë mungon ende.</p>
+    <p class="community">Kjo është një përpjekje komunitare: e bëjnë vullnetarë, pa parti dhe pa zyrë. <a href={`${b}fushata/vullnetaret/`}>Bëhu vullnetar →</a></p>
+    <p class="plan-sum">
+      <span class="st st--gati">{count('gati')} gati</span>
+      <span class="st st--pjeserisht">{count('pjeserisht')} pjesërisht</span>
+      <span class="st st--mungon">{count('mungon')} mungojnë</span>
+    </p>
+    <nav class="plan-toc" aria-label="Fazat">
+      {phases.map((p, i) => <a href={`#${p.id}`}>{i + 1}. {p.title}</a>)}
+    </nav>
+  </section>
+
+  {phases.map((p, i) => (
+    <section class:list={['section', { 'section--cool': i % 2 }]} id={p.id}>
+      <div class="section-heading">
+        <p class="eyebrow">Faza {i + 1} · {p.when}</p>
+        <h2>{p.title}</h2>
+        <p class="muted">{p.goal}</p>
+      </div>
+      <ol class="steps">
+        {p.steps.map((s) => (
+          <li class="card step">
+            <span class={`st st--${s.state}`}>{states[s.state]}</span>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.body}</p>
+            {s.href && <a href={s.href}>{s.link} →</a>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .community { margin-top: 1rem; font-weight: 500; }
+  .community a { color: var(--secondary); font-weight: 600; }
+  .plan-sum { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+  .plan-toc { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 1.2rem; font-weight: 600; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+  .step { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+  .step h3 { font-size: 1.15rem; }
+  .step a { margin-top: auto; font-weight: 600; }
+  .st { display: inline-block; padding: .15rem .6rem; border: 2px solid var(--ink, #141414); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #141414; }
+  .st--gati { background: #f0cd3c; }
+  .st--pjeserisht { background: #ff9fc9; }
+  .st--mungon { background: #ffffff; }
+</style>
