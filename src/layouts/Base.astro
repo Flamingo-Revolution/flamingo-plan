@@ -31,6 +31,14 @@ const nav: (Link | Drop)[] = city
   : [
       { href: '/problemet/', label: 'Problemet', key: '', also: ['/harta/', '/raporto/'] },
       { href: '/rekomandimet/', label: 'Rekomandimet', key: '' },
+      { label: 'Fushata', groups: [
+        { title: 'Fushatë komunitare', items: [
+          { href: '/fushata/plani/', label: 'Plani', key: '' },
+          { href: '/fushata/vullnetaret/', label: 'Vullnetarët', key: '' },
+          { href: '/fushata/materiale/', label: 'Materiale', key: '' },
+          { href: '/planifikojme/', label: 'Harta', key: '' },
+        ] },
+      ] },
       { label: 'Info', groups: [
         { title: 'Zgjedhjet', items: [
           { href: '/zgjedhjet/', label: 'Situata27', key: '' },
@@ -40,14 +48,12 @@ const nav: (Link | Drop)[] = city
         { title: 'Projekti', items: [
           { href: '/rreth/', label: 'Rreth Plani27', key: '' },
           { href: '/flamingot/', label: 'Flamingot', key: '' },
-          { href: '/ekspertet/', label: 'Ekspertët', key: '' },
-          { href: '/te-dhenat/', label: 'Të dhënat e hapura', key: '' },
-          { href: '/planifikojme/', label: 'Planifikojmë', key: '' },
         ] },
         { title: 'Metodologjia', items: [
           { href: '/metodologjia/kornizat/', label: 'Kornizat', key: '' },
           { href: '/metodologjia/koncepti/', label: 'Koncepti', key: '' },
           { href: '/metodologjia/guida/', label: 'Guida', key: '' },
+          { href: '/te-dhenat/', label: 'Të dhënat e hapura', key: '' },
         ] },
       ] },
     ];

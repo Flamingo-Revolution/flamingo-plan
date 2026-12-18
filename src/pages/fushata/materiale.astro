@@ -1,0 +1,74 @@
+---
+/**
+ * Fushata → Materiale (/fushata/materiale/): the materials editor (MaterialEditor.astro): pick a bashki, pick a
+ * material, change its texts, download. The materials are listed in src/materials/materials.ts (add one there, not
+ * here). Below it, the identity (logos, colours, fonts) for anything made outside the kit.
+ */
+import Base from '../../layouts/Base.astro';
+import MaterialEditor from '../../components/MaterialEditor.astro';
+
+const b = import.meta.env.BASE_URL;
+const colors = [
+  { name: 'Rozë', hex: '#ff69b8' }, { name: 'Rozë e fortë', hex: '#ef537d' }, { name: 'Bojë', hex: '#141414' },
+  { name: 'Letër', hex: '#fbf9ee' }, { name: 'Rozë e butë', hex: '#ffe8f0' }, { name: 'Blu', hex: '#71b7da' },
+];
+const logos = [
+  { name: 'Flamingo, sfond i çelët', file: 'flamingo-wordmark-light.svg' },
+  { name: 'Flamingo, sfond i errët', file: 'flamingo-wordmark-dark.svg' },
+  { name: 'Plan Flamingo, sfond i çelët', file: 'plan-flamingo-wordmark-light.svg' },
+  { name: 'Plan Flamingo, sfond i errët', file: 'plan-flamingo-wordmark-dark.svg' },
+];
+---
+<Base title="Materiale · Fushata · Plani27" description="Materialet e fushatës për çdo bashki, në formate standarde: poster, fletëpalosje, njoftime, distinktivë, ngjitëse dhe imazhe për rrjetet sociale.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Fushata · Materiale</p>
+    <h1><span>Materialet </span><span class="pink">e fushatës</span></h1>
+    <p class="lead">Zgjidh bashkinë dhe materialin, ndrysho tekstin aty ku duhet, shkarko. E njëjta pamje për 46 bashkitë e hartës së re, me emrin, shifrat dhe propozimet e çdo qyteti, në formate standarde që printohen njësoj kudo.</p>
+  </section>
+
+  <MaterialEditor />
+
+  <section class="section" id="identiteti">
+    <div class="section-heading">
+      <p class="eyebrow">Standardi</p>
+      <h2>Identiteti</h2>
+      <p class="muted">Për çdo material që bëhet jashtë këtij kiti: këto logo, këto ngjyra dhe këto shkronja, pa ndryshime.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <h3>Logot</h3>
+        <ul class="logos">
+          {logos.map((l) => (
+            <li class:list={{ dark: l.file.includes('dark') }}>
+              <img src={`${b}images/${l.file}`} alt="" loading="lazy" />
+              <a href={`${b}images/${l.file}`} download>{l.name} (SVG)</a>
+            </li>
+          ))}
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Ngjyrat</h3>
+        <ul class="swatches">
+          {colors.map((c) => <li><span style={`background:${c.hex}`}></span><b>{c.name}</b> <code>{c.hex}</code></li>)}
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Shkronjat</h3>
+        <p><b style="font-family:'Space Grotesk'">Space Grotesk</b>, e trashë, për titujt dhe emrat e qyteteve.</p>
+        <p><span style="font-family:Inter">Inter</span>, për tekstin.</p>
+        <p class="muted">Të dyja falas: <a href="https://fonts.google.com/specimen/Space+Grotesk" target="_blank" rel="noreferrer">Space Grotesk</a> · <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noreferrer">Inter</a>.</p>
+      </article>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .logos, .swatches { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .7rem; }
+  .logos li { display: grid; gap: .3rem; padding: .6rem; background: #fbf9ee; border: 1px solid rgba(20,20,20,.18); }
+  .logos li.dark { background: #1c1c1c; }
+  .logos li.dark a { color: #f5f2e4; }
+  .logos img { height: 2.4rem; width: auto; }
+  .swatches li { display: flex; align-items: center; gap: .6rem; }
+  .swatches span { width: 1.8rem; height: 1.8rem; border: 2px solid #141414; flex-shrink: 0; }
+</style>

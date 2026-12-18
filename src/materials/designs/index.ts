@@ -1,0 +1,28 @@
+/**
+ * Every design by material id: the registry (../materials.ts) takes them from here, and so does the text editor in
+ * the browser (../client.ts), which redraws a material when its texts change.
+ */
+import type { Design, TextDesign } from '../kit.ts';
+import { posterA3 } from './poster-a3.ts';
+import { leafletA5 } from './fletepalosje-a5.ts';
+import { noticeA4 } from './njoftim-a4.ts';
+import { badgesA4 } from './distinktive.ts';
+import { stickersA4 } from './ngjitese.ts';
+import { story } from './story.ts';
+import { square } from './katror.ts';
+import { cover } from './kopertina.ts';
+import { pinnedPost } from './postimi-fiksuar.ts';
+
+export const designs: Record<string, Design> = {
+  'poster-a3': posterA3,
+  'fletepalosje-a5': leafletA5,
+  'njoftim-a4': noticeA4,
+  distinktive: badgesA4,
+  ngjitese: stickersA4,
+  story,
+  katror: square,
+  kopertina: cover,
+};
+export const textDesigns: Record<string, TextDesign> = {
+  'postimi-fiksuar': pinnedPost,
+};

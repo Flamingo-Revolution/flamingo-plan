@@ -1,0 +1,144 @@
+---
+/**
+ * The materials editor (/fushata/materiale/), in four steps: 1. the bashki, 2. the material (the catalogue of
+ * src/materials/materials.ts, by group), 3. its texts, 4. the download. Every text field of the kit is rendered once;
+ * the script (material-editor.ts) shows those of the chosen material, draws the preview in the browser and makes the
+ * file. Nothing here is per city: the facts of the 46 bashki go to the browser as JSON.
+ */
+import { newCounties } from '../data/cities.ts';
+import { textFields } from '../materials/kit.ts';
+import { catalogue, editorData, groupKeys, groups, sizeOf, statusLabels, statusOf } from '../materials/materials.ts';
+
+const kitData = JSON.stringify(editorData()).replace(/</g, '\\u003c');
+const sections = groupKeys.map((key) => ({ key, ...groups[key], items: catalogue.filter((m) => m.group === key) })).filter((g) => g.items.length);
+const fields = Object.entries(textFields) as [string, { label: string; rows?: number; hint?: string }][];
+---
+<script type="application/json" id="kit-data" set:html={kitData}></script>
+
+<div class="editor" data-editor>
+  <div class="editor__steps">
+    <section class="step">
+      <h2><span>1</span> Bashkia</h2>
+      <select data-city aria-label="Bashkia">
+        {newCounties.map((c) => (
+          <optgroup label={c.short}>{c.cities.map((city) => <option value={city.slug} selected={city.slug === 'tirane'}>{city.name}</option>)}</optgroup>
+        ))}
+      </select>
+    </section>
+
+    <section class="step">
+      <h2><span>2</span> Materiali</h2>
+      {sections.map((g) => (
+        <fieldset>
+          <legend>{g.title}</legend>
+          {g.items.map((m) => {
+            const st = statusOf(m);
+            return (
+              <label class="choice">
+                <input type="radio" name="material" value={m.id} disabled={st === 'pergatitje'} />
+                <span class="choice__name">{m.name}</span>
+                <span class="choice__size">{sizeOf(m)}</span>
+                {st !== 'gati' && <span class={`st st--${st}`}>{statusLabels[st]}</span>}
+              </label>
+            );
+          })}
+        </fieldset>
+      ))}
+    </section>
+
+  </div>
+
+  <div class="editor__text">
+    <section class="step">
+      <h2><span>3</span> Teksti</h2>
+      <div class="fields">
+        {fields.map(([k, f]) => (
+          <label hidden>
+            <span>{f.label}</span>
+            {f.rows ? <textarea data-field={k} rows={f.rows + 1}></textarea> : <input type="text" data-field={k} />}
+            {f.hint && <small>{f.hint}</small>}
+          </label>
+        ))}
+        <p class="muted small" data-nofields hidden>Ky material nuk ka tekst për të ndryshuar.</p>
+        <p class="muted small">Tekstet janë të <b data-cityname></b>. Një fushë e ndryshuar ndryshon në të gjitha materialet e kësaj bashkie, dhe ruhet vetëm në këtë shfletues.</p>
+        <button class="button" type="button" data-reset hidden>Rikthe tekstet origjinale</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="editor__stage">
+    <section class="step step--stage">
+      <h2><span>4</span> Shkarko</h2>
+      <div class="stage__head">
+        <div>
+          <b data-info="name"></b> · <span data-cityname></span>
+          <div class="muted small"><span data-info="size"></span> <span data-status></span></div>
+        </div>
+        <button class="button button--primary" type="button" data-download>Shkarko</button>
+        <a class="button" data-link hidden></a>
+      </div>
+      <div class="previews" data-previews aria-live="polite"></div>
+      <div class="textbox" data-textbox hidden>
+        <textarea data-text rows="20" aria-label="Teksti"></textarea>
+        <button class="button button--primary" type="button" data-copy>Kopjo tekstin</button>
+      </div>
+      <p class="muted" data-planned hidden>Në përgatitje.</p>
+      <dl>
+        <div><dt>Si printohet</dt><dd data-info="how"></dd></div>
+        <div><dt>Ku përdoret</dt><dd data-info="use"></dd></div>
+      </dl>
+    </section>
+  </div>
+</div>
+
+<script>
+  import('./material-editor.ts').then((m) => m.startEditor());
+</script>
+
+<style>
+  .editor { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 19rem) minmax(0, 1fr); gap: 1rem; max-width: 92rem; margin: 0 auto; padding: 0 1rem 3rem; align-items: start; }
+  .editor__steps { display: grid; gap: 1rem; }
+  .editor__stage, .editor__text { position: sticky; top: 4.5rem; }
+  .step { border: 2px solid #141414; background: var(--surface, #fff); padding: 1rem; display: grid; gap: .7rem; }
+  .step h2 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.15rem; }
+  .step h2 span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #ff69b8; border: 2px solid #141414; font-size: .95rem; }
+  .step select { min-height: 3rem; padding: 0 .8rem; border: 2px solid #141414; background: #fff; font: inherit; font-weight: 600; width: 100%; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .3rem; }
+  legend { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .2rem; }
+  .choice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 .6rem; padding: .45rem .6rem; border: 2px solid transparent; cursor: pointer; }
+  .choice:hover { border-color: #141414; }
+  .choice:has(input:checked) { background: #ffe8f0; border-color: #141414; }
+  .choice:has(input:disabled) { opacity: .5; cursor: default; }
+  .choice input { grid-row: span 2; accent-color: #ef537d; }
+  .choice__name { font-weight: 700; }
+  .choice__size { grid-column: 2; font-size: .82rem; color: var(--muted); }
+  .choice .st { grid-column: 3; grid-row: 1 / span 2; }
+  .fields { display: grid; gap: .7rem; }
+  .fields label { display: grid; gap: .25rem; }
+  .fields label[hidden] { display: none; }
+  .fields label > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .fields input, .fields textarea, .textbox textarea { width: 100%; padding: .5rem .6rem; border: 2px solid #141414; background: #fff; color: #141414; font: inherit; font-size: .92rem; line-height: 1.4; }
+  .small, .fields small { font-size: .8rem; color: var(--muted); }
+  .stage__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+  .previews { display: flex; gap: .6rem; min-height: 12rem; background: var(--paper, #fbf9ee); padding: .6rem; border: 2px solid #141414; transition: opacity .15s; }
+  .previews[hidden] { display: none; }
+  .previews.is-busy { opacity: .5; }
+  .previews :global(img) { flex: 1; min-width: 0; max-height: 70vh; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px rgba(20,20,20,.2); }
+  .textbox { display: grid; gap: .6rem; justify-items: start; }
+  .textbox[hidden] { display: none; }
+  dl { display: grid; gap: .5rem; margin: 0; }
+  dt { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  dd { margin: 0; }
+  .st { display: inline-block; padding: .1rem .5rem; border: 2px solid #141414; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .st--prove { background: #ff9fc9; }
+  .st--pergatitje { background: #fff; }
+  @media (max-width: 1100px) {
+    .editor { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+    .editor__text { position: static; grid-column: 1; }
+    .editor__stage { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 760px) {
+    .editor { grid-template-columns: 1fr; }
+    .editor__text, .editor__stage { position: static; grid-column: auto; grid-row: auto; }
+  }
+</style>

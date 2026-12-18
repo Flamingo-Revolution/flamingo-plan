@@ -38,5 +38,5 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'always',
-  redirects: withBase({ '/si-funksionon/': '/metodologjia/', '/kontribuo/': '/te-dhenat/#openstreetmap', '/raportime/': '/problemet/', '/raportimet/': '/problemet/', '/problematikat/': '/problemet/', '/protestat/': '/flamingot/#protestat', '/skandalet/': '/flamingot/#skandalet', '/njesite/': '/tirane/programi/', '/programi/': '/tirane/programi/', '/board/': '/planifikojme/', ...legacy, ...oldPlan }),
+  redirects: withBase({ '/si-funksionon/': '/metodologjia/', '/kontribuo/': '/te-dhenat/#openstreetmap', '/raportime/': '/problemet/', '/raportimet/': '/problemet/', '/problematikat/': '/problemet/', '/protestat/': '/flamingot/#protestat', '/skandalet/': '/flamingot/#skandalet', '/njesite/': '/tirane/programi/', '/programi/': '/tirane/programi/', '/board/': '/planifikojme/', '/fushata/': '/fushata/plani/', '/praktike/': '/fushata/plani/', ...legacy, ...oldPlan }),
 });

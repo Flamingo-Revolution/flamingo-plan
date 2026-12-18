@@ -12,6 +12,7 @@ import { groups, groupKeys } from '../data/groups.ts';
 import { reportCategories } from '../data/reports.ts';
 import { recommendations } from '../data/recommendations.ts';
 
+
 // The three basics of the Flamingo plan, F1–F3, each with its problems (reports, by the group of their first category,
 // as Problemet groups them) and its recommendations (catalogue proposals, as Rekomandimet groups them).
 const reportGroup = new Map(reportCategories.map((c) => [c.value, c.group]));
@@ -109,7 +110,7 @@ const mapModes = [
   <section class="section pillars" id="plani">
     <div class="section-heading">
       <p class="eyebrow">Plani Flamingo · 3 bazat</p>
-      <h2>Çfarë mbrojmë</h2>
+      <h2>Çfarë ofrojmë</h2>
     </div>
     <ol class="pillars__list">
       {pillars.map((p) => (
@@ -125,6 +126,27 @@ const mapModes = [
       ))}
     </ol>
     <a class="landing-map__link" href={`${import.meta.env.BASE_URL}rekomandimet/`}>Shiko rekomandimet →</a>
+  </section>
+
+  <section class="section actions-do" id="cfare-mund-te-besh">
+    <div class="section-heading">
+      <p class="eyebrow">Ti · 3 hapa</p>
+      <h2>Çfarë mund të bësh</h2>
+    </div>
+    <ol class="pillars__list">
+      {[
+        { n: 'Q1', title: 'Raporto', text: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.', href: 'raporto/', cta: 'Raporto një problem' },
+        { n: 'Q2', title: 'Voto', text: 'Voto pikat e programit që i duhen më shumë bashkisë sate.', href: 'rekomandimet/', cta: 'Shiko propozimet' },
+        { n: 'Q3', title: 'Ndaj', text: 'Ndaj me fqinjët, prindërit e shkollës, grupin e lagjes.', href: 'fushata/materiale/', cta: 'Merr materialet' },
+      ].map((a) => (
+        <li class="pillar">
+          <span class="pillar__n">{a.n}</span>
+          <h3><b>{a.title}</b></h3>
+          <p>{a.text}</p>
+          <a class="actions-do__link" href={`${import.meta.env.BASE_URL}${a.href}`}>{a.cta} →</a>
+        </li>
+      ))}
+    </ol>
   </section>
 
   <section class="section landing-map" id="harta">
@@ -212,6 +234,7 @@ const mapModes = [
   .pillar__counts b { font-family: var(--font-display); font-weight: 600; }
 
   .landing-map__link { justify-self: start; font-weight: 600; }
+  .actions-do__link { margin-top: auto; padding-top: .6rem; border-top: 1px solid var(--line); font-weight: 600; }
   .merger-note { margin-top: .5rem; color: var(--muted); font-size: .9rem; }
   .merger-note a { color: var(--secondary); font-weight: 600; }
 

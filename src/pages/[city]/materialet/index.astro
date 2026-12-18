@@ -1,0 +1,22 @@
+---
+/** The old per-bashki kit (/<city>/materialet/): now the editor, with this bashki chosen. */
+import { newMapCities, type City } from '../../../data/cities.ts';
+import { editorHref } from '../../../materials/materials.ts';
+
+export function getStaticPaths() {
+  return newMapCities.map((city) => ({ params: { city: city.slug }, props: { city } }));
+}
+const { city } = Astro.props as { city: City };
+const to = editorHref(city.slug);
+---
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <title>Materialet · {city.name} · Plani27</title>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <link rel="canonical" href={to} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body><a href={to}>Materialet për {city.name}</a></body>
+</html>

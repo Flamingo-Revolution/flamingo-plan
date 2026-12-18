@@ -1,0 +1,72 @@
+---
+/**
+ * Fushata → Vullnetarët (/fushata/vullnetaret/): the call for volunteers. Plani27 is a community effort: no party, no
+ * office, only people in each bashki. Lists the roles (mirroring the plan's steps), how volunteers work, and how to join,
+ * which for now is the Flamingo Discord, as on /ekspertet/. A shared volunteer register is still missing (see the plan).
+ */
+import Base from '../../layouts/Base.astro';
+
+const b = import.meta.env.BASE_URL;
+/** The Flamingo community's Discord, as on /ekspertet/. */
+const DISCORD = 'https://discord.gg/flamingorevolution';
+---
+<Base title="Vullnetarët · Fushata · Plani27" description="Plani27 është një përpjekje komunitare. Bëhu vullnetar në bashkinë tënde për zgjedhjet vendore 2027: derë më derë, rrjete sociale, evente, hartë dhe vëzhgim.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Fushata · Vullnetarët</p>
+    <h1><span>Një fushatë që e bëjnë </span><span class="pink">banorët vetë</span></h1>
+    <p class="lead">Plani27 është një përpjekje komunitare. Nuk ka parti pas saj, nuk ka zyrë dhe nuk ka staf me pagë: ka njerëz në çdo bashki që japin pak kohë që lagjja e tyre të dëgjohet në zgjedhjet vendore 2027.</p>
+    <div class="actions">
+      <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
+      <a class="button button--ghost" href={`${b}fushata/plani/`}>Plani i fushatës →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Çfarë mund të bësh</p>
+      <h2>Zgjidh sa kohë jep dhe ku</h2>
+    </div>
+    <div class="grid-3 roles">
+      <article class="card"><h3>Derë më derë</h3><p class="muted">Flet me fqinjët për problemet e lagjes dhe mbledh raportet e tyre. Një orë në javë mjafton.</p></article>
+      <article class="card card--pink"><h3>Rrjete sociale</h3><p class="muted">Shpërndan kartat e gatshme të bashkisë tënde dhe mban gjallë grupin e lagjes.</p></article>
+      <article class="card card--blue"><h3>Evente dhe stenda</h3><p class="muted">Organizon takime lagjesh dhe stenda, me <a href={`${b}fushata/materiale/`}>materialet</a> e standardizuara.</p></article>
+      <article class="card"><h3>Ekipi i qytetit</h3><p class="muted">Lexon raportet, shkruan situatën dhe programin e bashkisë dhe koordinon vullnetarët e saj.</p></article>
+      <article class="card card--pink"><h3>Harta dhe të dhënat</h3><p class="muted">Shton në OpenStreetMap shërbimet që mungojnë dhe kontrollon llogaritjet. <a href={`${b}te-dhenat/#openstreetmap`}>Si fillohet</a></p></article>
+      <article class="card card--blue"><h3>Vëzhgues në votim</h3><p class="muted">Në ditën e votimit ndjek një qendër votimi dhe raporton rezultatin.</p></article>
+    </div>
+    <p class="experts-cta">Je mësues, mjek, urbanist, ekonomist apo jurist? <a href={`${b}ekspertet/`}>Ndihmo si ekspert në Programin e Plani27 →</a></p>
+  </section>
+
+  <section class="section section--cool">
+    <div class="prose">
+      <h2>Si punojmë</h2>
+      <ul>
+        <li><b>Pa ngjyrë partiake.</b> Plani27 nuk mbështet asnjë parti apo kandidat. Kandidatëve u kërkojmë përgjigje, jo vota.</li>
+        <li><b>Fakte me burim.</b> Flasim me shifrat e bashkisë dhe me raportet e banorëve, jo me slogane. Nuk premtojmë gjëra në emër të askujt.</li>
+        <li><b>Çdo kontribut vlen.</b> Nga një postim i vetëm deri te koordinimi i një bashkie: ti zgjedh.</li>
+        <li><b>Të dhënat e të tjerëve mbrohen.</b> Emrat dhe kontaktet e banorëve që takon nuk publikohen dhe nuk ndahen.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section join" id="bashkohu">
+    <div class="section-heading">
+      <p class="eyebrow">Bashkohu</p>
+      <h2>Na gjej në Discord</h2>
+      <p>Hyr në Discord-in e komunitetit Flamingo dhe prezantohu shkurt: bashkia, njësia dhe çfarë mund të bësh. Të lidhim me ekipin e qytetit tënd.</p>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .roles .card { display: grid; align-content: start; gap: .6rem; }
+  .roles .card--pink { background: var(--primary-soft); }
+  .roles .card--blue { background: var(--secondary-soft); }
+  .roles p { line-height: 1.55; }
+  .roles a, .experts-cta a { color: var(--secondary); font-weight: 600; }
+  .experts-cta { margin-top: 1.5rem; font-weight: 500; }
+  .join .actions { margin-top: 0; }
+</style>
