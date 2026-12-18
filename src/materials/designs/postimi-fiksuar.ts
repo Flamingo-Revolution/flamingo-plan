@@ -26,6 +26,6 @@ export const pinnedPost: TextDesign = {
     '',
     'Rregullat e grupit: fakte me burim, pa sharje, pa fushatë për parti ose kandidatë.',
     '',
-    `#Plani27 #${tag(x.slug)}2027 #LagjjaParaSloganit`,
+    `#Plani27 #${tag(x.slug)}2027 #JipniDoreheqjen`,
   ].join('\n'),
 };

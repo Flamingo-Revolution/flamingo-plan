@@ -54,6 +54,10 @@ export const catalogue: MaterialDef[] = [
     how: 'Dy faqe: faqja 1 para, faqja 2 prapa. Letër 130 g.', use: 'Derë më derë, stenda' },
   { id: 'njoftim-a4', group: 'printo', name: 'Njoftim me shirita', size: 'A4 · 210 × 297 mm, 7 shirita', design: designs['njoftim-a4'],
     how: 'Letër 80 g, printohet edhe në shtëpi, në 100%. Prit vijat midis shiritave deri te vija e sipërme, që të shqyhen një nga një.', use: 'Tabela pallatesh, universitete, bare; çdo shirit ka QR për Raporto' },
+  { id: 'vare-dere', group: 'printo', name: 'Varëse dere', design: designs['vare-dere'],
+    how: 'Dy faqe, karton 300 g. Kërkoji shtypshkronjës prerjen e vrimës (Ø 34 mm) dhe të çarën, sipas vijës gri.', use: 'Derë më derë, kur nuk hap njeri' },
+  { id: 'takim-a4', group: 'printo', name: 'Ftesë për takim', size: 'Fletë A4 · 210 × 297 mm', design: designs['takim-a4'],
+    how: 'Printohet në shtëpi, në 100%, letër 80–120 g. Ndrysho datën, orën dhe vendin para se ta printosh.', use: 'Takime lagjeje: tabela, dyqane, hyrje pallatesh' },
   // Vari & ngjit ---------------------------------------------------------------------------------------------------
   { id: 'distinktive', group: 'vari', name: 'Distinktivë', size: '8 në fletë A4 · Ø 58 mm (rreth prerjeje 70 mm)', design: designs.distinktive,
     how: 'Printo në 100% (“Actual size”), letër 90–120 g. Prit sipas rrethit gri për makinë distinktivësh 58 mm.', use: 'Vullnetarë, evente, stenda' },
@@ -64,6 +68,8 @@ export const catalogue: MaterialDef[] = [
     how: 'PNG, Instagram 4:5. Shkarko ose ndaj direkt nga telefoni.', use: 'Postime: mbulimi, çfarë mungon, kush qeveris',
     link: { label: 'Hap kartat', href: (slug) => `${base}${slug}/#kartat` } },
   { id: 'story', group: 'ndaj', name: 'Story', design: designs.story, how: 'PNG, 9:16. Shto linkun e bashkisë me ngjitësen “Link” të Instagramit.', use: 'Instagram, Facebook, WhatsApp status' },
+  { id: 'takim-story', group: 'ndaj', name: 'Story për takimin', design: designs['takim-story'],
+    how: 'PNG, 9:16. Ka të njëjtat tekste si Ftesa për takim: ndrysho njërën, ndryshon edhe tjetra.', use: 'Instagram, WhatsApp status, grupi i lagjes' },
   { id: 'katror', group: 'ndaj', name: 'Postim katror', design: designs.katror, how: 'PNG, 1:1. Vendos linkun e bashkisë në tekstin e postimit.', use: 'Facebook, grupe' },
   { id: 'kopertina', group: 'ndaj', name: 'Kopertina', design: designs.kopertina, how: 'PNG. Në telefon Facebook pret anët; teksti qëndron në mes.', use: 'Faqja ose grupi Facebook i bashkisë' },
   { id: 'postimi-fiksuar', group: 'ndaj', name: 'Teksti i postimit të fiksuar', size: 'Tekst', text: textDesigns['postimi-fiksuar'],
@@ -91,7 +97,9 @@ export const editorData = () => ({
   materials: catalogue.map((m) => ({
     id: m.id, name: m.name, group: m.group, size: sizeOf(m), how: m.how, use: m.use, status: statusOf(m),
     kind: m.design ? 'design' : m.text ? 'text' : m.link ? 'link' : 'planned',
-    ext: extOf(m), fields: fieldsOf(m),
+    ext: extOf(m), fields: fieldsOf(m), options: m.design?.options ?? [],
+    /** A print format with bleed: crop marks can be added. */
+    bleed: !!(m.design && m.design.format.unit === 'mm' && m.design.format.bleed),
     link: m.link && { label: m.link.label, href: m.link.href('__SLUG__') },
   })),
   facts: Object.fromEntries(newCounties.flatMap((c) => c.cities).map((city) => [city.slug, factsOf(city.slug)])),

@@ -98,6 +98,11 @@ export const textFields = {
   distinktivi: { label: 'Slogani i distinktivit', rows: 3, hint: 'Deri në tre rreshta të shkurtër.' },
   voto: { label: 'Votoj për lagjen', rows: 3, hint: 'Deri në tre rreshta të shkurtër.' },
   thirrja: { label: 'Thirrja në fund' },
+  takimi: { label: 'Titulli i takimit' },
+  data: { label: 'Data', hint: 'Ndryshoje para se ta printosh.' },
+  ora: { label: 'Ora' },
+  vendi: { label: 'Vendi', rows: 2, hint: 'Rreshti i parë: vendi; i dyti: adresa.' },
+  pershkrimi: { label: 'Për çfarë flasim', rows: 3 },
 } satisfies Record<string, { label: string; rows?: number; hint?: string }>;
 export type TextKey = keyof typeof textFields;
 export type Texts = Record<TextKey, string>;
@@ -105,7 +110,7 @@ export type Texts = Record<TextKey, string>;
 export const defaultTexts = (x: CityFacts): Texts => ({
   emri: x.name,
   zgjedhjet: 'Zgjedhjet vendore 2027',
-  slogani: 'lagjja para\nsloganit.',
+  slogani: 'Të korruptuar,\njipni dorëheqjen.',
   mungesat: x.lacks.map((l) => `${l.value} ${l.text}`).join('\n'),
   propozimet: x.proposals.join('\n'),
   bashkohu: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.\nVoto pikat e programit që i duhen më shumë bashkisë sate.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes.',
@@ -114,9 +119,14 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   pyetja: 'Çfarë i mungon lagjes sate?',
   njoftimi: 'Një kopsht që mungon, një rrugë pa ndriçim, një park i braktisur, një ide për lagjen. Na e trego: e lexon një njeri i ekipit të qytetit dhe hyn në planin e bashkisë.',
   shqyej: 'Shqyej një shirit dhe skano.',
-  distinktivi: 'Lagjja\npara\nsloganit',
+  distinktivi: 'Të korruptuar,\njipni\ndorëheqjen',
   voto: 'Votoj\npër\nlagjen',
   thirrja: 'Shiko lagjen tënde',
+  takimi: 'Takim i hapur për lagjen',
+  data: 'E shtunë, 16 janar 2027',
+  ora: '18:00',
+  vendi: 'Vendi i takimit\nAdresa',
+  pershkrimi: `Sill problemet e lagjes, idetë dhe fqinjët. Flasim për planin e bashkisë ${x.name} dhe për çfarë bëjmë bashkë deri në zgjedhje.`,
 });
 
 /** The non-empty lines of a multi-line field. */
@@ -129,7 +139,39 @@ export const lacksOf = (t: Texts) => lines(t.mungesat).slice(0, 4).map((l) => {
 /** "Raporto një problem…" → ['Raporto', 'një problem…']. */
 export const leadWord = (l: string): [string, string] => { const i = l.indexOf(' '); return i > 0 ? [l.slice(0, i), l.slice(i + 1)] : [l, '']; };
 
-/** A material drawn from the city's facts and the texts: its format, the text fields it uses, and its pages. */
-export interface Design { format: Format; fields: TextKey[]; build: (x: CityFacts, t: Texts) => El[] }
+// Options ----------------------------------------------------------------------------------------------------------
+/**
+ * Choices beside the texts, kept per bashki like them: the colour theme and where the QR code leads, for the designs
+ * that list them in `options`; crop marks for every print format with bleed (added to the PDF by pdf.ts, not drawn).
+ */
+export type ThemeKey = 'roze' | 'boje' | 'leter';
+export interface Theme { label: string; bg: string; name: string; slogan: string; text: string; accent: string }
+export const themes: Record<ThemeKey, Theme> = {
+  roze: { label: 'Rozë', bg: c.pink, name: c.ink, slogan: c.white, text: c.ink, accent: c.strong },
+  boje: { label: 'Bojë', bg: c.ink, name: c.pink, slogan: c.white, text: c.paper, accent: c.strong },
+  leter: { label: 'Letër', bg: c.paper, name: c.ink, slogan: c.strong, text: c.ink, accent: c.strong },
+};
+export type QrKey = 'faqja' | 'raporto' | 'vullnetaret' | 'tjeter';
+export const qrTargets: Record<QrKey, string> = {
+  faqja: 'Faqja e bashkisë', raporto: 'Raporto një problem', vullnetaret: 'Bëhu vullnetar', tjeter: 'Lidhje tjetër (p.sh. grupi në Facebook)',
+};
+export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean }
+export type OptionKey = 'tema' | 'qr';
+export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false };
+/** "facebook.com/groups/x" → "https://facebook.com/groups/x"; anything that is not a web address → undefined. */
+export const webUrl = (s: string) => {
+  const v = s.trim();
+  if (!v) return undefined;
+  try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return u.hostname.includes('.') ? u.href : undefined; } catch { return undefined; }
+};
+/** Where the QR code of a design leads, for these options; the city's page when a custom link is missing or wrong. */
+export const qrUrlOf = (x: CityFacts, o: Options) =>
+  o.qr === 'raporto' ? x.reportUrl : o.qr === 'vullnetaret' ? siteUrl('fushata/vullnetaret/') : o.qr === 'tjeter' ? webUrl(o.qrUrl) ?? x.url : x.url;
+
+/**
+ * A material drawn from the city's facts, the texts and the options: its format, the text fields and options it uses,
+ * and its pages.
+ */
+export interface Design { format: Format; fields: TextKey[]; options?: OptionKey[]; build: (x: CityFacts, t: Texts, o: Options) => El[] }
 /** A text material: the fields it reads, and the text itself (which the editor lets people change directly). */
 export interface TextDesign { fields: TextKey[]; text: (x: CityFacts, t: Texts) => string }

@@ -6,11 +6,13 @@
  * file. Nothing here is per city: the facts of the 46 bashki go to the browser as JSON.
  */
 import { newCounties } from '../data/cities.ts';
-import { textFields } from '../materials/kit.ts';
+import { qrTargets, textFields, themes } from '../materials/kit.ts';
 import { catalogue, editorData, groupKeys, groups, sizeOf, statusLabels, statusOf } from '../materials/materials.ts';
 
 const kitData = JSON.stringify(editorData()).replace(/</g, '\\u003c');
 const sections = groupKeys.map((key) => ({ key, ...groups[key], items: catalogue.filter((m) => m.group === key) })).filter((g) => g.items.length);
+const themeList = Object.entries(themes);
+const qrList = Object.entries(qrTargets);
 const fields = Object.entries(textFields) as [string, { label: string; rows?: number; hint?: string }][];
 ---
 <script type="application/json" id="kit-data" set:html={kitData}></script>
@@ -24,6 +26,8 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
           <optgroup label={c.short}>{c.cities.map((city) => <option value={city.slug} selected={city.slug === 'tirane'}>{city.name}</option>)}</optgroup>
         ))}
       </select>
+      <button class="button" type="button" data-all>Shkarko të gjitha (ZIP)</button>
+      <small class="muted small">Të gjitha materialet e <b data-cityname></b>, me tekstet dhe ngjyrat që ke zgjedhur, dhe udhëzimet e printimit. <span data-allstatus aria-live="polite"></span></small>
     </section>
 
     <section class="step">
@@ -52,6 +56,28 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
     <section class="step">
       <h2><span>3</span> Teksti</h2>
       <div class="fields">
+        <fieldset class="opt" data-opt="tema" hidden>
+          <legend>Ngjyra</legend>
+          <div class="themes">
+            {themeList.map(([k, t]) => (
+              <label class="theme"><input type="radio" name="tema" value={k} /><span style={`background:${t.bg};color:${t.name}`}>Aa</span>{t.label}</label>
+            ))}
+          </div>
+        </fieldset>
+        <label class="opt" data-opt="qr" hidden>
+          <span>QR të çon te</span>
+          <select data-qr>{qrList.map(([k, l]) => <option value={k}>{l}</option>)}</select>
+        </label>
+        <label class="opt" data-qrurl hidden>
+          <span>Lidhja</span>
+          <input type="url" inputmode="url" placeholder="facebook.com/groups/…" data-qrurl-input />
+          <small data-qrurl-hint>QR të çon te kjo lidhje; pa të, te faqja e bashkisë.</small>
+        </label>
+        <label class="opt opt--check" data-opt="prerje" hidden>
+          <input type="checkbox" data-prerje />
+          <span>Shenja prerjeje në PDF</span>
+          <small>Për shtypshkronjat që i kërkojnë: faqja zgjerohet 10 mm, me vija në kufirin e prerjes.</small>
+        </label>
         {fields.map(([k, f]) => (
           <label hidden>
             <span>{f.label}</span>
@@ -74,7 +100,10 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
           <b data-info="name"></b> · <span data-cityname></span>
           <div class="muted small"><span data-info="size"></span> <span data-status></span></div>
         </div>
-        <button class="button button--primary" type="button" data-download>Shkarko</button>
+        <div class="stage__actions">
+          <button class="button" type="button" data-share hidden>Ndaj</button>
+          <button class="button button--primary" type="button" data-download>Shkarko</button>
+        </div>
         <a class="button" data-link hidden></a>
       </div>
       <div class="previews" data-previews aria-live="polite"></div>
@@ -118,6 +147,19 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
   .fields label[hidden] { display: none; }
   .fields label > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
   .fields input, .fields textarea, .textbox textarea { width: 100%; padding: .5rem .6rem; border: 2px solid #141414; background: #fff; color: #141414; font: inherit; font-size: .92rem; line-height: 1.4; }
+  .opt[hidden] { display: none !important; }
+  .fields .opt select { min-height: 2.6rem; padding: 0 .6rem; border: 2px solid #141414; background: #fff; font: inherit; }
+  .themes { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .theme { display: flex !important; align-items: center; gap: .4rem; padding: .3rem .5rem .3rem .3rem; border: 2px solid transparent; cursor: pointer; font-weight: 600; font-size: .9rem; }
+  .theme:has(input:checked) { border-color: #141414; background: #ffe8f0; }
+  .theme input { position: absolute; opacity: 0; pointer-events: none; }
+  .theme span { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid #141414; font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+  .theme:has(input:focus-visible) { outline: 2px solid #ef537d; outline-offset: 2px; }
+  .opt--check { grid-template-columns: auto 1fr; align-items: center; column-gap: .5rem; }
+  .opt--check input { accent-color: #ef537d; width: 1.1rem; height: 1.1rem; }
+  .opt--check span { text-transform: none !important; letter-spacing: 0 !important; font-size: .92rem !important; }
+  .opt--check small { grid-column: 2; }
+  .stage__actions { display: flex; gap: .5rem; }
   .small, .fields small { font-size: .8rem; color: var(--muted); }
   .stage__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
   .previews { display: flex; gap: .6rem; min-height: 12rem; background: var(--paper, #fbf9ee); padding: .6rem; border: 2px solid #141414; transition: opacity .15s; }

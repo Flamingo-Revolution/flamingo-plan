@@ -7,7 +7,7 @@
 import satori from 'satori';
 import QRCode from 'qrcode';
 import { imagesOf, type El } from '../cards/h.ts';
-import { pagePx, type CityFacts, type Format, type Texts } from './kit.ts';
+import { pagePx, type CityFacts, type Format, type Options, type Texts } from './kit.ts';
 import { assemblePdf } from './pdf.ts';
 import { designs } from './designs/index.ts';
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff?url';
@@ -62,16 +62,16 @@ async function svgOf(format: Format, el: El): Promise<string> {
   return satori(prepare(el, urls) as never, { width: w, height: h, fonts: await loadFonts() });
 }
 
-/** The pages of a material for these texts. */
-const pagesOf = (id: string, facts: CityFacts, texts: Texts) => {
+/** The pages of a material for these texts and options. */
+const pagesOf = (id: string, facts: CityFacts, texts: Texts, opts: Options) => {
   const d = designs[id];
   if (!d) throw new Error(`No design ${id}`);
-  return { format: d.format, pages: d.build(facts, texts) };
+  return { format: d.format, pages: d.build(facts, texts, opts) };
 };
 
 /** One SVG per page, for the preview. */
-export async function previewSvgs(id: string, facts: CityFacts, texts: Texts): Promise<string[]> {
-  const { format, pages } = pagesOf(id, facts, texts);
+export async function previewSvgs(id: string, facts: CityFacts, texts: Texts, opts: Options): Promise<string[]> {
+  const { format, pages } = pagesOf(id, facts, texts, opts);
   return Promise.all(pages.map((el) => svgOf(format, el)));
 }
 
@@ -96,11 +96,13 @@ async function rasterise(format: Format, svg: string): Promise<Uint8Array> {
   }
 }
 
-/** The file of a material for these texts: a PDF for print formats, a PNG for screen ones. */
-export async function fileOf(id: string, name: string, facts: CityFacts, texts: Texts): Promise<Blob> {
-  const { format, pages } = pagesOf(id, facts, texts);
+/** The file of a material for these texts: a PDF for print formats (with crop marks if chosen), a PNG for screen ones. */
+export async function fileOf(id: string, name: string, facts: CityFacts, texts: Texts, opts: Options): Promise<Blob> {
+  const { format, pages } = pagesOf(id, facts, texts, opts);
   const pngs: Uint8Array[] = [];
   for (const el of pages) pngs.push(await rasterise(format, await svgOf(format, el)));
   if (format.unit === 'px') return new Blob([pngs[0] as BlobPart], { type: 'image/png' });
-  return new Blob([(await assemblePdf(name, format, pngs)) as BlobPart], { type: 'application/pdf' });
+  return new Blob([(await assemblePdf(name, format, pngs, opts.prerje)) as BlobPart], { type: 'application/pdf' });
 }
+
+export { zip } from './zip.ts';

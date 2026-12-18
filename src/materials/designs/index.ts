@@ -11,17 +11,22 @@ import { stickersA4 } from './ngjitese.ts';
 import { story } from './story.ts';
 import { square } from './katror.ts';
 import { cover } from './kopertina.ts';
+import { meetingA4, meetingStory } from './takim.ts';
+import { doorHanger } from './vare-dere.ts';
 import { pinnedPost } from './postimi-fiksuar.ts';
 
 export const designs: Record<string, Design> = {
   'poster-a3': posterA3,
   'fletepalosje-a5': leafletA5,
   'njoftim-a4': noticeA4,
+  'takim-a4': meetingA4,
+  'vare-dere': doorHanger,
   distinktive: badgesA4,
   ngjitese: stickersA4,
   story,
   katror: square,
   kopertina: cover,
+  'takim-story': meetingStory,
 };
 export const textDesigns: Record<string, TextDesign> = {
   'postimi-fiksuar': pinnedPost,

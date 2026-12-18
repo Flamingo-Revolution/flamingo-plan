@@ -5,7 +5,13 @@ const D = mm(70);
 const ring = (bg: string, ...kids: (El | string)[]) =>
   h('div', { width: D + 4, height: D + 4, borderRadius: 999, border: '2px solid #9a9a94', alignItems: 'center', justifyContent: 'center' },
     h('div', { width: D, height: D, borderRadius: 999, background: bg, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }, ...kids));
-const stack = (text: string, colors: string[], size: number) => lines(text).slice(0, 3).map((l, i) => big(size, colors[i % colors.length], l, { lineHeight: 1 }));
+/** Up to three lines; smaller when one is long, so it stays on the 58 mm face that shows in front. */
+const stack = (text: string, colors: string[], size: number) => {
+  const ls = lines(text).slice(0, 3);
+  const longest = Math.max(0, ...ls.map((l) => l.length));
+  const fit = longest > 11 ? Math.min(size, Math.floor((size * 11) / longest)) : size;
+  return ls.map((l, i) => big(fit, colors[i % colors.length], l, { lineHeight: 1 }));
+};
 
 export const badgesA4: Design = {
   format: formats.a4sheet,

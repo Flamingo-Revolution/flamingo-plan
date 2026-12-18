@@ -6,10 +6,10 @@
  * be shared. The renderer (src/materials/client.ts: satori, fonts, pdf-lib) draws the preview and the download.
  */
 import { textDesigns } from '../materials/designs/index.ts';
-import { defaultTexts, type CityFacts, type TextKey, type Texts } from '../materials/kit.ts';
+import { defaultOptions, defaultTexts, webUrl, type CityFacts, type Options, type QrKey, type TextKey, type Texts, type ThemeKey } from '../materials/kit.ts';
 import type { EditorData } from '../materials/materials.ts';
 
-interface Saved { texts: Partial<Texts>; own: Record<string, string> }
+interface Saved { texts: Partial<Texts>; own: Record<string, string>; opts: Partial<Options> }
 type Material = EditorData['materials'][number];
 
 export function startEditor() {
@@ -31,6 +31,18 @@ export function startEditor() {
   const resetBtn = $<HTMLButtonElement>('[data-reset]');
   const noFields = $<HTMLElement>('[data-nofields]');
   const status = $<HTMLElement>('[data-status]');
+  const share = $<HTMLButtonElement>('[data-share]');
+  const allBtn = $<HTMLButtonElement>('[data-all]');
+  const allStatus = $<HTMLElement>('[data-allstatus]');
+  const optEls = [...root.querySelectorAll<HTMLElement>('[data-opt]')];
+  const themeEls = [...root.querySelectorAll<HTMLInputElement>('input[name="tema"]')];
+  const qrSel = $<HTMLSelectElement>('[data-qr]');
+  const qrUrlBox = $<HTMLElement>('[data-qrurl]');
+  const qrUrlIn = $<HTMLInputElement>('[data-qrurl-input]');
+  const qrUrlHint = $<HTMLElement>('[data-qrurl-hint]');
+  const prerje = $<HTMLInputElement>('[data-prerje]');
+  const canShareFiles = typeof navigator.canShare === 'function'
+    && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
 
   // State -----------------------------------------------------------------------------------------------------------
   const params = new URLSearchParams(location.search);
@@ -39,12 +51,15 @@ export function startEditor() {
     ?? data.materials.find((m) => m.kind === 'design')!;
   const facts = (): CityFacts => data.facts[slug];
   const key = () => `plani27:materiale:${slug}`;
-  const load = (): Saved => { try { return { texts: {}, own: {}, ...JSON.parse(localStorage.getItem(key()) ?? '{}') }; } catch { return { texts: {}, own: {} }; } };
+  const load = (): Saved => { try { return { texts: {}, own: {}, opts: {}, ...JSON.parse(localStorage.getItem(key()) ?? '{}') }; } catch { return { texts: {}, own: {}, opts: {} }; } };
   let saved = load();
   const save = () => { try { localStorage.setItem(key(), JSON.stringify(saved)); } catch { /* private mode: edits last for the visit */ } };
   const defaults = () => defaultTexts(facts());
   const texts = (): Texts => ({ ...defaults(), ...saved.texts });
-  const edited = () => material.fields.some((k) => saved.texts[k] !== undefined) || saved.own[material.id] !== undefined;
+  const opts = (): Options => ({ ...defaultOptions, ...saved.opts });
+  const edited = () => material.fields.some((k) => saved.texts[k] !== undefined) || saved.own[material.id] !== undefined
+    || material.options.some((k) => saved.opts[k] !== undefined);
+  const fileName = (m: Material) => `plani27-${slug}-${m.id}.${m.ext}`;
 
   const client = () => import('../materials/client.ts');
 
@@ -57,7 +72,7 @@ export function startEditor() {
     previews.classList.add('is-busy');
     status.textContent = 'Po vizatohet…';
     try {
-      const svgs = await (await client()).previewSvgs(material.id, facts(), texts());
+      const svgs = await (await client()).previewSvgs(material.id, facts(), texts(), opts());
       if (mine !== run) return;
       urls.forEach((u) => URL.revokeObjectURL(u));
       urls = svgs.map((s) => URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })));
@@ -79,11 +94,26 @@ export function startEditor() {
   const fillFields = () => { const t = texts(); for (const f of fieldEls) if (document.activeElement !== f) f.value = t[f.dataset.field as TextKey]; };
   const fillText = () => { if (material.kind === 'text') textArea.value = saved.own[material.id] ?? textDesigns[material.id]?.text(facts(), texts()) ?? ''; };
   const markEdited = () => { resetBtn.hidden = !edited(); };
+  const fillOptions = () => {
+    const o = opts();
+    for (const el of optEls) el.hidden = el.dataset.opt === 'prerje' ? !material.bleed : !material.options.includes(el.dataset.opt as never);
+    for (const r of themeEls) r.checked = r.value === o.tema;
+    qrSel.value = o.qr;
+    qrUrlBox.hidden = !material.options.includes('qr') || o.qr !== 'tjeter';
+    if (document.activeElement !== qrUrlIn) qrUrlIn.value = o.qrUrl;
+    const bad = o.qr === 'tjeter' && o.qrUrl.trim() !== '' && !webUrl(o.qrUrl);
+    qrUrlHint.textContent = bad ? 'Kjo nuk duket si lidhje: QR të çon te faqja e bashkisë.' : 'QR të çon te kjo lidhje; pa të, te faqja e bashkisë.';
+    prerje.checked = o.prerje;
+  };
+  const setOpt = <K extends keyof Options>(k: K, v: Options[K]) => {
+    if (v === defaultOptions[k]) delete saved.opts[k]; else saved.opts[k] = v;
+    save(); fillOptions(); markEdited();
+  };
 
   function show() {
     for (const c of choices) c.checked = c.value === material.id;
     for (const f of fieldEls) f.closest('label')!.hidden = !material.fields.includes(f.dataset.field as TextKey);
-    noFields.hidden = material.fields.length > 0;
+    noFields.hidden = material.fields.length > 0 || material.options.length > 0;
     for (const el of root!.querySelectorAll<HTMLElement>('[data-info]')) el.textContent = String(material[el.dataset.info as keyof Material] ?? '');
     for (const el of root!.querySelectorAll<HTMLElement>('[data-cityname]')) el.textContent = facts().name;
     previews.hidden = material.kind !== 'design';
@@ -91,10 +121,12 @@ export function startEditor() {
     planned.hidden = material.kind !== 'planned';
     linkOut.hidden = material.kind !== 'link';
     download.hidden = material.kind !== 'design';
+    share.hidden = !(canShareFiles && material.kind === 'design' && material.ext === 'png');
     if (material.link) { linkOut.href = material.link.href.replace('__SLUG__', slug); linkOut.textContent = `${material.link.label} për ${facts().name} →`; }
     download.textContent = `Shkarko ${material.ext.toUpperCase()}`;
     if (material.kind !== 'design') status.textContent = '';
     fillFields();
+    fillOptions();
     fillText();
     markEdited();
     const q = new URLSearchParams({ bashkia: slug, material: material.id });
@@ -103,7 +135,7 @@ export function startEditor() {
   }
 
   // Events ----------------------------------------------------------------------------------------------------------
-  citySel.addEventListener('change', () => { slug = citySel.value; saved = load(); show(); });
+  citySel.addEventListener('change', () => { slug = citySel.value; saved = load(); allStatus.textContent = ''; show(); });
   for (const c of choices) c.addEventListener('change', () => { material = data.materials.find((m) => m.id === c.value)!; show(); });
   for (const f of fieldEls) {
     f.addEventListener('input', () => {
@@ -112,9 +144,15 @@ export function startEditor() {
       save(); markEdited(); fillText(); schedule();
     });
   }
+  for (const r of themeEls) r.addEventListener('change', () => { setOpt('tema', r.value as ThemeKey); schedule(); });
+  qrSel.addEventListener('change', () => { setOpt('qr', qrSel.value as QrKey); schedule(); if (qrSel.value === 'tjeter') qrUrlIn.focus(); });
+  qrUrlIn.addEventListener('input', () => { setOpt('qrUrl', qrUrlIn.value); schedule(); });
+  prerje.addEventListener('change', () => setOpt('prerje', prerje.checked));
   textArea.addEventListener('input', () => { saved.own[material.id] = textArea.value; save(); markEdited(); });
   resetBtn.addEventListener('click', () => {
     for (const k of material.fields) delete saved.texts[k];
+    for (const k of material.options) delete saved.opts[k];
+    if (material.options.includes('qr')) delete saved.opts.qrUrl;
     delete saved.own[material.id];
     save(); show();
   });
@@ -125,26 +163,58 @@ export function startEditor() {
     b.textContent = 'U kopjua ✓';
     setTimeout(() => (b.textContent = label), 2000);
   });
-  download.addEventListener('click', async () => {
-    const label = download.textContent;
-    download.textContent = 'Po përgatitet…';
-    download.disabled = true;
-    try {
-      const blob = await (await client()).fileOf(material.id, material.name, facts(), texts());
-      const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement('a'), { href: url, download: `plani27-${slug}-${material.id}.${material.ext}` });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    } catch (err) {
-      console.error(err);
-      alert('Materiali nuk u përgatit dot në këtë shfletues. Provo një shfletues tjetër (Chrome ose Firefox në kompjuter).');
-    } finally {
-      download.textContent = label;
-      download.disabled = false;
+  const save_ = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  const failed = (err: unknown) => {
+    console.error(err);
+    alert('Materiali nuk u përgatit dot në këtë shfletues. Provo një shfletues tjetër (Chrome ose Firefox në kompjuter).');
+  };
+  /** Runs `work` with the button showing that it is busy. */
+  const busy = async (b: HTMLButtonElement, work: () => Promise<void>) => {
+    const label = b.textContent;
+    b.textContent = 'Po përgatitet…';
+    b.disabled = true;
+    try { await work(); } catch (err) { failed(err); } finally { b.textContent = label; b.disabled = false; }
+  };
+  const fileFor = async (m: Material) => (await client()).fileOf(m.id, m.name, facts(), texts(), opts());
+  download.addEventListener('click', () => busy(download, async () => save_(await fileFor(material), fileName(material))));
+  share.addEventListener('click', () => busy(share, async () => {
+    const file = new File([await fileFor(material)], fileName(material), { type: 'image/png' });
+    try { await navigator.share({ files: [file], title: `${material.name} · ${facts().name}`, text: facts().url }); }
+    catch (e) {
+      const n = (e as DOMException).name;
+      // The phone may refuse once drawing took too long after the tap: download it instead.
+      if (n === 'NotAllowedError') save_(file, file.name); else if (n !== 'AbortError') throw e;
     }
-  });
+  }));
+
+  /** Every material of the bashki in one ZIP: the files, the texts, and how to print each. */
+  allBtn.addEventListener('click', () => busy(allBtn, async () => {
+    const c = await client();
+    const enc = new TextEncoder();
+    const todo = data.materials.filter((m) => m.kind === 'design' || m.kind === 'text');
+    const files: { name: string; data: Uint8Array }[] = [];
+    const readme = [`Plani27 · materialet e ${facts().name}`, ''];
+    for (const [i, m] of todo.entries()) {
+      allStatus.textContent = `Po përgatitet ${i + 1} nga ${todo.length}: ${m.name}…`;
+      const name = fileName(m);
+      const body = m.kind === 'text'
+        ? enc.encode(saved.own[m.id] ?? textDesigns[m.id]?.text(facts(), texts()) ?? '')
+        : new Uint8Array(await (await c.fileOf(m.id, m.name, facts(), texts(), opts())).arrayBuffer());
+      files.push({ name, data: body });
+      readme.push(`${m.name} (${m.size}) — ${name}`, `  Si printohet: ${m.how}`, `  Ku përdoret: ${m.use}`, ...(m.status === 'prove' ? ['  Prova: kontrolloje në letër para se ta printosh shumë.'] : []), '');
+    }
+    readme.push(`Faqja e bashkisë: ${facts().url}`, `Raporto: ${facts().reportUrl}`);
+    files.unshift({ name: 'LEXOME.txt', data: enc.encode(readme.join('\r\n')) });
+    save_(c.zip(files), `plani27-${slug}-materialet.zip`);
+    allStatus.textContent = `Gati: ${todo.length} materiale të ${facts().name}.`;
+  }));
 
   citySel.value = slug;
   show();
