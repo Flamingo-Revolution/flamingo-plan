@@ -18,6 +18,7 @@ const below = mm(12 + 34 + 6);
 export const doorHanger: Design = {
   format: f,
   fields: ['emri', 'zgjedhjet', 'pyetja', 'slogani', 'mungesat', 'raporto'],
+  lines: { mungesat: 3 },
   build: (x, t) => {
     const lacks = lacksOf(t).slice(0, 3);
     const front = page(f, c.pink, 8, { paddingTop: mm(BLEED) + below, justifyContent: 'space-between', position: 'relative' },

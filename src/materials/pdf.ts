@@ -1,5 +1,5 @@
 /**
- * Puts rendered pages (PNG) into a PDF of the format's exact size in mm, with a TrimBox and a BleedBox when it has
+ * Puts rendered pages (PNG, or JPEG for large formats) into a PDF of the format's exact size in mm, with a TrimBox and a BleedBox when it has
  * bleed, which is what a print shop reads to cut it. With `marks`, the page grows by MARGIN mm on every side and
  * carries crop marks at the trim, outside the bleed, for shops that ask for them. Used in the browser (client.ts).
  */
@@ -19,7 +19,8 @@ export async function assemblePdf(title: string, f: Format, pngs: Uint8Array[], 
   const m = marks && b ? MARGIN : 0;
   const W = pt(f.w + 2 * b), H = pt(f.h + 2 * b);
   for (const png of pngs) {
-    const image = await doc.embedPng(png);
+    // JPEG (large formats) goes in as it is; PNG is re-encoded by pdf-lib.
+    const image = png[0] === 0xff && png[1] === 0xd8 ? await doc.embedJpg(png) : await doc.embedPng(png);
     const p = doc.addPage([W + 2 * pt(m), H + 2 * pt(m)]);
     p.drawImage(image, { x: pt(m), y: pt(m), width: W, height: H });
     if (b) {

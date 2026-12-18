@@ -7,6 +7,7 @@ import { big, c, display, eyebrow, formats, h, lines, logo, logos, nameSize, pag
 export const cover: Design = {
   format: formats.cover,
   fields: ['emri', 'zgjedhjet', 'slogani'],
+  lines: { slogani: false },
   options: ['tema'],
   build: (x, t, o) => [page(formats.cover, themes[o.tema].bg, 0, { color: themes[o.tema].text, paddingLeft: 180, paddingRight: 180, paddingTop: 70, paddingBottom: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 60 },
     h('div', { flexDirection: 'column', gap: 14, flexShrink: 1 },

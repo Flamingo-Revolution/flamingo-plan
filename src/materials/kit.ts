@@ -6,7 +6,8 @@
  *
  * Units: a print format is laid out in px at MM px per millimetre, and drawn BLEED mm larger on every side when it has
  * bleed (the background runs to the edge, text stays inside the safe margin). A screen format is laid out in its own
- * px. Images are paths under public/ or `qr:<url>`, which the renderer turns into a QR code.
+ * px. Images are paths under public/, `qr:<url>`, which the renderer turns into a QR code, or `map:<slug>:<w>x<h>`, the
+ * bashki's map of missing services (map.ts), drawn as vector at that size.
  */
 import { h, img, type El } from '../cards/h.ts';
 
@@ -15,13 +16,18 @@ export { h, img, clip, type El } from '../cards/h.ts';
 export const MM = 4;
 export const BLEED = 3;
 
-/** A size. `mm`: printed, delivered as PDF; `px`: for screens, delivered as PNG. */
-export interface Format { label: string; w: number; h: number; unit: 'mm' | 'px'; bleed: boolean }
+/**
+ * A size. `mm`: printed, delivered as PDF; `px`: for screens, delivered as PNG. `dpi`: print resolution when not 300
+ * (large formats); `jpeg`: pages go into the PDF as JPEG, for pages too big to pass through as PNG.
+ */
+export interface Format { label: string; w: number; h: number; unit: 'mm' | 'px'; bleed: boolean; dpi?: number; jpeg?: boolean }
 export const formats = {
   a3: { label: 'A3 · 297 × 420 mm', w: 297, h: 420, unit: 'mm', bleed: true },
   a4: { label: 'A4 · 210 × 297 mm', w: 210, h: 297, unit: 'mm', bleed: true },
   a5: { label: 'A5 · 148 × 210 mm', w: 148, h: 210, unit: 'mm', bleed: true },
   dl: { label: 'DL · 99 × 210 mm', w: 99, h: 210, unit: 'mm', bleed: true },
+  /** A roll-up banner; seen from a few metres, so 150 dpi. */
+  rollup: { label: 'Rollup · 850 × 2000 mm', w: 850, h: 2000, unit: 'mm', bleed: true, dpi: 150, jpeg: true },
   /** A sheet to print at home and cut by hand: no bleed. */
   a4sheet: { label: 'Fletë A4 · 210 × 297 mm', w: 210, h: 297, unit: 'mm', bleed: false },
   post: { label: '1080 × 1350 px', w: 1080, h: 1350, unit: 'px', bleed: false },
@@ -43,6 +49,8 @@ export const display = 'Space Grotesk';
 export const logos = { light: '/images/plan-flamingo-wordmark-light.svg', dark: '/images/plan-flamingo-wordmark-dark.svg' };
 export const logo = (src: string, height: number) => img(src, { width: height * 3.226, height });
 export const qr = (url: string, size: number) => img(`qr:${url}`, { width: size, height: size });
+/** The bashki's map of missing services, fitted to w × h layout px. */
+export const map = (slug: string, w: number, h: number) => img(`map:${slug}:${Math.round(w)}x${Math.round(h)}`, { width: Math.round(w), height: Math.round(h) });
 
 /** Full URL of a page of the site, and the same without https:// for print. */
 export const siteUrl = (path: string) => new URL(`${import.meta.env.BASE_URL}${path}`, import.meta.env.SITE ?? 'http://localhost:4321').href;
@@ -81,36 +89,41 @@ export interface CityFacts {
 /**
  * The words on the materials, each a field the editor on /fushata/materiale/ shows for the materials that use it
  * (`fields` of a design). `rows`: a multi-line field, one item per line. Defaults come from `defaultTexts`; a change
- * to one field shows on every material that uses it.
+ * to one field shows on every material that uses it. `lines`: the most lines the materials show (a design can say
+ * otherwise in its own `lines`); the editor warns when more are written.
  */
+export interface TextField { label: string; rows?: number; lines?: number; hint?: string }
 export const textFields = {
   emri: { label: 'Emri i bashkisë' },
   zgjedhjet: { label: 'Rreshti i sipërm' },
-  slogani: { label: 'Slogani', rows: 2, hint: 'Një ose dy rreshta.' },
-  mungesat: { label: 'Çfarë mungon', rows: 3, hint: 'Një për rresht: shifra, pastaj teksti.' },
-  propozimet: { label: 'Çfarë propozojmë', rows: 3, hint: 'Një propozim për rresht.' },
-  bashkohu: { label: 'Bëhu pjesë', rows: 3, hint: 'Një për rresht: fjala e parë del e theksuar.' },
+  slogani: { label: 'Slogani', rows: 2, lines: 2, hint: 'Një ose dy rreshta.' },
+  mungesat: { label: 'Çfarë mungon', rows: 3, lines: 4, hint: 'Një për rresht: shifra, pastaj teksti.' },
+  propozimet: { label: 'Çfarë propozojmë', rows: 3, lines: 4, hint: 'Një propozim për rresht.' },
+  bashkohu: { label: 'Bëhu pjesë', rows: 3, lines: 4, hint: 'Një për rresht: fjala e parë del e theksuar.' },
   skano: { label: 'Thirrja pranë QR' },
   raporto: { label: 'Rreshti nën thirrjen' },
   pyetja: { label: 'Pyetja' },
   njoftimi: { label: 'Teksti i njoftimit', rows: 3 },
   shqyej: { label: 'Thirrja te shiritat' },
-  distinktivi: { label: 'Slogani i distinktivit', rows: 3, hint: 'Deri në tre rreshta të shkurtër.' },
-  voto: { label: 'Votoj për lagjen', rows: 3, hint: 'Deri në tre rreshta të shkurtër.' },
+  distinktivi: { label: 'Slogani i distinktivit', rows: 3, lines: 3, hint: 'Deri në tre rreshta të shkurtër.' },
+  voto: { label: 'Votoj për lagjen', rows: 3, lines: 3, hint: 'Deri në tre rreshta të shkurtër.' },
   thirrja: { label: 'Thirrja në fund' },
   takimi: { label: 'Titulli i takimit' },
   data: { label: 'Data', hint: 'Ndryshoje para se ta printosh.' },
   ora: { label: 'Ora' },
   vendi: { label: 'Vendi', rows: 2, hint: 'Rreshti i parë: vendi; i dyti: adresa.' },
   pershkrimi: { label: 'Për çfarë flasim', rows: 3 },
-} satisfies Record<string, { label: string; rows?: number; hint?: string }>;
+  harta: { label: 'Titulli i hartës', rows: 2, lines: 2 },
+  regjistrimi: { label: 'Titulli i fletës së regjistrimit' },
+  pelqimi: { label: 'Pëlqimi për të dhënat', rows: 3, hint: 'Del në fund të fletës së regjistrimit. Kontrolloje me ekipin para se ta printosh.' },
+} satisfies Record<string, TextField>;
 export type TextKey = keyof typeof textFields;
 export type Texts = Record<TextKey, string>;
 
 export const defaultTexts = (x: CityFacts): Texts => ({
   emri: x.name,
   zgjedhjet: 'Zgjedhjet vendore 2027',
-  slogani: 'Të korruptuar,\njipni dorëheqjen.',
+  slogani: 'Pushtet publik.\nPërgjegjësi politike.',
   mungesat: x.lacks.map((l) => `${l.value} ${l.text}`).join('\n'),
   propozimet: x.proposals.join('\n'),
   bashkohu: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.\nVoto pikat e programit që i duhen më shumë bashkisë sate.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes.',
@@ -119,7 +132,7 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   pyetja: 'Çfarë i mungon lagjes sate?',
   njoftimi: 'Një kopsht që mungon, një rrugë pa ndriçim, një park i braktisur, një ide për lagjen. Na e trego: e lexon një njeri i ekipit të qytetit dhe hyn në planin e bashkisë.',
   shqyej: 'Shqyej një shirit dhe skano.',
-  distinktivi: 'Të korruptuar,\njipni\ndorëheqjen',
+  distinktivi: 'Pushtet publik.\nPërgjegjësi\npolitike.',
   voto: 'Votoj\npër\nlagjen',
   thirrja: 'Shiko lagjen tënde',
   takimi: 'Takim i hapur për lagjen',
@@ -127,6 +140,9 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   ora: '18:00',
   vendi: 'Vendi i takimit\nAdresa',
   pershkrimi: `Sill problemet e lagjes, idetë dhe fqinjët. Flasim për planin e bashkisë ${x.name} dhe për çfarë bëjmë bashkë deri në zgjedhje.`,
+  harta: 'Ku nuk arrijnë\nshërbimet',
+  regjistrimi: 'Bëhu pjesë e ekipit',
+  pelqimi: `Duke shënuar kutinë, pranon që ekipi vullnetar i Plani27 në ${x.name} të të kontaktojë për fushatën. Të dhënat nuk u jepen të tjerëve dhe fshihen pas zgjedhjeve vendore të 2027.`,
 });
 
 /** The non-empty lines of a multi-line field. */
@@ -141,7 +157,7 @@ export const leadWord = (l: string): [string, string] => { const i = l.indexOf('
 
 // Options ----------------------------------------------------------------------------------------------------------
 /**
- * Choices beside the texts, kept per bashki like them: the colour theme and where the QR code leads, for the designs
+ * Settings, one for the whole editor (every material, every bashki, the ZIP): the layout and where the QR code leads, for the designs
  * that list them in `options`; crop marks for every print format with bleed (added to the PDF by pdf.ts, not drawn).
  */
 export type ThemeKey = 'roze' | 'boje' | 'leter';
@@ -151,7 +167,51 @@ export const themes: Record<ThemeKey, Theme> = {
   boje: { label: 'Bojë', bg: c.ink, name: c.pink, slogan: c.white, text: c.paper, accent: c.strong },
   leter: { label: 'Letër', bg: c.paper, name: c.ink, slogan: c.strong, text: c.ink, accent: c.strong },
 };
-export type QrKey = 'faqja' | 'raporto' | 'vullnetaret' | 'tjeter';
+/**
+ * The colour scheme: the four brand colours the designs are drawn in, swapped after drawing (recolor), so a group or
+ * a party reusing the kit gets every material in its own colours without a design knowing. `kryesore` replaces the
+ * pink, `theksi` the strong pink, `boja` the ink, `letra` the paper; the soft pink and the plum follow the main colour.
+ * Neutral greys, white and the QR code stay as they are. The scheme is one for the whole editor, not per bashki.
+ * The party presets are approximations of their public colours: check them against the party's own identity.
+ */
+export interface Scheme { kryesore: string; theksi: string; boja: string; letra: string }
+export type SchemeKey = 'flamingo' | 'bashke' | 'mundesia' | 'behet' | 'lzhk' | 'imja';
+export const schemeRoles: Record<keyof Scheme, string> = { kryesore: 'Kryesore', theksi: 'Theksi', boja: 'E errët', letra: 'E çelët' };
+export const schemes: Record<Exclude<SchemeKey, 'imja'>, Scheme & { label: string }> = {
+  flamingo: { label: 'Flamingo', kryesore: c.pink, theksi: c.strong, boja: c.ink, letra: c.paper },
+  bashke: { label: 'Lëvizja Bashkë', kryesore: '#e30613', theksi: '#a3000f', boja: '#141414', letra: '#faf6f2' },
+  mundesia: { label: 'Partia Mundësia', kryesore: '#f58220', theksi: '#1d4f91', boja: '#13213c', letra: '#f6f8fb' },
+  behet: { label: 'Shqipëria Bëhet', kryesore: '#f7931e', theksi: '#d9531e', boja: '#111111', letra: '#fbf7ef' },
+  lzhk: { label: 'Lëvizja për Zhvillim Kombëtar', kryesore: '#3a86d4', theksi: '#0b3d91', boja: '#0d1b2a', letra: '#f4f7fb' },
+};
+/** The palettes in alphabetical order, for the editor ("Ngjyrat e mia" comes after them). */
+export const schemeList = Object.entries(schemes).sort(([, a], [, b]) => a.label.localeCompare(b.label, 'sq')) as [Exclude<SchemeKey, 'imja'>, Scheme & { label: string }][];
+export interface SchemeChoice { key: SchemeKey; own: Scheme }
+export const defaultScheme: SchemeChoice = { key: 'flamingo', own: { kryesore: c.pink, theksi: c.strong, boja: c.ink, letra: c.paper } };
+/** The four colours alone, in their order (a preset carries its label too). */
+export const pickScheme = ({ kryesore, theksi, boja, letra }: Scheme): Scheme => ({ kryesore, theksi, boja, letra });
+export const schemeOf = (s: SchemeChoice): Scheme => pickScheme(s.key === 'imja' ? s.own : schemes[s.key]);
+const hex = (s: string) => /^#[0-9a-f]{6}$/i.test(s);
+const mix = (a: string, b: string, t: number) => '#' + [1, 3, 5].map((i) =>
+  Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+/** The Flamingo colours (and the wordmark's pink) → those of the scheme, lower case; empty for the Flamingo scheme. */
+export function colorMap(s: Scheme): Map<string, string> {
+  const ok = (v: string, d: string) => (hex(v) ? v.toLowerCase() : d);
+  const k = ok(s.kryesore, c.pink), t = ok(s.theksi, c.strong), b = ok(s.boja, c.ink), l = ok(s.letra, c.paper);
+  const m = new Map([[c.pink, k], ['#ff72bd', k], [c.strong, t], [c.ink, b], [c.paper, l], [c.soft, mix(k, '#ffffff', 0.85)], [c.plum, mix(k, b, 0.75)], ['#ff9fc9', mix(k, '#ffffff', 0.4)]]);
+  for (const [from, to] of m) if (from === to) m.delete(from);
+  return m;
+}
+const HEX = /#[0-9a-f]{6}\b/gi;
+export const recolorText = (s: string, m: Map<string, string>) => (m.size ? s.replace(HEX, (x) => m.get(x.toLowerCase()) ?? x) : s);
+/** The tree with every colour of the map replaced, in styles (backgrounds, text, borders, shadows). */
+export function recolor(n: El, m: Map<string, string>): El {
+  if (!m.size) return n;
+  const style = Object.fromEntries(Object.entries(n.props.style).map(([k, v]) => [k, typeof v === 'string' ? recolorText(v, m) : v]));
+  return { ...n, props: { ...n.props, style, children: n.props.children.map((ch) => (typeof ch === 'string' ? ch : recolor(ch, m))) } };
+}
+
+export type QrKey ='faqja' | 'raporto' | 'vullnetaret' | 'tjeter';
 export const qrTargets: Record<QrKey, string> = {
   faqja: 'Faqja e bashkisë', raporto: 'Raporto një problem', vullnetaret: 'Bëhu vullnetar', tjeter: 'Lidhje tjetër (p.sh. grupi në Facebook)',
 };
@@ -172,6 +232,11 @@ export const qrUrlOf = (x: CityFacts, o: Options) =>
  * A material drawn from the city's facts, the texts and the options: its format, the text fields and options it uses,
  * and its pages.
  */
-export interface Design { format: Format; fields: TextKey[]; options?: OptionKey[]; build: (x: CityFacts, t: Texts, o: Options) => El[] }
+export interface Design {
+  format: Format; fields: TextKey[]; options?: OptionKey[];
+  /** The most lines this design shows of a field, where it differs from the field's `lines`; false: not checked (it shows a part on purpose). */
+  lines?: Partial<Record<TextKey, number | false>>;
+  build: (x: CityFacts, t: Texts, o: Options) => El[];
+}
 /** A text material: the fields it reads, and the text itself (which the editor lets people change directly). */
 export interface TextDesign { fields: TextKey[]; text: (x: CityFacts, t: Texts) => string }

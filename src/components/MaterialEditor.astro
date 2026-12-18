@@ -1,71 +1,105 @@
 ---
 /**
- * The materials editor (/fushata/materiale/), in four steps: 1. the bashki, 2. the material (the catalogue of
- * src/materials/materials.ts, by group), 3. its texts, 4. the download. Every text field of the kit is rendered once;
+ * The materials editor (/fushata/materiale/): a toolbar on top (the bashki; menus for the material, from the catalogue
+ * of src/materials/materials.ts, and for the settings: colours, layout, QR, crop marks, for every material; the
+ * downloads), the material drawn on the canvas below, and its texts in a panel floating over the canvas's right side
+ * that folds to a tab, as on a map. The view "Të gjitha" shows every material of the bashki at once instead, small and
+ * redrawn as the texts change, each with a box for the ZIP, and the panel then holds every text of the kit.
+ * Every text field of the kit is rendered once;
  * the script (material-editor.ts) shows those of the chosen material, draws the preview in the browser and makes the
  * file. Nothing here is per city: the facts of the 46 bashki go to the browser as JSON.
  */
 import { newCounties } from '../data/cities.ts';
-import { qrTargets, textFields, themes } from '../materials/kit.ts';
-import { catalogue, editorData, groupKeys, groups, sizeOf, statusLabels, statusOf } from '../materials/materials.ts';
+import { qrTargets, schemeList, schemeRoles, textFields, themes, type TextField } from '../materials/kit.ts';
+import { catalogue, editorData, groupKeys, groups, kindOf, sizeOf, statusLabels, statusOf } from '../materials/materials.ts';
 
 const kitData = JSON.stringify(editorData()).replace(/</g, '\\u003c');
 const sections = groupKeys.map((key) => ({ key, ...groups[key], items: catalogue.filter((m) => m.group === key) })).filter((g) => g.items.length);
 const themeList = Object.entries(themes);
+const roleList = Object.entries(schemeRoles);
 const qrList = Object.entries(qrTargets);
-const fields = Object.entries(textFields) as [string, { label: string; rows?: number; hint?: string }][];
+const fields = Object.entries(textFields) as [string, TextField][];
+/** The materials the "Të gjitha" view shows as tiles: those drawn here or given as text (the share cards are added by the script). */
+const cards = catalogue.filter((m) => kindOf(m) === 'design' || kindOf(m) === 'text');
+/**
+ * The same, by group, as the materials menu: each group can be ticked in or out of the ZIP at once. The group of the
+ * share cards is filled by the script, with the cards of the chosen bashki.
+ */
+const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => cards.includes(m)), shareCards: g.items.some((m) => kindOf(m) === 'cards') }))
+  .filter((g) => g.items.length || g.shareCards);
 ---
 <script type="application/json" id="kit-data" set:html={kitData}></script>
 
-<div class="editor" data-editor>
-  <div class="editor__steps">
-    <section class="step">
-      <h2><span>1</span> Bashkia</h2>
+<div class="editor-wrap" data-editor>
+  <div class="toolbar">
+    <label class="tb__city">
+      <span>Bashkia</span>
       <select data-city aria-label="Bashkia">
         {newCounties.map((c) => (
           <optgroup label={c.short}>{c.cities.map((city) => <option value={city.slug} selected={city.slug === 'tirane'}>{city.name}</option>)}</optgroup>
         ))}
       </select>
-      <button class="button" type="button" data-all>Shkarko të gjitha (ZIP)</button>
-      <small class="muted small">Të gjitha materialet e <b data-cityname></b>, me tekstet dhe ngjyrat që ke zgjedhur, dhe udhëzimet e printimit. <span data-allstatus aria-live="polite"></span></small>
-    </section>
-
-    <section class="step">
-      <h2><span>2</span> Materiali</h2>
-      {sections.map((g) => (
-        <fieldset>
-          <legend>{g.title}</legend>
-          {g.items.map((m) => {
-            const st = statusOf(m);
-            return (
-              <label class="choice">
-                <input type="radio" name="material" value={m.id} disabled={st === 'pergatitje'} />
-                <span class="choice__name">{m.name}</span>
-                <span class="choice__size">{sizeOf(m)}</span>
-                {st !== 'gati' && <span class={`st st--${st}`}>{statusLabels[st]}</span>}
-              </label>
-            );
-          })}
+    </label>
+    <div class="tb__view" role="radiogroup" aria-label="Pamja">
+      <label><input type="radio" name="pamja" value="nje" checked /><span>Një material</span></label>
+      <label><input type="radio" name="pamja" value="te-gjitha" /><span>Të gjitha</span></label>
+    </div>
+    <details class="menu" data-menu>
+      <summary><span class="menu__label">Materiali</span> <b data-info="name"></b></summary>
+      <div class="menu__pop menu__pop--materials">
+        {sections.map((g) => (
+          <fieldset>
+            <legend>{g.title}</legend>
+            {g.items.map((m) => {
+              const st = statusOf(m);
+              return (
+                <label class="choice">
+                  <input type="radio" name="material" value={m.id} disabled={st === 'pergatitje'} />
+                  <span class="choice__name">{m.name}</span>
+                  <span class="choice__size">{sizeOf(m)}</span>
+                  {st !== 'gati' && <span class={`st st--${st}`}>{statusLabels[st]}</span>}
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
+    </details>
+    <details class="menu" data-menu>
+      <summary><span class="menu__label">Ngjyrat</span> <b data-schemename></b></summary>
+      <div class="menu__pop fields">
+        <p class="muted small">Për të gjitha materialet dhe bashkitë, edhe për ZIP-in. Ruhen në këtë shfletues.</p>
+        <fieldset class="opt scheme">
+          <legend>Ngjyrat</legend>
+          <select data-scheme aria-label="Ngjyrat e materialeve">
+            {schemeList.map(([k, s]) => <option value={k}>{s.label}</option>)}
+            <option value="imja">Ngjyrat e mia</option>
+          </select>
+          <div class="scheme__roles">
+            {roleList.map(([k, l]) => (
+              <label class="scheme__role"><input type="color" data-role={k} /><span>{l}</span></label>
+            ))}
+          </div>
+          <small>Për një grup ose parti që përdor kitin me ngjyrat e veta: zgjidh një paletë ose ndrysho katër ngjyrat. Lidhja e faqes e mban zgjedhjen.</small>
         </fieldset>
-      ))}
-    </section>
-
-  </div>
-
-  <div class="editor__text">
-    <section class="step">
-      <h2><span>3</span> Teksti</h2>
-      <div class="fields">
-        <fieldset class="opt" data-opt="tema" hidden>
-          <legend>Ngjyra</legend>
+        <fieldset class="opt" data-opt="tema">
+          <legend>Rregullimi</legend>
+          <small class="opt__unused">Ky material nuk e përdor.</small>
           <div class="themes">
             {themeList.map(([k, t]) => (
-              <label class="theme"><input type="radio" name="tema" value={k} /><span style={`background:${t.bg};color:${t.name}`}>Aa</span>{t.label}</label>
+              <label class="theme"><input type="radio" name="tema" value={k} /><span data-bg={t.bg} data-fg={t.name} style={`background:${t.bg};color:${t.name}`}>Aa</span>{t.label}</label>
             ))}
           </div>
         </fieldset>
-        <label class="opt" data-opt="qr" hidden>
+      </div>
+    </details>
+    <details class="menu" data-menu>
+      <summary><span class="menu__label">QR</span> <b data-qrname></b></summary>
+      <div class="menu__pop fields">
+        <p class="muted small">Për të gjitha materialet dhe bashkitë, edhe për ZIP-in. Ruhen në këtë shfletues.</p>
+        <label class="opt" data-opt="qr">
           <span>QR të çon te</span>
+          <small class="opt__unused">Ky material nuk ka QR.</small>
           <select data-qr>{qrList.map(([k, l]) => <option value={k}>{l}</option>)}</select>
         </label>
         <label class="opt" data-qrurl hidden>
@@ -73,51 +107,152 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
           <input type="url" inputmode="url" placeholder="facebook.com/groups/…" data-qrurl-input />
           <small data-qrurl-hint>QR të çon te kjo lidhje; pa të, te faqja e bashkisë.</small>
         </label>
-        <label class="opt opt--check" data-opt="prerje" hidden>
+        <p class="legend">Printimi</p>
+        <label class="opt opt--check" data-opt="prerje">
           <input type="checkbox" data-prerje />
           <span>Shenja prerjeje në PDF</span>
+          <small class="opt__unused">Vetëm për PDF-të me dalje (bleed).</small>
           <small>Për shtypshkronjat që i kërkojnë: faqja zgjerohet 10 mm, me vija në kufirin e prerjes.</small>
         </label>
+      </div>
+    </details>
+    <details class="menu" data-menu>
+      <summary><span class="menu__label">Paketa</span> <b data-pkg-code></b></summary>
+      <div class="menu__pop fields">
+        <p class="small">Për t’ia kaluar dikujt tjetër punën e <b data-cityname></b>: tekstet, ngjyrat, QR-në dhe zgjedhjen e ZIP-it, në një skedar. Ai e hap këtu dhe vazhdon nga aty ku le ti. Çdo ZIP e ka paketën brenda.</p>
+        <button class="button" type="button" data-pkg-save>Ruaj paketën (.json)</button>
+        <label class="button pkg__open">Hap një paketë…<input type="file" accept=".json,.zip,application/json,application/zip" data-pkg-open /></label>
+        <small>Pranon paketën .json ose ZIP-in e shkarkuar nga ky faqe. Hapet për bashkinë e vet.</small>
+        <small>Versioni <b data-pkg-code></b>: ndryshon sa herë ndryshon një tekst ose cilësim. I njëjti kod del në emrat e skedarëve dhe në LEXOME.txt, që të dihet me çfarë u printua.</small>
+        <p class="small" data-pkg-status aria-live="polite"></p>
+      </div>
+    </details>
+    <div class="tb__actions">
+      <details class="menu menu--dl" data-menu>
+        <summary class="dl__summary">Shkarko</summary>
+        <div class="menu__pop dl__pop">
+          <div class="dl__row">
+            <button class="dl__item dl__item--main" type="button" data-download>Ky material</button>
+            <small>Gati për printim ose për rrjetet: PDF 300 dpi me dalje, ose PNG.</small>
+          </div>
+          <div class="dl__row">
+            <button class="dl__item" type="button" data-share hidden>Ndaj nga telefoni</button>
+            <small>Hap menunë e telefonit: Instagram, WhatsApp, Facebook.</small>
+          </div>
+          <div class="dl__row">
+            <button class="dl__item" type="button" data-editable>SVG për ndryshim</button>
+            <small>Për Figma, Inkscape, Illustrator ose Canva, me tekstin si tekst. Duhen shkronjat Inter dhe Space Grotesk.</small>
+          </div>
+          <div class="dl__row">
+            <button class="dl__item" type="button" data-all>Të gjitha (ZIP)</button>
+            <small>Materialet e zgjedhura te “Të gjitha”, me udhëzimet e printimit, porosinë për shtypshkronjën dhe paketën.</small>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <section class="canvas" aria-label="Parapamja">
+    <div class="canvas__meta muted small">
+      <span data-single><b data-info="name"></b> · <span data-cityname></span> · <span data-info="size"></span></span>
+      <span data-grid-only hidden><b>Të gjitha materialet</b> · <span data-cityname></span> · <span data-pickcount></span> ·
+        <button class="linkish" type="button" data-pickall>Zgjidh të gjitha</button> · <button class="linkish" type="button" data-picknone>Asnjë</button></span>
+      <span data-status></span> <span data-allstatus aria-live="polite"></span>
+    </div>
+    <div class="previews" data-previews aria-live="polite"></div>
+    <div class="textbox" data-textbox hidden>
+      <textarea data-text rows="20" aria-label="Teksti"></textarea>
+      <button class="button button--primary" type="button" data-copy>Kopjo tekstin</button>
+    </div>
+    <p class="muted" data-planned hidden>Në përgatitje.</p>
+    <div class="sharecards" data-sharecards hidden></div>
+    {/* Cloned by the script for each share card of the bashki (here, so that they get this file's styles). */}
+    <template data-cardtpl>
+      <article class="mcard">
+        <button class="mcard__thumb" type="button" data-opencard><img class="mcard__png" alt="" loading="lazy" /></button>
+        <div class="mcard__meta">
+          <label class="mcard__pick" title="Në ZIP"><input type="checkbox" data-pick /><b data-t="title"></b></label>
+          <span class="st st--prove" data-t="draft" title="Të dhëna ende pa u verifikuar">Prova</span>
+          <span class="mcard__size">1080 × 1350 px</span>
+        </div>
+        <div class="mcard__actions">
+          <button class="button button--small" type="button" data-opencard>Hap</button>
+          <a class="button button--small" data-cardlink download>Shkarko</a>
+        </div>
+      </article>
+    </template>
+    <template data-subtpl><h4 class="grid__sub"></h4></template>
+    <template data-figtpl>
+      <figure>
+        <img alt="" loading="lazy" width="1080" height="1350" />
+        <figcaption>
+          <b data-t="title"></b>
+          <a class="button button--small" data-cardlink download>Shkarko</a>
+          <button class="button button--small button--primary" type="button" data-cardshare hidden>Ndaj</button>
+          <span class="st st--prove" data-t="draft" title="Të dhëna ende pa u verifikuar">Prova</span>
+        </figcaption>
+      </figure>
+    </template>
+    <div class="grid" data-grid hidden>
+      {cardGroups.map((g) => (
+        <details class="grid__group" data-panel={`grupi-${g.key}`} open={!g.extra}>
+          <summary class="grid__head">
+            <label class="grid__pick"><input type="checkbox" data-pickgroup={g.key} /><h3>{g.title}</h3></label>
+            <span class="muted small" data-groupcount={g.key}></span>
+            <p class="muted small">{g.intro}</p>
+          </summary>
+          <div class="grid__cards" {...(g.shareCards ? { 'data-citycards': '' } : {})}>
+            {g.items.map((m) => {
+              const st = statusOf(m);
+              return (
+                <article class="mcard" data-card={m.id}>
+                  <button class="mcard__thumb" type="button" data-open={m.id} aria-label={`Hap ${m.name}`}>
+                    {m.text ? <pre data-thumbtext></pre> : <span class="mcard__pages" data-thumb></span>}
+                  </button>
+                  <div class="mcard__meta">
+                    <label class="mcard__pick" title="Në ZIP"><input type="checkbox" data-pick={m.id} /><b>{m.name}</b></label>
+                    {st !== 'gati' && <span class={`st st--${st}`}>{statusLabels[st]}</span>}
+                    <span class="mcard__size">{sizeOf(m)}</span>
+                    <span class="mcard__warn" data-cardwarn hidden></span>
+                  </div>
+                  <div class="mcard__actions">
+                    <button class="button button--small" type="button" data-open={m.id}>Hap</button>
+                    <button class="button button--small" type="button" data-dl={m.id}>{m.text ? 'Kopjo' : 'Shkarko'}</button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+    </div>
+    <details class="overlay" data-panel="teksti" open>
+      <summary>Teksti</summary>
+      <div class="overlay__body fields">
         {fields.map(([k, f]) => (
           <label hidden>
             <span>{f.label}</span>
             {f.rows ? <textarea data-field={k} rows={f.rows + 1}></textarea> : <input type="text" data-field={k} />}
             {f.hint && <small>{f.hint}</small>}
+            <small class="warn" data-warn hidden></small>
+            <small class="usedin" data-usedin hidden></small>
           </label>
         ))}
         <p class="muted small" data-nofields hidden>Ky material nuk ka tekst për të ndryshuar.</p>
-        <p class="muted small">Tekstet janë të <b data-cityname></b>. Një fushë e ndryshuar ndryshon në të gjitha materialet e kësaj bashkie, dhe ruhet vetëm në këtë shfletues.</p>
+        <p class="muted small">Tekstet janë të <b data-cityname></b>. Një fushë e ndryshuar ndryshon në të gjitha materialet e kësaj bashkie, dhe ruhet vetëm në këtë shfletues.<span data-grid-only hidden> Kur shkruan në një fushë, materialet që e përdorin dalin të theksuara.</span></p>
         <button class="button" type="button" data-reset hidden>Rikthe tekstet origjinale</button>
       </div>
-    </section>
-  </div>
+    </details>
+  </section>
 
-  <div class="editor__stage">
-    <section class="step step--stage">
-      <h2><span>4</span> Shkarko</h2>
-      <div class="stage__head">
-        <div>
-          <b data-info="name"></b> · <span data-cityname></span>
-          <div class="muted small"><span data-info="size"></span> <span data-status></span></div>
-        </div>
-        <div class="stage__actions">
-          <button class="button" type="button" data-share hidden>Ndaj</button>
-          <button class="button button--primary" type="button" data-download>Shkarko</button>
-        </div>
-        <a class="button" data-link hidden></a>
-      </div>
-      <div class="previews" data-previews aria-live="polite"></div>
-      <div class="textbox" data-textbox hidden>
-        <textarea data-text rows="20" aria-label="Teksti"></textarea>
-        <button class="button button--primary" type="button" data-copy>Kopjo tekstin</button>
-      </div>
-      <p class="muted" data-planned hidden>Në përgatitje.</p>
+  <details class="info" data-single>
+    <summary>Si printohet dhe ku përdoret</summary>
       <dl>
         <div><dt>Si printohet</dt><dd data-info="how"></dd></div>
         <div><dt>Ku përdoret</dt><dd data-info="use"></dd></div>
+        <div data-editable-note><dt>Për ta ndryshuar më tej</dt><dd>“Shkarko → SVG për ndryshim” hapet në Figma, Inkscape, Illustrator ose Canva, me tekstin si tekst. Instalo më parë shkronjat falas Inter dhe Space Grotesk (lidhjet te Identiteti, poshtë).</dd></div>
       </dl>
-    </section>
-  </div>
+  </details>
 </div>
 
 <script>
@@ -125,15 +260,106 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
 </script>
 
 <style>
-  .editor { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 19rem) minmax(0, 1fr); gap: 1rem; max-width: 92rem; margin: 0 auto; padding: 0 1rem 3rem; align-items: start; }
-  .editor__steps { display: grid; gap: 1rem; }
-  .editor__stage, .editor__text { position: sticky; top: 4.5rem; }
-  .step { border: 2px solid #141414; background: var(--surface, #fff); padding: 1rem; display: grid; gap: .7rem; }
-  .step h2 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.15rem; }
-  .step h2 span { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #ff69b8; border: 2px solid #141414; font-size: .95rem; }
-  .step select { min-height: 3rem; padding: 0 .8rem; border: 2px solid #141414; background: #fff; font: inherit; font-weight: 600; width: 100%; }
-  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .3rem; }
-  legend { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .2rem; }
+  .editor-wrap { max-width: 110rem; margin: 0 auto; padding: 0 1rem 3rem; display: grid; gap: .8rem; }
+  /* Toolbar: the bashki, then the menus that fold the choices away, then the downloads. */
+  .toolbar { position: sticky; top: 4.25rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .55rem .8rem; border: 2px solid #141414; background: var(--surface, #fff); }
+  .tb__city { display: flex; align-items: center; gap: .5rem; }
+  .tb__city span, .menu__label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .tb__city select { min-height: 2.6rem; min-width: 12rem; padding: 0 .7rem; border: 2px solid #141414; background: #fff; font: inherit; font-weight: 700; }
+  .menu { position: relative; }
+  .menu summary { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; padding: 0 .8rem; border: 2px solid #141414; background: #fff; cursor: pointer; list-style: none; white-space: nowrap; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary::after { content: '▾'; font-size: .8rem; }
+  .menu[open] summary { background: #ffe8f0; }
+  .menu summary:focus-visible { outline: 2px solid #ef537d; outline-offset: 2px; }
+  .menu__pop { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 30; width: 22rem; max-width: calc(100vw - 2rem); max-height: calc(100vh - 9rem); overflow: auto; padding: 1rem; border: 2px solid #141414; background: var(--surface, #fff); box-shadow: 8px 8px 0 #141414; display: grid; gap: .8rem; box-sizing: border-box; }
+  .menu__pop--materials { width: min(46rem, calc(100vw - 2rem)); grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); align-items: start; }
+  .tb__view { display: flex; border: 2px solid #141414; background: #fff; }
+  .tb__view label { position: relative; cursor: pointer; }
+  .tb__view input { position: absolute; opacity: 0; pointer-events: none; }
+  .tb__view span { display: flex; align-items: center; min-height: 2.6rem; padding: 0 .8rem; font-weight: 700; white-space: nowrap; }
+  .tb__view label + label span { border-left: 2px solid #141414; }
+  .tb__view input:checked + span { background: #141414; color: #fff; }
+  .tb__view input:focus-visible + span { outline: 2px solid #ef537d; outline-offset: -4px; }
+  .pkg__open { position: relative; cursor: pointer; text-align: center; }
+  .pkg__open input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .pkg__open:has(input:focus-visible) { outline: 2px solid #ef537d; outline-offset: 2px; }
+  .tb__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+  .menu--dl .dl__summary { background: #ef537d; color: #fff; font-weight: 700; }
+  .menu--dl[open] .dl__summary { background: #d9406a; }
+  .menu--dl .menu__pop { left: auto; right: 0; width: 21rem; gap: .2rem; padding: .4rem; }
+  .dl__row { display: grid; gap: .1rem; padding: .55rem .7rem; border: 2px solid transparent; }
+  .dl__row:has(> button[hidden]) { display: none; }
+  .dl__row:has(> button:hover:not(:disabled)) { border-color: #141414; background: #ffe8f0; }
+  .dl__row small { font-size: .78rem; color: var(--muted); line-height: 1.35; }
+  .dl__item { all: unset; cursor: pointer; font-weight: 700; font-size: .98rem; }
+  .dl__item::after { content: ''; position: absolute; inset: 0; }
+  .dl__row { position: relative; }
+  .dl__item:focus-visible { outline: 2px solid #ef537d; outline-offset: 4px; }
+  .dl__item:disabled { cursor: default; opacity: .5; }
+  .dl__item--main { color: #ef537d; }
+  /* Canvas: the material in the middle, the texts floating over its right side, folding to a tab. */
+  .canvas { position: relative; min-height: calc(100vh - 9rem); border: 2px solid #141414; background: #e9e6da; display: grid; grid-template-rows: auto 1fr; }
+  .canvas__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .5rem .8rem; }
+  .overlay { position: absolute; top: 2.6rem; right: .8rem; z-index: 10; width: 22rem; max-height: calc(100% - 3.4rem); overflow: auto; border: 2px solid #141414; background: var(--surface, #fff); box-shadow: 8px 8px 0 rgba(20,20,20,.85); }
+  .overlay:not([open]) { width: auto; }
+  .overlay summary { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .6rem .8rem; background: inherit; cursor: pointer; list-style: none; font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+  .overlay summary::-webkit-details-marker { display: none; }
+  .overlay summary::after { content: '–'; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid #141414; line-height: 1; }
+  .overlay:not([open]) summary::after { content: '+'; }
+  .overlay[open] summary { border-bottom: 2px solid #141414; }
+  .overlay summary:focus-visible { outline: 2px solid #ef537d; outline-offset: -4px; }
+  .overlay__body { padding: .9rem; }
+  .canvas:has(.overlay[open]) :is(.previews, .textbox, .grid, .sharecards) { padding-right: 24.5rem; }
+  /* "Të gjitha": every material small, in a grid; the box puts it in the ZIP. */
+  .grid { display: grid; gap: 1.6rem; align-content: start; padding: 1rem 1.4rem 1.6rem; transition: padding .15s; }
+  .grid__group { display: grid; gap: .7rem; }
+  /* Each group folds away by its heading; the box and the count stay in view. */
+  .grid__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding-bottom: .4rem; border-bottom: 2px solid #141414; cursor: pointer; list-style: none; }
+  .grid__head::-webkit-details-marker { display: none; }
+  .grid__head::after { content: '–'; align-self: center; margin-left: auto; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid #141414; line-height: 1; font-weight: 700; }
+  .grid__group:not([open]) > .grid__head::after { content: '+'; }
+  .grid__head:focus-visible { outline: 2px solid #ef537d; outline-offset: 2px; }
+  .grid__head p { order: 1; flex-basis: 100%; margin: 0; }
+  .grid__group:not([open]) > .grid__head p { display: none; }
+  .grid__pick { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+  .grid__pick input { accent-color: #ef537d; width: 1.2rem; height: 1.2rem; }
+  .grid__pick h3 { margin: 0; font-size: 1.2rem; }
+  .grid__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+  .grid[hidden] { display: none; }
+  .mcard { display: grid; grid-template-rows: auto 1fr auto; border: 2px solid #141414; background: var(--surface, #fff); transition: opacity .15s, box-shadow .15s; }
+  .mcard:not(:has([data-pick]:checked)) { opacity: .55; }
+  .mcard.is-dim { opacity: .3; }
+  .mcard.is-hit { box-shadow: 6px 6px 0 #ef537d; }
+  .mcard__thumb { display: grid; place-items: center; height: 13rem; padding: .7rem; border: 0; border-bottom: 2px solid #141414; background: #d9d5c6; cursor: zoom-in; overflow: hidden; }
+  .mcard__thumb:focus-visible { outline: 2px solid #ef537d; outline-offset: -4px; }
+  .mcard.is-busy .mcard__thumb > * { opacity: .45; }
+  .mcard__pages { display: flex; gap: .4rem; justify-content: center; align-items: center; width: 100%; height: 100%; min-height: 0; }
+  .mcard__pages :global(img) { flex: 1; min-width: 0; max-width: 100%; max-height: 11.6rem; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(20,20,20,.25)); }
+  .mcard__thumb pre { align-self: stretch; justify-self: stretch; margin: 0; padding: .6rem; overflow: hidden; background: #fff; font: .62rem/1.35 Inter, sans-serif; white-space: pre-wrap; text-align: left; color: #141414; }
+  .mcard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .55rem .6rem .3rem; }
+  .mcard__pick { display: flex; align-items: center; gap: .45rem; cursor: pointer; flex: 1 1 auto; }
+  .mcard__pick input { accent-color: #ef537d; width: 1.1rem; height: 1.1rem; }
+  .mcard__size { flex-basis: 100%; font-size: .8rem; color: var(--muted); }
+  .mcard__warn { flex-basis: 100%; font-size: .8rem; font-weight: 600; color: #b3123f; }
+  .mcard__warn[hidden] { display: none; }
+  .mcard__actions { display: flex; gap: .4rem; padding: .3rem .6rem .6rem; }
+  .button--small { min-height: 2rem; padding: 0 .7rem; font-size: .85rem; }
+  .linkish { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+  .fields .warn { color: #b3123f; font-weight: 600; }
+  .fields .usedin { font-style: italic; }
+  .fields label:has(.warn:not([hidden])) :is(input, textarea) { border-color: #b3123f; }
+  .info { padding: .2rem 0; }
+  .info summary { cursor: pointer; font-weight: 700; }
+  .info dl { margin-top: .6rem; }
+  .opt__unused { display: none; }
+  .opt.is-unused > :not(legend, span, .opt__unused) { opacity: .45; }
+  .opt.is-unused .opt__unused { display: block; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .3rem; min-width: 0; }
+  .editor-wrap :is(.fields, .menu__pop) :is(input, select, textarea) { box-sizing: border-box; max-width: 100%; }
+  .menu summary b { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+  .legend { margin: .3rem 0 0; }
+  legend, .legend { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: .2rem; }
   .choice { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 .6rem; padding: .45rem .6rem; border: 2px solid transparent; cursor: pointer; }
   .choice:hover { border-color: #141414; }
   .choice:has(input:checked) { background: #ffe8f0; border-color: #141414; }
@@ -148,39 +374,56 @@ const fields = Object.entries(textFields) as [string, { label: string; rows?: nu
   .fields label > span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
   .fields input, .fields textarea, .textbox textarea { width: 100%; padding: .5rem .6rem; border: 2px solid #141414; background: #fff; color: #141414; font: inherit; font-size: .92rem; line-height: 1.4; }
   .opt[hidden] { display: none !important; }
-  .fields .opt select { min-height: 2.6rem; padding: 0 .6rem; border: 2px solid #141414; background: #fff; font: inherit; }
+  .fields .opt select { width: 100%; min-height: 2.6rem; padding: 0 .6rem; border: 2px solid #141414; background: #fff; font: inherit; }
   .themes { display: flex; gap: .4rem; flex-wrap: wrap; }
   .theme { display: flex !important; align-items: center; gap: .4rem; padding: .3rem .5rem .3rem .3rem; border: 2px solid transparent; cursor: pointer; font-weight: 600; font-size: .9rem; }
   .theme:has(input:checked) { border-color: #141414; background: #ffe8f0; }
   .theme input { position: absolute; opacity: 0; pointer-events: none; }
   .theme span { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid #141414; font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
   .theme:has(input:focus-visible) { outline: 2px solid #ef537d; outline-offset: 2px; }
+  .scheme select { width: 100%; min-height: 2.6rem; padding: 0 .6rem; border: 2px solid #141414; background: #fff; font: inherit; font-weight: 600; }
+  .scheme__roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+  .scheme__role { display: grid !important; justify-items: center; gap: .15rem !important; cursor: pointer; }
+  .scheme__role input { width: 100%; height: 2.2rem; padding: 0; border: 2px solid #141414; background: #fff; cursor: pointer; }
+  .scheme__role span { font-size: .72rem; font-weight: 600; color: var(--muted); }
   .opt--check { grid-template-columns: auto 1fr; align-items: center; column-gap: .5rem; }
   .opt--check input { accent-color: #ef537d; width: 1.1rem; height: 1.1rem; }
   .opt--check span { text-transform: none !important; letter-spacing: 0 !important; font-size: .92rem !important; }
   .opt--check small { grid-column: 2; }
-  .stage__actions { display: flex; gap: .5rem; }
   .small, .fields small { font-size: .8rem; color: var(--muted); }
-  .stage__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
-  .previews { display: flex; gap: .6rem; min-height: 12rem; background: var(--paper, #fbf9ee); padding: .6rem; border: 2px solid #141414; transition: opacity .15s; }
+  .previews { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 1rem 1.4rem 1.6rem; transition: opacity .15s, padding .15s; min-height: 0; }
   .previews[hidden] { display: none; }
   .previews.is-busy { opacity: .5; }
-  .previews :global(img) { flex: 1; min-width: 0; max-height: 70vh; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px rgba(20,20,20,.2); }
-  .textbox { display: grid; gap: .6rem; justify-items: start; }
+  .previews :global(img) { flex: 1; min-width: 0; max-height: calc(100vh - 13.5rem); object-fit: contain; filter: drop-shadow(0 0 1px rgba(20,20,20,.35)) drop-shadow(0 6px 14px rgba(20,20,20,.2)); }
+  .textbox { display: grid; gap: .6rem; justify-items: start; align-content: start; padding: 1rem 1.4rem; }
   .textbox[hidden] { display: none; }
+  /* The share cards of the bashki, all at once: each with its title, a download and (phones) a share button. */
+  .sharecards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.2rem; align-content: start; padding: 1rem 1.4rem 1.6rem; }
+  .sharecards[hidden] { display: none; }
+  .sharecards :global(figure) { display: grid; gap: .5rem; margin: 0; scroll-margin-top: 9rem; }
+  .sharecards :global(figure.is-target) { outline: 4px solid #ef537d; outline-offset: 4px; }
+  .sharecards :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; background: #d9d5c6; filter: drop-shadow(0 4px 10px rgba(20,20,20,.2)); }
+  .sharecards :global(figcaption) { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+  .sharecards :global(figcaption b) { flex-basis: 100%; }
+  .grid__sub { grid-column: 1 / -1; margin: .4rem 0 -.3rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .grid__sub:first-child { margin-top: 0; }
+  .mcard__thumb :global(img.mcard__png) { max-height: 11.6rem; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(20,20,20,.25)); }
   dl { display: grid; gap: .5rem; margin: 0; }
   dt { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   dd { margin: 0; }
   .st { display: inline-block; padding: .1rem .5rem; border: 2px solid #141414; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
   .st--prove { background: #ff9fc9; }
   .st--pergatitje { background: #fff; }
-  @media (max-width: 1100px) {
-    .editor { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
-    .editor__text { position: static; grid-column: 1; }
-    .editor__stage { grid-column: 2; grid-row: 1 / span 2; }
-  }
-  @media (max-width: 760px) {
-    .editor { grid-template-columns: 1fr; }
-    .editor__text, .editor__stage { position: static; grid-column: auto; grid-row: auto; }
+  @media (max-width: 860px) {
+    .toolbar { position: static; }
+    .tb__actions { margin-left: 0; }
+    .menu { position: static; }
+    .menu__pop { left: .8rem; right: .8rem; width: auto; }
+    .canvas { min-height: 0; }
+    .overlay { position: static; width: auto; max-height: none; margin: 0 .8rem .8rem; box-shadow: none; }
+    .canvas:has(.overlay[open]) :is(.previews, .textbox, .grid, .sharecards) { padding-right: 1.4rem; }
+    .grid { padding: .8rem; }
+    .grid__cards { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .7rem; }
+    .mcard__thumb { height: 10rem; }
   }
 </style>

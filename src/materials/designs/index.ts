@@ -14,6 +14,10 @@ import { cover } from './kopertina.ts';
 import { meetingA4, meetingStory } from './takim.ts';
 import { doorHanger } from './vare-dere.ts';
 import { pinnedPost } from './postimi-fiksuar.ts';
+import { mapA3, mapPost } from './harta.ts';
+import { signupA4 } from './regjistrimi.ts';
+import { rollup } from './rollup.ts';
+import { doorScript, pressRelease, whatsapp } from './tekstet.ts';
 
 export const designs: Record<string, Design> = {
   'poster-a3': posterA3,
@@ -27,7 +31,14 @@ export const designs: Record<string, Design> = {
   katror: square,
   kopertina: cover,
   'takim-story': meetingStory,
+  'harta-a3': mapA3,
+  'harta-post': mapPost,
+  'regjistrimi-a4': signupA4,
+  rollup,
 };
 export const textDesigns: Record<string, TextDesign> = {
   'postimi-fiksuar': pinnedPost,
+  'mesazhi-whatsapp': whatsapp,
+  'skripti-dere': doorScript,
+  'njoftim-shtypi': pressRelease,
 };

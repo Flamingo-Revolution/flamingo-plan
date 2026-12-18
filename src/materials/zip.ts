@@ -46,3 +46,23 @@ export function zip(files: { name: string; data: Uint8Array }[]): Blob {
   v.setUint32(12, size, true); v.setUint32(16, offset, true);
   return new Blob([...parts, ...(central as BlobPart[]), end as BlobPart], { type: 'application/zip' });
 }
+
+/**
+ * A file from a ZIP made by `zip` above (stored, sizes in the local headers), by name: for opening the package
+ * (paketa.json) from a downloaded ZIP. Undefined when it is not there or the ZIP is compressed (made elsewhere).
+ */
+export function unzipFile(bytes: Uint8Array, name: string): Uint8Array | undefined {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const dec = new TextDecoder();
+  let at = 0;
+  while (at + 30 <= bytes.length && v.getUint32(at, true) === 0x04034b50) {
+    const method = v.getUint16(at + 8, true);
+    const size = v.getUint32(at + 18, true);
+    const nameLen = v.getUint16(at + 26, true);
+    const extraLen = v.getUint16(at + 28, true);
+    const start = at + 30 + nameLen + extraLen;
+    if (dec.decode(bytes.subarray(at + 30, at + 30 + nameLen)) === name) return method === 0 ? bytes.slice(start, start + size) : undefined;
+    at = start + size;
+  }
+  return undefined;
+}

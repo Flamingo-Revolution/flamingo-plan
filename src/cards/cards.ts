@@ -29,6 +29,8 @@ export const CARD_W = 1080;
 export const CARD_H = 1350;
 /** Where a card's PNG is served: /<city>/kartat/<id>.png. */
 export const cardHref = (city: string, id: string) => `${import.meta.env.BASE_URL}${city}/kartat/${id}.png`;
+/** The name a card is downloaded as, on the city page and from the materials editor. */
+export const cardFile = (city: string, id: string) => `plani27-${city}-karta-${id}.png`;
 
 /** Whom a card is about: shown in its header. */
 export interface Place { label: string }

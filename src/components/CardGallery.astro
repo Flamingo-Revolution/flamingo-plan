@@ -4,13 +4,12 @@
  * in HTML from the same tree as its PNG, with links to its sources under it and buttons to download or share the
  * PNG (on phones, the share sheet sends the image itself, ready for Instagram).
  */
-import { cardHref, type Row } from '../cards/cards.ts';
+import { cardFile, cardHref, type Row } from '../cards/cards.ts';
 import { toHtml } from '../cards/h.ts';
 
 /** `city`: the city slug; `name`: added to the shared text. */
 interface Props { rows: Row[]; city: string; name: string }
 const { rows, city, name } = Astro.props;
-const file = (id: string) => `plani27-${city}-${id}.png`;
 ---
 <div class="gallery">
   {rows.map((row) => (
@@ -29,8 +28,8 @@ const file = (id: string) => `plani27-${city}-${id}.png`;
                 <b>{c.title}</b>
                 {c.links?.length ? <span class="gallery__links">{c.links.map((l) => <a href={l.href} {...(/^https?:/.test(l.href) ? { target: '_blank', rel: 'noreferrer' } : {})}>{l.label}</a>)}</span> : null}
                 <span class="gallery__actions">
-                  <a class="button" href={cardHref(city, c.id)} download={file(c.id)}>Shkarko</a>
-                  <button class="button button--primary" type="button" hidden data-share={cardHref(city, c.id)} data-file={file(c.id)} data-text={`${c.alt} Plani27 · ${name}`}>Ndaj</button>
+                  <a class="button" href={cardHref(city, c.id)} download={cardFile(city, c.id)}>Shkarko</a>
+                  <button class="button button--primary" type="button" hidden data-share={cardHref(city, c.id)} data-file={cardFile(city, c.id)} data-text={`${c.alt} Plani27 · ${name}`}>Ndaj</button>
                 </span>
               </figcaption>
             </figure>

@@ -4,6 +4,8 @@ import { big, c, display, eyebrow, formats, h, lacksOf, lines, logo, logos, name
 export const square: Design = {
   format: formats.square,
   fields: ['emri', 'zgjedhjet', 'slogani', 'mungesat'],
+  // Only the first lack, on purpose; the slogan goes on one line.
+  lines: { mungesat: false, slogani: false },
   options: ['tema'],
   build: (x, t, o) => {
     // Paper by default here: the square post is the calm one among the pink cards.
