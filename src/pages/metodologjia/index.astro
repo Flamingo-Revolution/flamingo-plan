@@ -1,7 +1,7 @@
 ---
 /**
  * Metodologjia: the entry to the section, which is split into three pages: Kornizat (what every point rests on),
- * Koncepti (the method as pseudocode) and Guida (how to reproduce it). Links from before the split pointed at anchors
+ * Koncepti (the method in plain words) and Detaje teknike (how to reproduce it). Links from before the split pointed at anchors
  * of one long page (#llogaritjet, #nderhyrjet, #pikat-vendore…): the script sends each to the page that now holds it.
  */
 import Base from '../../layouts/Base.astro';
@@ -13,15 +13,15 @@ import { frameworkUse, methodHref, methodPages, type MethodPage } from '../../da
 /** What each page holds, in a few words. */
 const contents: Record<MethodPage, string[]> = {
   kornizat: [`${flamingoKeys.length} parimet nga kërkesat e Revolucionit Flamingo`, `${frameworkUse.length} kornizat evropiane dhe 12 parimet e KiE`, 'Ligji 139/2015 dhe pikat vendore të qyteteve', 'Lista e plotë e referencave'],
-  koncepti: ['Rregullat e shtatë kategorive', 'Nga harta te përqindjet, si pseudokod', `Prioriteti, realizueshmëria dhe programi për ${cities.length} bashki`],
-  guida: ['Ekzekuto kodin', 'Protokollet për ekspertët, anketën, integritetin dhe pikat vendore'],
+  koncepti: ['Rregullat e shtatë kategorive', 'Nga harta te përqindjet, me fjalë', `Prioriteti, realizueshmëria dhe programi për ${cities.length} bashki`],
+  'detaje-teknike': ['Ekzekuto kodin', 'Rregullat e hartës dhe pseudokodi', 'Protokollet për ekspertët, anketën, integritetin dhe pikat vendore'],
 };
 
 /** Where each anchor of the old single page lives now. */
 const moved: Record<string, string> = {
-  cfare: methodHref('guida', 'riprodhimi'), pergatitja: methodHref('guida', 'riprodhimi'), hyrjet: methodHref('guida', 'riprodhimi'),
-  daljet: methodHref('guida', 'riprodhimi'), verifikimi: methodHref('guida', 'riprodhimi'), procesi: methodHref('guida', 'procesi'),
-  'vleresimi-ekspert': methodHref('guida', 'vleresimi-ekspert'), 'survey-city': methodHref('guida', 'survey-city'), integriteti: methodHref('guida', 'integriteti'),
+  cfare: methodHref('detaje-teknike', 'riprodhimi'), pergatitja: methodHref('detaje-teknike', 'riprodhimi'), hyrjet: methodHref('detaje-teknike', 'riprodhimi'),
+  daljet: methodHref('detaje-teknike', 'riprodhimi'), verifikimi: methodHref('detaje-teknike', 'riprodhimi'), procesi: methodHref('detaje-teknike', 'procesi'),
+  'vleresimi-ekspert': methodHref('detaje-teknike', 'vleresimi-ekspert'), 'survey-city': methodHref('detaje-teknike', 'survey-city'), integriteti: methodHref('detaje-teknike', 'integriteti'),
   rregullat: methodHref('koncepti', 'rregullat'), llogaritjet: methodHref('koncepti', 'llogaritjet'), kufijte: methodHref('koncepti', 'kufijte'),
   sherbimet: methodHref('koncepti', 'sherbimet'), banesat: methodHref('koncepti', 'banesat'), aksesi: methodHref('koncepti', 'aksesi'),
   nderhyrjet: methodHref('koncepti', 'nderhyrjet'), prioriteti: methodHref('koncepti', 'prioriteti'), 'ekspertet-pike': methodHref('koncepti', 'ekspertet-pike'),

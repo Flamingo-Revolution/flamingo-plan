@@ -1,0 +1,203 @@
+---
+/**
+ * Metodologjia · Detaje teknike: everything needed to reproduce the figures. The commands, the OSM tag rules as the
+ * code reads them, the method as pseudocode step by step (mirroring scripts/build-data.ts and
+ * src/data/recommendations.ts), and the protocols for what code cannot do yet (expert review, survey, integrity
+ * register, a new local point). The method in plain words, with its reasons, is on Koncepti; each pseudocode block
+ * links back to the step it implements.
+ */
+import Base from '../../layouts/Base.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import '../../styles/metodologjia.css';
+import { indexPillars, pillarKeys, pillars } from '../../data/pillars.ts';
+import { fetchedLabel } from '../../data/cities.ts';
+import { tierLabels, weights } from '../../data/recommendations.ts';
+import { caseCities, methodHref, refHref, refNo, repo, repoName, sourcedCases } from '../../data/methodology.ts';
+import { reform } from '../../data/merger.ts';
+
+const base = import.meta.env.BASE_URL;
+const run = `git clone ${repo}.git && cd ${repoName}
+npm ci
+npm run data     # kërkon GDAL (ogr2ogr); rillogarit gjithçka nga OSM
+git diff --stat data/generated   # bosh = të njëjtat shifra si tonat`;
+
+/** The method as pseudocode, kept as strings so the template does not read the braces and arrows as markup. */
+const w = weights;
+const steps: { id: string; num: string; title: string; file: string; concept: string; code: string; note?: string }[] = [
+  { id: 'kod-kufijte', num: '3.1', title: 'Kufijtë', file: 'scripts/build-data.ts', concept: 'kufijte', code: `bashkitë ← kufij admin_level=7, emri fillon me "Bashkia"
+qarku(B) ← kufiri admin_level=6 që përmban një pikë të B
+njësitë  ← kufij admin_level=8
+  nëse ≥2 nën-njësi admin_level=9 mbulojnë > 90% të njësisë: zëvendësoje me to
+  nën-njësi pa njësi mëmë: njësi më vete
+  dy kufij me të njëjtin emër në një bashki: mbaj më të madhin
+urbane(N) ← N vjen nga ndarje urbane
+            ose N ka emrin e bashkisë
+            ose N përmban place=town|city` },
+  { id: 'kod-sherbimet', num: '3.2', title: 'Shërbimet', file: 'scripts/build-data.ts · data/sources/sheets.json', concept: 'sherbimet', code: `për çdo objekt O me amenity|leisure|healthcare|tourism=museum|bus_stop|public_transport:
+  k ← kategoria e parë, rregulli i së cilës përputhet me O
+  nëse ekziston objekt me kategori k dhe emër të njëjtë brenda 150 m: kapërceje
+  hyrjet(O) ← pika             nëse O është pikë
+              ← skaji çdo ~40 m nëse O është sipërfaqe
+për çdo korrigjim K në sheets.json:
+  "nuk funksionon" | "nuk ekziston" → hiq O nga aksesi
+  kategori / koordinata të reja     → zëvendëso ato të OSM
+  rresht pa identifikues OSM        → shto shërbim të ri` },
+  { id: 'kod-banesat', num: '3.3', title: 'Banesat', file: 'scripts/build-data.ts', concept: 'banesat', code: `banesë(D) ← building ∈ {yes, house, apartments, residential, …}
+            dhe D nuk ka amenity|shop|office|tourism|healthcare|…
+kate(D)   ← building:levels, ose 1; maksimumi 40
+pesha(D)  ← min(sipërfaqja e gjurmës në m², 20 000) × kate(D)
+nëse pesha(D) ≤ 15: përjashtoje`, note: 'Sipërfaqet llogariten në një projeksion metrik lokal (ekuidistant azimutal, me qendër 41,15° V); gabimi është nën 2% në gjithë Shqipërinë. Kufijtë 20 000 m² dhe 40 kate presin gabimet e hartës (një gjurmë e gabuar ose një numër katesh i shtypur keq).' },
+  { id: 'kod-aksesi', num: '3.4', title: 'Aksesi, cilësia dhe treguesi', file: 'scripts/build-data.ts', concept: 'aksesi', code: `për çdo kategori k dhe banesë D:
+  arrin(D, k) ← ekziston hyrje e një shërbimi k brenda pragut[k] nga qendra e D
+aksesi[k]  ← round(100 × Σ pesha(D | arrin) / Σ pesha(D), 1)
+treguesi   ← mesatarja e aksesi[k] për k në {${indexPillars.join(', ')}}
+cilësia[k] ← Σ pesha × vlerësimi më i mirë brenda pragut / Σ pesha
+             (vetëm banesat që arrijnë një shërbim të vlerësuar; pa asnjë: bosh, jo 0)` },
+  { id: 'kod-bashkimi', num: '3.5', title: `Bashkimi i bashkive (${reform.voted})`, file: 'src/data/merger.ts', concept: 'bashkimi', code: `për çdo bashki të re R = B₀ (marrësja) + B₁ … Bₙ (ato që i bashkohen):
+  njësitë(R)     ← njësitë(B₀) ∪ … ∪ njësitë(Bₙ)          # njësitë kalojnë të plota, pa u rillogaritur
+  banesat(R)     ← Σ banesat(Bᵢ)
+  sipërfaqja(R)  ← Σ sipërfaqja e banimit(Bᵢ)
+  aksesi(R)[k]   ← 100 × (1 − Σ pa_akses(Bᵢ)[k] / sipërfaqja(R))   # me peshë, jo mesatare e thjeshtë e bashkive
+  cilësia(R)[k]  ← mesatare e cilësia(Bᵢ)[k], me peshë sipërfaqen që arrin një shërbim të vlerësuar
+  treguesi(R)    ← mesatarja e aksesi(R)[k], si më sipër
+  popullsia(R)   ← Σ popullsia(Bᵢ)                       # Censusi 2023
+  renditja       ← mes ${reform.after} bashkive, jo ${reform.before}
+  prioriteti     ← relative mes ${reform.after} bashkive; njësitë e B₁ … Bₙ hyjnë si njësi të R` },
+  { id: 'kod-prioriteti', num: '4.1', title: 'Prioriteti', file: 'src/data/recommendations.ts', concept: 'prioriteti', code: `për çdo rekomandim R dhe bashki B:
+  N ← njësitë e B në fushëveprim të R, me ≥ 50 banesa
+  absolute ← Σ banesat(N) × max(0, (objektivi − aksesi(N)) / objektivi) / Σ banesat(N)
+  relative ← pjesa e 61 bashkive me absolute rreptësisht më të vogël
+  të_dhënat ← round(100 × (${w.need.absolute} × absolute + ${w.need.relative} × relative))
+  ekspertët ← (mesorja e notave 1–5 − 1) × 25    # vetëm me ≥ ${w.expert.minRaters} vlerësues
+  prioriteti ← (${w.priority.data} × të_dhënat + ${w.priority.expert} × ekspertët + ${w.priority.survey} × anketa)
+               / shuma e peshave të pjesëve që ekzistojnë
+  nëse asnjë shërbim k nuk është hartëzuar në N: shëno "?"   # mungesa mund të jetë e hartës`, note: 'Për rekomandimet e shënuara ranked në katalog (ato që janë vetë një renditje), prioriteti është vetëm round(100 × absolute), pa pjesën relative.' },
+  { id: 'kod-realizueshmeria', num: '4.3', title: 'Realizueshmëria dhe matrica', file: 'src/data/recommendations.ts', concept: 'realizueshmeria', code: `realizueshmëria(R, B) ← round(100 × (${w.feasibility.competence} × kompetenca(R)
+                                  + ${w.feasibility.affordability} × përballueshmëria(kostoja(R), popullsia(B))
+                                  + ${w.feasibility.time} × koha(R)))
+grupi ← matrica(prioriteti ≥ ${w.split.priority}, realizueshmëria ≥ ${w.split.feasibility}, "?")` },
+  { id: 'kod-programi', num: '4.4', title: 'Programi', file: 'src/data/recommendations.ts', concept: 'programi', code: `kandidatët ← R me prioritet ≥ ${w.tier.minPriority} dhe pa "?"
+zgjedhur ← []
+përsërit 6 herë:
+  për çdo R në kandidatët:
+    renditja(R) ← ${w.tier.priority} × prioriteti + ${w.tier.feasibility} × realizueshmëria
+                  − ${w.tier.domainPenalty} × (sa R në zgjedhur kanë të njëjtën fushë)
+  shto te zgjedhur R-në me renditjen më të lartë   # barazim: realizueshmëria
+nëse zgjedhur < 6: plotëso me pikat "?" dhe pastaj me ato të qeverisjes
+zgjedhur[0..2] → "${tierLabels.must.label}", zgjedhur[3..5] → "${tierLabels.second.label}"` },
+];
+
+const parts = [
+  { id: 'riprodhimi', label: 'Ekzekuto kodin' },
+  { id: 'rregullat-kod', label: 'Rregullat e hartës' },
+  { id: 'pseudokodi', label: 'Pseudokodi' },
+  { id: 'procesi', label: 'Protokollet' },
+];
+---
+<Base title="Detaje teknike · Metodologjia · Plani27" description="Si të riprodhosh shifrat e Plani27: komandat, rregullat e etiketave OSM, metoda si pseudokod dhe protokollet për ekspertët, anketën, integritetin dhe pikat vendore.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Metodologjia · Detaje teknike</p>
+    <h1><span>Riprodhoje</span><span class="pink">vetë</span></h1>
+    <p class="lead">Çdo shifër del nga kodi publik. Këtu janë komandat për ta ekzekutuar, rregullat e hartës siç i lexon kodi, dhe metoda si pseudokod, hap pas hapi. Ajo që kodi nuk e bën ende, si vlerësimi i ekspertëve dhe anketa, ka një protokoll që kushdo ta ndjekë njësoj. Logjika me fjalë, dhe pse është kështu, është te <a href={methodHref('koncepti')}>Koncepti</a>.</p>
+  </section>
+
+  <MethodNav parts={parts} />
+
+  <section class="section part" id="riprodhimi">
+    <div class="section-heading">
+      <p class="eyebrow">1 · Shifrat</p>
+      <h2>Ekzekuto kodin</h2>
+      <p>Me të njëjtin ekstrakt OSM ({fetchedLabel}) dhe të njëjtin commit, çdo shifër del identike.<sup><a href={refHref('code')}>[{refNo.code}]</a></sup> Udhëzimet e plota janë në <a href={repo} target="_blank" rel="noreferrer">README</a>.</p>
+    </div>
+    <pre class="cmd"><code>{run}</code></pre>
+  </section>
+
+  <section class="section part" id="rregullat-kod">
+    <div class="section-heading">
+      <p class="eyebrow">2 · Rregullat e hartës</p>
+      <h2>Etiketat OSM të çdo kategorie</h2>
+      <p>Tabela lexohet drejtpërdrejt nga <code>src/data/pillars.ts</code>, ndaj është gjithmonë ajo që përdor llogaritja. Një objekt i përket kategorisë së parë, rregulli i së cilës përputhet. Te parqet dhe sporti, objektet me <code>access=private</code> nuk numërohen.</p>
+    </div>
+    <div class="table-wrap table-card"><table class="rules">
+      <thead><tr><th>Kategoria</th><th>Rregulli</th><th>Pragu</th></tr></thead>
+      <tbody>{pillarKeys.map((k) => (
+        <tr><th>{pillars[k].label}</th><td><code>{pillars[k].match.toString()}</code></td><td>{pillars[k].walkM} m</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section class="section part" id="pseudokodi">
+    <div class="section-heading">
+      <p class="eyebrow">3 · Pseudokodi</p>
+      <h2>Metoda, rresht pas rreshti</h2>
+      <p>Hapat në të njëjtin rend si në kod, që t'i ndjekësh me sy ose t'i rishkruash në një mjet tjetër. Numrat janë ata të <a href={methodHref('koncepti')}>Konceptit</a>, ku çdo hap shpjegohet me fjalë.</p>
+    </div>
+    <div class="blocks">
+      {steps.map((s) => (
+        <details class="method-block" id={s.id}>
+          <summary><span class="num">{s.num}</span><span><h3>{s.title}</h3><p><code>{s.file}</code></p></span></summary>
+          <div class="method-block__body prose">
+            <pre class="pseudo"><code>{s.code}</code></pre>
+            {s.note && <p class="why">{s.note}</p>}
+            <p><a href={methodHref('koncepti', s.concept)}>Si dhe pse, me fjalë →</a></p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="section part" id="procesi">
+    <div class="section-heading">
+      <p class="eyebrow">4 · Ajo që kodi nuk e bën</p>
+      <h2>Protokollet</h2>
+      <p>Këto kërkojnë punë në terren ose kërkim dokumentesh. I kryen me të njëjtin protokoll, që rezultatet të krahasohen.</p>
+    </div>
+    <div class="blocks">
+      <details class="method-block" id="vleresimi-ekspert">
+        <summary><span class="num">A</span><span><h3>Vlerësimi nga eksperti</h3><p>Një shërbim ose një rekomandim.</p></span></summary>
+        <div class="method-block__body prose">
+          <ol>
+            <li>Çfarë u pa, u mat ose u lexua, ku, kur dhe me çfarë burimi. Pa këto, nuk llogaritet.</li>
+            <li>Për një rekomandim: notë 1–5 për nevojën dhe realizueshmërinë, në fletën <b>Vlerësimet</b>, me kod ose rol, jo me emër.</li>
+            <li>Ekipi kontrollon burimin; një ekspert i dytë e rishikon kur ndikon te pikët.</li>
+          </ol>
+          <p>Formularët: <a href={`${base}raporto/#ekspertet`}>Raporto → Për ekspertët</a>.</p>
+        </div>
+      </details>
+
+      <details class="method-block" id="survey-city">
+        <summary><span class="num">B</span><span><h3>Anketa e një bashkie</h3><p>Ende pa kryer.</p></span></summary>
+        <div class="method-block__body prose">
+          <ol>
+            <li>I njëjti pyetësor kudo; kampion i ndarë sipas njësive urbane/rurale.</li>
+            <li>Asnjë e dhënë identifikuese për përvojat e korrupsionit.</li>
+            <li>Publiko N, metodën e kampionimit, mos-përgjigjet dhe pasigurinë.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="method-block" id="integriteti">
+        <summary><span class="num">C</span><span><h3>Regjistri i rasteve</h3><p>{sourcedCases.length} raste në {caseCities} bashki.</p></span></summary>
+        <div class="method-block__body prose">
+          <ol>
+            <li>Pa të paktën një burim publik me URL, rasti nuk publikohet.</li>
+            <li>Çdo rast ka fazën e vet (raportim, hetim, akuzë, gjykim, vendim); një akuzë nuk paraqitet si fajësi.</li>
+            <li>Numri i rasteve nuk është “indeks korrupsioni”.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="method-block" id="pike-vendore">
+        <summary><span class="num">D</span><span><h3>Një pikë vendore</h3><p>Nga problemi i një qyteti te programi.</p></span></summary>
+        <div class="method-block__body prose">
+          <ol>
+            <li>Situata: vetëm atë që thonë burimet, me URL.</li>
+            <li>Dy portat: një kornizë evropiane dhe një parim i Flamingos (<a href={methodHref('kornizat')}>Kornizat</a>).</li>
+            <li>Kompetenca, kostoja, koha dhe një objektiv i matshëm për 2031.</li>
+            <li>Mbetet “në shqyrtim” derisa ta rishikojnë ekipi dhe ekspertët.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+</Base>

@@ -656,6 +656,16 @@ export function startEditor() {
   });
   for (const c of choices) c.addEventListener('change', () => { const m = c.closest('details'); if (m) m.open = false; });
 
+  // Phones: the filters fold behind the hamburger. Choosing a material, a bashki or a view folds them again, so the
+  // material comes into sight; the menus of settings stay open for more than one change.
+  const burger = root.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const filters = root.querySelector<HTMLElement>('[data-filters]')!;
+  const fold = (open: boolean) => { filters.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', String(open)); };
+  burger.addEventListener('click', () => fold(!filters.classList.contains('is-open')));
+  for (const el of filters.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-city], input[name="pamja"], input[name="material"]')) {
+    el.addEventListener('change', () => fold(false));
+  }
+
   // Panels and groups of "Të gjitha" keep on the next visit whether they were folded, where that differs from how
   // the page starts them (some groups start folded). The text panel starts open on a phone, where it sits under the
   // material instead of over it.

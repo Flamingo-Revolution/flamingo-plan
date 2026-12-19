@@ -1,37 +1,19 @@
 ---
 /**
- * The sticky bar of a Metodologjia page: the three pages of the section (Kornizat, Koncepti, Guida) as tabs, then the
- * parts of the current page, and the open/close-all toggle for its collapsible blocks. Also carries the section's
+ * The sticky bar of a Metodologjia page: the parts of the current page (the section's pages are reached from the site
+ * menu and the /metodologjia/ entry), and the open/close-all toggle for its collapsible blocks. Also carries the section's
  * behaviour: keeping the bar under the site's top bar, opening the block a link points to, and highlighting the part
  * being read.
  */
-import { methodHref, methodPages, type MethodPage } from '../data/methodology.ts';
-
-interface Props { current: MethodPage; parts: { id: string; label: string }[] }
-const { current, parts } = Astro.props;
+interface Props { parts: { id: string; label: string }[] }
+const { parts } = Astro.props;
 ---
 <nav class="part-nav" aria-label="Metodologjia">
-  <div class="method-tabs" role="list">
-    {methodPages.map((p) => (
-      <a role="listitem" href={methodHref(p.slug)} class:list={['method-tab', { 'is-current': p.slug === current }]} aria-current={p.slug === current ? 'page' : undefined}>{p.label}</a>
-    ))}
-  </div>
   <div class="part-nav__links">
     {parts.map((p, i) => <a href={`#${p.id}`}><i>{i + 1}</i>{p.label}</a>)}
   </div>
   <button type="button" class="part-nav__toggle" data-toggle-all>Hap të gjitha</button>
 </nav>
-
-<style>
-  .method-tabs { display: flex; flex: none; gap: .2rem; padding: .2rem; border-radius: 999px; background: var(--paper-cool); }
-  .method-tab { padding: .35rem .8rem; border-radius: 999px; color: var(--text); font-size: .88rem; font-weight: 600; white-space: nowrap; }
-  .method-tab:hover { background: var(--surface); }
-  .method-tab.is-current { background: var(--primary); color: var(--primary-ink); }
-  @media (max-width: 760px) {
-    .part-nav { flex-wrap: wrap; }
-    .method-tabs { width: 100%; justify-content: space-between; }
-  }
-</style>
 
 <script>
   // Keep the part-nav just under the site's sticky bar.

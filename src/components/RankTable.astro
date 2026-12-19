@@ -32,7 +32,7 @@ const groups = grouped
     </thead>
     <tbody>
       {groups.map((group) => <>
-      {grouped && <tr class="rank-group"><th colspan={pillarKeys.length + 2 + Number(showHomes) + Number(rows.some((r) => r.units !== undefined)) + Number(rows.some((r) => r.population !== undefined)) + Number(rows.some((r) => r.flags !== undefined)) + Number(rows.some((r) => r.governor !== undefined))} scope="colgroup">{group.name}</th></tr>}
+      {grouped && <tr class="rank-group"><th colspan={pillarKeys.length + 2 + Number(showHomes) + Number(rows.some((r) => r.units !== undefined)) + Number(rows.some((r) => r.population !== undefined)) + Number(rows.some((r) => r.flags !== undefined)) + Number(rows.some((r) => r.governor !== undefined))} scope="colgroup"><span>{group.name}</span></th></tr>}
       {group.rows.map((u, i) => (
         <tr hidden={collapsible && i >= limit!} data-rank={u.rank} data-name={u.name} data-homes={u.homes} data-index={u.index} {...Object.fromEntries(pillarKeys.map((k) => [`data-${k}`, u.access[k]]))}>
           {!grouped && <td>{u.rank}</td>}
@@ -121,6 +121,8 @@ const groups = grouped
   /* Per-service shares: plain figures, so the one coloured column (Mbulimi) carries the comparison. */
   .rank td.pillar { color: var(--muted); font-size: .92em; }
   .rank .rank-group th { padding: .65rem .75rem; background: var(--surface-alt); color: var(--text); text-align: left; font-size: .82rem; letter-spacing: .04em; }
+  /* The county name spans the whole row; pin its label so it stays put, like the city names, while the columns scroll. */
+  .rank .rank-group th span { position: sticky; left: .75rem; display: inline-block; }
   .rank tfoot th, .rank tfoot td { border-top: 1px solid var(--line); background: var(--surface-alt); font-weight: 600; text-align: center; }
   .rank tfoot th { text-align: left; }
   .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .45rem; border-radius: 999px; background: var(--fill); color: #111827; font-weight: 600; }

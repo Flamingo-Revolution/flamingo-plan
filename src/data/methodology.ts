@@ -1,6 +1,6 @@
 /**
  * Shared content of the Metodologjia section (/metodologjia/): the three pages Kornizat (what the programme rests on),
- * Koncepti (the method as pseudocode) and Guida (how to reproduce it). The numbered reference list lives on Kornizat;
+ * Koncepti (the method in plain words) and Detaje teknike (pseudocode, code and protocols to reproduce it). The numbered reference list lives on Kornizat;
  * the other pages link to it with refHref().
  */
 import { cities, fetchedLabel } from './cities.ts';
@@ -17,8 +17,8 @@ const base = import.meta.env.BASE_URL;
 /** The pages of the section, in reading order. */
 export const methodPages = [
   { slug: 'kornizat', label: 'Kornizat', hint: 'Kërkesat e Flamingos, kornizat e BE-së dhe ato vendore: mbi çfarë mbështetet çdo pikë e programit.' },
-  { slug: 'koncepti', label: 'Koncepti', hint: 'Metoda si pseudokod, hap pas hapi, me shpjegimin e çdo zgjedhjeje dhe shembuj të llogaritur.' },
-  { slug: 'guida', label: 'Guida', hint: 'Si t\'i riprodhosh shifrat duke ekzekutuar kodin, dhe protokollet për atë që kodi nuk e bën.' },
+  { slug: 'koncepti', label: 'Koncepti', hint: 'Metoda me fjalë, hap pas hapi: çfarë bëjmë, pse e bëjmë kështu dhe ku është kufiri.' },
+  { slug: 'detaje-teknike', label: 'Detaje teknike', hint: 'Si t\'i riprodhosh shifrat: komandat, rregullat e hartës, pseudokodi dhe protokollet për atë që kodi nuk e bën.' },
 ] as const;
 export type MethodPage = (typeof methodPages)[number]['slug'];
 export const methodHref = (slug: MethodPage | '' = '', hash = '') => `${base}metodologjia/${slug ? `${slug}/` : ''}${hash ? `#${hash}` : ''}`;

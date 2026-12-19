@@ -32,6 +32,12 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
 
 <div class="editor-wrap" data-editor>
   <div class="toolbar">
+    {/* Phones only: the filters fold behind this button, which says what is chosen. */}
+    <button class="tb__burger" type="button" aria-expanded="false" aria-controls="tb-filtrat" data-burger>
+      <span class="tb__burger-icon" aria-hidden="true"></span>
+      <span class="tb__burger-text"><span class="menu__label">Filtrat</span> <b><span data-cityname></span> · <span data-info="name"></span></b></span>
+    </button>
+    <div class="tb__filters" id="tb-filtrat" data-filters>
     <label class="tb__city">
       <span>Bashkia</span>
       <select data-city aria-label="Bashkia">
@@ -127,6 +133,7 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
         <p class="small" data-pkg-status aria-live="polite"></p>
       </div>
     </details>
+    </div>
     <div class="tb__actions">
       <details class="menu menu--dl" data-menu>
         <summary class="dl__summary">Shkarko</summary>
@@ -263,6 +270,8 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .editor-wrap { max-width: 110rem; margin: 0 auto; padding: 0 1rem 3rem; display: grid; gap: .8rem; }
   /* Toolbar: the bashki, then the menus that fold the choices away, then the downloads. */
   .toolbar { position: sticky; top: 4.25rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .55rem .8rem; border: 2px solid #141414; background: var(--surface, #fff); }
+  .tb__burger { display: none; }
+  .tb__filters { display: contents; }
   .tb__city { display: flex; align-items: center; gap: .5rem; }
   .tb__city span, .menu__label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   .tb__city select { min-height: 2.6rem; min-width: 12rem; padding: 0 .7rem; border: 2px solid #141414; background: #fff; font: inherit; font-weight: 700; }
@@ -415,10 +424,39 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .st--prove { background: #ff9fc9; }
   .st--pergatitje { background: #fff; }
   @media (max-width: 860px) {
-    .toolbar { position: static; }
+    /* Phones: one row, the filters folded behind a hamburger that names the bashki and the material, and Shkarko.
+       Opened, the filters stack under it full width, and each menu opens in place under its button. */
+    .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; padding: .5rem; }
+    .tb__burger { display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 2.6rem; padding: 0 .7rem; border: 2px solid #141414; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    .tb__burger[aria-expanded='true'] { background: #ffe8f0; }
+    .tb__burger:focus-visible { outline: 2px solid #ef537d; outline-offset: 2px; }
+    .tb__burger-text { display: grid; min-width: 0; line-height: 1.15; }
+    .tb__burger-text .menu__label { font-size: .62rem; }
+    .tb__burger-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+    .tb__burger-icon, .tb__burger-icon::before, .tb__burger-icon::after { display: block; width: 1.1rem; height: 2px; background: #141414; transition: transform .15s, background .15s; }
+    .tb__burger-icon { position: relative; flex: none; }
+    .tb__burger-icon::before, .tb__burger-icon::after { content: ''; position: absolute; left: 0; }
+    .tb__burger-icon::before { top: -6px; }
+    .tb__burger-icon::after { top: 6px; }
+    .tb__burger[aria-expanded='true'] .tb__burger-icon { background: transparent; }
+    .tb__burger[aria-expanded='true'] .tb__burger-icon::before { transform: translateY(6px) rotate(45deg); }
+    .tb__burger[aria-expanded='true'] .tb__burger-icon::after { transform: translateY(-6px) rotate(-45deg); }
+    .tb__filters { grid-column: 1 / -1; grid-row: 2; display: grid; gap: .5rem; padding-top: .2rem; }
+    .tb__filters:not(.is-open) { display: none; }
+    .tb__city select { flex: 1; min-width: 0; }
+    .tb__view label { flex: 1; }
+    .tb__view span { justify-content: center; }
     .tb__actions { margin-left: 0; }
+    .menu summary { padding: 0 .7rem; }
+    .menu summary::after { margin-left: auto; }
+    .menu summary b { min-width: 0; max-width: none; }
+    .menu--dl .dl__summary::after { margin-left: 0; }
+    .menu__pop, .menu__pop--materials, .menu--dl .menu__pop { position: static; width: auto; max-width: none; max-height: none; margin-top: .4rem; box-shadow: none; grid-template-columns: minmax(0, 1fr); }
+    /* Shkarko stays in the top row; its list opens across the whole toolbar, over the page. */
+    .tb__actions { position: static; }
+    .menu--dl .menu__pop { position: absolute; top: calc(100% + .3rem); left: .5rem; right: .5rem; max-height: calc(100dvh - 6rem); box-shadow: 5px 5px 0 #141414; }
+    .toolbar { position: relative; }
     .menu { position: static; }
-    .menu__pop { left: .8rem; right: .8rem; width: auto; }
     .canvas { min-height: 0; }
     .overlay { position: static; width: auto; max-height: none; margin: 0 .8rem .8rem; box-shadow: none; }
     .canvas:has(.overlay[open]) :is(.previews, .textbox, .grid, .sharecards) { padding-right: 1.4rem; }
