@@ -3,6 +3,7 @@
  * message to forward, the door-to-door script for volunteers, and a press release with [brackets] to fill in.
  */
 import { lines, siteUrl, type TextDesign } from '../kit.ts';
+import { contactEmail } from '../../contact.ts';
 
 const first = (s: string) => lines(s)[0] ?? '';
 const lower = (s: string) => s.replace(/^./, (a) => a.toLowerCase());
@@ -70,7 +71,7 @@ export const pressRelease: TextDesign = {
     `Harta dhe të dhënat për çdo lagje: ${x.url}`,
     `Banorët mund të raportojnë problemet e lagjes: ${x.reportUrl}`,
     '',
-    'Kontakt: [emri, telefoni, email-i]',
+    `Kontakt: [emri, telefoni] · ${contactEmail}`,
     '',
     'Rreth Plani27: fushatë komunitare që mat sa larg janë shërbimet bazë nga banesat në çdo bashki dhe mbledh nga banorët çfarë mungon. Të dhënat e hartës: © OpenStreetMap contributors (ODbL).',
   ].join('\n'),

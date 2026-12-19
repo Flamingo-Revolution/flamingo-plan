@@ -10,6 +10,7 @@
  * bashki's map of missing services (map.ts), drawn as vector at that size.
  */
 import { h, img, type El } from '../cards/h.ts';
+import { contactEmail } from '../contact.ts';
 
 export { h, img, clip, type El } from '../cards/h.ts';
 
@@ -142,7 +143,7 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   pershkrimi: `Sill problemet e lagjes, idetë dhe fqinjët. Flasim për planin e bashkisë ${x.name} dhe për çfarë bëjmë bashkë deri në zgjedhje.`,
   harta: 'Ku nuk arrijnë\nshërbimet',
   regjistrimi: 'Bëhu pjesë e ekipit',
-  pelqimi: `Duke shënuar kutinë, pranon që ekipi vullnetar i Plani27 në ${x.name} të të kontaktojë për fushatën. Të dhënat nuk u jepen të tjerëve dhe fshihen pas zgjedhjeve vendore të 2027.`,
+  pelqimi: `Duke shënuar kutinë, pranon që ekipi vullnetar i Plani27 në ${x.name} të të kontaktojë për fushatën. Të dhënat nuk u jepen të tjerëve dhe fshihen pas zgjedhjeve vendore të 2027. Për t’i fshirë më herët: ${contactEmail}.`,
 });
 
 /** The non-empty lines of a multi-line field. */
@@ -215,9 +216,20 @@ export type QrKey ='faqja' | 'raporto' | 'vullnetaret' | 'tjeter';
 export const qrTargets: Record<QrKey, string> = {
   faqja: 'Faqja e bashkisë', raporto: 'Raporto një problem', vullnetaret: 'Bëhu vullnetar', tjeter: 'Lidhje tjetër (p.sh. grupi në Facebook)',
 };
-export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean }
-export type OptionKey = 'tema' | 'qr';
-export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false };
+/** `shenim`: the personal note "Mbështetur nga …" of whoever hands the material out, on the designs that list it; off by default. */
+export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean; shenim: boolean }
+export type OptionKey = 'tema' | 'qr' | 'shenim';
+export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false, shenim: false };
+/**
+ * The personal note, two lines: "Mbështetur nga" and an empty underline that whoever hands the material out signs by
+ * pen or pencil (nothing printed on it). Nothing when the note is off. `size`: the label's font size.
+ */
+export const supporter = (o: Options, size: number, color: string = c.ink) => {
+  if (!o.shenim) return null;
+  return h('div', { flexDirection: 'column', gap: Math.round(size * 0.3), flexShrink: 0 },
+    h('div', { fontSize: size, fontWeight: 600, color }, 'Mbështetur nga'),
+    h('div', { width: Math.round(size * 18), height: Math.round(size * 2.4), borderBottom: `2px solid ${color}` }));
+};
 /** "facebook.com/groups/x" → "https://facebook.com/groups/x"; anything that is not a web address → undefined. */
 export const webUrl = (s: string) => {
   const v = s.trim();

@@ -59,6 +59,7 @@ const inRace = people.filter((c) => c.side !== 'former').sort((a, b) => (a.side 
 const former = people.filter((c) => c.side === 'former').sort((a, b) => a.name.localeCompare(b.name, 'sq'));
 /** Outcome values as the Premtimet tab reads them (spaces, not dashes), with the labels the site shows. */
 const outcomes = Object.entries(outcomeLabels).map(([k, label]) => ({ value: k.replace('-', ' '), label }));
+import { contactEmail, contactHref } from '../../contact.ts';
 ---
 <Base title={`Raporto · ${city.name} · Plani27`} description={`Trego çfarë duhet të ndryshojë në ${city.name}: një problem, një mungesë, një ide. Ose, si ekspert, kontrollo shërbimet dhe saktëso të dhënat.`} city={city} section="raporto">
   <section class="hero report-hero">
@@ -411,7 +412,7 @@ const outcomes = Object.entries(outcomeLabels).map(([k, label]) => ({ value: k.r
         <li><b>Hyn në plan</b> si ndërhyrje, ose te Situata si problem i dokumentuar.</li>
         <li><b>Publikohet në <a href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>Hartë</a></b>, pa emrin dhe kontaktin, që ta ndjekin të gjithë.</li>
       </ol>
-      <p class="how__privacy"><span aria-hidden="true">🔒</span> Emri dhe kontakti nuk publikohen kurrë.</p>
+      <p class="how__privacy"><span aria-hidden="true">🔒</span> Emri dhe kontakti nuk publikohen kurrë. Për t’i fshirë: <a href={contactHref}>{contactEmail}</a>.</p>
     </aside>
     </div>
   </section>

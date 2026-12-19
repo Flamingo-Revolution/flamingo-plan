@@ -38,13 +38,13 @@ const nav: (Link | Drop)[] = city
           { href: '/fushata/materiale/', label: 'Materiale', key: '' },
           { href: '/planifikojme/', label: 'Harta', key: '' },
         ] },
-      ] },
-      { label: 'Info', groups: [
         { title: 'Zgjedhjet', items: [
           { href: '/zgjedhjet/', label: 'Situata27', key: '' },
           { href: '/zgjedhjet/historiku/', label: 'Historiku', key: '' },
           { href: '/zgjedhjet/te-ndryshueshem/', label: 'Të ndryshueshëm', key: '' },
         ] },
+      ] },
+      { label: 'Info', groups: [
         { title: 'Projekti', items: [
           { href: '/rreth/', label: 'Rreth Plani27', key: '' },
           { href: '/flamingot/', label: 'Flamingot', key: '' },
@@ -60,6 +60,7 @@ const nav: (Link | Drop)[] = city
 const current = (n: Link) => (city ? n.key === section : [n.href, ...(n.also ?? [])].some((h) => path.startsWith(h) && !h.includes('#')));
 /** In a dropdown only the page itself is current: /zgjedhjet/ is not current on /zgjedhjet/historiku/. */
 const here = (n: Link) => path.replace(/\/?$/, '/') === n.href;
+import { contactEmail, contactHref } from '../contact.ts';
 ---
 <!doctype html>
 <html lang="sq" data-theme="light">
@@ -140,6 +141,8 @@ const here = (n: Link) => path.replace(/\/?$/, '/') === n.href;
         <div>
           <p>Të dhënat: {data.attribution}, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">licenca ODbL</a>. Ekstrakti i {fetchedLabel}.</p>
           <p><a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/`}>Si llogaritet</a> · <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Si të përmirësosh të dhënat</a></p>
+          <p>Kontakt: <a href={contactHref}>{contactEmail}</a> · <a href={`${import.meta.env.BASE_URL}rreth/#kontakt`}>Kujt t’i shkruash</a></p>
+          <p class="footer__note">Kontribuesit nuk mbajnë përgjegjësi për përdorimin e këtij informacioni. Keqpërdorimi ose përdorimi për qëllime të tjera është përgjegjësi e atij që e bën. Gabim? Shkruaj te <a href={contactHref}>{contactEmail}</a> dhe e rregullojmë. <a href={`${import.meta.env.BASE_URL}rreth/#pergjegjesia`}>Përgjegjësia</a></p>
         </div>
       </footer>
     </div>

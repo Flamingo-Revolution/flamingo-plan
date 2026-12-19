@@ -2,7 +2,7 @@
  * A meeting in the neighbourhood, announced two ways that share their texts: an A4 poster to print at home (no
  * bleed, 10 mm inside the sheet) and a story to share. When, where, what about, and a QR code.
  */
-import { big, c, display, eyebrow, formats, h, lines, logo, logos, mm, page, qr, qrUrlOf, shortUrl, themes, type Design } from '../kit.ts';
+import { big, c, display, eyebrow, formats, h, lines, logo, logos, mm, page, qr, qrUrlOf, shortUrl, supporter, themes, type Design } from '../kit.ts';
 
 const fields: Design['fields'] = ['emri', 'takimi', 'data', 'ora', 'vendi', 'pershkrimi', 'skano'];
 /** The place's first line, and the rest (the address). */
@@ -11,7 +11,7 @@ const placeOf = (s: string) => { const [first = '', ...rest] = lines(s); return 
 export const meetingA4: Design = {
   format: formats.a4sheet,
   fields,
-  options: ['tema', 'qr'],
+  options: ['tema', 'qr', 'shenim'],
   build: (x, t, o) => {
     const th = themes[o.tema];
     const url = qrUrlOf(x, o);
@@ -33,6 +33,7 @@ export const meetingA4: Design = {
           row('Kur', t.data, t.ora && `Ora ${t.ora}`),
           row('Ku', place, address)),
         t.pershkrimi && h('div', { fontSize: 24, fontWeight: 600, lineHeight: 1.35 }, t.pershkrimi),
+        supporter(o, 18, th.text),
         h('div', { marginTop: 'auto', alignItems: 'center', gap: 28, padding: 20, background: c.white, color: c.ink, border: `4px solid ${c.ink}` },
           qr(url, mm(30)),
           h('div', { flexDirection: 'column', gap: 8, flexShrink: 1 },

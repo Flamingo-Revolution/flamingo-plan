@@ -18,6 +18,7 @@
  * contents, goes in the file names and LEXOME.txt; the ZIP also has POROSIA.csv, the order sheet for the print shop.
  */
 import { textDesigns } from '../materials/designs/index.ts';
+import { contactEmail } from '../contact.ts';
 import { colorMap, lines, defaultOptions, pickScheme, defaultScheme, defaultTexts, recolorText, schemeOf, schemes, webUrl, type CityFacts, type Options, type QrKey, type Scheme, type SchemeChoice, type SchemeKey, type TextKey, type Texts, type ThemeKey } from '../materials/kit.ts';
 import type { EditorData } from '../materials/materials.ts';
 import { unzipFile } from '../materials/zip.ts';
@@ -75,6 +76,8 @@ export function startEditor() {
   const qrUrlIn = $<HTMLInputElement>('[data-qrurl-input]');
   const qrUrlHint = $<HTMLElement>('[data-qrurl-hint]');
   const prerje = $<HTMLInputElement>('[data-prerje]');
+  const shenim = $<HTMLInputElement>('[data-shenim]');
+  const shenimBox = $<HTMLElement>('[data-shenim-box]');
   const schemeSel = $<HTMLSelectElement>('[data-scheme]');
   const roleEls = [...root.querySelectorAll<HTMLInputElement>('[data-role]')];
   const themeSwatches = [...root.querySelectorAll<HTMLElement>('.theme span[data-bg]')];
@@ -214,6 +217,7 @@ export function startEditor() {
     if ([...qrSel.options].some((o) => o.value === c.qr)) next.qr = c.qr;
     if (typeof c.qrUrl === 'string') next.qrUrl = c.qrUrl;
     if (typeof c.prerje === 'boolean') next.prerje = c.prerje;
+    if (typeof c.shenim === 'boolean') next.shenim = c.shenim;
     const before = stored<Partial<Saved>>(target, {});
     const had = Object.keys(before.texts ?? {}).length + Object.keys(before.own ?? {}).length > 0;
     const when = typeof p.krijuar === 'string' ? new Date(p.krijuar).toLocaleString('sq') : '';
@@ -398,6 +402,7 @@ export function startEditor() {
     const bad = o.qr === 'tjeter' && o.qrUrl.trim() !== '' && !webUrl(o.qrUrl);
     qrUrlHint.textContent = bad ? 'Kjo nuk duket si lidhje: QR të çon te faqja e bashkisë.' : 'QR të çon te kjo lidhje; pa të, te faqja e bashkisë.';
     prerje.checked = o.prerje;
+    shenim.checked = o.shenim;
   };
   const setOpt = <K extends keyof Options>(k: K, v: Options[K]) => {
     if (v === defaultOptions[k]) delete settings[k]; else settings[k] = v;
@@ -420,6 +425,7 @@ export function startEditor() {
       u.hidden = !all();
       u.textContent = users.length === gridMaterials.length ? 'Në të gjitha materialet.' : `Në: ${users.map((m) => m.name).join(', ')}`;
     }
+    shenimBox.hidden = !inView().some((m) => m.options.includes('shenim'));
     noFields.hidden = inView().some((m) => m.fields.length > 0);
     for (const el of root!.querySelectorAll<HTMLElement>('[data-info]')) el.textContent = String(material[el.dataset.info as keyof Material] ?? '');
     for (const el of root!.querySelectorAll<HTMLElement>('[data-cityname]')) el.textContent = facts().name;
@@ -520,6 +526,10 @@ export function startEditor() {
   qrSel.addEventListener('change', () => { setOpt('qr', qrSel.value as QrKey); schedule(); if (qrSel.value === 'tjeter') qrUrlIn.focus(); });
   qrUrlIn.addEventListener('input', () => { setOpt('qrUrl', qrUrlIn.value); schedule(); });
   prerje.addEventListener('change', () => setOpt('prerje', prerje.checked));
+  shenim.addEventListener('change', () => {
+    setOpt('shenim', shenim.checked);
+    schedule();
+  });
   // Colours: show() redraws, so the grid is marked first.
   schemeSel.addEventListener('change', allDirty);
   schemeSel.addEventListener('change', () => {
@@ -634,7 +644,8 @@ export function startEditor() {
       if (m.ext === 'pdf') order.push([m.name, name, m.size, m.paper, '', '', m.status === 'prove' ? 'Prova: kontrollo një kopje para tirazhit' : ''].map(cell).join(','));
       readme.push(`${m.name} (${m.size}) — ${name}`, `  Si printohet: ${m.how}`, `  Ku përdoret: ${m.use}`, ...(m.status === 'prove' ? ['  Prova: kontrolloje në letër para se ta printosh shumë.'] : []), '');
     }
-    readme.push(`Faqja e bashkisë: ${facts().url}`, `Raporto: ${facts().reportUrl}`);
+    readme.push(`Faqja e bashkisë: ${facts().url}`, `Raporto: ${facts().reportUrl}`, `Kontakt: ${contactEmail}`, '',
+      `Përgjegjësia: kush i ndryshon, i printon ose i shpërndan këto materiale përgjigjet vetë për përmbajtjen dhe përdorimin e tyre. Kontribuesit e Plani27 nuk mbajnë përgjegjësi për materiale të ndryshuara, të keqpërdorura ose të përdorura për qëllime të tjera. Gabim? Shkruaj te ${contactEmail} dhe e rregullojmë.`);
     files.unshift(
       { name: 'LEXOME.txt', data: enc.encode(readme.join('\r\n')) },
       // With a BOM, so that Excel reads the ë and ç.

@@ -3,7 +3,7 @@
  * lacks and a QR code to Raporto on the back. The print shop die-cuts the hole (Ø 34 mm, drawn as a grey line) and
  * the slit to it; the content stays below it.
  */
-import { big, c, display, eyebrow, formats, h, lacksOf, lines, logo, logos, mm, nameSize, page, qr, shortUrl, BLEED, type Design, type El } from '../kit.ts';
+import { big, c, display, eyebrow, formats, h, lacksOf, lines, logo, logos, mm, nameSize, page, qr, shortUrl, supporter, BLEED, type Design, type El } from '../kit.ts';
 
 const f = formats.dl;
 const HOLE = mm(34);
@@ -18,8 +18,9 @@ const below = mm(12 + 34 + 6);
 export const doorHanger: Design = {
   format: f,
   fields: ['emri', 'zgjedhjet', 'pyetja', 'slogani', 'mungesat', 'raporto'],
+  options: ['shenim'],
   lines: { mungesat: 3 },
-  build: (x, t) => {
+  build: (x, t, o) => {
     const lacks = lacksOf(t).slice(0, 3);
     const front = page(f, c.pink, 8, { paddingTop: mm(BLEED) + below, justifyContent: 'space-between', position: 'relative' },
       hole(),
@@ -29,6 +30,7 @@ export const doorHanger: Design = {
         h('div', { flexDirection: 'column' }, ...lines(t.slogani).map((l) => big(40, c.white, l)))),
       big(46, c.ink, t.pyetja, { lineHeight: 1 }),
       h('div', { flexDirection: 'column', gap: 6 },
+        o.shenim && h('div', { marginBottom: 8 }, supporter(o, 13)),
         h('div', { fontSize: 15, fontWeight: 600, lineHeight: 1.3 }, 'Erdhëm, por nuk ishit në shtëpi. Kthejeni faqen.'),
         h('div', { padding: '8px 10px', background: c.white, border: `3px solid ${c.ink}`, alignSelf: 'flex-start' }, logo(logos.light, 30))),
     );

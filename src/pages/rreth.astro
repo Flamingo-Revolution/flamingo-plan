@@ -2,6 +2,7 @@
 /** Rreth Plani27: what the campaign is (a community campaign for the 2027 local elections), what it does, what happens to a citizen's report, its principles, how to help, FAQ. Where it came from is on /flamingot/. */
 import Base from '../layouts/Base.astro';
 import { country, fmt } from '../data/cities.ts';
+import { contactEmail, contactHref } from '../contact.ts';
 ---
 <Base title="Rreth Plani27" description="Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027.">
   <section class="hero">
@@ -41,7 +42,7 @@ import { country, fmt } from '../data/cities.ts';
         <li><b>Hyn në Plani27.</b> Problemet që ngrenë shumë banorë bëhen prioritete në planin e qytetit dhe të njësisë.</li>
         <li><b>Bëhet pyetje për kandidatët.</b> Kërkojmë që kandidatët të përgjigjen publikisht për prioritetet e çdo qyteti para votimit.</li>
       </ol>
-      <p>Emri dhe kontakti yt nuk publikohen kurrë. Kontaktohesh vetëm nëse e kërkon vetë në formular.</p>
+      <p>Emri dhe kontakti yt nuk publikohen kurrë. Kontaktohesh vetëm nëse e kërkon vetë në formular. Për t’i parë ose fshirë të dhënat e tua, shkruaj te <a href={contactHref}>{contactEmail}</a>.</p>
 
       <h2>Parimet tona</h2>
       <ul>
@@ -56,6 +57,32 @@ import { country, fmt } from '../data/cities.ts';
         <li><b>Nuk jemi bashkia</b> as një institucion shtetëror. Një raport këtu nuk zëvendëson një ankesë zyrtare te bashkia apo institucioni përgjegjës.</li>
         <li><b>Nuk jemi shërbim emergjence.</b> Për rrezik të menjëhershëm telefono 112.</li>
         <li><b>Nuk shesim dhe nuk ndajmë të dhënat personale</b> të atyre që raportojnë.</li>
+      </ul>
+
+      <h2 id="pergjegjesia">Përgjegjësia</h2>
+      <p>Plani27 është një mjet informimi, i ndërtuar nga vullnetarë me të dhëna të hapura.</p>
+      <ul>
+        <li><b>Kontribuesit nuk mbajnë përgjegjësi</b> për mënyrën si përdoret ky informacion, për vendimet që merren mbi të, as për gabimet në të dhënat e hapura nga vjen.</li>
+        <li><b>Keqpërdorimi është përgjegjësi e atij që e bën.</b> Kush e përdor informacionin ose materialet për qëllime të tjera, i nxjerr nga konteksti ose i ndryshon për të mashtruar, përgjigjet vetë.</li>
+        <li><b>Nuk është këshillë zyrtare.</b> Nuk është këshillë ligjore, teknike ose financiare dhe nuk zëvendëson burimet zyrtare.</li>
+        <li><b>Gabim ose diçka që keqkuptohet?</b> Shkruaj te <a href={contactHref}>{contactEmail}</a>. E rregullojmë faqen.</li>
+      </ul>
+
+      <h2 id="kontakt">Kontakt</h2>
+      <p>Një adresë për gjithçka: <a href={contactHref}><b>{contactEmail}</b></a>. Shkruaj aty për:</p>
+      <ul>
+        <li><b>Pyetje</b> për Plani27, metodën ose shifrat.</li>
+        <li><b>Gabime</b> në faqe, në një shifër ose në një material.</li>
+        <li><b>Keqpërdorim</b> të informacionit ose të materialeve, ose materiale që dalin në emrin tonë pa qenë tonat.</li>
+        <li><b>Të dhënat e tua:</b> për t’i parë ose fshirë.</li>
+        <li><b>Media dhe bashkëpunime.</b></li>
+      </ul>
+      <p>Për rrugë të tjera:</p>
+      <ul>
+        <li><b>Një problem i lagjes:</b> <a href={`${import.meta.env.BASE_URL}raporto/`}>Raporto</a>, që e lexon ekipi i qytetit.</li>
+        <li><b>Një shërbim që mungon në hartë:</b> shtoje në <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>OpenStreetMap</a>.</li>
+        <li><b>Të bëhesh vullnetar/e:</b> <a href={`${import.meta.env.BASE_URL}fushata/vullnetaret/`}>Vullnetarët</a>.</li>
+        <li><b>Rrezik i menjëhershëm:</b> telefono 112.</li>
       </ul>
     </div>
   </section>

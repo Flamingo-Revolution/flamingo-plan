@@ -18,6 +18,7 @@ const logos = [
   { name: 'Plan Flamingo, sfond i çelët', file: 'plan-flamingo-wordmark-light.svg' },
   { name: 'Plan Flamingo, sfond i errët', file: 'plan-flamingo-wordmark-dark.svg' },
 ];
+import { contactEmail, contactHref } from '../../contact.ts';
 ---
 <Base title="Materiale · Fushata · Plani27" description="Materialet e fushatës për çdo bashki, në formate standarde: poster, fletëpalosje, njoftime, distinktivë, ngjitëse dhe imazhe për rrjetet sociale.">
   <section class="hero">
@@ -25,6 +26,10 @@ const logos = [
     <h1><span>Materialet </span><span class="pink">e fushatës</span></h1>
     <p class="lead">Zgjidh bashkinë dhe materialin, ndrysho tekstin aty ku duhet, shkarko. E njëjta pamje për 46 bashkitë e hartës së re, me emrin, shifrat dhe propozimet e çdo qyteti, në formate standarde që printohen njësoj kudo.</p>
   </section>
+
+  <aside class="disclaimer" id="pergjegjesia">
+    <p><b>Përgjegjësia.</b> Tekstet e materialeve ndryshohen lirisht. Kush i ndryshon, i printon ose i shpërndan, përgjigjet vetë për përmbajtjen dhe për përdorimin e tyre. Kontribuesit e Plani27 nuk mbajnë përgjegjësi për materiale të ndryshuara, të keqpërdorura ose të përdorura për qëllime të tjera. Mos i përdor për të mashtruar ose në emër të dikujt tjetër. Gabim te një material, ose një material që del në emrin tonë pa qenë yni? Shkruaj te <a href={contactHref}>{contactEmail}</a> dhe e rregullojmë.</p>
+  </aside>
 
   <MaterialEditor />
 
@@ -64,6 +69,8 @@ const logos = [
 </Base>
 
 <style>
+  .disclaimer { max-width: 72rem; margin: 0 auto 1.2rem; padding: 0 1rem; }
+  .disclaimer p { padding: .8rem 1rem; border-left: 4px solid #ef537d; background: var(--primary-soft, #ffe8f0); font-size: .92rem; line-height: 1.55; }
   .logos, .swatches { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .7rem; }
   .logos li { display: grid; gap: .3rem; padding: .6rem; background: #fbf9ee; border: 1px solid rgba(20,20,20,.18); }
   .logos li.dark { background: #1c1c1c; }
