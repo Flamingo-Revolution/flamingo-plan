@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import RankTable from '../components/RankTable.astro';
 import NationalMap from '../components/NationalMap.astro';
+import CompareBars from '../components/CompareBars.astro';
 import { cities, cityHref, country, countryIndex, fmt, grade, newCounties, newMapCities } from '../data/cities.ts';
 import { governanceOf, reportsOf, scandalsOf } from '../editorial/index.ts';
 import { partyOf } from '../data/parties.ts';
@@ -159,6 +160,15 @@ const mapModes = [
     <a class="landing-map__link" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën e plotë të raportimeve →</a>
   </section>
 
+  <section class="section section--cool" id="krahasimi">
+    <div class="section-heading">
+      <p class="eyebrow">Krahasimi · 61 bashkitë e sotme</p>
+      <h2>Bashkitë në shifra</h2>
+      <p>Sa merr çdo bashki nga shteti dhe si performon, krahasuar me të tjerat: transferta e buxhetit 2026 dhe 47 treguesit që Agjencia për Mbështetjen e Vetëqeverisjes Vendore mat për 2024 (financat, stafi, kopshtet, mbetjet, shërbimet sociale, transparenca). Krahaso bashki të së njëjtës madhësie. Shifrat janë për 61 bashkitë e sotme, jo për hartën e re; përveç financave dhe transparencës, i raporton vetë bashkia.</p>
+    </div>
+    <CompareBars />
+  </section>
+
   <section class="section" id="renditja">
     <div class="section-heading">
       <p class="eyebrow">{newMapCities.length} bashki · 12 qarqe</p>
@@ -169,6 +179,7 @@ const mapModes = [
     <RankTable
       nameLabel="Bashkia"
       grouped
+      compact
       showHomes={false}
       rows={newMapCities.map((c) => {
         // A merged bashki shows the mayor of its core bashki (Berat for Berat+); its population is the sum of its parts when all are known.

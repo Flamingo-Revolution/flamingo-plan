@@ -31,6 +31,16 @@ label = "AKPT, Planet e Përgjithshme Vendore (data/sources/akpt)"
 url = "https://planifikimi.gov.al/index.php?id=732"
 date = "2026-12-15"
 
+[sources.amvv-smp-2024]
+label = "AMVV, Sistemi i Matjes së Performancës të Bashkive 2024 (data/sources/amvv)"
+url = "https://qeverisjavendore.gov.al/wp-content/uploads/2025/11/SMP-2024.pdf"
+date = "2025-11"
+
+[sources.budget-law-2026]
+label = "Ligji nr. 87/2025 për buxhetin e vitit 2026, Tab. 3: transferta e pakushtëzuar për bashkitë"
+url = "https://spak.gov.al/wp-content/uploads/2026/06/1-Ligji-nr.-87-viti-2025-Per-buxhetin-e-vitit-2026.pdf"
+date = "2025-12-12"
+
 [sources.bashki-budgets]
 label = "Buxheti 2026 dhe PBA 2026–2028 në faqet e bashkive (data/sources/buxheti)"
 date = "2026-12-15"

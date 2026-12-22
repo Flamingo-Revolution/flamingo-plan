@@ -1,0 +1,329 @@
+---
+/**
+ * The 61 old bashki compared one area at a time (src/data/smp.ts): one toolbar (area, qark, size, name search, colouring),
+ * a matrix with a row per bashki and a column per indicator of the area, each cell coloured against its own column
+ * (darker = higher), and under it a map. The colouring is by quantile groups (default) or from the column's min to max.
+ * Qark and size narrow the group the scales are computed in; the search only hides rows. A click on a column header sorts
+ * by it and puts it on the map; the map's own list can show any indicator. Hovering a row outlines the bashki on the map.
+ * The values are printed in the cells, so the matrix is its own table. Rendered by the script; styles are global under
+ * .cmp because the script writes the table.
+ */
+import { areaLabels, bashki, comparison, sizeLabels, sources } from '../data/smp.ts';
+import { cityHref } from '../data/cities.ts';
+import NationalMap from './NationalMap.astro';
+
+const areas = Object.keys(areaLabels).filter((a) => comparison.some((c) => c.area === a));
+const counties = [...new Set(bashki.map((b) => b.county))].sort((a, b) => a.localeCompare(b, 'sq'));
+const payload = {
+  areas: Object.fromEntries(areas.map((a) => [a, areaLabels[a]])),
+  indicators: comparison.map(({ id, area, name, short, unit, digits, values, source }) => ({ id, area, name, short, unit, digits, values, source })),
+  bashki: bashki.map((b) => ({ ...b, href: cityHref(b.slug) })),
+};
+const catalogue = `${import.meta.env.BASE_URL}te-dhenat/katalogu/smp-2024/`;
+---
+<div class="cmp" data-cmp>
+  <div class="cmp__bar" role="search" aria-label="Zgjidh dhe filtro">
+    <label class="cmp__f cmp__f--area">
+      <span>Fusha</span>
+      <select data-f="area">{areas.map((a) => <option value={a}>{areaLabels[a]} ({comparison.filter((c) => c.area === a).length})</option>)}</select>
+    </label>
+    <label class="cmp__f">
+      <span>Qarku</span>
+      <select data-f="county"><option value="">Të gjithë</option>{counties.map((c) => <option value={c}>{c.replace(/^Qarku i /, '')}</option>)}</select>
+    </label>
+    <label class="cmp__f">
+      <span>Madhësia</span>
+      <select data-f="size"><option value="">Të gjitha</option>{Object.entries(sizeLabels).map(([k, v]) => <option value={k}>{v}</option>)}</select>
+    </label>
+    <label class="cmp__f cmp__f--search">
+      <span>Kërko</span>
+      <input type="search" data-f="q" placeholder="Emri i bashkisë" autocomplete="off" />
+    </label>
+    <div class="cmp__f">
+      <span id="cmp-scale-label">Ngjyrosja</span>
+      <div class="cmp__seg" role="group" aria-labelledby="cmp-scale-label">
+        <button type="button" aria-pressed="true" data-scale="q" title="5 grupe me afërsisht të njëjtin numër bashkish">Kuantile</button>
+        <button type="button" aria-pressed="false" data-scale="mm" title="5 shkallë të barabarta nga vlera më e ulët te më e larta">Min–maks</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmp__card">
+    <div class="cmp__cardhead">
+      <div class="cmp__title">
+        <h3 data-cmp-area>{areaLabels[areas[0]]}</h3>
+        <p class="cmp__status"><span data-cmp-status></span> <button type="button" class="cmp__clear" data-cmp-clear hidden>Pastro filtrat</button></p>
+      </div>
+      <div class="cmp__key">
+        <span>e ulët</span>
+        <ol aria-hidden="true"><li class="cmp-q1"></li><li class="cmp-q2"></li><li class="cmp-q3"></li><li class="cmp-q4"></li><li class="cmp-q5"></li></ol>
+        <span>e lartë</span>
+        <span class="cmp__key-na"><i class="cmp-na">–</i> pa të dhëna</span>
+      </div>
+      <p class="cmp__how"><span data-cmp-how></span> Më e errët do të thotë vlerë më e lartë, jo domosdo më e mirë. Kliko një kolonë për ta renditur dhe për ta parë në hartë.</p>
+    </div>
+    <div class="cmp__scroll" tabindex="0" aria-label="Tabela e treguesve">
+      <table class="cmp__table" data-cmp-table><thead></thead><tbody></tbody></table>
+      <p class="cmp__empty" data-cmp-empty hidden>Asnjë bashki nuk përputhet me filtrat.</p>
+    </div>
+  </div>
+
+  <figure class="cmp__map">
+    <figcaption>
+      <label class="cmp__f cmp__f--map">
+        <span>Në hartë</span>
+        <select data-cmp-map>
+          {areas.map((a) => (
+            <optgroup label={areaLabels[a]}>
+              {comparison.filter((c) => c.area === a).map((c) => <option value={c.id}>{c.short}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <div class="cmp__mapname"><b data-cmp-name></b><span data-cmp-unit></span></div>
+    </figcaption>
+    <NationalMap external label="Harta e 61 bashkive sipas treguesit të zgjedhur" />
+    <ol class="cmp__legend" data-cmp-legend></ol>
+  </figure>
+
+  <p class="cmp__src">Burimi: <span data-cmp-src></span> · Harta e vjetër, 61 bashki · <a href={sources.smp} target="_blank" rel="noreferrer">Raporti SMP 2024 ↗</a> · <a href={sources.law} target="_blank" rel="noreferrer">Ligji i buxhetit 2026 ↗</a> · <a href={catalogue}>Të dhënat</a></p>
+  <script type="application/json" data-cmp-data set:html={JSON.stringify(payload)} />
+</div>
+
+<script>
+  type Ind = { id: string; area: string; name: string; short: string; unit: string; digits: number; values: Record<string, number | null>; source: string };
+  type B = { slug: string; name: string; county: string; size: string; href: string };
+  const RAMP = 5;
+
+  /** The colour scale of one column among the bashki of the group, in up to 5 steps (1 = lowest … 5 = highest):
+   * `q`: quantile groups, each holding about a fifth of the bashki, so the colours spread out even when one value is far
+   *   from the rest. Equal values never split, so a column with few distinct values (0/50/100) gets fewer groups,
+   *   spread over the ramp.
+   * `mm`: the column's own min to max cut into 5 equal steps.
+   * `legend` gives each step and the range it covers. */
+  function scale(vals: number[], how: string, fmt: (v: number) => string) {
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    if (!vals.length || lo === hi) return { step: () => 3, legend: vals.length ? [[3, fmt(lo)]] : [] };
+    if (how === 'mm') {
+      const w = (hi - lo) / RAMP;
+      return {
+        step: (v: number) => Math.min(RAMP, 1 + Math.floor((v - lo) / w)),
+        legend: [1, 2, 3, 4, 5].map((k) => [k, `${fmt(lo + (k - 1) * w)}–${fmt(lo + k * w)}`]),
+      };
+    }
+    const s = [...vals].sort((a, b) => a - b);
+    let cuts = [...new Set([1, 2, 3, 4].map((k) => s[Math.floor((k * s.length) / RAMP)]))].filter((t) => t > lo);
+    // most values at the minimum (e.g. 0 for most bashki): the minimum is one group, everything above it the other
+    if (!cuts.length) cuts = [s.find((v) => v > lo)!];
+    const group = (v: number) => cuts.filter((t) => v >= t).length;
+    const step = (g: number) => 1 + Math.round((g * (RAMP - 1)) / cuts.length);
+    return {
+      step: (v: number) => step(group(v)),
+      legend: Array.from({ length: cuts.length + 1 }, (_, g) => {
+        const r = vals.filter((v) => group(v) === g), a = Math.min(...r), b = Math.max(...r);
+        return [step(g), a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`];
+      }),
+    };
+  }
+
+  const HOW: Record<string, string> = {
+    q: 'Çdo kolonë ngjyroset më vete: bashkitë ndahen në 5 grupe me afërsisht të njëjtin numër.',
+    mm: 'Çdo kolonë ngjyroset më vete: nga vlera e saj më e ulët te më e larta, në 5 shkallë të barabarta.',
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cmp]')) {
+    const data = JSON.parse(root.querySelector('[data-cmp-data]')!.textContent!) as { areas: Record<string, string>; indicators: Ind[]; bashki: B[] };
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const table = $<HTMLTableElement>('[data-cmp-table]');
+    const mapEl = $<HTMLElement>('.national-map');
+    const mapPick = $<HTMLSelectElement>('[data-cmp-map]');
+    const f = {
+      area: $<HTMLSelectElement>('[data-f="area"]'), county: $<HTMLSelectElement>('[data-f="county"]'),
+      size: $<HTMLSelectElement>('[data-f="size"]'), q: $<HTMLInputElement>('[data-f="q"]'),
+    };
+    // mapId: the indicator on the map; it follows the column picked until one is chosen in the map's own list.
+    let col = '', desc = true, how = 'q', mapId = '';
+    const set = (sel: string, text: string) => { $(sel).textContent = text; };
+    const fmt = (v: number, d: number) => v.toLocaleString('sq-AL', { maximumFractionDigits: d, minimumFractionDigits: d });
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const focus = (slug: string | null) => mapEl.dispatchEvent(new CustomEvent('national-map:focus', { detail: { slug } }));
+
+    const render = () => {
+      const area = f.area.value, county = f.county.value, size = f.size.value, q = fold(f.q.value.trim());
+      const cols = data.indicators.filter((i) => i.area === area);
+      if (!cols.some((c) => c.id === col)) { col = cols[0].id; desc = true; mapId = col; }
+      const sel = cols.find((c) => c.id === col)!;
+      // The group the scales are computed in, and the rows shown (the search only hides rows).
+      const inGroup = (b: B) => (!county || b.county === county) && (!size || b.size === size);
+      const group = data.bashki.filter(inGroup);
+      const shown = q ? group.filter((b) => fold(b.name).includes(q)) : group;
+      const scaleOf = (c: Ind) => scale(group.map((b) => c.values[b.slug]).filter((v): v is number => v != null), how, (v) => fmt(v, c.digits));
+      const g = Object.fromEntries(cols.map((c) => [c.id, scaleOf(c)]));
+      const key = (b: B) => sel.values[b.slug];
+      // Rank within the group, so a search keeps each bashki's place.
+      const ranked = [...group].sort((a, b) => {
+        const x = key(a), y = key(b);
+        if (x == null || y == null) return x == null ? (y == null ? a.name.localeCompare(b.name) : 1) : -1;
+        return desc ? y - x : x - y;
+      });
+      const rank = new Map(ranked.map((b, i) => [b.slug, i + 1]));
+      const rows = ranked.filter((b) => shown.includes(b));
+
+      table.tHead!.innerHTML = `<tr><th class="cmp__rank" scope="col">#</th><th class="cmp__bn" scope="col">Bashkia</th>${cols.map((c) =>
+        `<th scope="col" aria-sort="${c.id === col ? (desc ? 'descending' : 'ascending') : 'none'}"${c.id === col ? ' class="is-sel"' : ''}>`
+        + `<button type="button" data-col="${c.id}" title="${esc(c.name)} (${esc(c.unit)})"><span>${esc(c.short)}</span>`
+        + `<small>${esc(c.unit)}${c.id === col ? (desc ? ' ↓' : ' ↑') : ''}</small></button></th>`).join('')}</tr>`;
+      table.tBodies[0].innerHTML = rows.map((b) => `<tr data-slug="${b.slug}"><td class="cmp__rank">${key(b) == null ? '' : rank.get(b.slug)}</td>`
+        + `<th class="cmp__bn" scope="row"><a href="${b.href}" title="${esc(b.county)}">${esc(b.name)}</a></th>`
+        + cols.map((c) => {
+          const v = c.values[b.slug];
+          const cls = [c.id === col ? 'is-sel' : '', v == null ? 'cmp-na' : `cmp-q${g[c.id].step(v)}`].filter(Boolean).join(' ');
+          return `<td class="${cls}">${v == null ? '–' : fmt(v, c.digits)}</td>`;
+        }).join('') + '</tr>').join('');
+      table.closest('.cmp__scroll')!.classList.toggle('cmp__scroll--fit', cols.length <= 4);
+      $<HTMLElement>('[data-cmp-empty]').hidden = rows.length > 0;
+
+      const filtered = !!(county || size || q);
+      $<HTMLElement>('[data-cmp-clear]').hidden = !filtered;
+      set('[data-cmp-status]', `${rows.length} nga 61 bashki${county ? ` · ${county}` : ''}${size ? ` · ${f.size.selectedOptions[0].text}` : ''} · renditur sipas “${sel.short}” ${desc ? '↓' : '↑'}`);
+      set('[data-cmp-area]', data.areas[area]);
+      set('[data-cmp-how]', HOW[how]);
+      set('[data-cmp-src]', sel.source);
+
+      // The map and its legend: its own indicator, on the same scale as the matrix.
+      const mi = data.indicators.find((i) => i.id === mapId) ?? sel;
+      mapPick.value = mi.id;
+      const gs = scaleOf(mi), vals = group.map((b) => mi.values[b.slug]).filter((v): v is number => v != null);
+      $('[data-cmp-legend]').innerHTML = gs.legend.map(([k, t]) => `<li><i class="cmp-q${k}"></i>${t}</li>`).join('')
+        + `<li><i class="cmp-na"></i>pa të dhëna</li>${county || size ? '<li><i class="cmp-out"></i>jashtë filtrit</li>' : ''}`;
+      const cities: Record<string, { color: string; tip: string; faded?: boolean }> = {};
+      for (const b of data.bashki) {
+        const v = mi.values[b.slug];
+        cities[b.slug] = !inGroup(b) ? { color: '--surface-alt', tip: 'Jashtë filtrit', faded: true }
+          : v == null ? { color: '--surface-alt', tip: `${esc(mi.short)}: pa shtyllë në raport (0 ose pa të dhëna)` }
+          : { color: `--cmp-q${gs.step(v)}`, tip: `${esc(mi.short)}: <b>${fmt(v, mi.digits)} ${esc(mi.unit)}</b>` };
+      }
+      (mapEl as any).nationalMapCities = cities;
+      mapEl.dispatchEvent(new CustomEvent('national-map:set', { detail: { cities } }));
+      set('[data-cmp-name]', mi.name);
+      set('[data-cmp-unit]', `${mi.unit} · ${vals.length} bashki · ${mi.source}`);
+    };
+
+    table.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('[data-col]');
+      if (!b) return;
+      desc = b.dataset.col === col ? !desc : true;
+      col = mapId = b.dataset.col!;
+      render();
+      table.querySelector<HTMLButtonElement>(`[data-col="${col}"]`)?.focus();
+    });
+    let hovered: string | null = null;
+    table.tBodies[0].addEventListener('mouseover', (e) => {
+      const slug = (e.target as Element).closest<HTMLElement>('tr[data-slug]')?.dataset.slug ?? null;
+      if (slug !== hovered) focus((hovered = slug));
+    });
+    table.tBodies[0].addEventListener('mouseleave', () => focus((hovered = null)));
+    for (const el of [f.area, f.county, f.size]) el.addEventListener('change', render);
+    f.q.addEventListener('input', render);
+    $('[data-cmp-clear]').addEventListener('click', () => { f.county.value = f.size.value = f.q.value = ''; render(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-scale]').forEach((btn) => btn.addEventListener('click', () => {
+      root.querySelectorAll('[data-scale]').forEach((o) => o.setAttribute('aria-pressed', String(o === btn)));
+      how = btn.dataset.scale!;
+      render();
+    }));
+    mapPick.addEventListener('change', () => { mapId = mapPick.value; render(); });
+    render();
+  }
+</script>
+
+<style is:global>
+  /* One pink ramp, light to dark (validated: one hue, steady lightness steps, lightest step 2:1 on the surface); dark
+     mode has its own steps, dark to light. Read by the map too, so they sit on :root. */
+  :root { --cmp-q1: #ef9bb9; --cmp-q2: #e06d94; --cmp-q3: #cc4472; --cmp-q4: #a62a56; --cmp-q5: #721a3b; --cmp-ink-lo: #141414; --cmp-ink-hi: #fff; }
+  html[data-theme='dark'] { --cmp-q1: #8a3352; --cmp-q2: #b14168; --cmp-q3: #d45686; --cmp-q4: #ef7eab; --cmp-q5: #ffb8d3; --cmp-ink-lo: #fff; --cmp-ink-hi: #141414; }
+  .cmp-q1 { background: var(--cmp-q1); color: var(--cmp-ink-lo); }
+  .cmp-q2 { background: var(--cmp-q2); color: var(--cmp-ink-lo); }
+  .cmp-q3 { background: var(--cmp-q3); color: var(--cmp-ink-hi); }
+  .cmp-q4 { background: var(--cmp-q4); color: var(--cmp-ink-hi); }
+  .cmp-q5 { background: var(--cmp-q5); color: var(--cmp-ink-hi); }
+  .cmp-na { background: var(--surface-alt); color: var(--muted); }
+  .cmp-out { background: var(--surface-alt); opacity: .4; }
+
+  .cmp { display: grid; gap: .9rem; }
+
+  /* toolbar: every control on one row with a small label above it */
+  .cmp__bar { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg, 1rem); background: var(--surface); }
+  .cmp__f { display: grid; gap: .25rem; min-width: 0; }
+  .cmp__f > span { color: var(--muted); font-size: .7rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .cmp__f select, .cmp__f input { height: 2.2rem; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius, .6rem); background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; }
+  .cmp__f select:focus-visible, .cmp__f input:focus-visible { outline: 2px solid var(--cmp-q3); outline-offset: 1px; }
+  .cmp__f--area select { min-width: 15rem; font-weight: 600; }
+  .cmp__f--search { flex: 1 1 10rem; }
+  .cmp__f--search input { width: 100%; }
+  .cmp__seg { display: inline-flex; gap: 2px; height: 2.2rem; padding: 2px; border-radius: var(--radius, .6rem); background: var(--paper-cool, var(--secondary-soft)); }
+  .cmp__seg button { padding: 0 .75rem; border: 0; white-space: nowrap; border-radius: calc(var(--radius, .6rem) - 2px); background: transparent; color: var(--muted); font: inherit; font-size: .84rem; font-weight: 500; cursor: pointer; }
+  .cmp__seg button:hover { color: var(--text); }
+  .cmp__seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  /* the matrix card */
+  .cmp__card { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-lg, 1rem); background: var(--surface); overflow: hidden; }
+  .cmp__cardhead { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; align-items: center; padding: .75rem 1rem .65rem; border-bottom: 1px solid var(--line); }
+  .cmp__title h3 { margin: 0; font-size: 1.05rem; }
+  .cmp__status { margin: .1rem 0 0; color: var(--muted); font-size: .8rem; }
+  .cmp__clear { margin-left: .3rem; padding: 0; border: 0; background: none; color: var(--secondary); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .cmp__key { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .74rem; }
+  .cmp__key ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .cmp__key li { width: 1.4rem; height: .8rem; border-radius: 2px; }
+  .cmp__key-na { margin-left: .5rem; }
+  .cmp__key-na i { display: inline-block; width: 1.4rem; border-radius: 2px; font-style: normal; text-align: center; }
+  .cmp__how { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+
+  .cmp__scroll { max-height: min(64vh, 600px); overflow: auto; overscroll-behavior: contain; }
+  .cmp__table { width: 100%; border-collapse: separate; border-spacing: 2px; padding: 0 .4rem .4rem; font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .cmp__table thead th { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--surface); vertical-align: bottom; }
+  .cmp__table thead button { display: grid; gap: .1rem; width: 100%; min-width: 5.4rem; padding: .5rem .4rem .4rem; border: 0; border-bottom: 2px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.2; text-align: right; cursor: pointer; }
+  .cmp__table thead button span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .cmp__table thead button small { font-size: .66rem; font-weight: 500; opacity: .8; }
+  .cmp__table thead button:hover { color: var(--text); }
+  .cmp__table thead th.is-sel button { border-bottom-color: var(--cmp-q3); color: var(--text); }
+  .cmp__table th.cmp__bn, .cmp__table .cmp__rank { position: sticky; z-index: 1; background: var(--surface); }
+  .cmp__table .cmp__rank { left: 0; width: 1.8rem; min-width: 1.8rem; padding: 0 .2rem; color: var(--muted); font-size: .68rem; font-weight: 400; text-align: right; }
+  .cmp__table th.cmp__bn { left: calc(1.8rem + 2px); min-width: 7.5rem; padding: 0 .5rem 0 .35rem; font-weight: 500; text-align: left; white-space: nowrap; }
+  .cmp__table thead th.cmp__bn, .cmp__table thead th.cmp__rank { z-index: 3; padding-bottom: .4rem; border-bottom: 2px solid var(--line); color: var(--muted); font-size: .7rem; font-weight: 600; }
+  .cmp__bn a { color: var(--text); text-decoration: none; }
+  .cmp__bn a:hover { text-decoration: underline; }
+  .cmp__table tbody td:not(.cmp__rank) { height: 1.6rem; padding: 0 .45rem; border-radius: 3px; text-align: right; white-space: nowrap; }
+  .cmp__table tbody td.is-sel { font-weight: 700; }
+  .cmp__table tbody tr:hover th, .cmp__table tbody tr:hover .cmp__rank { background: var(--secondary-soft); }
+  .cmp__table tbody tr:hover th a { font-weight: 700; }
+  .cmp__table tbody tr:hover td:not(.cmp__rank) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent); }
+  .cmp__scroll--fit .cmp__table { width: auto; }
+  .cmp__scroll--fit .cmp__table thead button { min-width: 8.5rem; }
+  .cmp__empty { margin: 0; padding: 1.2rem 1rem; color: var(--muted); font-size: .88rem; }
+
+  /* the map */
+  .cmp__map { display: grid; gap: .55rem; margin: 0; }
+  .cmp__map figcaption { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1.2rem; }
+  .cmp__f--map select { width: min(22rem, 100%); }
+  .cmp__mapname { display: grid; gap: .05rem; padding-bottom: .15rem; font-size: .9rem; line-height: 1.3; }
+  .cmp__mapname span { color: var(--muted); font-size: .76rem; }
+  .cmp__map .national-map { gap: .5rem; }
+  .cmp__map .national-map__canvas { height: min(64vh, 580px); }
+  .cmp__legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; padding: 0; list-style: none; font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .cmp__legend i { display: inline-block; width: 1rem; height: .75rem; margin-right: .3rem; border: 1px solid var(--line); border-radius: 2px; vertical-align: -1px; }
+  .cmp__src { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+  .cmp__src a { color: var(--secondary); }
+
+  @media (max-width: 760px) {
+    .cmp__bar { display: grid; grid-template-columns: 1fr 1fr; padding: .7rem; }
+    .cmp__f--area, .cmp__f--search { grid-column: 1 / -1; }
+    .cmp__f--area select, .cmp__f select { width: 100%; min-width: 0; }
+    .cmp__seg { width: 100%; }
+    .cmp__seg button { flex: 1; }
+    .cmp__cardhead { grid-template-columns: 1fr; }
+    .cmp__scroll { max-height: 70vh; }
+    .cmp__table th.cmp__bn { min-width: 6rem; }
+    .cmp__map .national-map__canvas { height: 60vh; }
+  }
+</style>

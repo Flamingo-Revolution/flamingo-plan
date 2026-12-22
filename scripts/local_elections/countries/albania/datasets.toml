@@ -222,6 +222,103 @@ place = "slug"
 used_in = [["Situata e bashkisë", "{city}/"]]
 
 [[datasets]]
+id = "smp-2024"
+title = "Treguesit e performancës së bashkive 2024 (SMP, AMVV)"
+description = "47 treguesit e Sistemit të Matjes së Performancës të Bashkive 2024 për 61 bashkitë: financat, kopshtet, ujitja, pyjet, zjarrfikësit, mbetjet, shërbimet sociale, stafi, barazia gjinore, projektet BE dhe transparenca. Raporti i jep vetëm si grafikë; vlerat janë lexuar nga lartësia e shtyllave dhe kontrolluar me dy kopjet e çdo grafiku dhe me mesataren e shtypur (shiko data/sources/amvv/README.md). Të dhënat, përveç financave dhe transparencës, raportohen nga vetë bashkitë."
+theme = "qeverisja"
+file = "data/sources/amvv/smp-2024.csv"
+source = "amvv-smp-2024"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Kreu: bashkitë në shifra", "#krahasimi"]]
+[datasets.columns]
+fusha = "Fusha: financat, arsimi, bujqesia, pyjet, zjarri, mbetjet, sociale, stafi, barazia, integrimi, transparenca"
+tregues = "Identifikuesi i treguesit"
+emri = "Titulli i grafikut në raport"
+njesia = "Njësia"
+vlera = "Vlera për 2024; bosh kur grafiku nuk ka shtyllë"
+pa_shirit = "po: grafiku nuk ka shtyllë për këtë bashki (0 ose e paraportuar)"
+faqe = "Faqet e raportit nga u lexua"
+
+[[datasets]]
+id = "smp-2024-klasifikimi"
+title = "Klasifikimi i bashkive sipas SMP 2024"
+description = "Aneksi B i raportit SMP 2024: madhësia sipas popullsisë, dendësia e bizneseve, lloji i tokës, mënyra e menaxhimit të mbetjeve dhe nëse ndryshoi kryetari në 2023."
+theme = "qeverisja"
+file = "data/sources/amvv/klasifikimi-2024.csv"
+source = "amvv-smp-2024"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Kreu: bashkitë në shifra", "#krahasimi"]]
+
+[[datasets]]
+id = "transfertat-2026"
+title = "Transferta e pakushtëzuar për bashkitë 2026"
+description = "Sa merr çdo bashki nga buxheti i shtetit në 2026, pjesa e përgjithshme dhe secila pjesë sektoriale (kopshte, konvikte, zjarrfikës, pyje, rrugë rurale, ujitje, paga, mbetje), në mijë lekë, sipas Tabelës 3 të ligjit të buxhetit 2026. Harta e vjetër, 61 bashki."
+theme = "qeverisja"
+file = "data/sources/buxheti/transfertat.csv"
+source = "budget-law-2026"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Kreu: bashkitë në shifra", "#krahasimi"]]
+
+[[datasets]]
+id = "sherbimet-e-bashkise"
+title = "Shërbimet e bashkisë sipas buxhetit 2026"
+description = "Çfarë shërbimesh ofron çdo bashki (38 funksionet vendore të Ministrisë së Financave), sa shpenzon dhe sa punonjës ka në secilin në 2026, sipas tabelave PBA4 dhe BV5 të buxhetit të vet (Tirana: Pasqyra 3.1 dhe 2). Vlerësimi krahason lekët për banor dhe punonjësit për 1000 banorë me mesoren e bashkive që e raportojnë funksionin. Mbulon vetëm bashkitë që i botojnë tabelat si tekst; shiko lexuar.csv."
+theme = "qeverisja"
+file = "data/sources/buxheti/sherbimet.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+[datasets.columns]
+kodi = "Kodi i funksionit vendor (klasifikimi COFOG i MF)"
+funksioni = "Emri i funksionit"
+ofrohet = "1 nëse bashkia ka shpenzime ose staf në këtë funksion (ose e përmend si program në relacion)"
+shpenzime_2026_mije_lek = "Plani i shpenzimeve 2026, në mijë lekë (PBA4)"
+lek_per_banor = "Shpenzimet 2026 për banor (cenzusi 2023), në lekë"
+vleresimi_shpenzimeve = "mungon · shumë e ulët (< ½ e mesores) · e ulët (< 0.8) · mesatare · e lartë (> 1.25); bosh kur funksioni nuk është shërbim ose e raportojnë < 5 bashki"
+punonjes_2026 = "Punonjës në 2026 (BV5)"
+punonjes_per_1000_banore = "Punonjës për 1000 banorë"
+vleresimi_stafit = "Si vleresimi_shpenzimeve, për punonjësit për 1000 banorë"
+burimi_shpenzimeve = "Dokumenti nga u lexuan shpenzimet"
+burimi_stafit = "Dokumenti nga u lexua stafi"
+shenime = "Kur shifrat përplasen ose vijnë nga një projekt: cila u përdor"
+
+[[datasets]]
+id = "stafi-i-bashkise"
+title = "Punonjësit e bashkisë sipas njësisë shpenzuese, 2026"
+description = "Sa punonjës të përhershëm dhe me kontratë ka bashkia vetë dhe secila nga ndërmarrjet, qendrat dhe drejtoritë e saj, sipas tabelës BV5 të buxhetit 2026. Buxheti jep numra, jo emra."
+theme = "qeverisja"
+file = "data/sources/buxheti/stafi.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+[datasets.columns]
+kodi_njesise = "Kodi buxhetor i njësisë shpenzuese"
+njesia = "Njësia shpenzuese"
+te_perhershem = "Punonjës të përhershëm"
+me_kontrate = "Punonjës me kontratë"
+gjithsej = "Punonjës gjithsej (Tirana jep vetëm këtë)"
+burimi = "Dokumenti nga u lexua"
+
+[[datasets]]
+id = "buxhetet-lexuar"
+title = "Çfarë u lexua nga çdo dokument buxheti"
+description = "Për çdo dokument të buxhetit 2026: nëse u shkarkua, nëse është skanim pa tekst, dhe cilat tabela (PBA4, BV5) u lexuan prej tij."
+theme = "qeverisja"
+file = "data/sources/buxheti/lexuar.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+
+[[datasets]]
 id = "qeverisja"
 title = "Treguesit e qeverisjes sipas bashkisë"
 description = "PPV e miratuar, viti dhe ndryshimet e saj, dhe buxheti përfundimtar 2026: treguesit që hyjnë te shtresa e qeverisjes."

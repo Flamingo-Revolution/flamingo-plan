@@ -8,6 +8,10 @@
  * `protectedAreas` adds checkboxes that lay extra layers over the bashki: the protected areas (data/zonat-e-mbrojtura.geojson,
  * from OSM) and the bashki that declared Mountain Package zones (data/paketa-e-maleve.geojson; whole bashki, the zones
  * themselves are not mapped yet).
+ * `external` hands the colours to another component: no buttons or legend here; it sends a `national-map:set` event to the
+ * `.national-map` element with `detail: { cities }` (same shape as a mode's cities, plus `faded` to dim one) whenever its
+ * choice changes. The last one is also kept on the element, so a map that starts late picks it up. A
+ * `national-map:focus` event with `detail: { slug }` (or `slug: null`) outlines one bashki, e.g. while its table row is hovered.
  */
 export interface MapMode {
   id: string;
@@ -18,16 +22,16 @@ export interface MapMode {
    * keeps its own colour and tooltip line. */
   cities: Record<string, { color: string; tip: string; href?: string }>;
 }
-interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean; protectedAreas?: boolean }
-const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false, protectedAreas = false } = Astro.props;
+interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean; protectedAreas?: boolean; external?: boolean }
+const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false, protectedAreas = false, external = false } = Astro.props;
 const index = {
   id: 'indeksi', label: 'Mbulimi (6 shërbime)',
   legend: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']].map(([color, label]) => ({ color, label })),
 };
-const all = [...modes.map(({ id, label, legend }) => ({ id, label, legend })), index];
+const all = external ? [] : [...modes.map(({ id, label, legend }) => ({ id, label, legend })), index];
 const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 ---
-<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page} data-src={newMap ? 'albania-2027.json' : 'albania.json'}>
+<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page} data-src={newMap ? 'albania-2027.json' : 'albania.json'} data-external={external ? '' : undefined}>
   {all.length > 1 && (
     <div class="national-map__modes" role="group" aria-label="Çfarë tregon harta">
       {all.map((m, i) => <button type="button" aria-pressed={String(i === 0)} data-mode={m.id}>{m.label}</button>)}
@@ -52,7 +56,8 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  type MapMode = { id: string; cities: Record<string, { color: string; tip: string; href?: string }> };
+  type Entry = { color: string; tip: string; href?: string; faded?: boolean };
+  type MapMode = { id: string; cities: Record<string, Entry> };
   type Lines = { type: 'MultiLineString'; coordinates: [number, number][][] };
 
   const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -70,7 +75,9 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   async function init(root: HTMLElement) {
     const canvas = root.querySelector<HTMLElement>('.national-map__canvas')!;
     const modes: MapMode[] = JSON.parse(root.dataset.modes || '[]');
-    let mode = modes[0]?.id ?? 'indeksi';
+    const external = root.dataset.external != null;
+    let ext: Record<string, Entry> = (root as any).nationalMapCities ?? {};
+    let mode = external ? 'ext' : modes[0]?.id ?? 'indeksi';
     const page = root.dataset.page ? `${root.dataset.page}/` : '';
     // A merged bashki of the new map has, instead of one geometry, the `parts` it is made of and its `outer` and `inner`
     // border lines (data/albania-2027.json).
@@ -92,7 +99,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
 
-    const current = (slug: string) => modes.find((m) => m.id === mode)?.cities[slug];
+    const current = (slug: string): Entry | undefined => (external ? ext[slug] : modes.find((m) => m.id === mode)?.cities[slug]);
     // Merged bashki: the area is drawn without a stroke, the outer border solid and the borders between its old bashki
     // dotted, on top and not clickable.
     const outers = new Map<string, L.GeoJSON>(), inners: L.GeoJSON[] = [];
@@ -128,7 +135,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       layer.eachLayer((l: any) => {
         const p: Props = l.feature.properties;
         const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(entry(p)?.color ?? '--surface-alt');
-        l.setStyle({ color: css('--ink'), weight: merged(p) ? 0 : 1.2, fillColor: fill, fillOpacity: 0.7 });
+        l.setStyle({ color: css('--ink'), weight: merged(p) ? 0 : 1.2, fillColor: fill, fillOpacity: entry(p)?.faded ? 0.15 : external ? 0.85 : 0.7 });
       });
       outers.forEach((o) => o.setStyle({ color: css('--ink'), weight: 1.2 }));
       // The borders between the old bashki of a merged one: yellow dots, apart from the solid ink of the real borders.
@@ -173,6 +180,14 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       }
       if (box.checked) drawn.get(id)!.addTo(map);
     }));
+    root.addEventListener('national-map:set', (e) => { ext = (e as CustomEvent).detail.cities; paint(); });
+    root.addEventListener('national-map:focus', (e) => {
+      const slug: string | null = (e as CustomEvent).detail.slug;
+      paint();
+      if (!slug) return;
+      for (const a of areas.get(slug) ?? []) { a.setStyle({ weight: 3.5, fillOpacity: 0.95 }); a.bringToFront(); }
+      outers.get(slug)?.setStyle({ weight: 3.5 });
+    });
     map.fitBounds(layer.getBounds(), { padding: [8, 8] });
     paint();
     window.addEventListener('themechange', paint);

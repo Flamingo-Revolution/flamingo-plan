@@ -4,8 +4,8 @@ import { pillarKeys, pillars } from '../data/pillars.ts';
 import { fmt, grade, pct, type Access } from '../data/cities.ts';
 
 export interface Row { href: string; name: string; /** A merged bashki of the 9 Oct 2026 reform (Berat+): its mayor is elected in 2027. */ plus?: boolean; sub?: string; homes: number; population?: number; units?: number; flags?: number; governor?: { name: string; party?: string; /** For a merged bashki: the core bashki the mayor governs today, and the parties of its old bashki if they differ. */ of?: string; mixed?: string[] }; index: number; access: Access; rank: number }
-interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number; grouped?: boolean; /** The residential-buildings column; the home table leaves it out. */ showHomes?: boolean }
-const { rows, nameLabel, total, limit, grouped = false, showHomes = true } = Astro.props;
+interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number; grouped?: boolean; /** The residential-buildings column; the home table leaves it out. */ showHomes?: boolean; /** Short rows that scroll inside the card, the mayor on one line (the landing page). */ compact?: boolean }
+const { rows, nameLabel, total, limit, grouped = false, showHomes = true, compact = false } = Astro.props;
 /** "Partia Socialiste" → "PS", for the compact mixed-party note. */
 const abbr = (p: string) => p.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).map((w) => w[0]).join('') || p;
 const collapsible = !!limit && rows.length > limit;
@@ -15,8 +15,8 @@ const groups = grouped
   ? [...new Set(rows.map((r) => r.sub ?? ''))].sort((a, b) => a.localeCompare(b, 'sq')).map((name) => ({ name, rows: rows.filter((r) => (r.sub ?? '') === name).sort((a, b) => a.name.localeCompare(b.name, 'sq')) }))
   : [{ name: '', rows: sorted }];
 ---
-<div class={`rank-wrap ${collapsible ? 'is-collapsed' : ''}`}>
-  <table class="rank" data-sortable={grouped ? undefined : ''} data-limit={collapsible ? limit : undefined}>
+<div class={`rank-wrap ${collapsible ? 'is-collapsed' : ''} ${compact ? 'rank-wrap--compact' : ''}`} tabindex={compact ? 0 : undefined}>
+  <table class={`rank ${compact ? 'rank--compact' : ''}`} data-sortable={grouped ? undefined : ''} data-limit={collapsible ? limit : undefined}>
     <thead>
       <tr>
         {!grouped && <th scope="col" data-sort="rank" aria-sort="ascending"><button type="button">#</button></th>}
@@ -42,7 +42,11 @@ const groups = grouped
           <td><b class={`cell g${grade(u.index)}`}>{Math.round(u.index)}</b></td>
           {pillarKeys.map((k) => <td class="pillar">{pct(u.access[k])}</td>)}
           {rows.some((r) => r.units !== undefined) && <td>{u.units ?? '—'}</td>}
-          {rows.some((r) => r.governor !== undefined) && <td class="governor">{u.governor ? <><b>{u.governor.name}</b><small>{u.governor.party ?? 'E pavarur'}</small>{u.governor.of && <small class="core">kryetar në {u.governor.of}{u.governor.mixed && <span class="mixed" title={u.governor.mixed.join(', ')}> · përzier: {u.governor.mixed.map(abbr).join(' + ')}</span>}</small>}</> : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>}
+          {rows.some((r) => r.governor !== undefined) && (compact
+            ? <td class="governor">{u.governor
+              ? <span title={[u.governor.party ?? 'E pavarur', u.governor.of && `kryetar në ${u.governor.of}`, u.governor.mixed && `përzier: ${u.governor.mixed.join(', ')}`].filter(Boolean).join(' · ')}><b>{u.governor.name}</b> <small>{u.governor.party ? abbr(u.governor.party) : 'Pav.'}{u.governor.of && <span class="core"> · {u.governor.of}</span>}</small></span>
+              : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>
+            : <td class="governor">{u.governor ? <><b>{u.governor.name}</b><small>{u.governor.party ?? 'E pavarur'}</small>{u.governor.of && <small class="core">kryetar në {u.governor.of}{u.governor.mixed && <span class="mixed" title={u.governor.mixed.join(', ')}> · përzier: {u.governor.mixed.map(abbr).join(' + ')}</span>}</small>}</> : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>)}
           {rows.some((r) => r.flags !== undefined) && <td>{u.flags ? <a class="case-flag" href={`${u.href.replace(/\/$/, '')}/kandidatet/#skandalet`} title={`${u.flags} skandale të dokumentuara`}><span aria-hidden="true">⚑</span> {u.flags}</a> : <span class="muted">—</span>}</td>}
         </tr>
       ))}</>)}
@@ -127,6 +131,22 @@ const groups = grouped
   .rank tfoot th { text-align: left; }
   .cell { display: inline-block; min-width: 3.3rem; padding: .15rem .45rem; border-radius: 999px; background: var(--fill); color: #111827; font-weight: 600; }
   b.cell { min-width: 2.6rem; font-weight: 600; }
+  /* Compact (landing page): short rows in a card that scrolls on its own, header and names pinned. */
+  .rank-wrap--compact { max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain; box-shadow: none; }
+  .rank--compact { font-size: .8rem; }
+  .rank--compact th, .rank--compact td { padding: .22rem .45rem; }
+  .rank--compact thead th { z-index: 2; padding: .5rem .45rem; font-size: .68rem; }
+  .rank--compact thead tr > :first-child { z-index: 4; }
+  .rank--compact tbody th a { color: var(--text); font-weight: 500; text-decoration: none; }
+  .rank--compact tbody th a:hover, .rank--compact tbody th a:focus-visible { color: var(--primary); text-decoration: underline; }
+  .rank--compact .rank-group th { padding: .3rem .5rem; font-size: .72rem; }
+  .rank--compact .cell { padding: .02rem .4rem; font-size: .78rem; }
+  .rank--compact b.cell { min-width: 2.3rem; }
+  .rank--compact .governor { min-width: 0; white-space: nowrap; }
+  .rank--compact .governor b { font-weight: 500; }
+  .rank--compact .governor small { display: inline; margin: 0; font-size: .72rem; }
+  .rank--compact .governor .core { color: var(--accent-strong); font-weight: 600; }
+  .rank--compact tfoot th, .rank--compact tfoot td { position: sticky; bottom: 0; }
   /* Phones: keep the rank visible while the comparison columns scroll sideways. */
   @media (max-width: 640px) {
     .rank { min-width: 820px; font-size: .92rem; }
