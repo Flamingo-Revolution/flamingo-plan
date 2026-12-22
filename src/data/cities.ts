@@ -3,8 +3,9 @@
  * data/generated/cities/<slug>.json for the units of each, plus the helpers the pages share.
  */
 import national from '../../data/generated/national.json';
-import { indexPillars, pillarKeys, type PillarKey } from './pillars.ts';
-import { mergedInto, partsOf, plusName, plusSlug, receiverSlugs } from './reform.ts';
+import merged from '../../data/generated/analysis/merged.json' with { type: 'json' };
+import { indexPillars, pillarKeys, priorityPillars, type PillarKey } from './pillars.ts';
+import { mergedInto, receiverSlugs } from './reform.ts';
 
 export type Access = Record<PillarKey, number>;
 export type Quality = Record<PillarKey, number | null>;
@@ -74,41 +75,13 @@ const files = import.meta.glob<CityData>('../../data/generated/cities/*.json', {
 const bySlug = new Map(Object.values(files).map((f) => [f.city.slug, f]));
 
 /**
- * The merged ("Plus") bashki of the 9 Oct 2026 reform, added up from the old ones (methodology #bashkimi). Units move
- * whole, so counts, homes and areas are sums; access is weighted by residential floor area, quality by the floor area
- * that reaches a rated service. Each Plus bashki is ranked among the 46 of the new map.
+ * The merged ("Plus") bashki of the 9 Oct 2026 reform, added up from the old ones (methodology #bashkimi) by the Python
+ * analysis (scripts/local_elections/territory.py, `npm run analysis`) into data/generated/analysis/merged.json. Units
+ * move whole, so counts, homes and areas are sums; access is weighted by residential floor area, quality by the floor
+ * area that reaches a rated service. Each Plus bashki is ranked among the 46 of the new map.
  */
-const r1 = (n: number) => Math.round(n * 10) / 10;
-function combine(slug: string): CityData {
-  const parts = partsOf(slug).map((s) => bySlug.get(s)!);
-  const cs = parts.map((p) => p.city), head = cs[0];
-  const sum = (f: (c: City) => number) => cs.reduce((a, c) => a + f(c), 0);
-  const floor = sum((c) => c.floorKm2);
-  const per = <T,>(f: (k: PillarKey) => T) => Object.fromEntries(pillarKeys.map((k) => [k, f(k)])) as Record<PillarKey, T>;
-  const access = per((k) => r1(floor ? sum((c) => c.access[k] * c.floorKm2) / floor : 0));
-  const ratedW = (c: City, k: PillarKey) => (c.rated[k] / 100) * c.floorKm2;
-  const quality = per((k) => {
-    const w = sum((c) => (c.quality[k] == null ? 0 : ratedW(c, k)));
-    return w ? Math.round(sum((c) => (c.quality[k] == null ? 0 : c.quality[k]! * ratedW(c, k))) / w) : null;
-  });
-  const units = parts.flatMap((p) => p.units).sort((a, b) => b.index - a.index).map((u, i) => ({ ...u, rank: i + 1 }));
-  const city: City = {
-    id: 1000 + head.id, slug, name: plusName(head.name), county: head.county,
-    population: cs.every((c) => c.population) ? { value: sum((c) => c.population!.value), source: head.population!.source } : undefined,
-    areaKm2: r1(sum((c) => c.areaKm2)), homes: sum((c) => c.homes), units: units.length,
-    counts: per((k) => sum((c) => c.counts[k])), access, quality,
-    rated: per((k) => r1(floor ? (100 * sum((c) => ratedW(c, k))) / floor : 0)),
-    index: r1(indexPillars.reduce((a, k) => a + access[k], 0) / indexPillars.length), rank: 0, rankOf: 46,
-    cycleKm: r1(sum((c) => c.cycleKm)), floorKm2: Math.round(floor * 100) / 100,
-    floorWithout: per((k) => Math.round(sum((c) => c.floorWithout[k]) * 100) / 100),
-    center: head.center, plus: cs.map((c) => c.slug),
-  };
-  return { fetchedAt: parts[0].fetchedAt, attribution: parts[0].attribution, city, units };
-}
-const plusData = receiverSlugs.map((r) => combine(plusSlug(r)));
-// Rank on the new map: the 33 bashki the reform leaves alone and the 13 Plus ones.
-const newMap = [...cities.filter((c) => !mergedInto[c.slug] && !receiverSlugs.includes(c.slug)), ...plusData.map((d) => d.city)].sort((a, b) => b.index - a.index);
-plusData.forEach((d) => { d.city.rank = newMap.indexOf(d.city) + 1; bySlug.set(d.city.slug, d); });
+const plusData = (merged as { city: City; units: Unit[] }[]).map((d) => ({ fetchedAt: data.fetchedAt, attribution: data.attribution, ...d }));
+plusData.forEach((d) => bySlug.set(d.city.slug, d));
 /** The 13 merged bashki, each listed after the old bashki it is made of. */
 export const plusCities: City[] = plusData.map((d) => d.city);
 /** Every bashki with pages: the 61 of today, then the 13 Plus ones. */
@@ -146,7 +119,7 @@ export const countryIndex = indexOf(country.access);
 export const weakest = (units: Unit[], k: PillarKey, n = 3) => [...units].filter((u) => u.homes >= 50).sort((a, b) => a.access[k] - b.access[k]).slice(0, n);
 
 /** Pillars sorted from weakest to strongest. */
-export const byWeakness = (access: Access) => [...pillarKeys].sort((a, b) => access[a] - access[b]);
+export const byWeakness = (access: Access) => [...priorityPillars].sort((a, b) => access[a] - access[b]);
 
 /** Five-step grade for an access share, used for colour and wording. */
 export const grade = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 40 ? 2 : 1);

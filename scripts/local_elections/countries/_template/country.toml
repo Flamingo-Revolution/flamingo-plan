@@ -1,0 +1,75 @@
+# The country: its levels of government, political sides (one side without prefixes catches every other party),
+# the swing index settings, and any territorial reform (merged_into: absorbed municipality slug = receiving slug).
+
+[country]
+id = "example"
+name = "Example country"
+language = "en"
+election = "Local elections 20XX"
+lack_text = "of homes have no {pillar} within {minutes} minutes on foot"
+
+[country.levels]
+region = "Region"
+municipality = "Municipality"
+unit = "Administrative unit"
+
+[country.scope_labels]
+rural = "in rural units"
+urban = "in towns"
+all = ""
+
+[[sides]]
+id = "a"
+label = "Party A"
+color = "#e0566b"
+prefixes = ["Party A"]
+
+[[sides]]
+id = "b"
+label = "Party B"
+color = "#3f7ac4"
+prefixes = ["Party B"]
+
+[[sides]]
+id = "other"
+label = "Other parties"
+color = "#3a9d6e"
+prefixes = []
+
+[swing]
+cycles = [2014, 2018, 2022, 2026]
+years = ["2014", "2018", "2022", "today"]
+units_until = 0
+council_year = 2022
+major = ["a", "b"]
+events_since = "2022-06"
+weakness_cap = 3
+
+[reform]
+slug_suffix = "-plus"
+name_suffix = "+"
+
+[reform.merged_into]
+
+# The data build (`local-elections data`, osm.py): how to read the country's OpenStreetMap extract.
+# Look the levels up on https://wiki.openstreetmap.org/wiki/Tag:boundary=administrative (table by country).
+# The values below are an example for one German state (Gemeinden are admin_level 8; Stadtbezirke 9).
+[osm]
+pbf_url = "https://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf"
+cache_prefix = "de-be"                    # .cache/de-be-admin.geojsonl …
+region_level = 6                          # Landkreise / kreisfreie Städte
+region_prefix = ""                        # only regions whose name starts with this
+municipality_level = 8                    # the unit that elects a council and a mayor
+municipality_prefix = ""                  # stripped from names ("Bashkia " in Albania)
+expected_municipalities = 0               # warn when fewer are found
+name_key = "name:de"                      # the name tag to prefer, falling back to `name`
+unit_level = 9                            # the parts of a municipality the analysis ranks (districts)
+subunit_level = 10                        # finer parts that replace a unit when they cover 90 % of it
+subunit_pattern = ""                      # only sub-units whose name matches (empty: none replace)
+subunit_strip = []                        # regexes removed from sub-unit names
+cell_m = 250                              # the gap grid of the maps, in metres
+unit_population_source = "OpenStreetMap"
+national_file = "germany"                 # public/data/<national_file>.json
+# The order names sort in: letters and digraphs of the language, in order.
+alphabet = ["a", "ä", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "ö", "p", "q", "r", "s",
+            "ß", "t", "u", "ü", "v", "w", "x", "y", "z"]

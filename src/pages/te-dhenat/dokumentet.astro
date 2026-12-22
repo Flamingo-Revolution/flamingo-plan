@@ -1,0 +1,135 @@
+---
+/**
+ * Katalogu i dokumentave: the PDFs the catalogue's data is taken from (budgets, plans, census tables, reports, election
+ * results), with who publishes them, the place they are about and the datasets that use them. Search, filter by
+ * dataset, and pick a bashki (?bashkia=<slug>) to see its documents and the national ones. The list is
+ * `documents` of datasets.json, gathered by scripts/local_elections/opendata.py.
+ */
+import Base from '../../layouts/Base.astro';
+import { catalogueHref, cityGroups, datasetHref, datasets, documents, placeNames } from '../../data/datasets.ts';
+
+const b = import.meta.env.BASE_URL;
+const titleOf = Object.fromEntries(datasets.map((d) => [d.id, d.title]));
+const used = [...new Set(documents.flatMap((doc) => doc.datasets))].sort((x, y) => titleOf[x].localeCompare(titleOf[y], 'sq'));
+const count = (id: string) => documents.filter((doc) => doc.datasets.includes(id)).length;
+const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((p) => placeNames[p] ?? p).join(', ');
+---
+<Base title="Katalogu i dokumentave · Plani27" description="PDF-të nga merren të dhënat e Plani27: buxhetet e bashkive, planet vendore, regjistrimi 2023, raportet dhe rezultatet zgjedhore, me lidhjen te burimi.">
+  <section class="hero hero--slim">
+    <p class="eyebrow eyebrow--display"><a href={`${b}te-dhenat/`}>Të dhënat e hapura</a> · Katalogu i dokumentave</p>
+    <h1><span>Katalogu i</span> <span class="pink">dokumentave</span></h1>
+    <p class="lead">PDF-të nga janë marrë shifrat e katalogut: buxhetet e bashkive, vendimet e planeve vendore, tabelat e regjistrimit, raportet dhe rezultatet zgjedhore. Çdo lidhje të çon te dokumenti në faqen e institucionit që e publikon, për ta kontrolluar vetë. Të dhënat që dalin prej tyre janë te <a href={catalogueHref()}>Katalogu i të dhënave</a>.</p>
+  </section>
+
+  <section class="section catalogue" data-documents>
+    <div class="search-bar">
+      <label class="field field--grow"><span>Kërko</span><input type="search" data-q placeholder="p.sh. buxheti, census, vendim…" /></label>
+      <label class="field"><span>Bashkia</span>
+        <select data-city>
+          <option value="">Të gjitha</option>
+          {cityGroups.map((g) => <optgroup label={g.label}>{g.cities.map((c) => <option value={c.slug}>{c.name}</option>)}</optgroup>)}
+        </select>
+      </label>
+    </div>
+    <div class="layout">
+      <aside class="facets">
+        <fieldset>
+          <legend>Të dhënat</legend>
+          {used.map((id) => <label><input type="checkbox" name="dataset" value={id} /> {titleOf[id]} <em>{count(id)}</em></label>)}
+        </fieldset>
+        <p class="muted small">Lidhjet të çojnë te faqet e institucioneve: nëse një dokument lëviz ose hiqet, lidhja mund të mos punojë më.</p>
+      </aside>
+      <div>
+        <p class="result-count" data-count aria-live="polite">{documents.length} dokumente</p>
+        <ol class="results">
+          {documents.map((doc) => (
+            <li data-item data-datasets={doc.datasets.join(' ')} data-cities={(doc.cities ?? []).join(' ')} data-national={doc.places ? '' : '1'}
+              data-text={[doc.title, doc.publisher, placeLabel(doc), ...doc.datasets.map((id) => titleOf[id])].join(' ').toLowerCase()}>
+              <a class="title" href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a>
+              <p class="meta">
+                <span class="badge badge--pdf">PDF</span>
+                <span>{doc.publisher}</span>
+                <span>{doc.places ? placeLabel(doc) : 'Kombëtare'}</span>
+                <span>Te: {doc.datasets.map((id, i) => <>{i > 0 && ', '}<a href={datasetHref(id)} data-link>{titleOf[id]}</a></>)}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+        <p class="empty muted" data-empty hidden>Asnjë dokument nuk përputhet me kërkimin.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-documents]')!;
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const city = root.querySelector<HTMLSelectElement>('[data-city]')!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  const checked = () => [...root.querySelectorAll<HTMLInputElement>('input[name="dataset"]:checked')].map((i) => i.value);
+
+  const params = new URLSearchParams(location.search);
+  city.value = params.get('bashkia') ?? '';
+  q.value = params.get('q') ?? '';
+  for (const id of params.getAll('te')) {
+    const box = root.querySelector<HTMLInputElement>(`input[name="dataset"][value="${CSS.escape(id)}"]`);
+    if (box) box.checked = true;
+  }
+
+  function update() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const sets = checked(), c = city.value;
+    const cityName = city.selectedOptions[0]?.textContent ?? '';
+    let shown = 0;
+    for (const li of items) {
+      const covers = (li.dataset.cities ?? '').split(' ').includes(c);
+      const ok = words.every((w) => li.dataset.text!.includes(w))
+        && (!sets.length || li.dataset.datasets!.split(' ').some((id) => sets.includes(id)))
+        && (!c || covers || li.dataset.national === '1');
+      li.hidden = !ok;
+      if (ok) shown++;
+      for (const a of li.querySelectorAll<HTMLAnchorElement>('[data-link]')) {
+        const url = new URL(a.href);
+        if (c && covers) url.searchParams.set('bashkia', c); else url.searchParams.delete('bashkia');
+        a.href = url.toString();
+      }
+    }
+    root.querySelector('[data-count]')!.textContent = `${shown} dokumente${c ? ` për ${cityName} dhe kombëtare` : ''}`;
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+    const next = new URLSearchParams();
+    if (c) next.set('bashkia', c);
+    if (q.value) next.set('q', q.value);
+    for (const id of sets) next.append('te', id);
+    history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}`);
+  }
+  root.addEventListener('input', update);
+  update();
+</script>
+
+<style>
+  .hero--slim { padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .hero--slim .eyebrow a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .catalogue { padding-top: 1.5rem; }
+  .search-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1.75rem; }
+  .field { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
+  .field--grow { flex: 1 1 22rem; }
+  .field input, .field select { min-height: 2.6rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; font-weight: 400; font-size: 1rem; }
+  .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .facets { position: sticky; top: 5rem; display: grid; gap: 1.25rem; }
+  .facets fieldset { display: grid; gap: .45rem; padding: 0; margin: 0; border: 0; }
+  .facets legend { margin-bottom: .5rem; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .facets label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+  .facets em { margin-left: auto; color: var(--muted); font-size: .85rem; font-style: normal; }
+  .small { font-size: .85rem; line-height: 1.5; }
+  .result-count { margin: 0 0 .75rem; color: var(--muted); font-weight: 500; }
+  .results { display: grid; gap: .6rem; padding: 0; margin: 0; list-style: none; }
+  .results li { padding: .9rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .results li:hover { border-color: var(--muted); }
+  .title { font-size: 1.05rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .title:hover { color: var(--secondary); }
+  .meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; margin: .45rem 0 0; color: var(--muted); font-size: .85rem; }
+  .meta a { color: var(--secondary); }
+  .badge { padding: .05rem .5rem; border-radius: 999px; color: var(--ink); font-weight: 600; }
+  .badge--pdf { background: var(--accent-soft); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .facets { position: static; } }
+</style>

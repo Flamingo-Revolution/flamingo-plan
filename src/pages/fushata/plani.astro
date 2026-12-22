@@ -1,8 +1,8 @@
 ---
 /**
- * Fushata → Plani (/fushata/plani/): the campaign plan step by step, for the people running it. Seven phases, each a
- * list of steps with a state: what the site already gives (gati), gives in part (pjesërisht), or is still missing
- * (mungon), with a link to where it lives. Edit the `phases` list below to change the plan.
+ * Fushata → Plani (/fushata/plani/): the campaign plan as one plain list, for the people running it. Seven phases,
+ * each a list of steps with a semaphore light: green, what the site already gives (gati); yellow, gives in part
+ * (pjesërisht); red, still missing (mungon); with a link to where it lives. Edit the `phases` list below.
  */
 import Base from '../../layouts/Base.astro';
 
@@ -37,7 +37,7 @@ const phases: Phase[] = [
     { title: 'Zëri i banorëve', body: 'Raportet dhe votat për programin mblidhen gjatë gjithë fushatës.', state: 'gati', href: `${b}raporto/`, link: 'Raporto' },
   ] },
   { id: 'media', title: 'Media dhe komunikimi', when: 'Gjatë gjithë fushatës', goal: 'Një postim në ditë për çdo bashki, me fakte.', steps: [
-    { title: 'Kalendari i postimeve', body: 'Çfarë postohet çdo ditë, nga kartat e gatshme të çdo bashkie.', state: 'pjeserisht', href: `${b}tirane/#kartat`, link: 'Kartat (shembull)' },
+    { title: 'Kalendari i postimeve', body: 'Çfarë postohet çdo ditë, nga kartat e gatshme të çdo bashkie.', state: 'pjeserisht', href: `${b}fushata/materiale/`, link: 'Materialet' },
     { title: 'Grupet e bashkive', body: 'Një grup WhatsApp ose Telegram për çdo bashki, me postimin e fiksuar.', state: 'mungon' },
     { title: 'Kiti për mediat', body: 'Kontakte, foto, logo, një njoftim standard për shtyp.', state: 'mungon' },
     { title: 'Verifikimi i premtimeve', body: 'Premtimet dhe skandalet e dokumentuara të kandidatëve, me burim.', state: 'gati', href: `${b}flamingot/#skandalet`, link: 'Skandalet' },
@@ -56,53 +56,52 @@ const phases: Phase[] = [
 const count = (s: State) => phases.reduce((n, p) => n + p.steps.filter((x) => x.state === s).length, 0);
 ---
 <Base title="Plani i fushatës · Fushata · Plani27" description="Plani i fushatës për zgjedhjet vendore 2027, hap pas hapi: mesazhi, njerëzit, terreni, media, paraja dhe dita e votimit.">
-  <section class="hero">
+  <section class="hero hero--slim">
     <p class="eyebrow eyebrow--display">Fushata · Plani</p>
-    <h1><span>Fushata, </span><span class="pink">hap pas hapi</span></h1>
-    <p class="lead">Çfarë duhet për fushatën në çdo bashki, me radhë. Për çdo hap: çfarë jep tashmë faqja, çfarë jep pjesërisht dhe çfarë mungon ende.</p>
-    <p class="community">Kjo është një përpjekje komunitare: e bëjnë vullnetarë, pa parti dhe pa zyrë. <a href={`${b}fushata/vullnetaret/`}>Bëhu vullnetar →</a></p>
-    <p class="plan-sum">
-      <span class="st st--gati">{count('gati')} gati</span>
-      <span class="st st--pjeserisht">{count('pjeserisht')} pjesërisht</span>
-      <span class="st st--mungon">{count('mungon')} mungojnë</span>
+    <h1><span>Plani i </span><span class="pink">fushatës</span></h1>
+    <p class="lead">Çfarë duhet për fushatën, me radhë. E bëjnë vullnetarë, pa parti dhe pa zyrë. <a href={`${b}fushata/vullnetaret/`}>Bashkohu →</a></p>
+    <p class="legend">
+      <span><i class="light light--gati"></i>{count('gati')} gati</span>
+      <span><i class="light light--pjeserisht"></i>{count('pjeserisht')} pjesërisht</span>
+      <span><i class="light light--mungon"></i>{count('mungon')} mungojnë</span>
     </p>
-    <nav class="plan-toc" aria-label="Fazat">
-      {phases.map((p, i) => <a href={`#${p.id}`}>{i + 1}. {p.title}</a>)}
-    </nav>
   </section>
 
-  {phases.map((p, i) => (
-    <section class:list={['section', { 'section--cool': i % 2 }]} id={p.id}>
-      <div class="section-heading">
-        <p class="eyebrow">Faza {i + 1} · {p.when}</p>
-        <h2>{p.title}</h2>
-        <p class="muted">{p.goal}</p>
-      </div>
-      <ol class="steps">
-        {p.steps.map((s) => (
-          <li class="card step">
-            <span class={`st st--${s.state}`}>{states[s.state]}</span>
-            <h3>{s.title}</h3>
-            <p class="muted">{s.body}</p>
-            {s.href && <a href={s.href}>{s.link} →</a>}
-          </li>
-        ))}
-      </ol>
-    </section>
-  ))}
+  <section class="section plan">
+    <ol class="phases">
+      {phases.map((p) => (
+        <li id={p.id}>
+          <h2>{p.title} <small>{p.when}</small></h2>
+          <ul class="steps">
+            {p.steps.map((s) => (
+              <li>
+                <i class={`light light--${s.state}`} title={states[s.state]}></i>
+                <span><b>{s.title}</b>{s.href && <> · <a href={s.href}>{s.link}</a></>}<br /><span class="muted">{s.body}</span></span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
 </Base>
 
 <style>
-  .community { margin-top: 1rem; font-weight: 500; }
-  .community a { color: var(--secondary); font-weight: 600; }
-  .plan-sum { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
-  .plan-toc { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 1.2rem; font-weight: 600; }
-  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
-  .step { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
-  .step h3 { font-size: 1.15rem; }
-  .step a { margin-top: auto; font-weight: 600; }
-  .st { display: inline-block; padding: .15rem .6rem; border: 2px solid var(--ink, #141414); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #141414; }
-  .st--gati { background: #f0cd3c; }
-  .st--pjeserisht { background: #ff9fc9; }
-  .st--mungon { background: #ffffff; }
+  .hero--slim { padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .lead a { color: var(--secondary); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: .45rem; }
+  .plan { padding-top: 1rem; }
+  .phases { display: grid; gap: 1.75rem; max-width: 52rem; padding-left: 1.5rem; margin: 0; }
+  .phases > li::marker { font-weight: 700; }
+  .phases h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
+  .phases h2 small { margin-left: .5rem; color: var(--muted); font-size: .85rem; font-weight: 500; }
+  .steps { display: grid; gap: .55rem; padding: 0; margin: 0; list-style: none; }
+  .steps li { display: flex; gap: .7rem; align-items: baseline; line-height: 1.5; }
+  .steps a { color: var(--secondary); font-weight: 500; }
+  .steps .muted { font-size: .92rem; }
+  .light { flex: none; display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; transform: translateY(.05rem); }
+  .light--gati { background: #2e9e4f; }
+  .light--pjeserisht { background: #f2b705; }
+  .light--mungon { background: #d93a2b; }
 </style>

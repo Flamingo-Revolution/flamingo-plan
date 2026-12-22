@@ -5,7 +5,7 @@
  * the others faded. The services are those of OpenStreetMap with the team's corrections and quality checks from the
  * Shërbimet tab applied (data/editorial/sheets.json), so the map follows the sheet at every build.
  */
-import { pillarKeys, pillars } from '../data/pillars.ts';
+import { mapPillars, pillars } from '../data/pillars.ts';
 import { serviceEditsOf } from '../editorial/index.ts';
 interface Props { city: string; name: string; focus?: string; initial?: string }
 const { city, name, focus, initial = 'index' } = Astro.props;
@@ -14,7 +14,7 @@ const edits = JSON.stringify(serviceEditsOf(city));
 <div class="access-map" data-city={city} data-focus={focus ?? ''} data-initial={initial} data-edits={edits}>
   <div class="access-map__controls" role="group" aria-label="Çfarë tregon harta">
     <button type="button" data-metric="index" class="button">Mbulimi (6)</button>
-    {pillarKeys.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
+    {mapPillars.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
   </div>
   <div class="access-map__toggles">
     <label><input type="checkbox" data-layer="gaps" checked /> Zonat pa shërbime (rrjetë 250 m)</label>

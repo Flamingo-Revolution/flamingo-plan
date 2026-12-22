@@ -1,0 +1,303 @@
+id,place,variable,title,value,origin,source
+tirane:services.class_size,tirane,services.class_size,Nxënës për klasë (9-vjeçare): 22.8 nxënës,22.8,data,instat-ry-2024
+kamez:services.class_size,kamez,services.class_size,Nxënës për klasë (9-vjeçare): 26.4 nxënës,26.4,data,instat-ry-2024
+finiq:infrastructure.piped_water_share,finiq,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 62.0% e banesave të banuara,62,data,census-2023
+kruje:infrastructure.piped_water_share,kruje,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 56.8% e banesave të banuara,56.8,data,census-2023
+kurbin:infrastructure.piped_water_share,kurbin,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 59.7% e banesave të banuara,59.7,data,census-2023
+malesi-e-madhe:infrastructure.piped_water_share,malesi-e-madhe,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 27.8% e banesave të banuara,27.8,data,census-2023
+mallakaster:infrastructure.piped_water_share,mallakaster,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 57.3% e banesave të banuara,57.3,data,census-2023
+peqin:infrastructure.piped_water_share,peqin,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 58.6% e banesave të banuara,58.6,data,census-2023
+pustec:infrastructure.piped_water_share,pustec,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 55.0% e banesave të banuara,55,data,census-2023
+roskovec:infrastructure.piped_water_share,roskovec,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 39.7% e banesave të banuara,39.7,data,census-2023
+shkoder:infrastructure.piped_water_share,shkoder,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 63.9% e banesave të banuara,63.9,data,census-2023
+vau-dejes:infrastructure.piped_water_share,vau-dejes,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 50.2% e banesave të banuara,50.2,data,census-2023
+vore:infrastructure.piped_water_share,vore,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 59.4% e banesave të banuara,59.4,data,census-2023
+kavaje-plus:infrastructure.piped_water_share,kavaje-plus,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 62.9% e banesave të banuara,62.9,data,census-2023
+lushnje-plus:infrastructure.piped_water_share,lushnje-plus,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 64.0% e banesave të banuara,64,data,census-2023
+tepelene-plus:infrastructure.piped_water_share,tepelene-plus,infrastructure.piped_water_share,Banesa me ujësjellës brenda banesës: vetëm 69.6% e banesave të banuara,69.6,data,census-2023
+dropull:governance.ppv_approved,dropull,governance.ppv_approved,Pa Plan të Përgjithshëm Vendor të miratuar,0,data,akpt
+shijak:governance.ppv_approved,shijak,governance.ppv_approved,Pa Plan të Përgjithshëm Vendor të miratuar,0,data,akpt
+delvine:governance.budget_final_published,delvine,governance.budget_final_published,Buxheti 2026 i gjetur vetëm si projekt,0,data,bashki-budgets
+has:governance.budget_final_published,has,governance.budget_final_published,Buxheti 2026 i gjetur vetëm si projekt,0,data,bashki-budgets
+konispol:governance.budget_final_published,konispol,governance.budget_final_published,Buxheti 2026 i gjetur vetëm si projekt,0,data,bashki-budgets
+skrapar:governance.budget_final_published,skrapar,governance.budget_final_published,Buxheti 2026 i gjetur vetëm si projekt,0,data,bashki-budgets
+vau-dejes:governance.budget_final_published,vau-dejes,governance.budget_final_published,Buxheti 2026 i gjetur vetëm si projekt,0,data,bashki-budgets
+bulqize:services.kopshte.access,bulqize,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 19.5% e banimit",19.5,data,osm
+bulqize:services.shkolla.access,bulqize,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 41.6% e banimit",41.6,data,osm
+bulqize:services.shendeti.access,bulqize,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 16.8% e banimit",16.8,data,osm
+bulqize:services.gjelberim.access,bulqize,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+bulqize:services.loje.access,bulqize,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 27.8% e banimit",27.8,data,osm
+bulqize:services.transport.access,bulqize,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+bulqize:services.kulture.access,bulqize,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+delvine:services.kopshte.access,delvine,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.3% e banimit",0.3,data,osm
+delvine:services.shendeti.access,delvine,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+delvine:services.gjelberim.access,delvine,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+delvine:services.loje.access,delvine,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 41.0% e banimit",41,data,osm
+delvine:services.transport.access,delvine,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 18.7% e banimit",18.7,data,osm
+delvine:services.kulture.access,delvine,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 41.2% e banimit",41.2,data,osm
+devoll:services.kopshte.access,devoll,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+devoll:services.shkolla.access,devoll,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 49.3% e banimit",49.3,data,osm
+devoll:services.shendeti.access,devoll,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 42.1% e banimit",42.1,data,osm
+devoll:services.gjelberim.access,devoll,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 26.4% e banimit",26.4,data,osm
+devoll:services.loje.access,devoll,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 33.4% e banimit",33.4,data,osm
+devoll:services.transport.access,devoll,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 10.2% e banimit",10.2,data,osm
+devoll:services.kulture.access,devoll,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+diber:services.kopshte.access,diber,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+diber:services.shkolla.access,diber,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 49.9% e banimit",49.9,data,osm
+diber:services.shendeti.access,diber,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 34.3% e banimit",34.3,data,osm
+diber:services.gjelberim.access,diber,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 31.9% e banimit",31.9,data,osm
+diber:services.loje.access,diber,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 32.6% e banimit",32.6,data,osm
+diber:services.transport.access,diber,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 14.4% e banimit",14.4,data,osm
+diber:services.kulture.access,diber,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 44.3% e banimit",44.3,data,osm
+dropull:services.kopshte.access,dropull,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+dropull:services.shkolla.access,dropull,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+dropull:services.shendeti.access,dropull,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 0.9% e banimit",0.9,data,osm
+dropull:services.gjelberim.access,dropull,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+dropull:services.loje.access,dropull,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+dropull:services.transport.access,dropull,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 5.3% e banimit",5.3,data,osm
+dropull:services.kulture.access,dropull,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+durres:services.kopshte.access,durres,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 45.1% e banimit",45.1,data,osm
+durres:services.gjelberim.access,durres,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 48.8% e banimit",48.8,data,osm
+durres:services.transport.access,durres,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 48.8% e banimit",48.8,data,osm
+finiq:services.kopshte.access,finiq,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 4.5% e banimit",4.5,data,osm
+finiq:services.shkolla.access,finiq,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 1.5% e banimit",1.5,data,osm
+finiq:services.shendeti.access,finiq,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+finiq:services.gjelberim.access,finiq,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+finiq:services.loje.access,finiq,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+finiq:services.transport.access,finiq,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 7.8% e banimit",7.8,data,osm
+finiq:services.kulture.access,finiq,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+gramsh:services.kopshte.access,gramsh,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 13.9% e banimit",13.9,data,osm
+gramsh:services.shkolla.access,gramsh,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 29.0% e banimit",29,data,osm
+gramsh:services.shendeti.access,gramsh,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 17.3% e banimit",17.3,data,osm
+gramsh:services.gjelberim.access,gramsh,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 16.1% e banimit",16.1,data,osm
+gramsh:services.loje.access,gramsh,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 21.1% e banimit",21.1,data,osm
+gramsh:services.transport.access,gramsh,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+gramsh:services.kulture.access,gramsh,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 20.2% e banimit",20.2,data,osm
+has:services.kopshte.access,has,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+has:services.shendeti.access,has,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 40.3% e banimit",40.3,data,osm
+has:services.gjelberim.access,has,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 24.1% e banimit",24.1,data,osm
+has:services.loje.access,has,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 22.7% e banimit",22.7,data,osm
+has:services.transport.access,has,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+has:services.kulture.access,has,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 39.1% e banimit",39.1,data,osm
+himare:services.kopshte.access,himare,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 12.7% e banimit",12.7,data,osm
+himare:services.shkolla.access,himare,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 30.0% e banimit",30,data,osm
+himare:services.shendeti.access,himare,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 25.6% e banimit",25.6,data,osm
+himare:services.gjelberim.access,himare,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 9.8% e banimit",9.8,data,osm
+himare:services.loje.access,himare,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 25.9% e banimit",25.9,data,osm
+himare:services.transport.access,himare,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 20.0% e banimit",20,data,osm
+himare:services.kulture.access,himare,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kamez:services.gjelberim.access,kamez,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 28.4% e banimit",28.4,data,osm
+kamez:services.loje.access,kamez,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 49.6% e banimit",49.6,data,osm
+kamez:services.transport.access,kamez,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 37.3% e banimit",37.3,data,osm
+kolonje:services.kopshte.access,kolonje,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 31.4% e banimit",31.4,data,osm
+kolonje:services.transport.access,kolonje,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 35.5% e banimit",35.5,data,osm
+konispol:services.kopshte.access,konispol,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+konispol:services.shkolla.access,konispol,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 25.8% e banimit",25.8,data,osm
+konispol:services.shendeti.access,konispol,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+konispol:services.gjelberim.access,konispol,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+konispol:services.loje.access,konispol,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 15.3% e banimit",15.3,data,osm
+konispol:services.transport.access,konispol,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 2.8% e banimit",2.8,data,osm
+konispol:services.kulture.access,konispol,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 6.1% e banimit",6.1,data,osm
+kruje:services.kopshte.access,kruje,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kruje:services.shendeti.access,kruje,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 31.4% e banimit",31.4,data,osm
+kruje:services.gjelberim.access,kruje,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 15.4% e banimit",15.4,data,osm
+kruje:services.loje.access,kruje,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 39.1% e banimit",39.1,data,osm
+kruje:services.transport.access,kruje,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 15.4% e banimit",15.4,data,osm
+kruje:services.kulture.access,kruje,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 15.8% e banimit",15.8,data,osm
+kucove:services.kopshte.access,kucove,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.1% e banimit",0.1,data,osm
+kucove:services.shkolla.access,kucove,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 45.3% e banimit",45.3,data,osm
+kucove:services.shendeti.access,kucove,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 15.4% e banimit",15.4,data,osm
+kucove:services.gjelberim.access,kucove,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 14.7% e banimit",14.7,data,osm
+kucove:services.loje.access,kucove,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 35.7% e banimit",35.7,data,osm
+kucove:services.transport.access,kucove,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 3.9% e banimit",3.9,data,osm
+kucove:services.kulture.access,kucove,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 34.1% e banimit",34.1,data,osm
+kukes:services.kopshte.access,kukes,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kukes:services.shendeti.access,kukes,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 37.6% e banimit",37.6,data,osm
+kukes:services.gjelberim.access,kukes,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 27.4% e banimit",27.4,data,osm
+kukes:services.loje.access,kukes,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 34.3% e banimit",34.3,data,osm
+kukes:services.transport.access,kukes,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 15.6% e banimit",15.6,data,osm
+kukes:services.kulture.access,kukes,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 42.6% e banimit",42.6,data,osm
+kurbin:services.kopshte.access,kurbin,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kurbin:services.shkolla.access,kurbin,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 46.6% e banimit",46.6,data,osm
+kurbin:services.shendeti.access,kurbin,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 19.4% e banimit",19.4,data,osm
+kurbin:services.gjelberim.access,kurbin,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 22.1% e banimit",22.1,data,osm
+kurbin:services.loje.access,kurbin,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 21.7% e banimit",21.7,data,osm
+kurbin:services.transport.access,kurbin,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kurbin:services.kulture.access,kurbin,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 35.3% e banimit",35.3,data,osm
+lezhe:services.kopshte.access,lezhe,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 9.3% e banimit",9.3,data,osm
+lezhe:services.shkolla.access,lezhe,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 41.1% e banimit",41.1,data,osm
+lezhe:services.shendeti.access,lezhe,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 25.6% e banimit",25.6,data,osm
+lezhe:services.gjelberim.access,lezhe,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 21.2% e banimit",21.2,data,osm
+lezhe:services.loje.access,lezhe,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 33.1% e banimit",33.1,data,osm
+lezhe:services.transport.access,lezhe,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 9.0% e banimit",9,data,osm
+lezhe:services.kulture.access,lezhe,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 32.7% e banimit",32.7,data,osm
+malesi-e-madhe:services.kopshte.access,malesi-e-madhe,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+malesi-e-madhe:services.shkolla.access,malesi-e-madhe,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 14.4% e banimit",14.4,data,osm
+malesi-e-madhe:services.shendeti.access,malesi-e-madhe,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 1.1% e banimit",1.1,data,osm
+malesi-e-madhe:services.gjelberim.access,malesi-e-madhe,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 1.6% e banimit",1.6,data,osm
+malesi-e-madhe:services.loje.access,malesi-e-madhe,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 6.4% e banimit",6.4,data,osm
+malesi-e-madhe:services.transport.access,malesi-e-madhe,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+malesi-e-madhe:services.kulture.access,malesi-e-madhe,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+mallakaster:services.kopshte.access,mallakaster,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+mallakaster:services.shkolla.access,mallakaster,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 46.1% e banimit",46.1,data,osm
+mallakaster:services.shendeti.access,mallakaster,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 29.9% e banimit",29.9,data,osm
+mallakaster:services.gjelberim.access,mallakaster,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 26.6% e banimit",26.6,data,osm
+mallakaster:services.loje.access,mallakaster,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 33.4% e banimit",33.4,data,osm
+mallakaster:services.transport.access,mallakaster,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+mallakaster:services.kulture.access,mallakaster,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+mirdite:services.kopshte.access,mirdite,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+mirdite:services.shkolla.access,mirdite,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 35.2% e banimit",35.2,data,osm
+mirdite:services.shendeti.access,mirdite,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 18.4% e banimit",18.4,data,osm
+mirdite:services.gjelberim.access,mirdite,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 22.3% e banimit",22.3,data,osm
+mirdite:services.loje.access,mirdite,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 29.5% e banimit",29.5,data,osm
+mirdite:services.transport.access,mirdite,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 3.6% e banimit",3.6,data,osm
+mirdite:services.kulture.access,mirdite,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 27.7% e banimit",27.7,data,osm
+peqin:services.kopshte.access,peqin,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+peqin:services.shkolla.access,peqin,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 29.2% e banimit",29.2,data,osm
+peqin:services.shendeti.access,peqin,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 22.6% e banimit",22.6,data,osm
+peqin:services.gjelberim.access,peqin,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 12.6% e banimit",12.6,data,osm
+peqin:services.loje.access,peqin,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 20.2% e banimit",20.2,data,osm
+peqin:services.transport.access,peqin,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+peqin:services.kulture.access,peqin,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 28.6% e banimit",28.6,data,osm
+pogradec:services.kopshte.access,pogradec,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 1.4% e banimit",1.4,data,osm
+pogradec:services.shendeti.access,pogradec,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 39.9% e banimit",39.9,data,osm
+pogradec:services.gjelberim.access,pogradec,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 16.6% e banimit",16.6,data,osm
+pogradec:services.loje.access,pogradec,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 39.3% e banimit",39.3,data,osm
+pogradec:services.transport.access,pogradec,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 38.8% e banimit",38.8,data,osm
+pustec:services.kopshte.access,pustec,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+pustec:services.shkolla.access,pustec,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 4.5% e banimit",4.5,data,osm
+pustec:services.shendeti.access,pustec,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+pustec:services.gjelberim.access,pustec,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+pustec:services.loje.access,pustec,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 15.0% e banimit",15,data,osm
+pustec:services.transport.access,pustec,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+pustec:services.kulture.access,pustec,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+roskovec:services.kopshte.access,roskovec,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+roskovec:services.shkolla.access,roskovec,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 25.4% e banimit",25.4,data,osm
+roskovec:services.shendeti.access,roskovec,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 16.3% e banimit",16.3,data,osm
+roskovec:services.gjelberim.access,roskovec,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 19.6% e banimit",19.6,data,osm
+roskovec:services.loje.access,roskovec,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 20.9% e banimit",20.9,data,osm
+roskovec:services.transport.access,roskovec,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+roskovec:services.kulture.access,roskovec,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 25.3% e banimit",25.3,data,osm
+sarande:services.kopshte.access,sarande,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 23.0% e banimit",23,data,osm
+sarande:services.shendeti.access,sarande,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 39.9% e banimit",39.9,data,osm
+skrapar:services.kopshte.access,skrapar,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 19.1% e banimit",19.1,data,osm
+skrapar:services.shkolla.access,skrapar,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 28.5% e banimit",28.5,data,osm
+skrapar:services.shendeti.access,skrapar,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 23.4% e banimit",23.4,data,osm
+skrapar:services.gjelberim.access,skrapar,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 20.9% e banimit",20.9,data,osm
+skrapar:services.loje.access,skrapar,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 24.1% e banimit",24.1,data,osm
+skrapar:services.transport.access,skrapar,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 10.5% e banimit",10.5,data,osm
+skrapar:services.kulture.access,skrapar,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 27.3% e banimit",27.3,data,osm
+shijak:services.kopshte.access,shijak,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 10.9% e banimit",10.9,data,osm
+shijak:services.shkolla.access,shijak,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 24.0% e banimit",24,data,osm
+shijak:services.shendeti.access,shijak,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 33.8% e banimit",33.8,data,osm
+shijak:services.gjelberim.access,shijak,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 13.7% e banimit",13.7,data,osm
+shijak:services.loje.access,shijak,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 15.5% e banimit",15.5,data,osm
+shijak:services.transport.access,shijak,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 5.3% e banimit",5.3,data,osm
+shijak:services.kulture.access,shijak,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 10.0% e banimit",10,data,osm
+shkoder:services.kopshte.access,shkoder,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 42.2% e banimit",42.2,data,osm
+shkoder:services.gjelberim.access,shkoder,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 48.1% e banimit",48.1,data,osm
+shkoder:services.transport.access,shkoder,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 31.9% e banimit",31.9,data,osm
+shkoder:services.kulture.access,shkoder,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 47.8% e banimit",47.8,data,osm
+tropoje:services.kopshte.access,tropoje,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 17.1% e banimit",17.1,data,osm
+tropoje:services.shkolla.access,tropoje,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 45.5% e banimit",45.5,data,osm
+tropoje:services.shendeti.access,tropoje,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 24.9% e banimit",24.9,data,osm
+tropoje:services.gjelberim.access,tropoje,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 17.7% e banimit",17.7,data,osm
+tropoje:services.loje.access,tropoje,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 22.3% e banimit",22.3,data,osm
+tropoje:services.transport.access,tropoje,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 14.2% e banimit",14.2,data,osm
+tropoje:services.kulture.access,tropoje,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 25.2% e banimit",25.2,data,osm
+vau-dejes:services.kopshte.access,vau-dejes,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+vau-dejes:services.shkolla.access,vau-dejes,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 20.6% e banimit",20.6,data,osm
+vau-dejes:services.shendeti.access,vau-dejes,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 10.7% e banimit",10.7,data,osm
+vau-dejes:services.gjelberim.access,vau-dejes,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 6.6% e banimit",6.6,data,osm
+vau-dejes:services.loje.access,vau-dejes,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 13.9% e banimit",13.9,data,osm
+vau-dejes:services.transport.access,vau-dejes,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+vau-dejes:services.kulture.access,vau-dejes,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 2.0% e banimit",2,data,osm
+vore:services.kopshte.access,vore,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 3.2% e banimit",3.2,data,osm
+vore:services.shkolla.access,vore,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 28.0% e banimit",28,data,osm
+vore:services.shendeti.access,vore,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 30.5% e banimit",30.5,data,osm
+vore:services.gjelberim.access,vore,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 26.5% e banimit",26.5,data,osm
+vore:services.loje.access,vore,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 33.1% e banimit",33.1,data,osm
+vore:services.transport.access,vore,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 23.3% e banimit",23.3,data,osm
+vore:services.kulture.access,vore,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 3.1% e banimit",3.1,data,osm
+kavaje-plus:services.kopshte.access,kavaje-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+kavaje-plus:services.shkolla.access,kavaje-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 44.5% e banimit",44.5,data,osm
+kavaje-plus:services.gjelberim.access,kavaje-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 29.6% e banimit",29.6,data,osm
+kavaje-plus:services.loje.access,kavaje-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 35.9% e banimit",35.9,data,osm
+kavaje-plus:services.transport.access,kavaje-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 15.3% e banimit",15.3,data,osm
+kavaje-plus:services.kulture.access,kavaje-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 35.6% e banimit",35.6,data,osm
+puke-plus:services.kopshte.access,puke-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+puke-plus:services.shkolla.access,puke-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 38.0% e banimit",38,data,osm
+puke-plus:services.shendeti.access,puke-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 15.2% e banimit",15.2,data,osm
+puke-plus:services.gjelberim.access,puke-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 14.6% e banimit",14.6,data,osm
+puke-plus:services.loje.access,puke-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 14.6% e banimit",14.6,data,osm
+puke-plus:services.transport.access,puke-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 10.8% e banimit",10.8,data,osm
+puke-plus:services.kulture.access,puke-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 30.3% e banimit",30.3,data,osm
+mat-plus:services.kopshte.access,mat-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 20.7% e banimit",20.7,data,osm
+mat-plus:services.shkolla.access,mat-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 44.0% e banimit",44,data,osm
+mat-plus:services.shendeti.access,mat-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 25.2% e banimit",25.2,data,osm
+mat-plus:services.gjelberim.access,mat-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 14.1% e banimit",14.1,data,osm
+mat-plus:services.loje.access,mat-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 26.9% e banimit",26.9,data,osm
+mat-plus:services.transport.access,mat-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 1.5% e banimit",1.5,data,osm
+mat-plus:services.kulture.access,mat-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 26.6% e banimit",26.6,data,osm
+berat-plus:services.kopshte.access,berat-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 21.3% e banimit",21.3,data,osm
+berat-plus:services.shendeti.access,berat-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 49.1% e banimit",49.1,data,osm
+berat-plus:services.gjelberim.access,berat-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 42.4% e banimit",42.4,data,osm
+berat-plus:services.loje.access,berat-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 49.9% e banimit",49.9,data,osm
+berat-plus:services.transport.access,berat-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 28.6% e banimit",28.6,data,osm
+berat-plus:services.kulture.access,berat-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 37.2% e banimit",37.2,data,osm
+elbasan-plus:services.kopshte.access,elbasan-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 23.2% e banimit",23.2,data,osm
+elbasan-plus:services.shendeti.access,elbasan-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 49.0% e banimit",49,data,osm
+elbasan-plus:services.gjelberim.access,elbasan-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 42.5% e banimit",42.5,data,osm
+elbasan-plus:services.loje.access,elbasan-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 43.5% e banimit",43.5,data,osm
+elbasan-plus:services.transport.access,elbasan-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 38.0% e banimit",38,data,osm
+elbasan-plus:services.kulture.access,elbasan-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 38.9% e banimit",38.9,data,osm
+librazhd-plus:services.kopshte.access,librazhd-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+librazhd-plus:services.shkolla.access,librazhd-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 49.7% e banimit",49.7,data,osm
+librazhd-plus:services.shendeti.access,librazhd-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 43.4% e banimit",43.4,data,osm
+librazhd-plus:services.gjelberim.access,librazhd-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 42.3% e banimit",42.3,data,osm
+librazhd-plus:services.loje.access,librazhd-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 42.1% e banimit",42.1,data,osm
+librazhd-plus:services.transport.access,librazhd-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 17.5% e banimit",17.5,data,osm
+librazhd-plus:services.kulture.access,librazhd-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 32.9% e banimit",32.9,data,osm
+fier-plus:services.kopshte.access,fier-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 16.2% e banimit",16.2,data,osm
+fier-plus:services.shendeti.access,fier-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 45.6% e banimit",45.6,data,osm
+fier-plus:services.gjelberim.access,fier-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 22.9% e banimit",22.9,data,osm
+fier-plus:services.loje.access,fier-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 33.7% e banimit",33.7,data,osm
+fier-plus:services.transport.access,fier-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 24.9% e banimit",24.9,data,osm
+fier-plus:services.kulture.access,fier-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 44.4% e banimit",44.4,data,osm
+lushnje-plus:services.kopshte.access,lushnje-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+lushnje-plus:services.shkolla.access,lushnje-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 41.1% e banimit",41.1,data,osm
+lushnje-plus:services.shendeti.access,lushnje-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 31.1% e banimit",31.1,data,osm
+lushnje-plus:services.gjelberim.access,lushnje-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 14.4% e banimit",14.4,data,osm
+lushnje-plus:services.loje.access,lushnje-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 23.0% e banimit",23,data,osm
+lushnje-plus:services.transport.access,lushnje-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 6.3% e banimit",6.3,data,osm
+lushnje-plus:services.kulture.access,lushnje-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 29.3% e banimit",29.3,data,osm
+tepelene-plus:services.kopshte.access,tepelene-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 0.0% e banimit",0,data,osm
+tepelene-plus:services.shkolla.access,tepelene-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 47.0% e banimit",47,data,osm
+tepelene-plus:services.shendeti.access,tepelene-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 25.5% e banimit",25.5,data,osm
+tepelene-plus:services.gjelberim.access,tepelene-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 29.1% e banimit",29.1,data,osm
+tepelene-plus:services.loje.access,tepelene-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 28.2% e banimit",28.2,data,osm
+tepelene-plus:services.transport.access,tepelene-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 9.0% e banimit",9,data,osm
+tepelene-plus:services.kulture.access,tepelene-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 42.8% e banimit",42.8,data,osm
+permet-plus:services.kopshte.access,permet-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 24.2% e banimit",24.2,data,osm
+permet-plus:services.shkolla.access,permet-plus,services.shkolla.access,"Shkolla, brenda 13 min në këmbë: vetëm 48.1% e banimit",48.1,data,osm
+permet-plus:services.shendeti.access,permet-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 31.3% e banimit",31.3,data,osm
+permet-plus:services.gjelberim.access,permet-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 29.8% e banimit",29.8,data,osm
+permet-plus:services.loje.access,permet-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 39.4% e banimit",39.4,data,osm
+permet-plus:services.transport.access,permet-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 23.3% e banimit",23.3,data,osm
+permet-plus:services.kulture.access,permet-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 48.8% e banimit",48.8,data,osm
+gjirokaster-plus:services.kopshte.access,gjirokaster-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 27.8% e banimit",27.8,data,osm
+gjirokaster-plus:services.shendeti.access,gjirokaster-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 46.0% e banimit",46,data,osm
+gjirokaster-plus:services.gjelberim.access,gjirokaster-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 34.3% e banimit",34.3,data,osm
+gjirokaster-plus:services.loje.access,gjirokaster-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 45.2% e banimit",45.2,data,osm
+gjirokaster-plus:services.transport.access,gjirokaster-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 35.4% e banimit",35.4,data,osm
+gjirokaster-plus:services.kulture.access,gjirokaster-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 45.2% e banimit",45.2,data,osm
+vlore-plus:services.kopshte.access,vlore-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 12.8% e banimit",12.8,data,osm
+vlore-plus:services.gjelberim.access,vlore-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 22.4% e banimit",22.4,data,osm
+vlore-plus:services.transport.access,vlore-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 31.2% e banimit",31.2,data,osm
+vlore-plus:services.kulture.access,vlore-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 38.0% e banimit",38,data,osm
+korce-plus:services.kopshte.access,korce-plus,services.kopshte.access,"Çerdhe & kopshte, brenda 8 min në këmbë: vetëm 31.3% e banimit",31.3,data,osm
+korce-plus:services.shendeti.access,korce-plus,services.shendeti.access,"Shëndeti, brenda 10 min në këmbë: vetëm 41.0% e banimit",41,data,osm
+korce-plus:services.gjelberim.access,korce-plus,services.gjelberim.access,"Parqe & lulishte, brenda 6 min në këmbë: vetëm 36.8% e banimit",36.8,data,osm
+korce-plus:services.loje.access,korce-plus,services.loje.access,"Argëtim & sport, brenda 6 min në këmbë: vetëm 42.9% e banimit",42.9,data,osm
+korce-plus:services.transport.access,korce-plus,services.transport.access,"Transport publik, brenda 5 min në këmbë: vetëm 31.0% e banimit",31,data,osm
+korce-plus:services.kulture.access,korce-plus,services.kulture.access,"Kulturë & komunitet, brenda 15 min në këmbë: vetëm 43.5% e banimit",43.5,data,osm

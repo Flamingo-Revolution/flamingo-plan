@@ -1,0 +1,95 @@
+# Ported from the Plani Flamingo site (tirana27): src/data/reform.ts, parties.ts, swing.ts.
+# The country, its political sides, the swing index settings and the territorial reform.
+
+[country]
+id = "albania"
+name = "Shqipëria"
+language = "sq"
+election = "Zgjedhjet vendore 2027"
+lack_text = "e sipërfaqes së banimit nuk ka {pillar} brenda {minutes} minutash në këmbë"
+
+[country.levels]
+region = "Qark"
+municipality = "Bashki"
+unit = "Njësi administrative"
+
+[country.scope_labels]
+rural = "në njësitë rurale"
+urban = "në qytet"
+all = ""
+
+[[sides]]
+id = "ps"
+label = "Partia Socialiste"
+color = "#e0566b"
+prefixes = ["Partia Socialiste"]
+
+[[sides]]
+id = "pd"
+label = "Partia Demokratike"
+color = "#3f7ac4"
+prefixes = ["Partia Demokratike"]
+
+[[sides]]
+id = "tjeter"
+label = "Parti të tjera"
+color = "#3a9d6e"
+prefixes = []
+
+[swing]
+cycles = [2003, 2007, 2011, 2015, 2019, 2023, 2027]
+years = ["2003", "2007", "2011", "2015", "2023", "today"]
+units_until = 2015
+council_year = 2023
+major = ["ps", "pd"]
+events_since = "2023-05"
+weakness_cap = 3
+note = "2019 is left out of the years: the opposition boycotted."
+
+[reform]
+voted = "9 tetor 2026"
+applies = "me zgjedhjet vendore të 2027"
+before = 61
+after = 46
+slug_suffix = "-plus"
+name_suffix = "+"
+sources = ["https://boldnews.al/2026/10/09/miratohet-reforma-territoriale-shkrihen-15-bashki/", "https://www.vizionplus.tv/harta-e-re-territoriale-cilat-bashki-zhduken-dhe-si-ndryshon-ndarja-e-shqiperise/"]
+
+[reform.merged_into]
+rrogozhine = "kavaje"
+fushe-arrez = "puke"
+klos = "mat"
+dimal = "berat"
+polican = "berat"
+cerrik = "elbasan"
+belsh = "elbasan"
+prrenjas = "librazhd"
+patos = "fier"
+divjake = "lushnje"
+memaliaj = "tepelene"
+kelcyre = "permet"
+libohove = "gjirokaster"
+selenice = "vlore"
+maliq = "korce"
+
+# The data build (osm.py): how to read the Geofabrik extract of the country.
+[osm]
+pbf_url = "https://download.geofabrik.de/europe/albania-latest.osm.pbf"
+cache_prefix = "al"                       # .cache/al-admin.geojsonl …
+region_level = 6                          # qarqe
+region_prefix = "Qarku"
+municipality_level = 7                    # bashki
+municipality_prefix = "Bashkia "
+expected_municipalities = 61              # OpenStreetMap still has the 61 bashki of 2015; the reform merges them
+name_key = "name:sq"
+unit_level = 8                            # njësi administrative
+subunit_level = 9                         # the numbered urban njësi of the large cities
+subunit_pattern = "^Njësia (Bashkiake|Administrative)"
+subunit_strip = ["^Njësia (Bashkiake|Administrative)\\s*", "\\s*Bashkia .*$"]
+subunit_number = { pattern = "^Nr\\.?\\s*(\\d+)", format = "Njësia {}" }
+cell_m = 250
+unit_population_source = "OpenStreetMap / Census 2011"
+national_file = "albania"
+# The order names sort in (localeCompare 'sq'): letters and digraphs.
+alphabet = ["a", "b", "c", "ç", "d", "dh", "e", "ë", "f", "g", "gj", "h", "i", "j", "k", "l", "ll", "m", "n", "nj",
+            "o", "p", "q", "r", "rr", "s", "sh", "t", "th", "u", "v", "x", "xh", "y", "z", "zh"]

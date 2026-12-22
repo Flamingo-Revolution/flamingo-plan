@@ -1,0 +1,144 @@
+# The programme: scoring weights, competences, cost bands, groups, the frameworks and principles every point must
+# name (the gates: a point without one of each does not enter the programme), and the catalogue.
+# need: coverage_gap (default, needs target) | metric_percentile (metric) | share_units_without (pillar, kind).
+time_fit = [[12, 1.0], [24, 0.75], [48, 0.45], [100000, 0.2]]
+
+[weights]
+min_homes = 50
+mapless_domains = ["governance", "economy"]
+additive_metrics = ["population"]
+
+[weights.need]
+absolute = 0.5
+relative = 0.5
+
+[weights.priority]
+data = 0.4
+expert = 0.35
+survey = 0.25
+
+[weights.expert]
+feasibility_share = 0.5
+disagree = 2
+min_raters = 2
+
+[weights.feasibility]
+competence = 0.4
+affordability = 0.35
+time = 0.25
+
+[weights.split]
+priority = 60
+feasibility = 60
+
+[weights.tier]
+priority = 0.65
+feasibility = 0.35
+size = 3
+min_priority = 15
+domain_penalty = 15
+
+[competences]
+
+[competences.local]
+label = "The municipality's competence"
+score = 1.0
+
+[competences.shared]
+label = "Shared with the government"
+score = 0.6
+
+[competences.central]
+label = "Mainly central government"
+score = 0.3
+
+[costs]
+
+[costs.1]
+label = "< €200k"
+affordability = [[0, 1.0]]
+
+[costs.2]
+label = "€200k – 2M"
+affordability = [[30000, 0.8], [10000, 0.55], [0, 0.35]]
+
+[costs.3]
+label = "> €2M"
+affordability = [[100000, 0.6], [30000, 0.35], [0, 0.15]]
+
+[groups]
+
+[groups.G1]
+yes = "Services"
+no = "emigration"
+text = "A kindergarten, a school and a doctor close to home."
+
+[frameworks]
+
+[frameworks.coe12]
+short = "KiE 12 parimet"
+name = "12 Parimet e Qeverisjes së Mirë Demokratike dhe ELoGE"
+by = "Këshilli i Evropës"
+url = "https://www.coe.int/en/web/congress/12-principles-of-good-governance"
+
+[principles]
+
+[principles.services]
+label = "Missing services"
+hint = "Kindergartens, schools, health and transport before big projects."
+
+[principles.transparency]
+label = "Transparency"
+hint = "Every public decision, contract and payment, readable by anyone."
+
+[expertise]
+
+[[recommendations]]
+id = "modular-kindergartens"
+group = "G1"
+domain = "kindergartens"
+scope = "urban"
+target = 90
+title = "Modular kindergartens where neighbourhoods have none"
+body = ""
+basis = "Share of homes {scope} without a kindergarten within 8 min, against a 90% target."
+competence = "local"
+cost = 2
+months = 18
+frameworks = ["coe12"]
+principles = ["services"]
+expertise = []
+evidence = {  }
+
+[[recommendations]]
+id = "outer-bus-lines"
+group = "G1"
+domain = "transport"
+scope = "rural"
+target = 90
+title = "Bus lines to outer villages, with a published timetable"
+body = ""
+basis = "Share of homes {scope} without a bus stop within 5 min, against a 90% target."
+competence = "local"
+cost = 2
+months = 12
+frameworks = ["coe12"]
+principles = ["services"]
+expertise = []
+evidence = {  }
+
+[[recommendations]]
+id = "open-budget"
+group = "G1"
+domain = "governance"
+scope = "all"
+title = "The budget and every payment, published as open data"
+body = ""
+basis = "Governance: scored by experts."
+competence = "local"
+cost = 1
+months = 6
+frameworks = ["coe12"]
+principles = ["transparency"]
+expertise = []
+evidence = {  }

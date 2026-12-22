@@ -40,3 +40,10 @@ Thumbs.db
 
 # Local Claude Code state
 .claude/
+
+# Notebook runs (scripts/analysis.ipynb): reproducible, so not committed
+scripts/artifacts/
+*.egg-info/
+
+# The data catalogue's downloads (npm run analysis copies and converts them from data/): rebuilt on every build
+public/data/katalogu/

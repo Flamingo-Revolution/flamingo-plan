@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run analysis && astro build",
     "preview": "astro preview",
-    "data": "node scripts/build-data.ts",
-    "editorial": "node scripts/editorial.ts"
+    "data": "PYTHONPATH=scripts python3 -m local_elections data . && npm run analysis",
+    "editorial": "node scripts/editorial.ts",
+    "analysis": "PYTHONPATH=scripts python3 -m local_elections site ."
   },
   "dependencies": {
     "astro": "^7.3.4",

@@ -1,0 +1,108 @@
+# What is measured: the services (pillars), the OpenStreetMap tags that count, walking distances, what a home is.
+# The rules below are Albania's and work for most of Europe. Rename labels to your language; adjust walk_m if needed.
+# A clause matches when every key has one of its values; '!x' means 'not x'. Pillars are tried in this order.
+
+[homes]
+building_values = ["yes", "house", "apartments", "residential", "detached", "semidetached_house", "terrace", "bungalow", "farm", "dormitory"]
+not_home_keys = ["amenity", "shop", "office", "tourism", "healthcare", "craft", "industrial", "religion", "leisure", "sport", "man_made"]
+min_weight_m2 = 15
+max_footprint_m2 = 20000
+max_levels = 40
+
+[pillars]
+
+[pillars.kindergartens]
+label = "Childcare & kindergartens"
+short = "Kindergartens"
+walk_m = 600
+minutes = 8
+color = "#ff69b8"
+in_index = true
+
+[[pillars.kindergartens.match]]
+amenity = ["kindergarten", "childcare"]
+
+[pillars.schools]
+label = "Schools"
+short = "Schools"
+walk_m = 1000
+minutes = 13
+color = "#ef537d"
+in_index = true
+
+[[pillars.schools.match]]
+amenity = ["school"]
+
+[pillars.health]
+label = "Health"
+short = "Health"
+walk_m = 800
+minutes = 10
+color = "#71b7da"
+in_index = true
+
+[[pillars.health.match]]
+amenity = ["clinic", "doctors", "hospital", "pharmacy"]
+
+[[pillars.health.match]]
+healthcare = ["centre", "clinic", "doctor", "hospital", "pharmacy"]
+
+[pillars.parks]
+label = "Parks & gardens"
+short = "Parks"
+walk_m = 500
+minutes = 6
+color = "#3f9b6b"
+in_index = true
+
+[[pillars.parks.match]]
+leisure = ["park", "garden"]
+
+[[pillars.parks.exclude]]
+access = ["private"]
+
+[pillars.play]
+label = "Play & sport"
+short = "Play"
+walk_m = 500
+minutes = 6
+color = "#f2a93b"
+in_index = true
+
+[[pillars.play.match]]
+leisure = ["playground", "pitch", "sports_centre", "fitness_station", "track"]
+
+[[pillars.play.exclude]]
+access = ["private"]
+
+[pillars.transport]
+label = "Public transport"
+short = "Bus"
+walk_m = 400
+minutes = 5
+color = "#5a6bd6"
+in_index = false
+
+[[pillars.transport.match]]
+highway = ["bus_stop"]
+
+[[pillars.transport.match]]
+public_transport = ["platform"]
+bus = ["!no"]
+
+[[pillars.transport.match]]
+amenity = ["bus_station"]
+
+[pillars.culture]
+label = "Culture & community"
+short = "Culture"
+walk_m = 1200
+minutes = 15
+color = "#9b6bd6"
+in_index = true
+
+[[pillars.culture.match]]
+amenity = ["library", "community_centre", "social_centre", "theatre", "arts_centre", "cinema"]
+
+[[pillars.culture.match]]
+tourism = ["museum"]

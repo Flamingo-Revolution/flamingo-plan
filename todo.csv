@@ -1,0 +1,10 @@
+id,area,task,details,status,priority
+1,Network,"List experts and groups who can contribute to and support the project","Urban planners, economists, lawyers, journalists, open-data and civic-tech groups, universities, NGOs; note contact, expertise and how each can help.",todo,high
+2,Policy database,"Database of urban policies in EU cities","Interventions on what to do in cities and neighbourhoods (lagje), categorised by political direction.",todo,high
+3,Policy database,"Database of economic policies in EU cities","Same structure as the urban policy database so the two can be compared and linked to programme points.",todo,high
+4,Site,"Rewrite the recommendations and problems page","",todo,high
+5,Flamingo Dossier,"Add open data on scandals and red flags","Collect from open data sources into the Flamingo Dossier, with a source for every entry.",todo,high
+6,Campaign,"Campaign to collect problems for every city","Gather residents' problems city by city to feed the local programme points.",todo,high
+7,Qyteti27,"Create a team of urban planners to plan Qyteti27","Team also produces lagje-by-lagje plans.",todo,high
+8,Mapping,"OSM mapping sessions","At least 4 sessions.",todo,high
+9,Outreach,"List small parties and candidates and contact them early","",todo,high

@@ -51,4 +51,16 @@ export const program: Record<PillarKey, Commitment> = {
     body: 'Kultura është përqendruar në qendër. Shkollat dhe godinat e ish-komunave mund të hapen pasdite si biblioteka dhe qendra komunitare.',
     target: 'Një bibliotekë ose qendër komunitare në çdo njësi administrative.',
   },
+  ndricimi: {
+    status: 'draft',
+    title: 'Ndriçim publik në rrugët dhe stacionet pa dritë',
+    body: 'Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED; defektet raportohen dhe riparohen brenda një afati të publikuar.',
+    target: 'Çdo rrugë këmbësorësh, stacion dhe hyrje shkolle e ndriçuar.',
+  },
+  tualete: {
+    status: 'draft',
+    title: 'Tualete publike të pastra dhe të aksesueshme',
+    body: 'Hapen tualete publike pranë tregjeve, parqeve dhe stacioneve kryesore, me orar, mirëmbajtje dhe akses për persona me aftësi të kufizuara.',
+    target: 'Tualete publike pranë çdo tregu, parku dhe stacioni kryesor.',
+  },
 };

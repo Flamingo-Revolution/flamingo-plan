@@ -1,0 +1,77 @@
+# The campaign: the plan in phases (each step ready / partial / missing), the materials kit, and the text fields
+# every material is filled with. Defaults may use {name}, {lacks}, {proposals}, {index}, {rank}, {rank_of}.
+
+[[phases]]
+id = "message"
+title = "Message and materials"
+when = "Now"
+goal = "One voice in every municipality, with each one's own words and figures."
+steps = [
+  { title = "Main message and slogans", state = "missing", body = "One national line and one local line per municipality." },
+  { title = "Programme of each municipality", state = "missing", body = "Standard and local points, voted on by residents." },
+  { title = "Standard materials", state = "missing", body = "Poster, leaflet, notice board sheet, badges, stickers, social cards." },
+]
+
+[[phases]]
+id = "people"
+title = "People"
+when = "Now → 3 months before"
+goal = "A coordinator in each municipality and teams in the units."
+steps = [
+  { title = "Volunteer sign-up", state = "missing", body = "Name, municipality, unit, and what they can do." },
+  { title = "Municipal coordinators", state = "missing", body = "One person responsible per municipality." },
+  { title = "Experts", state = "missing", body = "Teachers, doctors, planners and lawyers who check the programme." },
+]
+
+[[phases]]
+id = "field"
+title = "Field work"
+when = "2 months before → election day"
+goal = "Reach the forgotten units before anyone else."
+steps = [
+  { title = "Where to go first", state = "ready", body = "The units furthest from services and the most open races: field-plan.csv." },
+  { title = "Contact tracking", state = "missing", body = "Doors knocked, conversations, answers, in one shared table." },
+]
+
+[[phases]]
+id = "election-day"
+title = "Election day"
+when = "Last weeks"
+goal = "Every polling station observed, every result collected."
+steps = [
+  { title = "Observers", state = "missing", body = "Recruitment, training and a report form for each polling station." },
+]
+
+[material_groups.print]
+title = "Print"
+intro = "Print-ready PDF: 300 dpi, 3 mm bleed."
+
+[material_groups.share]
+title = "Share"
+intro = "Images for social media, with each municipality's data."
+extra = true
+
+[[materials]]
+id = "poster-a3"
+group = "print"
+name = "Poster"
+format = "A3"
+paper = "Matt 150 g"
+how = "Matt paper 150 g, trimmed to 297 × 420 mm."
+use = "Walls, shop windows, building entrances"
+fields = ["name", "slogan", "lacks", "proposals"]
+
+[[materials]]
+id = "story"
+group = "share"
+name = "Story"
+format = "1080 × 1920 PNG"
+how = "PNG, 9:16."
+use = "Instagram, WhatsApp status"
+fields = ["name", "slogan", "lacks"]
+
+[text_fields]
+name = { label = "Municipality", default = "{name}" }
+slogan = { label = "Slogan", lines = 2, default = "Public power.\nPolitical responsibility." }
+lacks = { label = "What is missing", lines = 4, default = "{lacks}" }
+proposals = { label = "What we propose", lines = 4, default = "{proposals}" }

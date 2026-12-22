@@ -1,0 +1,43 @@
+id,variable,domain,scope,title
+kopsht-modular,services.kopshte.access,kopshte,urban,Kopshte modulare në lagjet pa kopsht
+grupe-parashkollore,services.kopshte.access,kopshte,rural,Grupe parashkollore në godinat e shkollave të fshatit
+transport-shkollor,services.shkolla.access,shkolla,rural,Transport shkollor i garantuar nga fshatrat larg shkollës
+kapacitet-shkollor,services.class_size,shkolla,all,Kapacitet shtesë ku klasat janë më të mbingarkuara
+pike-shendetesore,services.shendeti.access,shendeti,rural,Pikë shëndetësore me orar fiks dhe mjek sipas grafikut
+lulishte-xhepi,services.gjelberim.access,gjelberim,urban,Lulishte xhepi në truallin bosh publik
+linja-periferike,services.transport.access,transport,rural,Linja autobusi periferike me orar të publikuar
+orare-te-hapura,services.transport.access,transport,urban,Stacione të shënuara dhe orare të hapura (GTFS)
+qendra-komunitare,services.kulture.count,kulture,rural,Ish-godinat e komunave si qendra komunitare dhe biblioteka
+rruge-te-sigurta-shkolle,services.shkolla.access,shkolla,all,Rrugë të sigurta për në shkollë
+hije-ne-rruge,services.gjelberim.access,gjelberim,urban,Pemë dhe hije përgjatë rrugëve të ecjes
+ndarja-mbetjeve,,qeverisja,all,Ndarje e mbetjeve me raportim publik të rezultateve
+leje-ndertimi-hapur,governance.ppv_changes,qeverisja,all,Hartë publike e lejeve të ndërtimit dhe konsultimeve
+trotuare-pa-pengesa,social.difficulty_share,qeverisja,all,Trotuare të kalueshme për karroca dhe karrige me rrota
+kujdes-shtepiak,social.difficulty_65_share,qeverisja,all,Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm
+plane-permbytjesh,,qeverisja,all,Plan lagje më lagje për parandalimin e përmbytjeve
+tualete-publike,services.tualete.access,qeverisja,all,Tualete publike të pastra dhe të aksesueshme
+buxhet-i-hapur,governance.budget_final_published,qeverisja,all,"Buxheti dhe shpenzimet në format të hapur, çdo muaj"
+buxhetim-pjesemarres,governance.budget_final_published,qeverisja,all,Buxhetim me pjesëmarrje në çdo njësi administrative
+regjistri-kontratave,governance.documented_cases,qeverisja,all,Regjistër publik i kontratave dhe ndryshimeve të tyre
+ndjekja-auditimit,governance.documented_cases,qeverisja,all,Ndjekje publike e rekomandimeve të KLSH-së
+afatet-pergjigjes,,qeverisja,all,Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave
+etika-interesi,governance.documented_cases,qeverisja,all,Kod etike dhe deklarim publik i konfliktit të interesit
+vetevleresim-12,,qeverisja,all,Vetëvlerësim i bashkisë sipas 12 parimeve
+aksesueshmeria,social.difficulty_share,qeverisja,all,Auditim i aksesueshmërisë së godinave dhe shërbimeve publike
+prona-publike,governance.documented_cases,qeverisja,all,Regjistër publik i pronave të bashkisë; asnjë tjetërsim pa ankand dhe votim në këshill
+punesim-me-konkurs,governance.documented_cases,qeverisja,all,Punësim me konkurs publik në bashki dhe në ndërmarrjet e saj
+konsultim-para-vendimit,governance.ppv_changes,qeverisja,all,Konsultim publik para çdo plani dhe projekti të madh
+ndricimi-rrugeve,services.ndricimi.access,qeverisja,all,Ndriçim publik në rrugët dhe stacionet pa dritë
+uji-24-ore,infrastructure.piped_water_share,qeverisja,all,Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë
+tregje-fermeret,social.agriculture_jobs_share,ekonomia,rural,"Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje"
+prokurim-lote,,ekonomia,all,"Tenderat e bashkisë në lote të vogla, që të konkurrojnë bizneset vendore"
+taksa-biznese-reja,,ekonomia,all,Taksa vendore më të ulëta për bizneset e reja në dy vitet e para
+zyra-kthimit,population.returned_share,ekonomia,all,Zyra e kthimit dhe e diasporës
+bursa-kthimit,population.returned_share,qeverisja,all,Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës
+keshill-diaspores,population.returned_share,qeverisja,all,"Këshilli i ekspertëve të diasporës, në distancë"
+banesa-profesionistet,population.returned_share,ekonomia,all,"Banesë me qira të ulët për mjekët, mësuesit dhe inxhinierët që kthehen"
+qender-pune-distance,population.returned_share,ekonomia,urban,"Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë"
+leje-nje-sportel,,ekonomia,all,"Lejet vendore për biznes në një sportel, brenda 10 ditëve"
+punetori-prona-publike,,ekonomia,all,"Godinat bosh të bashkisë, punëtori me qira të ulët"
+agroturizem,social.agriculture_jobs_share,ekonomia,rural,"Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat"
+praktika-me-page,social.unemployment_rate,ekonomia,all,Praktika me pagesë për të rinjtë në bizneset vendore

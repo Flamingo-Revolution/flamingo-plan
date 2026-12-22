@@ -14,7 +14,7 @@
  */
 import Base from '../layouts/Base.astro';
 import { cities } from '../data/cities.ts';
-import { pillarKeys, pillars } from '../data/pillars.ts';
+import { mapPillars, pillars } from '../data/pillars.ts';
 import { reportCategories, reportStatuses, reportStatusKeys } from '../data/reports.ts';
 import { reportsOf } from '../editorial/index.ts';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -103,7 +103,7 @@ const modes = [
               <label><input type="checkbox" data-layer="services" /> Shërbimet e bashkisë së zgjedhur</label>
             </div>
             <div class="hp-pillars" role="group" aria-label="Llojet e shërbimeve" data-pillars hidden>
-              {pillarKeys.map((k) => <button type="button" aria-pressed="true" data-pillar={k}><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
+              {mapPillars.map((k) => <button type="button" aria-pressed="true" data-pillar={k}><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
             </div>
             <p class="hp-hint" data-services-hint>Njësitë dhe shërbimet shfaqen për bashkinë e zgjedhur.</p>
           </div>
@@ -131,7 +131,7 @@ const modes = [
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import { pillars, pillarKeys, type PillarKey } from '../data/pillars.ts';
+  import { pillars, mapPillars, type PillarKey } from '../data/pillars.ts';
   import { parties } from '../data/parties.ts';
   import { qualities, states } from '../data/quality.ts';
   import { reportCategories, reportStatuses, reportStatusKeys, type ReportStatus } from '../data/reports.ts';
@@ -284,7 +284,7 @@ const modes = [
     let mode: Mode = 'raportimet';
     root.classList.add('is-reporting-mode');
     const layers = { reports: true, units: false, services: false };
-    const pillarsOn = new Set<PillarKey>(pillarKeys);
+    const pillarsOn = new Set<PillarKey>(mapPillars);
     const statuses = new Set<ReportStatus>(reportStatusKeys);
     let category = '';
     let active = '';
@@ -553,7 +553,7 @@ const modes = [
 
     /** Everything about one bashki: who governs, its index, its reports in full, then what is documented. */
     function cityDialog(c: CityInfo) {
-      const bars = pillarKeys.map((k) => `<li><span>${esc(pillars[k].short)}</span><span class="bar g${grade(c.access[k])}"><i style="width:${c.access[k]}%"></i></span><b>${Math.round(c.access[k])}%</b></li>`).join('');
+      const bars = mapPillars.map((k) => `<li><span>${esc(pillars[k].short)}</span><span class="bar g${grade(c.access[k])}"><i style="width:${c.access[k]}%"></i></span><b>${Math.round(c.access[k])}%</b></li>`).join('');
       const items = [
         ...c.scandals.map((s) => ({ ...s, tag: s.stage, kind: 'skandal' })),
         ...c.events.map((e) => ({ ...e, tag: e.kind, kind: 'ngjarje' })),

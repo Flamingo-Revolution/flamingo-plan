@@ -1,0 +1,13 @@
+id,label,url,date
+osm,OpenStreetMap contributors (ODbL),https://www.openstreetmap.org/copyright,2026-09-28
+osm-population,"OpenStreetMap, population tag (mostly Census 2011)",https://www.openstreetmap.org/copyright,
+census-2023,"INSTAT, Census of Population and Housing 2023 (the 12 qark publications)",https://www.instat.gov.al/media/14303/cens-2023.pdf,2024-10-31
+shssh-2024,"Shërbimi Social Shtetëror, raportet vjetore 2024 dhe 2025 (ndihma ekonomike, PAK), by qark",https://www.sherbimisocial.gov.al/wp-content/uploads/2025/05/RAPORT-VJETOR-SHSSH-2024.pdf,
+issh-2024,"Instituti i Sigurimeve Shoqërore, Statistika janar–dhjetor 2024, by regional directorate (qark)",https://www.issh.gov.al/wp-content/uploads/2025/06/Permbledhje_statistika_2024_25.06.2025-1.pdf,
+akpt,"AKPT, Planet e Përgjithshme Vendore (data/sources/akpt)",https://planifikimi.gov.al/index.php?id=732,2026-12-15
+bashki-budgets,Buxheti 2026 dhe PBA 2026–2028 në faqet e bashkive (data/sources/buxheti),,2026-12-15
+editorial,"Plani Flamingo: raste dhe ngjarje me burim (data/editorial/sheets.json), si i numëron indeksi i lëvizshmërisë",,
+lfs-2025,"INSTAT, Tregu i punës 2025 (Labour Force Survey), by qark",https://www.instat.gov.al/media/z2spcnzy/tregu-i-punes-2025____.pdf,
+kqz-2023,"KQZ, rezultatet e zgjedhjeve vendore 14 maj 2023 (data/sources/kqz)",https://iemis.kqz.gov.al/results2023/results2023.htm,2023-06-28
+kqz-2025,"KQZ, rezultatet e zgjedhjeve parlamentare 11 maj 2025, pa votat nga jashtë (data/sources/kqz)",https://iemis.kqz.gov.al/results2025/,2025-05-26
+instat-ry-2024,"INSTAT, Regional Statistical Yearbook 2024",https://www.instat.gov.al/en/publications/books/2025/regional-statistical-yearbook-2024/,

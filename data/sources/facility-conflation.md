@@ -164,7 +164,7 @@ much of the city has a quality assessment.
 
 Keep raw sources, candidate matches, review decisions and accepted `ServiceEdit` rows separate. Only reviewed additions
 and corrections enter the service corrections layer; accepted corrections then follow the existing build process in
-`scripts/build-data.ts`. Re-run the comparison when either source snapshot changes, and report unmatched counts by
+`scripts/local_elections/osm.py`. Re-run the comparison when either source snapshot changes, and report unmatched counts by
 provider category and municipality along with the source dates. Keep the OSM attribution and licence, and each other
 provider's attribution and reuse terms attached to its own data.
 

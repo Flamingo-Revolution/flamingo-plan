@@ -1,0 +1,89 @@
+# Data layers (local_elections/layers.py): what is known about each place, whatever the source.
+# Facts are numbers: one row per place, variable, year and source. The layer (population, social, services,
+# infrastructure) is the first part of the variable id. Services per pillar (services.<pillar>.count / .access /
+# .quality) come from pillars.toml and need no entry here; the map's infrastructure figures are listed below.
+
+[sources.osm]
+label = "OpenStreetMap contributors (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+
+[sources.census]
+label = "National statistics office, census"
+url = ""
+
+[pillar_variables]
+count = ["{label}: count", "facilities"]
+access = ["{label}, within {minutes} min on foot", "% of homes"]
+quality = ["{label}: quality", "0–100"]
+
+[variables."population.total"]
+label = "Population"
+unit = "people"
+
+[variables."social.employment_rate"]
+label = "Employment rate"
+unit = "%"
+
+[variables."social.unemployment_rate"]
+label = "Unemployment rate"
+unit = "%"
+
+[variables."social.tertiary_share"]
+label = "Adults with higher education"
+unit = "%"
+
+[variables."social.pensioners_share"]
+label = "Pensioners"
+unit = "% of population"
+
+[variables."infrastructure.homes"]
+label = "Homes"
+unit = "residential buildings"
+
+[variables."infrastructure.floor_km2"]
+label = "Residential floor area"
+unit = "km²"
+
+[variables."infrastructure.area_km2"]
+label = "Area"
+unit = "km²"
+
+[variables."infrastructure.homes_per_km2"]
+label = "Home density"
+unit = "homes/km²"
+
+[variables."infrastructure.cycle_km"]
+label = "Cycleways"
+unit = "km"
+
+# What the map measured (from `local-elections access`).
+[map]
+source = "osm"
+year = 2026
+population_source = "osm"
+
+# Figures the dataset holds per municipality (Municipality.metrics), and the variable each one is.
+[metrics.population]
+variable = "population.total"
+source = "census"
+
+# A census table by municipality: one row per place, one column per variable.
+# [[tables]]
+# file = "data/census/municipalities.csv"
+# source = "census"
+# year = 2021
+# level = "municipality"      # or region, unit
+# place = "name"              # the column naming the place, matched by slug of its name or id
+# skip = ["Total"]
+# [tables.columns]
+# employed_pct = "social.employment_rate"
+# [tables.shares]                                  # a percentage from counts: [[numerators], denominator]
+# "social.tertiary_share" = [["bachelor", "master"], "pop_15_plus"]
+# additive = true                                  # (above [tables.columns]) counts: a merged municipality sums its parts
+# proxy = true                                     # (for a region table) stands in for municipalities without a figure
+
+# A fact becomes a problem of a municipality when it crosses a line. The first rule that matches wins.
+[[problems]]
+variable = "services.*.access"
+below = 50
+title = "{label}: only {value}{unit}"

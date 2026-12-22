@@ -28,7 +28,7 @@ export const caseCities = cities.filter((c) => scandalsOf(c.slug).length > 0).le
 
 /** References, numbered in this order on Kornizat. */
 export const references: { id: string; by: string; title: string; url?: string; note?: string }[] = [
-  { id: 'code', by: 'Plani27', title: 'Kodi i projektit: rregullat, llogaritjet dhe të dhënat e krijuara', url: repo, note: 'scripts/build-data.ts · src/data/pillars.ts · src/data/recommendations.ts · data/generated/' },
+  { id: 'code', by: 'Plani27', title: 'Kodi i projektit: rregullat, llogaritjet dhe të dhënat e krijuara', url: repo, note: 'scripts/local_elections/ · data/generated/' },
   { id: 'osm', by: 'OpenStreetMap contributors · Geofabrik', title: 'Ekstrakti OpenStreetMap për Shqipërinë', url: 'https://download.geofabrik.de/europe/albania.html', note: `Ekstrakti i përdorur: ${fetchedLabel}. Licenca ODbL 1.0: https://www.openstreetmap.org/copyright` },
   { id: 'gdal', by: 'OSGeo', title: 'GDAL/OGR: drejtuesi OSM dhe ogr2ogr', url: 'https://gdal.org/en/stable/drivers/vector/osm.html' },
   { id: 'opendata', by: 'Bashkia Tiranë', title: 'Open Data Tirana: kufijtë e njësive administrative', url: 'https://opendata.tirana.al' },

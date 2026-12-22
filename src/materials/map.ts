@@ -18,7 +18,7 @@ interface MapFile {
   gaps: { c: Point; m: string[] }[];
 }
 
-/** Same projection as scripts/build-data.ts and the map on the city's page, so the 250 m cells line up. */
+/** Same projection as scripts/local_elections/osm.py and the map on the city's page, so the 250 m cells line up. */
 const KX = 111320 * Math.cos((41.15 * Math.PI) / 180);
 const KY = 110574;
 const CELL = 250;

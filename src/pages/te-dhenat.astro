@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import { pillarKeys, pillars } from '../data/pillars.ts';
 import { cities, cityHref, fetchedLabel, fmt } from '../data/cities.ts';
 import { healthNational2025, hospitalsByPrefecture, primaryHealthByPrefecture } from '../data/instat.ts';
+import { datasets, documents } from '../data/datasets.ts';
 
 /** Municipalities where two or more kinds of service are missing from the map altogether, or the index is very low. */
 const thin = cities.filter((c) => pillarKeys.filter((k) => c.counts[k] === 0).length >= 2 || c.index < 15).sort((a, b) => a.index - b.index);
@@ -33,6 +34,7 @@ const sources = [
     <p class="eyebrow eyebrow--display">Të dhënat e hapura</p>
     <h1><span>Nga vijnë</span><span class="pink">shifrat</span></h1>
     <p class="lead">Plani27 nuk ka bazë të dhënash të fshehtë. Çdo shifër vjen nga një burim publik, që kushdo mund ta kontrollojë, ta përmirësojë dhe ta ripërdorë. Si llogariten, e gjen te <a href={`${import.meta.env.BASE_URL}metodologjia/`}>Metodologjia</a>.</p>
+    <div class="actions"><a class="button button--primary" href={`${import.meta.env.BASE_URL}te-dhenat/katalogu/`}>Katalogu i të dhënave →</a><a class="button button--ghost" href={`${import.meta.env.BASE_URL}te-dhenat/dokumentet/`}>Katalogu i dokumentave →</a><span class="muted">{datasets.length} grupe të dhënash në CSV dhe GeoJSON, dhe {documents.length} PDF nga janë marrë shifrat.</span></div>
     <ul class="sources">
       {sources.map((s) => (
         <li><a href={`#${s.id}`}><b>{s.name}</b>{s.status && <em>{s.status}</em>}<span>{s.what}</span></a></li>
@@ -145,7 +147,7 @@ const sources = [
     <div class="grid-3">
       <article class="card"><h3>Historia</h3><p class="muted">Zgjedhjet vendore që nga 2000, para dhe pas reformës territoriale, te <a href={`${import.meta.env.BASE_URL}zgjedhjet/`}>Zgjedhjet</a>.</p></article>
       <article class="card"><h3>Sipas bashkisë</h3><p class="muted">Kryetarët që nga 2015 dhe mandatet e tyre, te faqja Kandidatët e secilës bashki.</p></article>
-      <article class="card"><h3>Në përgatitje</h3><p class="muted">Votat e çdo kandidati në 2015, 2019 dhe 2023, dhe kandidatët e 2027 sapo të regjistrohen në KQZ.</p></article>
+      <article class="card"><h3>Votat</h3><p class="muted">Votat e çdo kandidati për kryetar dhe të çdo partie në këshill në 2023, dhe vota parlamentare e 2025, sipas bashkisë dhe njësisë, te <a href={`${import.meta.env.BASE_URL}te-dhenat/katalogu/?q=zgjedhjet`}>Katalogu</a>. Në përgatitje: 2015, 2019 dhe kandidatët e 2027.</p></article>
     </div>
   </section>
 
@@ -157,14 +159,14 @@ const sources = [
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="riperdorimi">
     <div class="section-heading">
       <p class="eyebrow">Ripërdorimi</p>
       <h2>Merri, kontrolloji, ripërdori</h2>
     </div>
     <div class="grid-3">
-      <article class="card"><h3>Shifrat</h3><p class="muted"><a href={`${import.meta.env.BASE_URL}data/albania.json`}>albania.json</a> për 61 bashkitë dhe <code>/data/cities/&lt;bashkia&gt;.json</code> për njësitë e secilës. Ekstrakti OSM i datës {fetchedLabel}. Raportimet e publikuara: <a href={`${import.meta.env.BASE_URL}data/raportime.json`}>raportime.json</a>.</p></article>
-      <article class="card"><h3>Metoda</h3><p class="muted">Rregullat, distancat, peshat dhe kufizimet janë te <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#llogaritjet`}>Metodologjia</a>. Skripti <code>scripts/build-data.ts</code> i rillogarit të gjitha.</p></article>
+      <article class="card"><h3>Shifrat</h3><p class="muted">Të gjitha, me burimin dhe kolonat, te <a href={`${import.meta.env.BASE_URL}te-dhenat/katalogu/`}>Katalogu i të dhënave</a>. PDF-të nga janë marrë, te <a href={`${import.meta.env.BASE_URL}te-dhenat/dokumentet/`}>Katalogu i dokumentave</a>. Për hartat: <a href={`${import.meta.env.BASE_URL}data/albania.json`}>albania.json</a> për 61 bashkitë dhe <code>/data/cities/&lt;bashkia&gt;.json</code> për njësitë e secilës. Ekstrakti OSM i datës {fetchedLabel}. Raportimet e publikuara: <a href={`${import.meta.env.BASE_URL}data/raportime.json`}>raportime.json</a>.</p></article>
+      <article class="card"><h3>Metoda</h3><p class="muted">Rregullat, distancat, peshat dhe kufizimet janë te <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#llogaritjet`}>Metodologjia</a>. Skripti <code>scripts/local_elections/osm.py</code> i rillogarit të gjitha.</p></article>
       <article class="card"><h3>Licenca</h3><p class="muted">© OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">ODbL 1.0</a>. Çdo ripërdorim duhet ta përmendë burimin.</p></article>
     </div>
   </section>

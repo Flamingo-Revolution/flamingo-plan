@@ -1,0 +1,153 @@
+---
+/**
+ * Katalogu i të dhënave: every CSV and GeoJSON behind the analysis, like the dataset list of a CKAN portal. Search,
+ * filter by theme and format, and pick a bashki to see only what covers it (?bashkia=<slug>, kept in the links to each
+ * dataset). Each dataset has its own page with its explorer (./[id].astro). The list is src/data/datasets.ts.
+ */
+import Base from '../../../layouts/Base.astro';
+import { bytesLabel, cityGroups, datasetHref, datasets, documents, documentsHref, formatLabel, generatedAt, levels, sizeOf, themes } from '../../../data/datasets.ts';
+import { fmt } from '../../../data/cities.ts';
+
+const formats = [...new Set(datasets.map((d) => d.format))];
+const count = (key: 'theme' | 'format', v: string) => datasets.filter((d) => d[key] === v).length;
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Katalogu i të dhënave · Plani27" description="Të gjitha të dhënat që përdor Plani27, në CSV dhe GeoJSON: shërbimet në hartë, regjistrimi, arsimi, shëndeti, zgjedhjet dhe analiza, për çdo bashki. Kërko, eksploro, shkarko.">
+  <section class="hero hero--slim">
+    <p class="eyebrow eyebrow--display"><a href={`${b}te-dhenat/`}>Të dhënat e hapura</a> · Katalogu</p>
+    <h1><span>Të dhënat</span> <span class="pink">pas shifrave</span></h1>
+    <p class="lead">Çdo skedar që lexon ose shkruan analiza e Plani27, me burimin, licencën dhe kolonat e tij. Zgjidh një bashki për të parë vetëm të dhënat e saj, hape një skedar për ta eksploruar në tabelë ose në hartë, dhe shkarkoje të plotë ose vetëm pjesën që të duhet.</p>
+  </section>
+
+  <section class="section catalogue" data-catalogue>
+    <div class="search-bar">
+      <label class="field field--grow"><span>Kërko</span><input type="search" data-q placeholder="p.sh. kopshte, popullsia, kryetarët…" /></label>
+      <label class="field"><span>Bashkia</span>
+        <select data-city>
+          <option value="">Të gjitha</option>
+          {cityGroups.map((g) => <optgroup label={g.label}>{g.cities.map((c) => <option value={c.slug}>{c.name}</option>)}</optgroup>)}
+        </select>
+      </label>
+    </div>
+    <div class="layout">
+      <aside class="facets">
+        <fieldset>
+          <legend>Tema</legend>
+          {Object.entries(themes).map(([k, label]) => (
+            <label><input type="checkbox" name="theme" value={k} /> {label} <em>{count('theme', k)}</em></label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Formati</legend>
+          {formats.map((f) => <label><input type="checkbox" name="format" value={f} /> {formatLabel(f)} <em>{count('format', f)}</em></label>)}
+        </fieldset>
+        <p class="small"><a class="docs-link" href={documentsHref()} data-docs-link>Katalogu i dokumentave: {documents.length} PDF →</a><br /><span class="muted">Buxhetet, planet vendore, regjistrimi dhe raportet nga janë marrë shifrat.</span></p>
+        <p class="muted small">Përditësuar më {generatedAt}. Skedarët e OpenStreetMap ndryshojnë me çdo ekstrakt të ri.</p>
+      </aside>
+      <div>
+        <p class="result-count" data-count aria-live="polite">{datasets.length} grupe të dhënash</p>
+        <ol class="results">
+          {datasets.map((d) => (
+            <li data-item data-theme={d.theme} data-format={d.format} data-cities={Object.keys(d.cities ?? {}).join(' ')} data-national={d.cities ? '' : '1'}
+              data-text={[d.title, d.description, d.source.label, ...d.columns.map((c) => `${c.name} ${c.label ?? ''}`)].join(' ').toLowerCase()}>
+              <a class="title" href={datasetHref(d.id)} data-link={d.id}>{d.title}</a>
+              <p class="muted">{d.description}</p>
+              <p class="meta">
+                <span class={`badge badge--${d.format}`}>{formatLabel(d.format)}</span>
+                <span class="badge">{themes[d.theme]}</span>
+                {d.described === false && <span class="badge badge--plain">Pa përshkrim ende</span>}
+                <span>{levels[d.level]}</span>
+                <span>{fmt(d.rows)} {d.format === 'geojson' ? 'objekte' : 'rreshta'} · {d.columns.length} kolona · {bytesLabel(sizeOf(d))}{d.perCity && ' · një skedar për çdo bashki'}</span>
+                <span>Burimi: {d.source.label}</span>
+              </p>
+              <p class="for-city" data-for-city hidden></p>
+            </li>
+          ))}
+        </ol>
+        <p class="empty muted" data-empty hidden>Asnjë grup të dhënash nuk përputhet me kërkimin.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalogue]')!;
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const city = root.querySelector<HTMLSelectElement>('[data-city]')!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  const checked = (name: string) => [...root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+
+  const params = new URLSearchParams(location.search);
+  city.value = params.get('bashkia') ?? '';
+  q.value = params.get('q') ?? '';
+
+  function update() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const themes = checked('theme'), formats = checked('format'), c = city.value;
+    const cityName = city.selectedOptions[0]?.textContent ?? '';
+    let shown = 0;
+    for (const li of items) {
+      const covers = (li.dataset.cities ?? '').split(' ').includes(c);
+      const national = li.dataset.national === '1';
+      const ok = words.every((w) => li.dataset.text!.includes(w))
+        && (!themes.length || themes.includes(li.dataset.theme!))
+        && (!formats.length || formats.includes(li.dataset.format!))
+        && (!c || covers || national);
+      li.hidden = !ok;
+      if (ok) shown++;
+      const link = li.querySelector<HTMLAnchorElement>('[data-link]')!;
+      const url = new URL(link.href);
+      if (c && covers) url.searchParams.set('bashkia', c); else url.searchParams.delete('bashkia');
+      link.href = url.toString();
+      const note = li.querySelector<HTMLElement>('[data-for-city]')!;
+      note.hidden = !c;
+      note.textContent = c ? (covers ? `Ka të dhëna për ${cityName}` : 'Kombëtare: nuk ndahet sipas bashkisë') : '';
+      note.classList.toggle('for-city--national', !covers);
+    }
+    root.querySelector('[data-count]')!.textContent = `${shown} grupe të dhënash${c ? ` për ${cityName}` : ''}`;
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+    const next = new URLSearchParams();
+    if (c) next.set('bashkia', c);
+    if (q.value) next.set('q', q.value);
+    history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}`);
+    const docs = root.querySelector<HTMLAnchorElement>('[data-docs-link]')!;
+    const du = new URL(docs.href);
+    if (c) du.searchParams.set('bashkia', c); else du.searchParams.delete('bashkia');
+    docs.href = du.toString();
+  }
+  root.addEventListener('input', update);
+  update();
+</script>
+
+<style>
+  .hero--slim { padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .hero--slim .eyebrow a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .catalogue { padding-top: 1.5rem; }
+  .search-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1.75rem; }
+  .field { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
+  .field--grow { flex: 1 1 22rem; }
+  .field input, .field select { min-height: 2.6rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; font-weight: 400; font-size: 1rem; }
+  .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .facets { position: sticky; top: 5rem; display: grid; gap: 1.25rem; }
+  .facets fieldset { display: grid; gap: .45rem; padding: 0; margin: 0; border: 0; }
+  .facets legend { margin-bottom: .5rem; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .facets label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+  .facets em { margin-left: auto; color: var(--muted); font-size: .85rem; font-style: normal; }
+  .small { font-size: .85rem; line-height: 1.5; }
+  .docs-link { color: var(--secondary); font-weight: 600; }
+  .result-count { margin: 0 0 .75rem; color: var(--muted); font-weight: 500; }
+  .results { display: grid; gap: .75rem; padding: 0; margin: 0; list-style: none; }
+  .results li { padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .results li:hover { border-color: var(--muted); }
+  .title { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+  .title:hover { color: var(--secondary); }
+  .results p { margin: .45rem 0 0; line-height: 1.55; }
+  .meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; color: var(--muted); font-size: .85rem; }
+  .badge { padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
+  .badge--csv { background: var(--secondary-soft); border-color: transparent; }
+  .badge--geojson { background: var(--accent-soft); border-color: transparent; }
+  .badge--plain { border-style: dashed; color: var(--muted); }
+  .for-city { font-size: .85rem; font-weight: 600; color: var(--secondary); }
+  .for-city--national { color: var(--muted); font-weight: 500; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .facets { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

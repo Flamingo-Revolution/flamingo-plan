@@ -274,7 +274,10 @@ never reach the site.
 
 ## Data
 
-`npm run data` writes:
+The data build and the analysis are Python, in `scripts/local_elections/` (standard library only; see its README for
+reproducing the method in another country). The site only renders what they write.
+
+`npm run data` (the data build, `osm.py`) writes:
 
 - `data/generated/national.json`: all cities and the country (build time)
 - `data/generated/cities/<slug>.json`: the units of one city (build time)
@@ -283,22 +286,28 @@ never reach the site.
 
 Units are the `admin_level=8` njësi administrative. Where admin_level 9 units cover a unit, they replace it (Tirana's
 Njësia 1–11, Kamëz). A unit counts as urban when it belongs to such a split, has the municipality's name, or contains a
-`place=town|city`.
+`place=town|city`. Which admin levels, name prefixes and alphabet these are is set in the `[osm]` table of
+`scripts/local_elections/countries/albania/country.toml`.
+
+`npm run analysis` (run by `npm run build` and `npm run data`) writes `data/generated/analysis/`: the country spec
+(pillars, catalogue, weights), the merged bashki, the scored programme of every city, the swing index and the material
+facts. The pillars and the catalogue of recommendations are edited in the TOML files of the spec, not in `src/`.
 
 ## Running
 
-Requires Node 22.18+ and, for refreshing data, GDAL (`ogr2ogr`).
+Requires Node 22.18+, Python 3.11+ and, for refreshing data, GDAL (`ogr2ogr`).
 
 ```sh
 npm ci             # reproducible install from package-lock.json
 npm run dev        # http://localhost:4321
-npm run build      # static site in dist/ (~630 pages)
+npm run build      # the analysis, then the static site in dist/
+npm run analysis   # recompute data/generated/analysis/ from the spec, the data and the sheets
 npm run editorial  # merge the data and reports workbooks into data/editorial/sheets.json
-npm run data       # rebuild the data from OpenStreetMap, ~1.5 min for the whole country
+npm run data       # rebuild the data from OpenStreetMap (~3 min for the whole country), then the analysis
 ```
 
 `npm run data` downloads the Geofabrik Albania extract to `.cache/` on first run (or set `FLAMINGO_PBF=/path/to.osm.pbf`,
-for example to reuse the Locals cache). The generated JSON is committed, so builds need no network.
+for example to reuse the Locals cache; `--cached` reuses the layers already extracted in `.cache/`). The generated JSON is committed, so builds need no network.
 
 The site's address and the repository it links to are not written in the code, so a fork publishes under its own name.
 By default the repository is the one GitHub Actions builds (`GITHUB_REPOSITORY`) or, locally, the `origin` remote; the

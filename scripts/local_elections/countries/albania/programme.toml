@@ -1,0 +1,975 @@
+# Ported from the Plani Flamingo site (tirana27): src/data/catalogue.ts, recommendations.ts, groups.ts.
+# The programme: scoring weights, competences, cost bands, the groups (F1–F3), the EU frameworks and Flamingo
+# principles every point must name (the gates), and the catalogue of standard recommendations.
+time_fit = [[12, 1.0], [24, 0.75], [48, 0.45], [100000, 0.2]]
+
+[weights]
+min_homes = 50
+mapless_domains = ["qeverisja", "ekonomia"]
+additive_metrics = ["population"]
+
+[weights.need]
+absolute = 0.5
+relative = 0.5
+
+[weights.priority]
+data = 0.4
+expert = 0.35
+survey = 0.25
+
+[weights.expert]
+feasibility_share = 0.5
+disagree = 2
+min_raters = 2
+
+[weights.feasibility]
+competence = 0.4
+affordability = 0.35
+time = 0.25
+
+[weights.split]
+priority = 60
+feasibility = 60
+
+[weights.tier]
+priority = 0.65
+feasibility = 0.35
+size = 3
+min_priority = 15
+domain_penalty = 15
+
+[competences]
+
+[competences.vendore]
+label = "Kompetencë e bashkisë"
+score = 1
+
+[competences."e-ndarë"]
+label = "Kompetencë e ndarë me qeverinë"
+score = 0.6
+
+[competences.qendrore]
+label = "Kryesisht kompetencë qendrore"
+score = 0.3
+
+[costs]
+
+[costs.1]
+label = "< 200 mijë €"
+affordability = [[0, 1.0]]
+
+[costs.2]
+label = "200 mijë – 2 mln €"
+affordability = [[30000, 0.8], [10000, 0.55], [0, 0.35]]
+
+[costs.3]
+label = "> 2 mln €"
+affordability = [[100000, 0.6], [30000, 0.35], [0, 0.15]]
+
+[groups]
+
+[groups.F1]
+yes = "Zhvillimi"
+no = "emigrimi"
+text = "Kopsht, shkollë dhe mjek afër shtëpisë, që askush të mos ikë për t’i gjetur."
+
+[groups.F2]
+yes = "Qytetarët"
+no = "partia"
+text = "Buxhet e kontrata në dritë, punësim me konkurs: bashkia u shërben qytetarëve."
+
+[groups.F3]
+yes = "Infrastruktura"
+no = "parullat"
+text = "Ujë, dritë, trotuare dhe autobus për çdo lagje e fshat, para çdo fasade."
+
+[frameworks]
+
+[frameworks.coe12]
+short = "KiE 12 parimet"
+name = "12 Parimet e Qeverisjes së Mirë Demokratike dhe ELoGE"
+by = "Këshilli i Evropës"
+url = "https://www.coe.int/en/web/congress/12-principles-of-good-governance"
+
+[frameworks.charter]
+short = "Karta Evropiane"
+name = "Karta Evropiane e Vetëqeverisjes Vendore"
+by = "Këshilli i Evropës · Kongresi"
+url = "https://www.coe.int/en/web/congress/congress-reports"
+
+[frameworks.eqi]
+short = "EQI"
+name = "European Quality of Government Index"
+by = "Komisioni Evropian (DG REGIO) · Univ. Göteborg"
+url = "https://ec.europa.eu/regional_policy/information-sources/publications/studies/2025/measuring-the-quality-of-government-index-eqi-round-5_en"
+
+[frameworks.qol]
+short = "QoL Cities"
+name = "Quality of Life in European Cities"
+by = "Komisioni Evropian"
+url = "https://joint-research.ec.europa.eu/scientific-activities/survey-methods-and-analysis-centre/quality-life_en"
+
+[frameworks.eurostat]
+short = "Eurostat"
+name = "Eurostat City Statistics (ish Urban Audit)"
+by = "Eurostat"
+url = "https://ec.europa.eu/eurostat/web/cities/methodology"
+
+[frameworks.sigma]
+short = "SIGMA"
+name = "Parimet e Administratës Publike (bot. 2023)"
+by = "OECD/SIGMA · BE"
+url = "https://sigmaweb.org/publications/principles-public-administration.htm"
+
+[frameworks.procurement]
+short = "Prokurimi BE"
+name = "Public Procurement Scoreboard"
+by = "Komisioni Evropian"
+url = "https://single-market-scoreboard.ec.europa.eu/business-framework-conditions/public-procurement_en"
+
+[frameworks.oecd]
+short = "OECD PII"
+name = "OECD Public Integrity Indicators"
+by = "OECD"
+url = "https://www.oecd.org/en/topics/public-integrity.html"
+
+[frameworks.ecReport]
+short = "Raporti i BE"
+name = "Raporti vjetor i Komisionit për Shqipërinë"
+by = "Komisioni Evropian"
+url = "https://enlargement.ec.europa.eu/enlargement-policy/strategy-and-reports_en"
+
+[frameworks.floods]
+short = "Direktiva e Përmbytjeve"
+name = "Direktiva 2007/60/KE për vlerësimin dhe menaxhimin e rreziqeve nga përmbytjet"
+by = "Bashkimi Evropian"
+url = "https://eur-lex.europa.eu/eli/dir/2007/60/oj"
+
+[frameworks.eia]
+short = "Direktiva VNM"
+name = "Direktiva 2011/92/BE për vlerësimin e ndikimit në mjedis (e ndryshuar me 2014/52/BE)"
+by = "Bashkimi Evropian"
+url = "https://eur-lex.europa.eu/eli/dir/2011/92/oj"
+
+[frameworks.nature]
+short = "Natura 2000"
+name = "Direktivat e Habitateve (92/43/KEE) dhe të Shpendëve (2009/147/KE): rrjeti Natura 2000"
+by = "Bashkimi Evropian"
+url = "https://eur-lex.europa.eu/eli/dir/1992/43/oj"
+
+[frameworks.bern]
+short = "Konventa e Bernës"
+name = "Konventa për ruajtjen e jetës së egër dhe mjediseve natyrore të Evropës"
+by = "Këshilli i Evropës · Shqipëria palë"
+url = "https://www.coe.int/en/web/bern-convention"
+
+[frameworks.aarhus]
+short = "Konventa e Aarhusit"
+name = "Konventa për aksesin në informacion, pjesëmarrjen e publikut dhe drejtësinë në çështjet mjedisore"
+by = "UNECE · Shqipëria palë që nga 2001"
+url = "https://unece.org/environment-policy/public-participation/aarhus-convention/introduction"
+
+[principles]
+
+[principles.mjedisi]
+label = "Natyra dhe hapësira publike"
+hint = "Asnjë ndërtim në zona të mbrojtura, bregdet dhe hapësirë publike që u kthehet qytetarëve."
+
+[principles.transparenca]
+label = "Transparencë"
+hint = "Çdo vendim, kontratë dhe pagesë publike, e lexueshme nga kushdo."
+
+[principles.llogaridhenia]
+label = "Llogaridhënie"
+hint = "Kush vendos jep llogari, me afate dhe pasoja."
+
+[principles.barazia]
+label = "Të barabartë para ligjit"
+hint = "Pa privilegje për investitorë \"strategjikë\" dhe të afërm të pushtetit."
+
+[principles.pjesemarrja]
+label = "Qytetarët vendosin"
+hint = "Konsultim i vërtetë para vendimit, jo pas tij."
+
+[principles.sherbimet]
+label = "Shërbimet që mungojnë"
+hint = "Kopshte, shkolla, shëndet, transport dhe siguri para projekteve të mëdha."
+
+[good_governance]
+1 = "Zgjedhje të drejta, përfaqësim dhe pjesëmarrje"
+2 = "Reagim ndaj nevojave të qytetarëve"
+3 = "Efikasitet dhe efektivitet"
+4 = "Hapje dhe transparencë"
+5 = "Shteti i së drejtës"
+6 = "Sjellje etike"
+7 = "Kompetencë dhe kapacitet"
+8 = "Inovacion dhe hapje ndaj ndryshimit"
+9 = "Qëndrueshmëri dhe orientim afatgjatë"
+10 = "Menaxhim i shëndoshë financiar"
+11 = "Të drejtat e njeriut, diversiteti kulturor dhe kohezioni social"
+12 = "Llogaridhënie"
+
+[expertise]
+arsim = "Arsim"
+shendetesi = "Shëndetësi publike"
+urbanistike = "Planifikim urban"
+arkitekture = "Arkitekturë"
+inxhinieri = "Inxhinieri civile"
+hidraulike = "Hidraulikë dhe ujëra"
+transport = "Transport"
+mjedis = "Mjedis"
+kulture = "Kulturë"
+sociale = "Shërbime sociale"
+financa = "Financa publike"
+prokurim = "Prokurim publik"
+auditim = "Auditim dhe integritet"
+juridik = "E drejtë administrative"
+administrate = "Administratë publike"
+te-dhena = "Të dhëna të hapura"
+pjesemarrje = "Pjesëmarrje qytetare"
+ekonomi = "Ekonomi vendore"
+
+[[recommendations]]
+id = "kopsht-modular"
+group = "F1"
+domain = "kopshte"
+scope = "urban"
+target = 90
+title = "Kopshte modulare në lagjet pa kopsht"
+body = "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+basis = "Pjesa e banimit {scope} pa çerdhe & kopshte brenda 8 min, kundrejt objektivit 90%."
+competence = "vendore"
+cost = 2
+months = 18
+frameworks = ["coe12", "qol", "eurostat"]
+principles = ["sherbimet"]
+good_governance = [2, 3, 11]
+expertise = ["arsim", "arkitekture", "urbanistike"]
+evidence = { expert = "Lista e pritjes, kapaciteti i kopshteve ekzistuese, truallet publike të lira.", survey = "Sa familje me fëmijë 0–6 vjeç nuk gjejnë vend ose udhëtojnë larg." }
+
+[[recommendations]]
+id = "grupe-parashkollore"
+group = "F1"
+domain = "kopshte"
+scope = "rural"
+target = 90
+title = "Grupe parashkollore në godinat e shkollave të fshatit"
+body = "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+basis = "Pjesa e banimit {scope} pa çerdhe & kopshte brenda 8 min, kundrejt objektivit 90%."
+competence = "vendore"
+cost = 1
+months = 9
+frameworks = ["coe12", "charter"]
+principles = ["sherbimet"]
+good_governance = [3, 7, 11]
+expertise = ["arsim"]
+evidence = { expert = "Klasat bosh, numri i fëmijëve 3–6 vjeç sipas fshatit, edukatorët e disponueshëm.", survey = "A do ta përdornin familjet një grup kopshti në shkollën e fshatit." }
+
+[[recommendations]]
+id = "transport-shkollor"
+group = "F1"
+domain = "shkolla"
+scope = "rural"
+target = 90
+title = "Transport shkollor i garantuar nga fshatrat larg shkollës"
+body = "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+basis = "Pjesa e banimit {scope} pa shkolla brenda 13 min, kundrejt objektivit 90%."
+competence = "e-ndarë"
+cost = 1
+months = 6
+frameworks = ["coe12", "qol"]
+principles = ["sherbimet"]
+good_governance = [2, 11]
+expertise = ["transport", "arsim"]
+evidence = { expert = "Nxënësit që udhëtojnë mbi 2 km, rrugët dhe kontratat ekzistuese të transportit.", survey = "Kohëzgjatja dhe siguria e udhëtimit të fëmijëve për në shkollë." }
+
+[[recommendations]]
+id = "kapacitet-shkollor"
+group = "F1"
+domain = "shkolla"
+scope = "all"
+need = { method = "metric_percentile", metric = "class_size" }
+title = "Kapacitet shtesë ku klasat janë më të mbingarkuara"
+body = "Zgjerim ose godinë e re shkolle aty ku madhësia e klasës është ndër më të lartat në vend."
+basis = "Madhësia mesatare e klasës 9-vjeçare (INSTAT 2023–24), krahasuar me 61 bashkitë."
+competence = "e-ndarë"
+cost = 3
+months = 36
+frameworks = ["coe12", "eurostat", "sigma"]
+principles = ["sherbimet"]
+good_governance = [3, 9]
+expertise = ["arsim", "arkitekture", "financa"]
+evidence = { expert = "Klasat me dy turne, gjendja e godinave, parashikimi demografik.", survey = "Kënaqësia e prindërve me kushtet në shkollë." }
+
+[[recommendations]]
+id = "pike-shendetesore"
+group = "F1"
+domain = "shendeti"
+scope = "rural"
+target = 85
+title = "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut"
+body = "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+basis = "Pjesa e banimit {scope} pa shëndeti brenda 10 min, kundrejt objektivit 85%."
+competence = "e-ndarë"
+cost = 1
+months = 6
+frameworks = ["coe12", "eqi", "qol"]
+principles = ["sherbimet"]
+good_governance = [2, 11]
+expertise = ["shendetesi"]
+evidence = { expert = "Mbulimi nga qendrat shëndetësore të Operatorit, stafi dhe grafiku aktual.", survey = "Sa larg dhe sa shpesh shkojnë banorët te mjeku; nevojat e të moshuarve." }
+
+[[recommendations]]
+id = "lulishte-xhepi"
+group = "F3"
+domain = "gjelberim"
+scope = "urban"
+target = 85
+title = "Lulishte xhepi në truallin bosh publik"
+body = "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+basis = "Pjesa e banimit {scope} pa parqe & lulishte brenda 6 min, kundrejt objektivit 85%."
+competence = "vendore"
+cost = 1
+months = 12
+frameworks = ["coe12", "qol", "eurostat"]
+principles = ["sherbimet", "mjedisi"]
+good_governance = [2, 9]
+expertise = ["urbanistike", "mjedis"]
+evidence = { expert = "Inventari i trojeve publike dhe statusi i tyre ligjor; rreziku nga nxehtësia.", survey = "Sa shpesh përdoren hapësirat e gjelbra dhe çfarë mungon në to." }
+
+[[recommendations]]
+id = "linja-periferike"
+group = "F3"
+domain = "transport"
+scope = "rural"
+target = 90
+title = "Linja autobusi periferike me orar të publikuar"
+body = "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+basis = "Pjesa e banimit {scope} pa transport publik brenda 5 min, kundrejt objektivit 90%."
+competence = "vendore"
+cost = 2
+months = 12
+frameworks = ["coe12", "qol", "eurostat"]
+principles = ["sherbimet"]
+good_governance = [2, 11]
+expertise = ["transport", "financa"]
+evidence = { expert = "Linjat dhe licencat ekzistuese, kërkesa e udhëtimit, gjendja e rrugëve.", survey = "Si udhëtojnë banorët e fshatit për punë, shkollë e shëndet; kostoja e udhëtimit." }
+
+[[recommendations]]
+id = "orare-te-hapura"
+group = "F3"
+domain = "transport"
+scope = "urban"
+target = 90
+title = "Stacione të shënuara dhe orare të hapura (GTFS)"
+body = "Çdo stacion me tabelë dhe orar; linjat, oraret dhe shpeshtësia publikohen në format të hapur për hartat."
+basis = "Pjesa e banimit {scope} pa transport publik brenda 5 min, kundrejt objektivit 90%."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "qol", "sigma"]
+principles = ["sherbimet", "transparenca"]
+good_governance = [4, 8]
+expertise = ["transport", "te-dhena"]
+evidence = { expert = "Regjistri i linjave dhe stacioneve; detyrimet e operatorëve.", survey = "Besueshmëria e orarit dhe koha e pritjes." }
+
+[[recommendations]]
+id = "qendra-komunitare"
+group = "F1"
+domain = "kulture"
+scope = "rural"
+need = { method = "share_units_without", pillar = "kulture", kind = "rural" }
+title = "Ish-godinat e komunave si qendra komunitare dhe biblioteka"
+body = "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+basis = "Pjesa e njësive rurale pa asnjë bibliotekë ose qendër komunitare në hartë."
+competence = "vendore"
+cost = 1
+months = 12
+frameworks = ["coe12", "charter"]
+principles = ["sherbimet", "pjesemarrja"]
+good_governance = [1, 11]
+expertise = ["kulture", "sociale"]
+evidence = { expert = "Godinat publike bosh dhe gjendja e tyre; organizatat vendore që mund t’i drejtojnë.", survey = "Ku mblidhen banorët dhe të rinjtë sot; çfarë aktivitetesh duan." }
+
+[[recommendations]]
+id = "rruge-te-sigurta-shkolle"
+group = "F3"
+domain = "shkolla"
+scope = "all"
+title = "Rrugë të sigurta për në shkollë"
+body = "Kalime të ngritura, trotuare të lira dhe kufizim shpejtësie pranë shkollave, të përcaktuara bashkë me nxënësit dhe prindërit."
+basis = "Pa tregues të krahasueshëm ende: siguria e rrugës për në shkollë nuk matet në katalogun e hartës."
+competence = "e-ndarë"
+cost = 2
+months = 12
+frameworks = ["coe12", "qol", "eurostat"]
+principles = ["sherbimet", "pjesemarrja"]
+good_governance = [2, 9, 11]
+expertise = ["transport", "urbanistike"]
+evidence = { expert = "Harta e aksidenteve, kalimet dhe trotuaret rreth shkollave; konsultimi me shkollat.", survey = "Si shkojnë fëmijët në shkollë dhe ku ndihen të pasigurt." }
+
+[[recommendations]]
+id = "hije-ne-rruge"
+group = "F3"
+domain = "gjelberim"
+scope = "urban"
+target = 85
+title = "Pemë dhe hije përgjatë rrugëve të ecjes"
+body = "Mbjellje pemësh dhe strehëza hijeje në rrugët drejt shkollave, stacioneve dhe shërbimeve, me plan ujitjeje e mirëmbajtjeje."
+basis = "Pjesa e banimit {scope} pa parqe & lulishte brenda 6 min, kundrejt objektivit 85%."
+competence = "vendore"
+cost = 2
+months = 18
+frameworks = ["coe12", "qol", "eurostat"]
+principles = ["mjedisi", "sherbimet"]
+good_governance = [2, 9, 11]
+expertise = ["mjedis", "urbanistike"]
+evidence = { expert = "Rrugët me ekspozimin më të lartë ndaj nxehtësisë, trojet dhe rrjeti i ujitjes.", survey = "Rrugët që banorët shmangin në vapë dhe ku kërkojnë më shumë hije." }
+
+[[recommendations]]
+id = "ndarja-mbetjeve"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Ndarje e mbetjeve me raportim publik të rezultateve"
+body = "Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill."
+basis = "Pa tregues të krahasueshëm ende: sasia e mbetjeve të ndara sipas bashkisë nuk është pjesë e katalogut."
+competence = "e-ndarë"
+cost = 2
+months = 12
+frameworks = ["coe12", "sigma", "ecReport"]
+principles = ["mjedisi", "transparenca", "llogaridhenia"]
+good_governance = [3, 4, 9, 12]
+expertise = ["mjedis", "te-dhena"]
+evidence = { expert = "Kontratat dhe të dhënat e operatorit për mbledhjen, ndarjen dhe destinacionin e mbetjeve.", survey = "A kanë banorët pika të përdorshme ndarjeje dhe besim se mbetjet riciklohen." }
+
+[[recommendations]]
+id = "leje-ndertimi-hapur"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Hartë publike e lejeve të ndërtimit dhe konsultimeve"
+body = "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet; konsultimet dhe kundërshtimet publikohen para miratimit."
+basis = "Pa tregues të krahasueshëm ende: lejet dhe konsultimet nuk janë krahasuar në katalogun e bashkive."
+competence = "vendore"
+cost = 1
+months = 9
+frameworks = ["coe12", "aarhus", "eia", "sigma"]
+principles = ["transparenca", "pjesemarrja", "barazia"]
+good_governance = [1, 4, 5, 12]
+expertise = ["urbanistike", "te-dhena", "juridik"]
+evidence = { expert = "Regjistri i lejeve, dokumentet e publikuara, afatet e konsultimit dhe ankesat.", survey = "A mund t’i gjejnë banorët planet për lagjen dhe të japin mendim para vendimit." }
+
+[[recommendations]]
+id = "trotuare-pa-pengesa"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Trotuare të kalueshme për karroca dhe karrige me rrota"
+body = "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+basis = "Pa tregues të krahasueshëm ende: vazhdimësia dhe aksesueshmëria e trotuareve nuk maten në hartën e shërbimeve."
+competence = "vendore"
+cost = 2
+months = 18
+frameworks = ["coe12", "charter", "qol"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 3, 11]
+expertise = ["urbanistike", "inxhinieri", "sociale"]
+evidence = { expert = "Auditim në terren i trotuareve, kalimeve, bordurave dhe pengesave; planifikimi i punimeve.", survey = "Rrugët ku personat me aftësi të kufizuara, prindërit me karroca dhe të moshuarit hasin pengesa." }
+
+[[recommendations]]
+id = "kujdes-shtepiak"
+group = "F1"
+domain = "qeverisja"
+scope = "all"
+title = "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm"
+body = "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+basis = "Pa tregues të krahasueshëm ende: nevojat për kujdes në shtëpi nuk janë matur në katalogun e bashkive."
+competence = "e-ndarë"
+cost = 2
+months = 12
+frameworks = ["coe12", "charter", "eqi"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 3, 11]
+expertise = ["sociale", "shendetesi", "financa"]
+evidence = { expert = "Shërbimet sociale ekzistuese, numri i përfituesve dhe kriteret e referimit.", survey = "Të moshuarit që jetojnë vetëm dhe ndihma që u mungon në përditshmëri." }
+
+[[recommendations]]
+id = "plane-permbytjesh"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Plan lagje më lagje për parandalimin e përmbytjeve"
+body = "Pastrohen kanalet dhe pusetat sipas një kalendari publik; hartëzohen pikat që përmbyten dhe njoftohen banorët për masat e rrezikut."
+basis = "Pa tregues të krahasueshëm ende: pikat e përmbytjes dhe gatishmëria e mirëmbajtjes nuk janë mbledhur për katalogun."
+competence = "e-ndarë"
+cost = 2
+months = 12
+frameworks = ["coe12", "floods", "aarhus"]
+principles = ["mjedisi", "transparenca", "sherbimet"]
+good_governance = [2, 3, 9]
+expertise = ["hidraulike", "inxhinieri", "mjedis"]
+evidence = { expert = "Pikat e përmbytura, kapaciteti i kanaleve, kalendari i pastrimit dhe planet e emergjencës.", survey = "Lagjet dhe banesat e prekura nga përmbytjet; njoftimet dhe ndihma që morën banorët." }
+
+[[recommendations]]
+id = "tualete-publike"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Tualete publike të pastra dhe të aksesueshme"
+body = "Hapen tualete publike pranë tregjeve, parqeve dhe stacioneve kryesore, me orar, mirëmbajtje dhe akses për persona me aftësi të kufizuara."
+basis = "Pa tregues të krahasueshëm ende: vendndodhja dhe funksionimi i tualeteve publike nuk janë pjesë e hartës."
+competence = "vendore"
+cost = 2
+months = 12
+frameworks = ["coe12", "qol", "charter"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 3, 11]
+expertise = ["urbanistike", "inxhinieri", "financa"]
+evidence = { expert = "Inventari i tualeteve publike, orari, gjendja, kontratat e pastrimit dhe aksesueshmëria.", survey = "Ku mungojnë tualetet publike dhe çfarë pengesash kanë përdoruesit." }
+
+[[recommendations]]
+id = "buxhet-i-hapur"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Buxheti dhe shpenzimet në format të hapur, çdo muaj"
+body = "Buxheti i miratuar, ndryshimet dhe pagesat publikohen si tabela të lexueshme nga makina, sipas njësisë dhe funksionit."
+basis = "Pa tregues të krahasueshëm ende: transparenca buxhetore e bashkive nuk është matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "sigma", "ecReport"]
+principles = ["transparenca", "llogaridhenia"]
+good_governance = [4, 10, 12]
+expertise = ["financa", "te-dhena"]
+evidence = { expert = "Çfarë publikohet sot, me çfarë vonese dhe në çfarë formati.", survey = "A dinë banorët ku shkojnë taksat vendore." }
+
+[[recommendations]]
+id = "buxhetim-pjesemarres"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Buxhetim me pjesëmarrje në çdo njësi administrative"
+body = "Një pjesë e investimeve vendoset çdo vit nga banorët e njësisë, me votim të hapur dhe raport zbatimi."
+basis = "Pa tregues të krahasueshëm ende: pjesëmarrja publike nuk është matur."
+competence = "vendore"
+cost = 1
+months = 12
+frameworks = ["coe12", "charter", "eqi"]
+principles = ["pjesemarrja", "transparenca"]
+good_governance = [1, 2, 12]
+expertise = ["financa", "pjesemarrje"]
+evidence = { expert = "Dëgjesat publike të mbajtura, pjesëmarrja dhe çfarë ndryshoi pas tyre.", survey = "A ndihen banorët të dëgjuar nga bashkia." }
+
+[[recommendations]]
+id = "regjistri-kontratave"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Regjistër publik i kontratave dhe ndryshimeve të tyre"
+body = "Çdo kontratë e bashkisë dhe e ndërmarrjeve të saj, me ofertuesit, vlerën, shtesat dhe zbatimin."
+basis = "Pa tregues të krahasueshëm ende: të dhënat e prokurimit nuk janë lidhur me bashkitë."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "procurement", "oecd", "sigma"]
+principles = ["transparenca", "barazia"]
+good_governance = [4, 6, 10]
+expertise = ["prokurim", "te-dhena"]
+evidence = { expert = "Tenderët me një ofertues, procedurat pa thirrje, ndryshimet e kontratave.", survey = "Përvoja e bizneseve vendore me tenderët e bashkisë." }
+
+[[recommendations]]
+id = "ndjekja-auditimit"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Ndjekje publike e rekomandimeve të KLSH-së"
+body = "Çdo rekomandim i auditimit publikohet me afat, përgjegjës dhe gjendje zbatimi."
+basis = "Pa tregues të krahasueshëm ende: gjetjet e auditimit nuk janë mbledhur për bashkitë."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "sigma", "oecd"]
+principles = ["llogaridhenia"]
+good_governance = [5, 10, 12]
+expertise = ["auditim"]
+evidence = { expert = "Raportet e KLSH-së për bashkinë dhe sa rekomandime janë zbatuar.", survey = "—" }
+
+[[recommendations]]
+id = "afatet-pergjigjes"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave"
+body = "Çdo kërkesë merr numër ndjekjeje; afatet dhe përqindja e përgjigjeve në kohë publikohen çdo tremujor."
+basis = "Pa tregues të krahasueshëm ende: koha e përgjigjes nuk është matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "eqi", "sigma"]
+principles = ["llogaridhenia"]
+good_governance = [2, 3, 12]
+expertise = ["administrate", "juridik"]
+evidence = { expert = "Regjistri i kërkesave për informim dhe ankesave; koha mesatare e përgjigjes.", survey = "Përvoja e fundit e banorit me zyrat e bashkisë." }
+
+[[recommendations]]
+id = "etika-interesi"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Kod etike dhe deklarim publik i konfliktit të interesit"
+body = "Zyrtarët që vendosin për leje, tenderë dhe punësim deklarojnë interesat; deklaratat dhe vetëpërjashtimet publikohen."
+basis = "Pa tregues të krahasueshëm ende."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "oecd", "eqi"]
+principles = ["barazia", "llogaridhenia"]
+good_governance = [5, 6]
+expertise = ["auditim", "juridik"]
+evidence = { expert = "Rregullat ekzistuese dhe zbatimi i tyre; rastet e dokumentuara.", survey = "Përvoja dhe perceptimi i favorizimit (pyetjet e EQI)." }
+
+[[recommendations]]
+id = "vetevleresim-12"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Vetëvlerësim i bashkisë sipas 12 parimeve"
+body = "Bashkia vlerëson veten me metodën e benchmark-ut ELoGE: vetëvlerësim, prova dhe pyetësor për banorët e këshilltarët."
+basis = "Pa tregues të krahasueshëm ende."
+competence = "vendore"
+cost = 1
+months = 12
+frameworks = ["coe12", "charter"]
+principles = ["llogaridhenia", "pjesemarrja"]
+good_governance = [7, 8, 12]
+expertise = ["administrate", "auditim"]
+evidence = { expert = "Provat për secilin parim; krahasimi me bashki të ngjashme.", survey = "Pyetësori i banorëve i benchmark-ut ELoGE." }
+
+[[recommendations]]
+id = "aksesueshmeria"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike"
+body = "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm; rezultatet publikohen."
+basis = "Pa tregues të krahasueshëm ende."
+competence = "vendore"
+cost = 1
+months = 12
+frameworks = ["coe12", "qol"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 11]
+expertise = ["sociale", "arkitekture"]
+evidence = { expert = "Kontroll në terren i godinave publike.", survey = "Pengesat që hasin personat me aftësi të kufizuar dhe të moshuarit." }
+
+[[recommendations]]
+id = "prona-publike"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Regjistër publik i pronave të bashkisë; asnjë tjetërsim pa ankand dhe votim në këshill"
+body = "Çdo tokë, godinë dhe lokal i bashkisë publikohet në hartë me statusin, përdoruesin dhe qiranë. Asnjë pronë nuk shitet, jepet me qira ose kalon te të tjerë pa ankand publik dhe vendim të këshillit bashkiak."
+basis = "Pa tregues të krahasueshëm ende: pronat e bashkive nuk janë në katalog. Rastet e dokumentuara në Himarë, Lezhë, Lushnjë dhe Has kanë të bëjnë me prona publike."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "sigma", "oecd"]
+principles = ["barazia", "transparenca", "llogaridhenia"]
+good_governance = [4, 5, 10]
+expertise = ["juridik", "financa"]
+evidence = { expert = "Inventari i pronave të paluajtshme, kontratat e qirasë dhe tjetërsimet e viteve të fundit.", survey = "A dinë banorët cilat prona publike ka lagjja dhe si përdoren." }
+draft = true
+
+[[recommendations]]
+id = "punesim-me-konkurs"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Punësim me konkurs publik në bashki dhe në ndërmarrjet e saj"
+body = "Çdo vend pune shpallet publikisht me kriteret; renditja e kandidatëve dhe vendimi publikohen. Numri i punonjësve publikohet çdo tremujor, edhe në muajt para zgjedhjeve."
+basis = "Pa tregues të krahasueshëm ende: punësimi në bashki nuk është matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["sigma", "oecd", "eqi"]
+principles = ["barazia", "transparenca"]
+good_governance = [5, 6, 7]
+expertise = ["administrate", "juridik"]
+evidence = { expert = "Shpalljet, konkurset dhe emërimet e përkohshme të viteve të fundit; numri i punonjësve sipas muajve.", survey = "Perceptimi i banorëve për punësimin me lidhje në bashki (pyetjet e EQI)." }
+draft = true
+
+[[recommendations]]
+id = "konsultim-para-vendimit"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Konsultim publik para çdo plani dhe projekti të madh"
+body = "Para miratimit të planeve të territorit, rregulloreve dhe projekteve të mëdha mbahet dëgjesë e hapur me njoftim paraprak; procesverbali dhe një përgjigje me shkrim për çdo propozim publikohen."
+basis = "Pa tregues të krahasueshëm ende: konsultimet publike nuk janë matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["aarhus", "coe12", "charter"]
+principles = ["pjesemarrja", "transparenca"]
+good_governance = [1, 2, 4]
+expertise = ["pjesemarrje", "juridik", "urbanistike"]
+evidence = { expert = "Dëgjesat e mbajtura, njoftimi paraprak, sa propozime morën përgjigje dhe çfarë ndryshoi pas tyre.", survey = "A kanë marrë pjesë banorët në një konsultim dhe a u morën parasysh." }
+draft = true
+
+[[recommendations]]
+id = "ndricimi-rrugeve"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Ndriçim publik në rrugët dhe stacionet pa dritë"
+body = "Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED; defektet raportohen dhe riparohen brenda një afati të publikuar."
+basis = "Pa tregues të krahasueshëm ende: ndriçimi publik nuk është në katalogun e hartës."
+competence = "vendore"
+cost = 2
+months = 18
+frameworks = ["coe12", "qol"]
+principles = ["sherbimet"]
+good_governance = [2, 3, 11]
+expertise = ["inxhinieri", "financa"]
+evidence = { expert = "Harta e ndriçimit ekzistues, defektet e raportuara dhe kostoja e energjisë.", survey = "Ku ndihen banorët të pasigurt në mbrëmje." }
+draft = true
+
+[[recommendations]]
+id = "uji-24-ore"
+group = "F3"
+domain = "qeverisja"
+scope = "all"
+title = "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë"
+body = "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+basis = "Pa tregues të krahasueshëm ende: furnizimi me ujë sipas zonave nuk është në katalog."
+competence = "e-ndarë"
+cost = 3
+months = 48
+frameworks = ["qol", "eurostat", "coe12"]
+principles = ["sherbimet", "transparenca"]
+good_governance = [2, 4, 9]
+expertise = ["hidraulike", "te-dhena"]
+evidence = { expert = "Të dhënat e ujësjellësit për orarin, humbjet dhe analizat; raportet e Entit Rregullator të Ujit.", survey = "Sa orë në ditë kanë ujë banorët dhe a e pinë ujin e rubinetit." }
+draft = true
+
+[[recommendations]]
+id = "tregje-fermeret"
+group = "F1"
+domain = "ekonomia"
+scope = "rural"
+title = "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje"
+body = "Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës."
+basis = "Pa tregues të krahasueshëm ende: tregjet dhe pikat e grumbullimit nuk janë në katalogun e hartës."
+competence = "vendore"
+cost = 2
+months = 18
+frameworks = ["coe12", "charter"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 9, 11]
+expertise = ["ekonomi", "inxhinieri"]
+evidence = { expert = "Tregjet ekzistuese, sa fermerë i përdorin, humbjet pas vjeljes dhe kostoja e ftohjes.", survey = "Ku i shesin fermerët prodhimet dhe sa u merr ndërmjetësi." }
+draft = true
+focus = true
+
+[[recommendations]]
+id = "prokurim-lote"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Tenderat e bashkisë në lote të vogla, që të konkurrojnë bizneset vendore"
+body = "Brenda ligjit të prokurimit, shërbimet dhe punimet ndahen në lote sipas lagjes ose njësisë kur kjo nuk e rrit koston, me kritere kualifikimi të thjeshta; çdo vit publikohet sa fituan firmat e vogla dhe vendore."
+basis = "Pa tregues të krahasueshëm ende: pjesa e firmave të vogla në tenderat e bashkive nuk është matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["procurement", "oecd", "sigma"]
+principles = ["barazia", "transparenca"]
+good_governance = [3, 4, 10]
+expertise = ["prokurim", "ekonomi"]
+evidence = { expert = "Tenderat e tre viteve të fundit: madhësia e loteve, numri i ofertuesve dhe fituesit.", survey = "A kanë provuar bizneset vendore të konkurrojnë dhe çfarë i pengoi." }
+draft = true
+focus = true
+
+[[recommendations]]
+id = "taksa-biznese-reja"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para"
+body = "Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para; lista e përfituesve publikohet."
+basis = "Pa tregues të krahasueshëm ende: taksat vendore për bizneset e vogla nuk janë krahasuar mes bashkive."
+competence = "e-ndarë"
+cost = 1
+months = 6
+frameworks = ["charter", "coe12", "sigma"]
+principles = ["barazia", "transparenca"]
+good_governance = [9, 10, 11]
+expertise = ["financa", "ekonomi", "juridik"]
+evidence = { expert = "Të ardhurat nga taksat vendore të bizneseve të vogla dhe kostoja e lehtësisë për buxhetin.", survey = "Sa ndikojnë taksat vendore në vendimin për të hapur një biznes." }
+draft = true
+focus = true
+
+[[recommendations]]
+id = "zyra-kthimit"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Zyra e kthimit dhe e diasporës"
+body = "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën. Diaspora e bashkisë ka një regjistër vullnetar dhe një mënyrë të thjeshtë për të investuar në projekte të qytetit."
+basis = "Pa tregues të krahasueshëm ende: kthimi nga emigracioni sipas bashkive nuk është në katalog."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "charter", "eqi"]
+principles = ["sherbimet", "pjesemarrja"]
+good_governance = [2, 8, 11]
+expertise = ["administrate", "sociale", "ekonomi"]
+evidence = { expert = "Sa njerëz janë kthyer në bashki (INSTAT, Censusi 2023) dhe cilat procedura i vonojnë.", survey = "Çfarë do t’i bënte emigrantët e bashkisë të ktheheshin." }
+draft = true
+focus = true
+
+[[recommendations]]
+id = "bursa-kthimit"
+group = "F1"
+domain = "qeverisja"
+scope = "all"
+title = "Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës"
+body = "Bashkia hap çdo vit një konkurs publik për ekspertë shqiptarë që punojnë jashtë (planifikim, ujë, inxhinieri, IT, financa), për kontrata 12–24 mujore me pagë të krahasueshme me tregun, me detyra e objektiva të publikuara. Lista e fituesve dhe çfarë realizuan publikohen në fund."
+basis = "Pa tregues të krahasueshëm ende: ekspertët e diasporës në administratën vendore nuk janë matur."
+competence = "vendore"
+cost = 1
+months = 9
+frameworks = ["sigma", "coe12", "eqi"]
+principles = ["sherbimet", "barazia"]
+good_governance = [3, 7, 8]
+expertise = ["administrate", "juridik", "financa"]
+evidence = { expert = "Vendet e lira që bashkia nuk arrin t’i plotësojë dhe kufijtë ligjorë për kontratat me afat dhe pagat.", survey = "Sa ekspertë të diasporës nga bashkia do të ktheheshin për 1–2 vjet dhe me çfarë kushtesh." }
+draft = true
+
+[[recommendations]]
+id = "keshill-diaspores"
+group = "F2"
+domain = "qeverisja"
+scope = "all"
+title = "Këshilli i ekspertëve të diasporës, në distancë"
+body = "Ekspertët e diasporës regjistrohen vullnetarisht dhe japin mendim online, para vendimit, për planet, projektet e mëdha dhe tenderat në fushën e tyre. Mendimet publikohen bashkë me përgjigjen e bashkisë; kush ka konflikt interesi e deklaron."
+basis = "Pa tregues të krahasueshëm ende: konsultimi me ekspertë jashtë vendit nuk është matur."
+competence = "vendore"
+cost = 1
+months = 6
+frameworks = ["coe12", "aarhus", "oecd"]
+principles = ["pjesemarrja", "transparenca"]
+good_governance = [1, 4, 8]
+expertise = ["pjesemarrje", "administrate", "te-dhena"]
+evidence = { expert = "Cilat vendime kanë më shumë nevojë për një mendim të pavarur teknik dhe si shmanget konflikti i interesit.", survey = "A do të jepnin ekspertët e diasporës disa orë në muaj për qytetin e tyre." }
+draft = true
+
+[[recommendations]]
+id = "banesa-profesionistet"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Banesë me qira të ulët për mjekët, mësuesit dhe inxhinierët që kthehen"
+body = "Banesat e bashkisë dhe ato të banimit social që mbeten bosh u jepen me qira të ulët, për 3 vitet e para, profesionistëve që kthehen ose vijnë të punojnë aty ku mungojnë më shumë, sidomos në njësitë rurale. Kriteret dhe përfituesit publikohen."
+basis = "Pa tregues të krahasueshëm ende: mungesa e mjekëve dhe mësuesve sipas njësive nuk është në katalog."
+competence = "e-ndarë"
+cost = 2
+months = 12
+frameworks = ["coe12", "charter", "qol"]
+principles = ["sherbimet", "barazia"]
+good_governance = [2, 9, 11]
+expertise = ["shendetesi", "arsim", "sociale"]
+evidence = { expert = "Vendet e lira për mjekë e mësues sipas njësisë dhe banesat publike që mund të përdoren.", survey = "A do të punonte një mjek ose mësues në fshat nëse strehimi i sigurohej." }
+draft = true
+
+[[recommendations]]
+id = "qender-pune-distance"
+group = "F1"
+domain = "ekonomia"
+scope = "urban"
+title = "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë"
+body = "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre. Aty mbahen edhe takime me studentët dhe bizneset vendore."
+basis = "Pa tregues të krahasueshëm ende: puna në distancë sipas bashkive nuk është në katalog."
+competence = "vendore"
+cost = 1
+months = 9
+frameworks = ["coe12", "qol"]
+principles = ["sherbimet", "barazia"]
+good_governance = [8, 9, 11]
+expertise = ["ekonomi", "arkitekture"]
+evidence = { expert = "Godinat e lira të bashkisë, kostoja e internetit dhe e mirëmbajtjes, shembuj nga qytete të tjera.", survey = "Sa nga ata që punojnë online do të ktheheshin nëse kishin një vend pune në qytet." }
+draft = true
+
+[[recommendations]]
+id = "leje-nje-sportel"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Lejet vendore për biznes në një sportel, brenda 10 ditëve"
+body = "Lejet dhe tarifat vendore të një biznesi (zënie e hapësirës publike, tabela, orare) merren në një sportel ose online, me afat maksimal 10 ditë pune, i publikuar dhe i matur çdo muaj."
+basis = "Pa tregues të krahasueshëm ende: kohët e lejeve vendore nuk janë matur."
+competence = "vendore"
+cost = 1
+months = 9
+frameworks = ["sigma", "eqi", "coe12"]
+principles = ["llogaridhenia", "barazia"]
+good_governance = [2, 3, 8]
+expertise = ["administrate", "juridik", "te-dhena"]
+evidence = { expert = "Lejet vendore që i duhen një biznesi, kohët reale të marrjes dhe ankesat.", survey = "Sa kohë dhe sa vizita u desh për lejen e fundit." }
+draft = true
+
+[[recommendations]]
+id = "punetori-prona-publike"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Godinat bosh të bashkisë, punëtori me qira të ulët"
+body = "Lokalet dhe godinat e papërdorura të bashkisë jepen me ankand të hapur dhe qira të ulët për zejtarë, punëtori dhe biznese të reja, me kontrata 3–5 vjeçare dhe kritere të publikuara."
+basis = "Pa tregues të krahasueshëm ende: godinat bosh të bashkive nuk janë në katalog."
+competence = "vendore"
+cost = 2
+months = 12
+frameworks = ["coe12", "sigma", "oecd"]
+principles = ["barazia", "transparenca"]
+good_governance = [4, 8, 10]
+expertise = ["ekonomi", "juridik", "arkitekture"]
+evidence = { expert = "Inventari i godinave bosh të bashkisë dhe kostoja e rikthimit në përdorim.", survey = "Sa biznese të vogla kërkojnë hapësirë dhe çfarë qiraje përballojnë." }
+draft = true
+
+[[recommendations]]
+id = "agroturizem"
+group = "F1"
+domain = "ekonomia"
+scope = "rural"
+title = "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat"
+body = "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+basis = "Pa tregues të krahasueshëm ende: shtigjet dhe bujtinat nuk janë në katalogun e hartës."
+competence = "e-ndarë"
+cost = 1
+months = 12
+frameworks = ["coe12", "qol"]
+principles = ["mjedisi", "sherbimet"]
+good_governance = [8, 9, 11]
+expertise = ["ekonomi", "mjedis", "kulture"]
+evidence = { expert = "Shtigjet ekzistuese, bujtinat e regjistruara dhe numri i vizitorëve.", survey = "A do të hapnin familjet bujtinë dhe çfarë u mungon." }
+draft = true
+
+[[recommendations]]
+id = "praktika-me-page"
+group = "F1"
+domain = "ekonomia"
+scope = "all"
+title = "Praktika me pagesë për të rinjtë në bizneset vendore"
+body = "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+basis = "Pa tregues të krahasueshëm ende: papunësia e të rinjve sipas bashkive nuk është në katalog."
+competence = "vendore"
+cost = 2
+months = 9
+frameworks = ["coe12", "eqi", "charter"]
+principles = ["barazia", "transparenca"]
+good_governance = [7, 8, 11]
+expertise = ["ekonomi", "sociale"]
+evidence = { expert = "Papunësia e të rinjve në bashki dhe programet e punësimit që ekzistojnë.", survey = "Sa të rinj do të qëndronin për një punë të parë të paguar." }
+draft = true

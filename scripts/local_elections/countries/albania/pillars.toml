@@ -1,0 +1,158 @@
+# Ported from the Plani Flamingo site (tirana27): src/data/pillars.ts and scripts/build-data.ts.
+# What is measured: the services (pillars), the OSM tags that count, walking distances, and what a home is.
+# A clause matches when every key has one of its values; '!x' means 'not x'. A pillar matches when any clause does
+# and no exclude clause does. Pillars are tried in this order.
+
+[homes]
+building_values = ["yes", "house", "apartments", "residential", "detached", "semidetached_house", "terrace", "bungalow", "farm", "dormitory"]
+not_home_keys = ["amenity", "shop", "office", "tourism", "healthcare", "craft", "industrial", "religion", "leisure", "sport", "man_made"]
+min_weight_m2 = 15
+max_footprint_m2 = 20000
+max_levels = 40
+lat0 = 41.15
+
+[pillars]
+
+[pillars.kopshte]
+label = "Çerdhe & kopshte"
+short = "Kopshte"
+hint = "Çerdhe, kopshte dhe qendra për fëmijë 0–6 vjeç."
+walk_m = 600
+minutes = 8
+color = "#ff69b8"
+in_index = true
+
+[[pillars.kopshte.match]]
+amenity = ["kindergarten", "childcare"]
+
+[pillars.shkolla]
+label = "Shkolla"
+short = "Shkolla"
+hint = "Shkolla 9-vjeçare dhe të mesme, publike e private."
+walk_m = 1000
+minutes = 13
+color = "#ef537d"
+in_index = true
+
+[[pillars.shkolla.match]]
+amenity = ["school"]
+
+[pillars.shendeti]
+label = "Shëndeti"
+short = "Shëndet"
+hint = "Qendra shëndetësore, klinika, mjekë, spitale dhe farmaci."
+walk_m = 800
+minutes = 10
+color = "#71b7da"
+in_index = true
+
+[[pillars.shendeti.match]]
+amenity = ["clinic", "doctors", "hospital", "pharmacy"]
+
+[[pillars.shendeti.match]]
+healthcare = ["centre", "clinic", "doctor", "hospital", "pharmacy"]
+
+[pillars.gjelberim]
+label = "Parqe & lulishte"
+short = "Gjelbërim"
+hint = "Parqe dhe lulishte publike, të arritshme nga skaji."
+walk_m = 500
+minutes = 6
+color = "#3f9b6b"
+in_index = true
+
+[[pillars.gjelberim.match]]
+leisure = ["park", "garden"]
+
+[[pillars.gjelberim.exclude]]
+access = ["private"]
+
+[pillars.loje]
+label = "Argëtim & sport"
+short = "Argëtim"
+hint = "Kënde lojërash, fusha sportive, palestra në natyrë dhe qendra sportive."
+walk_m = 500
+minutes = 6
+color = "#f2a93b"
+in_index = true
+
+[[pillars.loje.match]]
+leisure = ["playground", "pitch", "sports_centre", "fitness_station", "track"]
+
+[[pillars.loje.exclude]]
+access = ["private"]
+
+[pillars.transport]
+label = "Transport publik"
+short = "Autobus"
+hint = "Afërsi me një stacion autobusi; nuk tregon linjat apo shpeshtësinë."
+walk_m = 400
+minutes = 5
+color = "#5a6bd6"
+in_index = false
+
+[[pillars.transport.match]]
+highway = ["bus_stop"]
+
+[[pillars.transport.match]]
+public_transport = ["platform"]
+bus = ["!no"]
+
+[[pillars.transport.match]]
+amenity = ["bus_station"]
+
+[pillars.kulture]
+label = "Kulturë & komunitet"
+short = "Kulturë"
+hint = "Biblioteka, qendra komunitare, teatro, kinema, galeri dhe muze."
+walk_m = 1200
+minutes = 15
+color = "#9b6bd6"
+in_index = true
+
+[[pillars.kulture.match]]
+amenity = ["library", "community_centre", "social_centre", "theatre", "arts_centre", "cinema"]
+
+[[pillars.kulture.match]]
+tourism = ["museum"]
+
+# Street lighting: a home is lit when a street lamp or a road tagged lit is within 50 m. Most streets in OpenStreetMap
+# carry no lit tag, so this is what is recorded, not what is there; it is left out of the access index.
+[pillars.ndricimi]
+label = "Ndriçim rrugor"
+short = "Ndriçim"
+hint = "Llampa rrugore ose rrugë të shënuara të ndriçuara brenda 50 m. Në OpenStreetMap shumica e rrugëve nuk kanë ende shënim ndriçimi: shifra tregon çfarë është regjistruar, jo çfarë ka."
+walk_m = 50
+minutes = 1
+color = "#d9a520"
+in_index = false
+in_priorities = false
+on_map = false
+extract = [
+  { layer = "points", where = "highway = 'street_lamp'" },
+  { layer = "lines", where = "highway IS NOT NULL AND all_tags LIKE '%\"lit\"%'" },
+]
+
+[[pillars.ndricimi.match]]
+highway = ["street_lamp"]
+
+[[pillars.ndricimi.match]]
+highway = ["*"]
+lit = ["yes", "24/7", "automatic"]
+
+# Public toilets: open to everyone (not customers only or private). Left out of the access index.
+[pillars.tualete]
+label = "Tualete publike"
+short = "Tualete"
+hint = "Tualete publike të hapura për këdo, jo vetëm për klientët e një lokali."
+walk_m = 600
+minutes = 8
+color = "#3a9fb5"
+in_index = false
+in_priorities = false
+
+[[pillars.tualete.match]]
+amenity = ["toilets"]
+
+[[pillars.tualete.exclude]]
+access = ["customers", "private", "no"]

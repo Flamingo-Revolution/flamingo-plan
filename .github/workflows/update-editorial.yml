@@ -30,12 +30,17 @@ jobs:
           PUBLIC_REPORT_ENDPOINT: ${{ vars.PUBLIC_REPORT_ENDPOINT }}
         run: node scripts/editorial.ts
 
+      # The analysis (scores, tiers, swing index, material facts) depends on the sheet: expert assessments, local
+      # points, who governs. Recompute it (scripts/local_elections, Python 3 is on the runner) and commit it with the sheet.
+      - name: Recompute the analysis
+        run: npm run analysis
+
       - name: Commit updated editorial content
         run: |
           git config user.name "plani-flamingo-bot"
           git config user.email "plani-flamingo-bot@users.noreply.github.com"
 
-          git add data/editorial/sheets.json
+          git add data/editorial/sheets.json data/generated/analysis
 
           if git diff --cached --quiet; then
             echo "No editorial changes."

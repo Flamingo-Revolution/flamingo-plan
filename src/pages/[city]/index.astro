@@ -2,8 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import AccessMap from '../../components/AccessMap.astro';
 import RankTable from '../../components/RankTable.astro';
-import CardGallery from '../../components/CardGallery.astro';
-import { cardHref, cardsOf } from '../../cards/cards.ts';
+import { cardHref } from '../../cards/cards.ts';
 import { pillarKeys, pillars } from '../../data/pillars.ts';
 import { byWeakness, cities, cityData, cityHref, fmt, grade, unitHref, type CityData, allCities } from '../../data/cities.ts';
 import { educationStatsOf } from '../../data/instat.ts';
@@ -20,7 +19,6 @@ const education = educationStatsOf(city.slug);
 const ppv = ppvOf(city.slug);
 const budgetDocs = budgetDocsOf(city.slug);
 const ed = editorialOf(city.slug);
-const problems = (ed.problems ?? []);
 const cases = scandalsOf(city.slug);
 const caseStages = [...new Set(cases.map((c) => c.stage))].map((stage) => ({ stage, label: stageLabels[stage], count: cases.filter((c) => c.stage === stage).length }));
 const serviceTotal = pillarKeys.reduce((n, k) => n + city.counts[k], 0);
@@ -117,16 +115,6 @@ const summary = ed.summary ?? (weak.length
     </div>
   </section>
 
-  <section class="section section--warm" id="kartat">
-    <div class="section-heading">
-      <p class="eyebrow">Kartat</p>
-      <h2>{city.name} në karta, gati për t'u ndarë</h2>
-      <p>Çdo kartë është një fakt për {city.name}, nga të dhënat ose nga ekipi, me burimin poshtë saj. Shkarkoje si figurë 1080 × 1350 për Instagram, ose ndaje direkt nga telefoni. Kandidatët dhe krahasimi i plotë janë te <a href={cityHref(city.slug, 'kandidatet')}>Kandidatët</a>.</p>
-    </div>
-    <CardGallery rows={cardsOf(city.slug)} city={city.slug} name={city.name} />
-    {!problems.length && <p class="note">Problemet nga terreni (uji, mbetjet, rrugët, ndërtimet pa leje) janë në përgatitje. <a href={cityHref(city.slug, 'raporto')}>Raporto</a> atë që sheh ti.</p>}
-  </section>
-
   <section class="section section--cool" id="harta">
     <div class="section-heading">
       <p class="eyebrow">Harta</p>
@@ -148,7 +136,7 @@ const summary = ed.summary ?? (weak.length
         rows={units.map((u) => ({ href: unitHref(city.slug, u.slug), name: u.name, sub: u.kind === 'urban' ? 'qytet' : 'rurale', homes: u.homes, index: u.index, access: u.access, rank: u.rank }))}
         total={{ label: `Bashkia ${city.name}`, homes: city.homes, index: city.index, access: city.access }}
       />
-      <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>shtoje</a>.</p>
+      <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>shtoje</a>. Të dhënat pas këtyre shifrave, për {city.name}, në CSV dhe GeoJSON: <a href={`${import.meta.env.BASE_URL}te-dhenat/katalogu/?bashkia=${city.slug}`}>Katalogu i të dhënave</a>.</p>
     </section>
   )}
 

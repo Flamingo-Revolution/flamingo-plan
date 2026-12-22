@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-elections"
+version = "0.1.0"
+description = "A reusable standard for local-election campaigns: data structure, analysis and recommendations, per country."
+readme = "scripts/local_elections/README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only with a non-commercial additional term (see LICENSE)" }
+dependencies = []
+
+[project.optional-dependencies]
+notebook = ["jupyterlab", "pandas", "matplotlib"]
+
+[project.scripts]
+local-elections = "local_elections.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["scripts"]
+include = ["local_elections*"]
+
+[tool.setuptools.package-data]
+local_elections = ["countries/*/*.toml", "osmconf.ini", "README.md", "LICENSE"]

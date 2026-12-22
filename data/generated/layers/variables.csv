@@ -1,0 +1,82 @@
+id,layer,label,unit
+population.total,population,Popullsia,banorë
+population.households,population,Familje (NjEF),familje
+population.age_0_14_share,population,Fëmijë 0–14 vjeç,% e popullsisë
+population.age_65_plus_share,population,Të moshuar 65+,% e popullsisë
+population.returned_share,population,Të kthyer nga emigracioni pas 2011,% e popullsisë
+social.tertiary_share,social,Me arsim të lartë,% e 15+ vjeç
+social.low_education_share,social,Pa arsim ose vetëm me arsim fillor,% e 15+ vjeç
+social.car_share,social,Familje me makinë,% e familjeve
+social.computer_share,social,Familje me kompjuter,% e familjeve
+social.internet_share,social,Familje me internet fiks,% e familjeve
+social.air_conditioner_share,social,Familje me kondicioner,% e familjeve
+social.employment_rate,social,Shkalla e punësimit (15+),%
+social.unemployment_rate,social,Shkalla e papunësisë,%
+social.participation_rate,social,Pjesëmarrja në forcat e punës,%
+social.agriculture_jobs_share,social,Të punësuar në bujqësi,% e të punësuarve
+social.difficulty_share,social,"Me vështirësi (aftësi të kufizuar), 5+ vjeç",% e popullsisë 5+
+social.difficulty_65_share,social,Të moshuar 65+ me vështirësi,% e 65+ vjeç
+social.economic_aid_share,social,Familje me ndihmë ekonomike,% e familjeve
+social.disability_payment_share,social,Persona me aftësi të kufizuar me pagesë (PAK),% e popullsisë
+social.pensioners_share,social,Pensione pleqërie,% e popullsisë
+social.invalidity_pension_share,social,Pensione invaliditeti,% e popullsisë
+services.kindergarten_children,services,Fëmijë në kopshte,fëmijë
+services.pupils_9_year,services,Nxënës në arsimin 9-vjeçar,nxënës
+services.class_size,services,Nxënës për klasë (9-vjeçare),nxënës
+services.pupils_per_teacher,services,Nxënës për mësues (9-vjeçare),nxënës
+services.pupils_upper_secondary,services,Nxënës në arsimin e mesëm,nxënës
+services.vocational_share,services,Nxënës në arsimin profesional,%
+services.health_centres,services,Qendra shëndetësore,qendra
+services.primary_care_doctors,services,Mjekë të kujdesit parësor,mjekë
+services.primary_care_nurses,services,Infermierë të kujdesit parësor,infermierë
+services.hospitals,services,Spitale,spitale
+services.hospital_beds,services,Shtretër spitalorë,shtretër
+infrastructure.homes,infrastructure,Banesa,ndërtesa banimi
+infrastructure.floor_km2,infrastructure,Sipërfaqja e banimit,km²
+infrastructure.area_km2,infrastructure,Sipërfaqja,km²
+infrastructure.homes_per_km2,infrastructure,Dendësia e banesave,banesa/km²
+infrastructure.cycle_km,infrastructure,Korsi biçikletash,km
+infrastructure.piped_water_share,infrastructure,Banesa me ujësjellës brenda banesës,% e banesave të banuara
+infrastructure.flush_toilet_share,infrastructure,Banesa me tualet brenda banesës,% e banesave të banuara
+governance.ppv_approved,governance,Plan i Përgjithshëm Vendor i miratuar,"1 po, 0 jo"
+governance.ppv_year,governance,Viti i miratimit të PPV,viti
+governance.ppv_changes,governance,Ndryshime të PPV pas miratimit,ndryshime
+governance.budget_final_published,governance,Buxheti 2026 përfundimtar i publikuar,"1 po, 0 vetëm projekt"
+governance.documented_cases,governance,"Raste të dokumentuara me burim (kryetarë nën hetim, akuzë ose vendim)",raste
+governance.disruptions,governance,"Ngjarje që ndërprenë mandatin (dorëheqje, shkarkim, gjykatë)",ngjarje
+governance.registered_voters,governance,Zgjedhës në listë,zgjedhës
+governance.turnout_local,governance,Pjesëmarrja në zgjedhjet vendore,% e zgjedhësve
+governance.mayor_ps_share,governance,Kandidati i PS për kryetar,% e votave të vlefshme
+governance.mayor_bf_share,governance,Kandidati i Bashkë Fitojmë për kryetar,% e votave të vlefshme
+governance.mayor_margin,governance,Diferenca e kryetarit fitues nga i dyti,pikë përqindjeje
+governance.turnout_parliament,governance,Pjesëmarrja në zgjedhjet parlamentare,% e zgjedhësve
+governance.parliament_ps_share,governance,PS në zgjedhjet parlamentare,% e votave të vlefshme
+governance.parliament_pd_share,governance,PD-ASHM në zgjedhjet parlamentare,% e votave të vlefshme
+governance.parliament_margin,governance,"Diferenca e partisë së parë nga e dyta, parlamentare",pikë përqindjeje
+services.kopshte.count,services,Çerdhe & kopshte: numri,objekte
+services.kopshte.access,services,"Çerdhe & kopshte, brenda 8 min në këmbë",% e banimit
+services.kopshte.quality,services,Çerdhe & kopshte: cilësia,0–100
+services.shkolla.count,services,Shkolla: numri,objekte
+services.shkolla.access,services,"Shkolla, brenda 13 min në këmbë",% e banimit
+services.shkolla.quality,services,Shkolla: cilësia,0–100
+services.shendeti.count,services,Shëndeti: numri,objekte
+services.shendeti.access,services,"Shëndeti, brenda 10 min në këmbë",% e banimit
+services.shendeti.quality,services,Shëndeti: cilësia,0–100
+services.gjelberim.count,services,Parqe & lulishte: numri,objekte
+services.gjelberim.access,services,"Parqe & lulishte, brenda 6 min në këmbë",% e banimit
+services.gjelberim.quality,services,Parqe & lulishte: cilësia,0–100
+services.loje.count,services,Argëtim & sport: numri,objekte
+services.loje.access,services,"Argëtim & sport, brenda 6 min në këmbë",% e banimit
+services.loje.quality,services,Argëtim & sport: cilësia,0–100
+services.transport.count,services,Transport publik: numri,objekte
+services.transport.access,services,"Transport publik, brenda 5 min në këmbë",% e banimit
+services.transport.quality,services,Transport publik: cilësia,0–100
+services.kulture.count,services,Kulturë & komunitet: numri,objekte
+services.kulture.access,services,"Kulturë & komunitet, brenda 15 min në këmbë",% e banimit
+services.kulture.quality,services,Kulturë & komunitet: cilësia,0–100
+services.ndricimi.count,services,Ndriçim rrugor: numri,objekte
+services.ndricimi.access,services,"Ndriçim rrugor, brenda 1 min në këmbë",% e banimit
+services.ndricimi.quality,services,Ndriçim rrugor: cilësia,0–100
+services.tualete.count,services,Tualete publike: numri,objekte
+services.tualete.access,services,"Tualete publike, brenda 8 min në këmbë",% e banimit
+services.tualete.quality,services,Tualete publike: cilësia,0–100

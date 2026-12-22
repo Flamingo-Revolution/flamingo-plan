@@ -29,12 +29,14 @@ const nav: (Link | Drop)[] = city
       { href: cityHref(city.slug, 'raporto'), label: 'Raporto', key: 'raporto', cta: true },
     ]
   : [
-      { href: '/problemet/', label: 'Problemet', key: '', also: ['/harta/', '/raporto/'] },
-      { href: '/rekomandimet/', label: 'Rekomandimet', key: '' },
       { label: 'Fushata', groups: [
+        { title: 'Programi', items: [
+          { href: '/programet/', label: 'Programet', key: '' },
+          { href: '/problemet/', label: 'Problemet', key: '' },
+          { href: '/rekomandimet/', label: 'Rekomandimet', key: '' },
+        ] },
         { title: 'Fushatë komunitare', items: [
           { href: '/fushata/plani/', label: 'Plani', key: '' },
-          { href: '/fushata/vullnetaret/', label: 'Vullnetarët', key: '' },
           { href: '/fushata/materiale/', label: 'Materiale', key: '' },
           { href: '/planifikojme/', label: 'Harta', key: '' },
         ] },
@@ -53,9 +55,14 @@ const nav: (Link | Drop)[] = city
           { href: '/metodologjia/kornizat/', label: 'Kornizat', key: '' },
           { href: '/metodologjia/koncepti/', label: 'Koncepti', key: '' },
           { href: '/metodologjia/detaje-teknike/', label: 'Detaje teknike', key: '' },
+        ] },
+        { title: 'Të dhënat', items: [
           { href: '/te-dhenat/', label: 'Të dhënat e hapura', key: '' },
+          { href: '/te-dhenat/katalogu/', label: 'Katalogu i të dhënave', key: '' },
+          { href: '/te-dhenat/dokumentet/', label: 'Katalogu i dokumentave', key: '' },
         ] },
       ] },
+      { href: '/fushata/vullnetaret/', label: 'Bashkohu', key: '', cta: true },
     ];
 const current = (n: Link) => (city ? n.key === section : [n.href, ...(n.also ?? [])].some((h) => path.startsWith(h) && !h.includes('#')));
 /** In a dropdown only the page itself is current: /zgjedhjet/ is not current on /zgjedhjet/historiku/. */

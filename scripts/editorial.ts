@@ -24,7 +24,7 @@
  * that cannot be read are skipped with a warning; a missing tab (other than an optional one) or column stops the script, so a broken sheet never
  * empties the site. A GitHub Actions workflow (.github/workflows/update-editorial.yml) runs it every 6 hours and
  * commits the JSON when it changed. Service changes reach the map at the next build and the access figures at the
- * next `npm run data` (scripts/build-data.ts reads them from sheets.json).
+ * next `npm run data` (scripts/local_elections/osm.py reads them from sheets.json).
  *
  *   node scripts/editorial.ts                         reads both workbooks from PUBLIC_REPORT_ENDPOINT
  *   node scripts/editorial.ts --xlsx data.xlsx --reports raportimet.xlsx

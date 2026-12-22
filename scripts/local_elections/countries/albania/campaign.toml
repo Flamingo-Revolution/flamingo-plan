@@ -1,0 +1,308 @@
+# Ported from the Plani Flamingo site (tirana27): src/pages/fushata/plani.astro, src/materials/materials.ts, kit.ts.
+# The campaign: the plan in phases (each step ready / partial / missing, with where the site covers it), the
+# materials kit, and the text fields every material is filled with. Defaults may use {name}, {lacks}, {proposals},
+# {index}, {rank}, {rank_of}: the facts of each municipality.
+
+# ---------------------------------------------------------------------------------------------- plan
+
+[[phases]]
+id = "mesazhi"
+title = "Mesazhi dhe materialet"
+when = "Tani"
+goal = "Një zë i njëjtë në 46 bashki, me fjalët dhe shifrat e çdo qyteti."
+steps = [
+  { title = "Mesazhi kryesor dhe sloganet", state = "partial", link = "/rreth/", body = "Një rresht kombëtar dhe një rresht vendor për çdo bashki. Baza: “Pushtet publik. Përgjegjësi politike.”" },
+  { title = "Programi i çdo bashkie", state = "ready", link = "/rekomandimet/", body = "Pikat standarde dhe pikat vendore, të votuara nga banorët." },
+  { title = "Materialet e standardizuara", state = "partial", link = "/fushata/materiale/", body = "Poster, fletëpalosje, njoftim për tabelë, distinktivë, ngjitëse, karta për rrjetet." },
+  { title = "Përgjigje për pyetjet e vështira", state = "missing", body = "Kush ju financon? A jeni parti? Pse t’ju votoj? Përgjigje të shkurtra për vullnetarët." },
+]
+
+[[phases]]
+id = "njerezit"
+title = "Njerëzit"
+when = "Tani → 3 muaj para"
+goal = "Një koordinator për çdo bashki dhe ekipe për njësitë."
+steps = [
+  { title = "Regjistrimi i vullnetarëve", state = "partial", link = "/fushata/vullnetaret/", body = "Emri, bashkia, njësia dhe çfarë mund të bëjë: derë më derë, rrjete sociale, evente, vëzhgues." },
+  { title = "Koordinatorët e bashkive", state = "missing", body = "Një person përgjegjës për çdo bashki, pastaj ekipe sipas njësive." },
+  { title = "Ekspertët", state = "ready", link = "/ekspertet/", body = "Mësues, mjekë, urbanistë, juristë që kontrollojnë programin." },
+  { title = "Kandidatët dhe listat", state = "partial", link = "/zgjedhjet/", body = "Kush kandidon, listat e këshilltarëve dhe rregullat e verifikimit (pa skandale, pa konflikt interesi)." },
+]
+
+[[phases]]
+id = "guida"
+title = "Guida dhe fleta e bashkisë"
+when = "3 muaj para"
+goal = "Çdo vullnetar di çfarë të thotë dhe çfarë jo."
+steps = [
+  { title = "Guida e vullnetarit", state = "missing", body = "Si flitet në derë, çfarë nuk premtohet, si raportohet një bisedë." },
+  { title = "Fleta njëfaqëshe e bashkisë", state = "partial", link = "/tirane/", body = "3 probleme, 3 propozime dhe një histori vendore, nga të dhënat e Situatës." },
+]
+
+[[phases]]
+id = "terreni"
+title = "Terreni"
+when = "2 muaj para → votimi"
+goal = "Të arrijmë njësitë e harruara para të tjerëve."
+steps = [
+  { title = "Ku shkojmë së pari", state = "ready", link = "/zgjedhjet/te-ndryshueshem/", body = "Njësitë më larg shërbimeve dhe bashkitë më të ndryshueshme." },
+  { title = "Harta e punës", state = "ready", link = "/planifikojme/", body = "Vizato zonat, rrugët dhe pikat e stendave në hartën e bashkisë." },
+  { title = "Ndjekja e kontakteve", state = "missing", body = "Dyer të trokitura, biseda, përgjigje, në një tabelë të përbashkët." },
+  { title = "Kalendari i eventeve", state = "missing", body = "Takime lagjesh, stenda, protesta, për çdo bashki." },
+  { title = "Zëri i banorëve", state = "ready", link = "/raporto/", body = "Raportet dhe votat për programin mblidhen gjatë gjithë fushatës." },
+]
+
+[[phases]]
+id = "media"
+title = "Media dhe komunikimi"
+when = "Gjatë gjithë fushatës"
+goal = "Një postim në ditë për çdo bashki, me fakte."
+steps = [
+  { title = "Kalendari i postimeve", state = "partial", link = "/tirane/#kartat", body = "Çfarë postohet çdo ditë, nga kartat e gatshme të çdo bashkie." },
+  { title = "Grupet e bashkive", state = "missing", body = "Një grup WhatsApp ose Telegram për çdo bashki, me postimin e fiksuar." },
+  { title = "Kiti për mediat", state = "missing", body = "Kontakte, foto, logo, një njoftim standard për shtyp." },
+  { title = "Verifikimi i premtimeve", state = "ready", link = "/flamingot/#skandalet", body = "Premtimet dhe skandalet e dokumentuara të kandidatëve, me burim." },
+]
+
+[[phases]]
+id = "paraja"
+title = "Paraja dhe ligji"
+when = "Para nisjes zyrtare"
+goal = "Transparencë: çdo lek i dhuruar dhe i shpenzuar, publik."
+steps = [
+  { title = "Dhurimet", state = "missing", body = "Si mblidhen dhe si raportohen, sipas rregullave të financimit të fushatës." },
+  { title = "Buxheti publik i çdo bashkie", state = "missing", body = "Sa shpenzohet dhe për çfarë: printime, evente, reklama." },
+  { title = "Afatet dhe rregullat", state = "missing", body = "Regjistrimi i kandidatëve në KQZ, afatet, rregullat për materialet elektorale dhe periudha zyrtare e fushatës. Të kontrollohen në Kodin Zgjedhor." },
+]
+
+[[phases]]
+id = "votimi"
+title = "Dita e votimit"
+when = "Javët e fundit"
+goal = "Çdo qendër votimi e vëzhguar, çdo rezultat i mbledhur."
+steps = [
+  { title = "Vëzhguesit", state = "missing", body = "Rekrutimi, trajnimi dhe një formular raportimi për çdo qendër votimi." },
+  { title = "Nxitja e votimit", state = "missing", body = "Kujtesa dhe ndihmë për ata që kanë nevojë të shkojnë në votim." },
+  { title = "Rezultatet në kohë reale", state = "missing", body = "Rezultati i çdo qendre, i mbledhur nga vëzhguesit." },
+]
+
+# ---------------------------------------------------------------------------------------------- materials
+
+[material_groups.printo]
+title = "Printo"
+intro = "PDF gati për shtypshkronjë: 300 dpi, 3 mm dalje (bleed) nga çdo anë dhe kuti prerjeje."
+
+[material_groups.vari]
+title = "Vari & ngjit"
+intro = "Fletë A4 me vija prerjeje, që i printon kushdo dhe i pret me dorë ose me makinë."
+
+[material_groups.ndaj]
+title = "Ndaj"
+intro = "Imazhe për rrjetet sociale, me të dhënat e çdo bashkie."
+extra = true
+
+[material_groups.kartat]
+title = "Kartat"
+intro = "Kartat e faqes së bashkisë, 1080 × 1350 PNG: mbulimi, çfarë mungon, kush qeveris."
+extra = true
+
+[material_groups.tekste]
+title = "Tekste"
+intro = "Tekste gati për t’u kopjuar: postime, mesazhe, skripte, njoftime."
+extra = true
+
+[[materials]]
+id = "poster-a3"
+group = "printo"
+name = "Poster"
+format = "A3"
+paper = "Mat 150 g"
+how = "Letër mat 150 g. Shtypshkronja e pret në 297 × 420 mm."
+use = "Mure, vitrina, hyrje pallatesh"
+fields = ["emri", "zgjedhjet", "slogani", "mungesat", "skano", "raporto"]
+
+[[materials]]
+id = "fletepalosje-a5"
+group = "printo"
+name = "Fletëpalosje"
+format = "A5, dy anë"
+paper = "130 g, dy anë"
+how = "Dy faqe: faqja 1 para, faqja 2 prapa. Letër 130 g."
+use = "Derë më derë, stenda"
+fields = ["emri", "zgjedhjet", "slogani", "mungesat", "propozimet", "bashkohu", "skano"]
+
+[[materials]]
+id = "njoftim-a4"
+group = "printo"
+name = "Njoftim me shirita"
+format = "A4, 7 shirita"
+paper = "80 g"
+how = "Letër 80 g, printohet edhe në shtëpi, në 100%. Prit vijat midis shiritave deri te vija e sipërme."
+use = "Tabela pallatesh, universitete, bare; çdo shirit ka QR për Raporto"
+fields = ["emri", "zgjedhjet", "pyetja", "njoftimi", "mungesat", "shqyej"]
+
+[[materials]]
+id = "vare-dere"
+group = "printo"
+name = "Varëse dere"
+format = "DL, dy anë"
+paper = "Karton 300 g, dy anë, prerje vrime"
+how = "Dy faqe, karton 300 g. Kërkoji shtypshkronjës prerjen e vrimës (Ø 34 mm) dhe të çarën."
+use = "Derë më derë, kur nuk hap njeri"
+fields = ["emri", "zgjedhjet", "pyetja", "slogani", "mungesat", "raporto"]
+
+[[materials]]
+id = "takim-a4"
+group = "printo"
+name = "Ftesë për takim"
+format = "A4"
+paper = "80–120 g"
+how = "Printohet në shtëpi, në 100%. Ndrysho datën, orën dhe vendin para se ta printosh."
+use = "Takime lagjeje: tabela, dyqane, hyrje pallatesh"
+fields = ["emri", "takimi", "data", "ora", "vendi", "pershkrimi", "skano"]
+
+[[materials]]
+id = "rollup"
+group = "printo"
+name = "Rollup"
+format = "85 × 200 cm"
+paper = "Banner PVC ose poliestër"
+how = "PDF 150 dpi me 3 mm dalje. Poshtë 18 cm mbeten bosh, se hyjnë në kasetë."
+use = "Stenda, takime, evente"
+fields = ["emri", "zgjedhjet", "slogani", "mungesat", "skano"]
+
+[[materials]]
+id = "distinktive"
+group = "vari"
+name = "Distinktivë"
+format = "8 në fletë A4, Ø 58 mm"
+paper = "90–120 g, për makinë 58 mm"
+how = "Printo në 100%. Prit sipas rrethit gri për makinë distinktivësh 58 mm."
+use = "Vullnetarë, evente, stenda"
+fields = ["emri", "distinktivi", "voto"]
+
+[[materials]]
+id = "ngjitese"
+group = "vari"
+name = "Ngjitëse"
+format = "6 në fletë A4, 90 × 90 mm"
+paper = "Letër ngjitëse A4, vinil ose mat"
+how = "Letër ngjitëse A4, në 100%. Prit sipas vijës gri."
+use = "Laptopë, çanta, dritare"
+fields = ["emri", "slogani", "pyetja", "voto"]
+
+[[materials]]
+id = "regjistrimi-a4"
+group = "vari"
+name = "Fletë regjistrimi"
+format = "A4, 14 vullnetarë"
+paper = "80 g"
+how = "Mbaje në stendë me një stilolaps; fotografoje në fund të ditës dhe hidhi emrat te ekipi, pastaj grije."
+use = "Stenda, takime, derë më derë"
+fields = ["emri", "regjistrimi", "pelqimi"]
+
+[[materials]]
+id = "story"
+group = "ndaj"
+name = "Story"
+format = "1080 × 1920 PNG"
+how = "PNG, 9:16. Shto linkun e bashkisë me ngjitësen “Link”."
+use = "Instagram, Facebook, WhatsApp status"
+fields = ["emri", "zgjedhjet", "slogani", "mungesat", "thirrja"]
+
+[[materials]]
+id = "takim-story"
+group = "ndaj"
+name = "Story për takimin"
+format = "1080 × 1920 PNG"
+how = "PNG, 9:16. Ka të njëjtat tekste si Ftesa për takim."
+use = "Instagram, WhatsApp status, grupi i lagjes"
+fields = ["emri", "takimi", "data", "ora", "vendi", "pershkrimi"]
+
+[[materials]]
+id = "katror"
+group = "ndaj"
+name = "Postim katror"
+format = "1080 × 1080 PNG"
+how = "PNG, 1:1. Vendos linkun e bashkisë në tekstin e postimit."
+use = "Facebook, grupe"
+fields = ["emri", "zgjedhjet", "slogani", "mungesat"]
+
+[[materials]]
+id = "kopertina"
+group = "ndaj"
+name = "Kopertina"
+format = "Facebook cover PNG"
+how = "PNG. Në telefon Facebook pret anët; teksti qëndron në mes."
+use = "Faqja ose grupi Facebook i bashkisë"
+fields = ["emri", "zgjedhjet", "slogani"]
+
+[[materials]]
+id = "kartat"
+group = "kartat"
+name = "Kartat e bashkisë"
+kind = "cards"
+format = "1080 × 1350 PNG"
+how = "PNG, Instagram 4:5. Të njëjtat karta si te faqja e bashkisë."
+use = "Mbulimi i shërbimeve, çfarë mungon, kush qeveris, hartat"
+
+[[materials]]
+id = "postimi-fiksuar"
+group = "tekste"
+name = "Teksti i postimit të fiksuar"
+kind = "text"
+how = "Kopjoje, ngjite si postim në grup dhe fiksoje (Pin) në krye."
+use = "Postimi i fiksuar në grupin e bashkisë"
+fields = ["emri", "slogani", "mungesat", "propozimet"]
+
+[[materials]]
+id = "mesazhi-whatsapp"
+group = "tekste"
+name = "Mesazh për WhatsApp"
+kind = "text"
+how = "Kopjoje dhe dërgoje te kontaktet ose te një listë transmetimi."
+use = "WhatsApp, Viber, Messenger"
+fields = ["emri", "pyetja", "mungesat", "slogani"]
+
+[[materials]]
+id = "skripti-dere"
+group = "tekste"
+name = "Skripti derë më derë"
+kind = "text"
+how = "Printoje ose dërgoja vullnetarëve para daljes."
+use = "Vullnetarët, derë më derë"
+fields = ["emri", "pyetja", "mungesat", "propozimet", "takimi", "data", "ora", "vendi"]
+
+[[materials]]
+id = "njoftim-shtypi"
+group = "tekste"
+name = "Njoftim për shtyp"
+kind = "text"
+how = "Plotëso [kllapat]: data, citimi, kontakti."
+use = "Media lokale, portale"
+fields = ["emri", "mungesat", "propozimet"]
+
+# ---------------------------------------------------------------------------------------------- text fields
+
+[text_fields]
+emri = { label = "Emri i bashkisë", default = "{name}" }
+zgjedhjet = { label = "Rreshti i sipërm", default = "Zgjedhjet vendore 2027" }
+slogani = { label = "Slogani", lines = 2, default = "Pushtet publik.\nPërgjegjësi politike." }
+mungesat = { label = "Çfarë mungon", lines = 4, default = "{lacks}" }
+propozimet = { label = "Çfarë propozojmë", lines = 4, default = "{proposals}" }
+bashkohu = { label = "Bëhu pjesë", lines = 4, default = "Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.\nVoto pikat e programit që i duhen më shumë bashkisë sate.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes." }
+skano = { label = "Thirrja pranë QR", default = "Skano. Shiko çfarë i mungon lagjes tënde." }
+raporto = { label = "Rreshti nën thirrjen", default = "Dhe raporto atë që harta nuk e sheh." }
+pyetja = { label = "Pyetja", default = "Çfarë i mungon lagjes sate?" }
+njoftimi = { label = "Teksti i njoftimit", default = "Një kopsht që mungon, një rrugë pa ndriçim, një park i braktisur, një ide për lagjen. Na e trego: e lexon një njeri i ekipit të qytetit dhe hyn në planin e bashkisë." }
+shqyej = { label = "Thirrja te shiritat", default = "Shqyej një shirit dhe skano." }
+distinktivi = { label = "Slogani i distinktivit", lines = 3, default = "Pushtet publik.\nPërgjegjësi\npolitike." }
+voto = { label = "Votoj për lagjen", lines = 3, default = "Votoj\npër\nlagjen" }
+thirrja = { label = "Thirrja në fund", default = "Shiko lagjen tënde" }
+takimi = { label = "Titulli i takimit", default = "Takim i hapur për lagjen" }
+data = { label = "Data", default = "E shtunë, 16 janar 2027" }
+ora = { label = "Ora", default = "18:00" }
+vendi = { label = "Vendi", default = "Vendi i takimit\nAdresa" }
+pershkrimi = { label = "Për çfarë flasim", default = "Sill problemet e lagjes, idetë dhe fqinjët. Flasim për planin e bashkisë {name} dhe për çfarë bëjmë bashkë deri në zgjedhje." }
+regjistrimi = { label = "Titulli i fletës së regjistrimit", default = "Bëhu pjesë e ekipit" }
+pelqimi = { label = "Pëlqimi për të dhënat", default = "Duke shënuar kutinë, pranon që ekipi vullnetar i Plani27 në {name} të të kontaktojë për fushatën. Të dhënat nuk u jepen të tjerëve dhe fshihen pas zgjedhjeve vendore të 2027. Për t’i fshirë më herët: info@flamingorevolution.eu." }

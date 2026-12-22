@@ -1,0 +1,554 @@
+# Data catalogue (local_elections/opendata.py): every file the analysis reads or writes, described once, like a CKAN
+# dataset. A CSV or GeoJSON under data/ without an entry here is still listed, with a plain entry (theme te-tjera
+# unless its folder says otherwise), so write one for it. `local-elections site` measures each file (rows, columns, which bashki it covers), copies it to
+# public/data/katalogu/ and writes data/generated/analysis/datasets.json, which /te-dhenat/katalogu/ renders.
+#
+# Per dataset:
+#   title, description, theme       what it is, in the site's words; theme is one of [themes]
+#   file                            the file, from the repo root (CSV or GeoJSON); or
+#   per_city                        "services" | "units" | "gaps": one GeoJSON per bashki, made from public/data/cities/
+#   source                          an id of [sources] in layers.toml, or source_label (+ source_url) when it is not one
+#   licence                         as the source gives it
+#   level                           country | region | municipality | unit | mixed (place ids of places.csv)
+#   place                           the column naming the place, so the catalogue can show one bashki
+#   used_in                         [label, page] pairs: the pages that read it (checked in the code); {city} is the
+#                                   bashki chosen. A file only the analysis reads points to the dataset it feeds; the
+#                                   analysis outputs (the data layers) have none
+#   lookup                          { column = "dataset id" }: show that dataset's label for the column's codes
+#   columns                         { column = "what it means" }; columns mapped in layers.toml get their variable's label
+
+# The latitude of the projection the data build used for the 250 m cells (osm.py Geo), to draw them back as squares.
+grid_lat0 = 41.15
+
+[themes]
+sherbimet = "Shërbimet"
+popullsia = "Popullsia dhe shoqëria"
+qeverisja = "Qeverisja dhe planifikimi"
+zgjedhjet = "Zgjedhjet"
+mjedisi = "Mjedisi"
+analiza = "Analiza e Plani27"
+te-tjera = "Të tjera (pa përshkrim ende)"
+
+[licences]
+odbl = "ODbL 1.0 · © OpenStreetMap contributors"
+public = "Të dhëna publike · përmend burimin"
+# What Plani27 compiles itself (the election records, the analysis): CC BY 4.0. Where its values come from
+# OpenStreetMap (service counts and coverage), those stay under the ODbL.
+cc-by = "CC BY 4.0 · Plani27"
+cc-by-osm = "CC BY 4.0 · Plani27; vlerat nga OpenStreetMap mbeten ODbL 1.0"
+unknown = "Pa licencë të shënuar: pyet përpara se ta ripërdorësh"
+
+# ------------------------------------------------------------------------------------------------ OpenStreetMap
+
+[[datasets]]
+id = "sherbimet"
+title = "Shërbimet në hartë"
+description = "Kopshtet, shkollat, qendrat shëndetësore, parqet, këndet e lojërave, stacionet, institucionet e kulturës, ndriçimi dhe tualetet publike që gjen OpenStreetMap në çdo bashki, me korrigjimet e ekipit. Nga këto pika llogaritet treguesi i mbulimit."
+theme = "sherbimet"
+per_city = "services"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+used_in = [["Situata e bashkisë: harta dhe mbulimi", "{city}/"], ["Si llogaritet", "metodologjia/koncepti/#llogaritjet"]]
+[datasets.columns]
+pillar = "Kategoria e shërbimit (kodi)"
+kategoria = "Kategoria e shërbimit"
+emri = "Emri në OpenStreetMap"
+njesia = "Njësia administrative ku ndodhet"
+osm = "Objekti në OpenStreetMap"
+
+[[datasets]]
+id = "njesite"
+title = "Njësitë administrative dhe mbulimi me shërbime"
+description = "Kufijtë e njësive administrative të çdo bashkie, me treguesin e mbulimit dhe përqindjen e banimit që arrin secilin shërbim në këmbë."
+theme = "sherbimet"
+per_city = "units"
+source = "osm"
+licence = "odbl"
+level = "unit"
+used_in = [["Situata e bashkisë: renditja e njësive", "{city}/#renditja"], ["Programi i bashkisë", "{city}/programi/"]]
+[datasets.columns]
+njesia = "Njësia administrative"
+lloji = "urban ose rural"
+indeksi = "Treguesi i mbulimit, 0–100"
+
+[[datasets]]
+id = "mungesat"
+title = "Zonat e banuara pa shërbime"
+description = "Qeliza 250 × 250 m me banesa ku një ose më shumë shërbime nuk arrihen në këmbë. Janë mungesat që shfaq harta e bashkisë."
+theme = "sherbimet"
+per_city = "gaps"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+used_in = [["Situata e bashkisë: harta", "{city}/"]]
+[datasets.columns]
+banesa = "Banesa në qelizë (sipas sipërfaqes së ndërtuar)"
+njesia = "Njësia administrative"
+mungon = "Shërbimet që nuk arrihen në këmbë"
+sa = "Sa shërbime mungojnë"
+
+[[datasets]]
+id = "zonat-e-mbrojtura"
+title = "Zonat e mbrojtura"
+description = "Kufijtë e 61 zonave të mbrojtura të Shqipërisë: parqe kombëtare, peizazhe, parqe natyrore, monumente natyre dhe rezervate."
+theme = "mjedisi"
+file = "data/sources/zonat-e-mbrojtura/zonat-e-mbrojtura.geojson"
+source = "osm"
+licence = "odbl"
+level = "country"
+used_in = [["Kreu: harta e Shqipërisë", ""]]
+
+[[datasets]]
+id = "paketa-e-maleve"
+title = "Paketa e Maleve"
+description = "Bashkitë me zona të shpallura nga Paketa e Maleve, me burimin e secilës."
+theme = "mjedisi"
+file = "data/sources/paketa-e-maleve/paketa-e-maleve.geojson"
+source_label = "Kufijtë: OpenStreetMap; zonat: Citizens Channel dhe media"
+licence = "odbl"
+level = "municipality"
+place = "slug"
+used_in = [["Kreu: harta e Shqipërisë", ""]]
+
+# ------------------------------------------------------------------------------------------------ INSTAT and others
+
+[[datasets]]
+id = "census-2023"
+title = "Regjistrimi i popullsisë 2023, sipas bashkisë"
+description = "Popullsia sipas moshës, arsimi, pajisjet e familjes, banesat me ujë dhe tualet, të kthyerit dhe personat me vështirësi, për 61 bashkitë. Shifrat u nxorën nga 12 botimet e qarqeve."
+theme = "popullsia"
+file = "data/sources/instat/census-2023-municipal.csv"
+source = "census-2023"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "arsimi-2023"
+title = "Arsimi sipas bashkisë, 2023–2024"
+description = "Fëmijë në kopshte, nxënës të 9-vjeçares dhe të mesmes, nxënës për klasë dhe për mësues, për 61 bashkitë (Tabela 6.1 e Vjetarit Rajonal)."
+theme = "sherbimet"
+file = "data/sources/instat/education-municipal-2023-2024.csv"
+source = "instat-ry-2024"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Situata e bashkisë: arsimi", "{city}/#arsimi"], ["Programi i bashkisë (nxënës për klasë)", "{city}/programi/"], ["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "shendeti-qarqet-2023"
+title = "Kujdesi parësor sipas qarkut, 2023"
+description = "Qendrat shëndetësore, mjekët dhe infermierët e kujdesit parësor në çdo qark."
+theme = "sherbimet"
+file = "data/sources/instat/health-primary-care-prefectures-2023.csv"
+source = "instat-ry-2024"
+licence = "public"
+level = "region"
+place = "prefecture"
+used_in = [["Të dhënat e hapura", "te-dhenat/#instat"]]
+
+[[datasets]]
+id = "spitalet-qarqet-2023"
+title = "Spitalet dhe shtretërit sipas qarkut, 2023"
+description = "Numri i spitaleve dhe i shtretërve në çdo qark."
+theme = "sherbimet"
+file = "data/sources/instat/health-hospitals-prefectures-2023.csv"
+source = "instat-ry-2024"
+licence = "public"
+level = "region"
+place = "prefecture"
+used_in = [["Të dhënat e hapura", "te-dhenat/#instat"]]
+
+[[datasets]]
+id = "shendeti-2025"
+title = "Treguesit shëndetësorë kombëtarë, 2025"
+description = "Vizitat e kujdesit parësor, spitalet publike dhe private dhe shtretërit, për gjithë vendin."
+theme = "sherbimet"
+file = "data/sources/instat/health-national-2025.csv"
+source_label = "INSTAT, Treguesit e kujdesit shëndetësor dhe aksidenteve në punë 2025"
+source_url = "https://www.instat.gov.al/media/yhejjwvh/healthcare-and-accident-at-work-indicators-2025.pdf"
+licence = "public"
+level = "country"
+used_in = [["Të dhënat e hapura", "te-dhenat/#instat"]]
+
+[[datasets]]
+id = "tregu-i-punes-2025"
+title = "Tregu i punës sipas qarkut, 2025"
+description = "Punësimi, papunësia, pjesëmarrja dhe të punësuarit sipas sektorit. Njihen vetëm për qarkun: çdo bashki merr shifrën e qarkut të vet."
+theme = "popullsia"
+file = "data/sources/instat/lfs-2025-prefectures.csv"
+source = "lfs-2025"
+licence = "public"
+level = "region"
+place = "prefecture"
+used_in = [["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "mbrojtja-sociale-2024"
+title = "Ndihma ekonomike, PAK dhe pensionet sipas qarkut, 2024"
+description = "Familjet me ndihmë ekonomike, personat me pagesë aftësie të kufizuar dhe pensionet sipas llojit, në çdo qark (SHSSH dhe ISSH)."
+theme = "popullsia"
+file = "data/sources/mbrojtja-sociale/social-protection-prefectures.csv"
+source = "shssh-2024"
+licence = "public"
+level = "region"
+place = "prefecture"
+used_in = [["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "ppv"
+title = "Planet e Përgjithshme Vendore"
+description = "Statusi i PPV-së së çdo bashkie, vendimi i miratimit, ndryshimet dhe dokumentet në faqen e AKPT."
+theme = "qeverisja"
+file = "data/sources/akpt/ppv.csv"
+source = "akpt"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Situata e bashkisë", "{city}/"]]
+
+[[datasets]]
+id = "buxhetet-2026"
+title = "Buxhetet e bashkive 2026"
+description = "Ku gjendet buxheti 2026 dhe Programi Buxhetor Afatmesëm 2026–2028 i çdo bashkie, dhe në çfarë stadi është."
+theme = "qeverisja"
+file = "data/sources/buxheti/buxheti.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Situata e bashkisë", "{city}/"]]
+
+[[datasets]]
+id = "qeverisja"
+title = "Treguesit e qeverisjes sipas bashkisë"
+description = "PPV e miratuar, viti dhe ndryshimet e saj, dhe buxheti përfundimtar 2026: treguesit që hyjnë te shtresa e qeverisjes."
+theme = "qeverisja"
+file = "data/sources/qeverisja/governance-municipal.csv"
+source = "akpt"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+# ------------------------------------------------------------------------------------------------ elections
+
+[[datasets]]
+id = "zgjedhjet"
+title = "Zgjedhjet vendore që nga 2000"
+description = "Data, pjesëmarrja, numri i njësive dhe vlerësimi i vëzhguesve për çdo palë zgjedhje vendore."
+theme = "zgjedhjet"
+file = "data/elections/zgjedhjet.csv"
+source_label = "KQZ, OSBE/ODIHR dhe Wikipedia, me burim për çdo rresht"
+licence = "cc-by"
+level = "country"
+used_in = [["Historiku", "zgjedhjet/historiku/"]]
+
+[[datasets]]
+id = "kryetaret"
+title = "Kryetarët e bashkive dhe komunave"
+description = "Kush fitoi çdo bashki dhe njësi në çdo zgjedhje që nga 2000, me partinë dhe krahun politik."
+theme = "zgjedhjet"
+file = "data/elections/kryetaret.csv"
+source_label = "KQZ, Wikipedia dhe media, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Historiku", "zgjedhjet/historiku/"], ["Kandidatët e bashkisë", "{city}/kandidatet/"], ["Të ndryshueshëm", "zgjedhjet/te-ndryshueshem/"]]
+
+[[datasets]]
+id = "keshillat"
+title = "Këshillat bashkiakë"
+description = "Vendet e PS, PD dhe të tjerëve në çdo këshill bashkiak që nga 2015, dhe kryetari i këshillit."
+theme = "zgjedhjet"
+file = "data/elections/keshillat.csv"
+source_label = "KQZ dhe Wikipedia, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Historiku", "zgjedhjet/historiku/"], ["Të ndryshueshëm", "zgjedhjet/te-ndryshueshem/"]]
+
+[[datasets]]
+id = "keshillat-partite"
+title = "Këshillat bashkiakë sipas partisë"
+description = "Vendet e çdo partie në çdo këshill bashkiak, sipas zgjedhjeve."
+theme = "zgjedhjet"
+file = "data/elections/keshillat_partite.csv"
+source_label = "KQZ dhe Wikipedia, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Historiku", "zgjedhjet/historiku/"]]
+
+[[datasets]]
+id = "keshillat-ngjarje"
+title = "Ngjarjet në këshillat bashkiakë"
+description = "Shkarkime, dorëheqje dhe ngjarje të tjera në këshillat, me burim."
+theme = "zgjedhjet"
+file = "data/elections/keshillat_ngjarje.csv"
+source_label = "Media, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Historiku", "zgjedhjet/historiku/"]]
+
+# ------------------------------------------------------------------------------------------------ the analysis
+
+[[datasets]]
+id = "facts"
+title = "Faktet: çdo shifër për çdo vend"
+description = "Tabela e gjatë ku bashkohen të gjitha burimet: një rresht për çdo vend, tregues, vit dhe burim. Kur bashkia nuk ka shifrën e vet, merret ajo e qarkut dhe shënohet si përafrim (proxy)."
+theme = "analiza"
+file = "data/generated/layers/facts.csv"
+source_label = "Plani27, nga burimet e mësipërme (scripts/local_elections/layers.py)"
+licence = "cc-by-osm"
+level = "mixed"
+place = "place"
+lookup = { variable = "variables", source = "sources" }
+used_in = []
+[datasets.columns]
+place = "Vendi: bashkia, njësia, qarku ose vendi"
+variable = "Treguesi (shih Treguesit)"
+value = "Vlera"
+year = "Viti i shifrës"
+source = "Burimi (shih Burimet)"
+proxy = "Nëse vlera është marrë nga qarku"
+
+[[datasets]]
+id = "problems"
+title = "Problemet e gjetura në të dhëna"
+description = "Ku një tregues i bashkisë është dukshëm më keq se mesatarja: këto janë problemet nga të cilat nisin rekomandimet."
+theme = "analiza"
+file = "data/generated/layers/problems.csv"
+source_label = "Plani27 (scripts/local_elections/layers.py)"
+licence = "cc-by-osm"
+level = "mixed"
+place = "place"
+lookup = { variable = "variables", source = "sources" }
+used_in = []
+
+[[datasets]]
+id = "programme"
+title = "Pikat e programit për çdo bashki"
+description = "Për çdo bashki: pikat e programit, nëse janë domosdoshmëri apo të dytat, përparësia, fizibiliteti dhe problemi që zgjidhin."
+theme = "analiza"
+file = "data/generated/layers/programme.csv"
+source_label = "Plani27 (scripts/local_elections/programme.py)"
+licence = "cc-by-osm"
+level = "mixed"
+place = "place"
+lookup = { point = "recommendations" }
+used_in = []
+
+[[datasets]]
+id = "recommendations"
+title = "Rekomandimet dhe treguesi që përmirësojnë"
+description = "Katalogu i rekomandimeve, secili me treguesin që synon të përmirësojë dhe fushën e tij."
+theme = "analiza"
+file = "data/generated/layers/recommendations.csv"
+source_label = "Plani27 (countries/albania/programme.toml)"
+licence = "cc-by"
+level = "country"
+lookup = { variable = "variables" }
+used_in = []
+
+[[datasets]]
+id = "places"
+title = "Vendet: qarqet, bashkitë dhe njësitë"
+description = "Çdo vend me të cilin lidhen të dhënat, me prindin e tij: njësia në bashki, bashkia në qark. Bashkitë e bashkuara nga reforma e 2026 kanë pjesët e tyre."
+theme = "analiza"
+file = "data/generated/layers/places.csv"
+source_label = "Plani27, nga kufijtë e OpenStreetMap dhe reforma territoriale e 2026"
+licence = "odbl"
+level = "mixed"
+place = "id"
+used_in = []
+
+[[datasets]]
+id = "variables"
+title = "Treguesit"
+description = "Çdo tregues që përdor analiza, me emrin dhe njësinë e matjes."
+theme = "analiza"
+file = "data/generated/layers/variables.csv"
+source_label = "Plani27 (countries/albania/layers.toml)"
+licence = "cc-by"
+level = "country"
+used_in = []
+
+[[datasets]]
+id = "sources"
+title = "Burimet"
+description = "Burimet e të dhënave, me lidhjen dhe datën e marrjes."
+theme = "analiza"
+file = "data/generated/layers/sources.csv"
+source_label = "Plani27 (countries/albania/layers.toml)"
+licence = "cc-by"
+level = "country"
+used_in = []
+
+# ------------------------------------------------------------------------------------------------ source documents
+
+# The PDFs behind the data are listed in the catalogue (/te-dhenat/dokumentet/). Those a table cites in a
+# link column, a data folder's README links, or a dataset gives as its source are found by themselves; list here only
+# those that a script alone names. Per document: url, title, datasets (ids above), place (a place id of places.csv).
+# The census's 12 qark publications, read by data/sources/instat/census_2023.py:
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14327/cens-2023-berati.pdf"
+title = "INSTAT, Census 2023: Qarku Berat"
+datasets = ["census-2023"]
+place = "region:berat"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14328/cens-2023-dibra.pdf"
+title = "INSTAT, Census 2023: Qarku Dibër"
+datasets = ["census-2023"]
+place = "region:diber"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14330/cens-2023-durresi.pdf"
+title = "INSTAT, Census 2023: Qarku Durrës"
+datasets = ["census-2023"]
+place = "region:durres"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14329/cens-2023-elbasani.pdf"
+title = "INSTAT, Census 2023: Qarku Elbasan"
+datasets = ["census-2023"]
+place = "region:elbasan"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14331/cens-2023-fieri.pdf"
+title = "INSTAT, Census 2023: Qarku Fier"
+datasets = ["census-2023"]
+place = "region:fier"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14332/cens-2023-gjirokastra.pdf"
+title = "INSTAT, Census 2023: Qarku Gjirokastër"
+datasets = ["census-2023"]
+place = "region:gjirokaster"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14333/cens-2023-korca.pdf"
+title = "INSTAT, Census 2023: Qarku Korçë"
+datasets = ["census-2023"]
+place = "region:korce"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14334/cens-2023-kukesi.pdf"
+title = "INSTAT, Census 2023: Qarku Kukës"
+datasets = ["census-2023"]
+place = "region:kukes"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14321/cens-2023-lezha.pdf"
+title = "INSTAT, Census 2023: Qarku Lezhë"
+datasets = ["census-2023"]
+place = "region:lezhe"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14322/cens-2023-shkodra.pdf"
+title = "INSTAT, Census 2023: Qarku Shkodër"
+datasets = ["census-2023"]
+place = "region:shkoder"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14323/cens-2023-tirana.pdf"
+title = "INSTAT, Census 2023: Qarku Tiranë"
+datasets = ["census-2023"]
+place = "region:tirane"
+
+[[documents]]
+url = "https://www.instat.gov.al/media/14325/cens-2023-vlora.pdf"
+title = "INSTAT, Census 2023: Qarku Vlorë"
+datasets = ["census-2023"]
+place = "region:vlore"
+
+# ------------------------------------------------------------------------------------------------ KQZ results
+
+[[datasets]]
+id = "kryetaret-2023"
+title = "Zgjedhjet vendore 2023: votat për kryetar"
+description = "Çdo kandidat për kryetar bashkie më 14 maj 2023, me partinë, votat, përqindjen dhe renditjen, nga rezultatet zyrtare të KQZ. Rrogozhina (rivotim 23 korrik 2023) dhe Kukësi (zgjedhje të pjesshme 8 tetor 2023) janë me rezultatin e 14 majit."
+theme = "zgjedhjet"
+file = "data/sources/kqz/kryetaret-2023.csv"
+source = "kqz-2023"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faktet (facts.csv): përqindjet e PS dhe BF", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "kryetaret-2023-njesi"
+title = "Zgjedhjet vendore 2023: votat për kryetar sipas njësisë"
+description = "E njëjta garë për kryetar, e numëruar në çdo njësi administrative: zgjedhësit, pjesëmarrja dhe votat e secilit kandidat. Tregon ku fitoi dhe ku humbi secili brenda bashkisë."
+theme = "zgjedhjet"
+file = "data/sources/kqz/kryetaret-2023-njesi.csv"
+source = "kqz-2023"
+licence = "public"
+level = "unit"
+place = "njesia_id"
+used_in = []
+
+[[datasets]]
+id = "pjesemarrja-2023"
+title = "Zgjedhjet vendore 2023: pjesëmarrja dhe diferenca"
+description = "Për çdo bashki: zgjedhësit në listë, votuesit, pjesëmarrja, votat e vlefshme dhe të pavlefshme, fituesi dhe sa larg ishte i dyti. Garat më të ngushta janë ato ku vota e çdokujt peshon më shumë."
+theme = "zgjedhjet"
+file = "data/sources/kqz/pjesemarrja-2023.csv"
+source = "kqz-2023"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faktet (facts.csv): pjesëmarrja dhe diferenca", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "keshillat-2023"
+title = "Zgjedhjet vendore 2023: këshillat bashkiakë"
+description = "Votat dhe mandatet e çdo partie dhe koalicioni në çdo këshill bashkiak, 14 maj 2023."
+theme = "zgjedhjet"
+file = "data/sources/kqz/keshillat-2023.csv"
+source = "kqz-2023"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = []
+
+[[datasets]]
+id = "parlamentare-2025"
+title = "Zgjedhjet parlamentare 2025, sipas bashkisë"
+description = "Votat e çdo partie dhe koalicioni në çdo bashki më 11 maj 2025: vota më e fundit para zgjedhjeve vendore të 2027. Votat nga jashtë numërohen vetëm sipas qarkut, ndaj nuk janë këtu."
+theme = "zgjedhjet"
+file = "data/sources/kqz/parlamentare-2025.csv"
+source = "kqz-2025"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faktet (facts.csv): përqindjet e PS dhe PD-ASHM", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "parlamentare-2025-njesi"
+title = "Zgjedhjet parlamentare 2025, sipas njësisë"
+description = "Votat e çdo partie në çdo njësi administrative më 11 maj 2025, me zgjedhësit dhe pjesëmarrjen."
+theme = "zgjedhjet"
+file = "data/sources/kqz/parlamentare-2025-njesi.csv"
+source = "kqz-2025"
+licence = "public"
+level = "unit"
+place = "njesia_id"
+used_in = []
+
+[[datasets]]
+id = "pjesemarrja-2025"
+title = "Zgjedhjet parlamentare 2025: pjesëmarrja sipas bashkisë"
+description = "Për çdo bashki: zgjedhësit, votuesit, pjesëmarrja, dy partitë e para dhe diferenca mes tyre, 11 maj 2025."
+theme = "zgjedhjet"
+file = "data/sources/kqz/pjesemarrja-2025.csv"
+source = "kqz-2025"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faktet (facts.csv): pjesëmarrja parlamentare", "te-dhenat/katalogu/facts/"]]

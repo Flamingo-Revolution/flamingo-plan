@@ -11,3 +11,14 @@ Data files live here, separate from the TypeScript code that reads and transform
 `public/data/` is the published copy fetched by the browser maps; `npm run data` refreshes those files alongside
 `generated/`. Keep source datasets and their metadata together under this directory when adding more providers, such as
 ASIG. Record each source's download URL, retrieval date, licence, and any transformations in its subdirectory.
+
+## The data catalogue
+
+`/te-dhenat/katalogu/` lists every CSV and GeoJSON here, like a CKAN portal: source, licence, columns, which bashki
+each covers, and an explorer (table, map, filtered download). The datasets are described in
+`scripts/local_elections/countries/albania/datasets.toml`; `npm run analysis` measures them into
+`generated/analysis/datasets.json` and writes the downloads to `public/data/katalogu/` (not committed; run
+`npm run analysis` before `npm run dev`). The per-bashki map files in `public/data/cities/` are offered there as
+standard GeoJSON (services, units, cells without services). Every CSV and GeoJSON under `data/` is listed and explorable:
+one without a `[[datasets]]` entry gets a plain one (file name as title, level guessed from its columns, marked
+"Pa përshkrim ende"), and `npm run analysis` warns about it. Write the entry to give it a description and licence.

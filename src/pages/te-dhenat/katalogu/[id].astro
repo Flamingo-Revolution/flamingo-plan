@@ -1,0 +1,454 @@
+---
+/**
+ * One dataset of the catalogue, like a CKAN dataset page: what it is, where it comes from, its licence, its files,
+ * where the site uses it and its columns; then the explorer. The explorer loads the file in the browser and shows it
+ * as a table (and, for GeoJSON, a map), filtered by bashki (?bashkia=<slug>), by column values and by text; the
+ * filtered view can be downloaded as it is. A per-city dataset loads the files of the chosen bashki only.
+ */
+import Base from '../../../layouts/Base.astro';
+import { bytesLabel, catalogueHref, cityGroups, datasets, documentsHref, documentsOf, formatLabel, levels, placeNames, sizeOf, themes, type Dataset } from '../../../data/datasets.ts';
+import { pillars } from '../../../data/pillars.ts';
+import { fmt } from '../../../data/cities.ts';
+
+export function getStaticPaths() {
+  return datasets.map((d) => ({ params: { id: d.id }, props: { d } }));
+}
+
+const { d } = Astro.props as { d: Dataset };
+const b = import.meta.env.BASE_URL;
+const unit = d.format === 'geojson' ? 'objekte' : 'rreshta';
+const covered = (slug: string) => !!d.cities?.[slug];
+const groups = cityGroups.map((g) => ({ ...g, cities: g.cities.filter((c) => covered(c.slug)) })).filter((g) => g.cities.length);
+const allNames = Object.fromEntries(cityGroups.flatMap((g) => g.cities).map((c) => [c.slug, c.name]));
+/** Where it is used: {city} in a page becomes the chosen bashki; without one those links go to the catalogue's list. */
+const usedIn = d.usedIn.map((u) => ({ ...u, perCity: u.href.includes('{city}') }));
+/** A number as written, up to 2 decimals, without a thousands separator for years. */
+const num = (n: number) => (Number.isInteger(n) && n >= 1900 && n <= 2100 ? String(n) : n.toLocaleString('sq-AL', { maximumFractionDigits: 2 }));
+/** The PDFs the data is taken from; a long list is folded, with a link to the documents page filtered to it. */
+const docs = documentsOf(d.id);
+const publishers = new Set(docs.map((doc) => doc.publisher)).size;
+const docPlace = (doc: (typeof docs)[number]) => (doc.places ? doc.places.map((p) => placeNames[p] ?? p).join(', ') : 'Kombëtare');
+const typeLabel: Record<string, string> = { numër: 'Numër', tekst: 'Tekst', datë: 'Datë', lidhje: 'Lidhje', bosh: 'Bosh' };
+
+const config = {
+  id: d.id, format: d.format, perCity: !!d.perCity, base: b,
+  file: d.file?.path, files: d.files ? Object.fromEntries(Object.entries(d.files).map(([k, f]) => [k, f.path])) : undefined,
+  place: d.place, cities: d.cities ?? null,
+  columns: d.columns.map((c) => ({ name: c.name, label: c.label, type: c.type, values: c.name === d.place ? undefined : c.values })),
+  lookup: d.lookup ?? {},
+  places: d.place ? placeNames : {},
+  colors: Object.fromEntries(Object.entries(pillars).map(([k, p]) => [k, p.color])),
+};
+---
+<Base title={`${d.title} · Katalogu i të dhënave · Plani27`} description={d.description}>
+  <section class="hero hero--slim">
+    <p class="eyebrow eyebrow--display"><a href={`${b}te-dhenat/`}>Të dhënat e hapura</a> · <a href={catalogueHref()} data-keep-city>Katalogu</a> · {themes[d.theme]}</p>
+    <h1 class="title">{d.title}</h1>
+    <p class="lead">{d.description}</p>
+    {d.described === false && <p class="notice">Ky skedar nuk është përshkruar ende në katalog: titulli, tema dhe niveli janë hamendësuar nga emri dhe kolonat e tij. Përshkrimi shtohet te <code>scripts/local_elections/countries/albania/datasets.toml</code>.</p>}
+  </section>
+
+  <section class="section ds">
+    <div class="ds-grid">
+      <div>
+        <h2 class="h3">Skedarët</h2>
+        {d.file && (
+          <ul class="files">
+            <li>
+              <span class={`badge badge--${d.format}`}>{formatLabel(d.format)}</span>
+              <span><b>{d.file.path.split('/').pop()}</b><span class="muted"> · {fmt(d.rows)} {unit} · {bytesLabel(d.file.bytes)}</span></span>
+              <a class="button button--primary" href={`${b}${d.file.path}`} download>Shkarko</a>
+            </li>
+          </ul>
+        )}
+        {d.files && (
+          <>
+            <p class="muted">Një skedar për secilën nga {Object.keys(d.files).length} bashkitë, gjithsej {fmt(d.rows)} {unit} ({bytesLabel(sizeOf(d))}). Zgjidh bashkinë te eksploruesi më poshtë për ta shkarkuar, ose:</p>
+            <details class="all-files">
+              <summary>Të gjithë skedarët</summary>
+              <ul class="chip-list">{Object.entries(d.files).map(([slug, f]) => <li><a href={`${b}${f.path}`} download>{allNames[slug] ?? slug}</a> <span class="muted">{bytesLabel(f.bytes)}</span></li>)}</ul>
+            </details>
+          </>
+        )}
+
+        <h2 class="h3">Ku përdoret</h2>
+        {!usedIn.length && <p class="muted">Asnjë faqe nuk e lexon drejtpërdrejt: është dalje e analizës (<code>scripts/local_elections/</code>), e publikuar që llogaritjet të kontrollohen dhe të ripërdoren.</p>}
+        {usedIn.some((u) => u.perCity) && <p class="muted small" data-pick-city>Lidhjet e bashkisë hapen pasi të zgjedhësh një bashki te eksploruesi.</p>}
+        <ul class="used">
+          {usedIn.map((u) => (
+            <li>{u.perCity
+              ? <a href="#eksploro" data-city-href={`${b}${u.href}`}>{u.label}</a>
+              : <a href={`${b}${u.href}`}>{u.label}</a>}</li>
+          ))}
+        </ul>
+
+        {docs.length > 0 && (
+          <>
+            <h2 class="h3">Dokumentet (PDF)</h2>
+            {docs.length <= 8 ? (
+              <ul class="used">{docs.map((doc) => <li><a href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a> <span class="muted small">PDF · {doc.publisher} · {docPlace(doc)}</span></li>)}</ul>
+            ) : (
+              <>
+                <p class="muted">{docs.length} PDF nga {publishers} {publishers === 1 ? 'burim' : 'burime'}. <a class="more" href={`${documentsHref()}?te=${d.id}`} data-docs-href>Kërko mes tyre sipas bashkisë →</a></p>
+                <details class="all-files">
+                  <summary>Të gjitha dokumentet</summary>
+                  <ul class="used">{docs.map((doc) => <li><a href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a> <span class="muted small">{docPlace(doc)}</span></li>)}</ul>
+                </details>
+              </>
+            )}
+          </>
+        )}
+      </div>
+      <dl class="facts card">
+        <dt>Burimi</dt><dd>{d.source.url ? <a href={d.source.url} target="_blank" rel="noreferrer">{d.source.label} ↗</a> : d.source.label}</dd>
+        <dt>Licenca</dt><dd>{d.licence.startsWith('CC BY 4.0') ? <><a href="https://creativecommons.org/licenses/by/4.0/deed.sq" target="_blank" rel="noreferrer">CC BY 4.0 ↗</a>{d.licence.slice('CC BY 4.0'.length)}</> : d.licence}</dd>
+        <dt>Niveli</dt><dd>{levels[d.level]}{d.cities && <> · mbulon {Object.keys(d.cities).length} nga {Object.keys(allNames).length} bashki (përfshirë të bashkuarat)</>}</dd>
+        <dt>Formati</dt><dd>{formatLabel(d.format)}{d.geometry && ` · ${d.geometry.join(', ')}`}</dd>
+        <dt>Madhësia</dt><dd>{fmt(d.rows)} {unit} · {d.columns.length} kolona</dd>
+        {d.updated && <><dt>Data</dt><dd>{d.updated}</dd></>}
+        {d.file?.source && <><dt>Në repo</dt><dd><code>{d.file.source}</code></dd></>}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--cool" id="eksploro">
+    <div class="section-heading">
+      <p class="eyebrow">Eksploro</p>
+      <h2>Të dhënat, rresht për rresht</h2>
+      {d.level === 'region' && <p>Këto shifra njihen vetëm për qarkun. Kur zgjedh një bashki, shfaqet rreshti i qarkut të saj: e njëjta shifër vlen për të gjitha bashkitë e qarkut.</p>}
+    </div>
+    <div class="explorer" data-explorer data-config={JSON.stringify(config)}>
+      <div class="controls">
+        {d.cities && (
+          <label class="field"><span>Bashkia</span>
+            <select data-city>
+              {!d.perCity && <option value="">Të gjitha</option>}
+              {groups.map((g) => <optgroup label={g.label}>{g.cities.map((c) => <option value={c.slug}>{c.name}</option>)}</optgroup>)}
+            </select>
+          </label>
+        )}
+        {config.columns.filter((c) => c.values).map((c) => (
+          <label class="field"><span title={c.label}>{c.name}</span>
+            <select data-filter={c.name}>
+              <option value="">Të gjitha</option>
+              {c.values!.map((v) => <option value={v}>{config.lookup[c.name]?.[v] ?? v}</option>)}
+            </select>
+          </label>
+        ))}
+        <label class="field field--grow"><span>Kërko në rreshta</span><input type="search" data-q placeholder="Fjalë ose numër…" /></label>
+      </div>
+      <div class="status">
+        <p data-status aria-live="polite">Po ngarkohen të dhënat…</p>
+        <div class="actions">
+          <button type="button" class="button" data-download disabled>Shkarko pamjen</button>
+          <a class="button button--ghost" data-file href={d.file ? `${b}${d.file.path}` : '#'} download>Skedari i plotë</a>
+        </div>
+      </div>
+      {d.format === 'geojson' && <div class="map" data-map></div>}
+      <div class="table-scroll">
+        <table>
+          <thead><tr data-head></tr></thead>
+          <tbody data-body></tbody>
+        </table>
+      </div>
+      <button type="button" class="button more" data-more hidden>Shfaq më shumë</button>
+    </div>
+  </section>
+
+  <section class="section" id="kolonat">
+    <div class="section-heading">
+      <p class="eyebrow">Fjalori i të dhënave</p>
+      <h2>Çfarë ka në çdo kolonë</h2>
+    </div>
+    <div class="table-scroll">
+      <table class="dict">
+        <thead><tr><th>Kolona</th><th>Çfarë është</th><th>Lloji</th><th>Plotësuar</th><th>Vlerat</th></tr></thead>
+        <tbody>
+          {d.columns.map((c) => (
+            <tr>
+              <th scope="row"><code>{c.name}</code></th>
+              <td>{c.label ?? (c.name === d.place ? 'Vendi' : '')}</td>
+              <td>{typeLabel[c.type] ?? c.type}</td>
+              <td>{d.rows ? `${Math.round((c.filled / d.rows) * 100)}%` : ''}</td>
+              <td class="values">{c.min !== undefined ? `${num(c.min)} – ${num(c.max!)}` : c.values ? `${c.values.length} vlera: ${c.values.slice(0, 6).map((v) => d.lookup?.[c.name]?.[v] ?? v).join(', ')}${c.values.length > 6 ? '…' : ''}` : `${fmt(c.distinct)} të ndryshme`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import { parseCsv, toCsv } from '../../../data/csv.ts';
+
+  interface Config {
+    id: string; format: 'csv' | 'geojson'; perCity: boolean; base: string; file?: string; files?: Record<string, string>;
+    place?: string; cities: Record<string, string[]> | null; columns: { name: string; label?: string; type: string; values?: string[] }[];
+    lookup: Record<string, Record<string, string>>; places: Record<string, string>; colors: Record<string, string>;
+  }
+  type Feature = { type: 'Feature'; geometry: any; properties: Record<string, unknown> };
+
+  const root = document.querySelector<HTMLElement>('[data-explorer]')!;
+  const cfg: Config = JSON.parse(root.dataset.config!);
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s);
+  const citySel = $<HTMLSelectElement>('[data-city]');
+  const q = $<HTMLInputElement>('[data-q]')!;
+  const status = $('[data-status]')!;
+  const head = $('[data-head]')!, body = $('[data-body]')!, more = $<HTMLButtonElement>('[data-more]')!;
+  const fileLink = $<HTMLAnchorElement>('[data-file]')!;
+  const filters = [...root.querySelectorAll<HTMLSelectElement>('[data-filter]')];
+  const PAGE = 100;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const nf = new Intl.NumberFormat('sq-AL');
+
+  let columns: string[] = [], rows: string[][] = [], features: Feature[] = [], loadedFor: string | null = null;
+  let view: number[] = [], shown = PAGE, sortCol = -1, sortDir = 1;
+
+  const params = new URLSearchParams(location.search);
+  if (citySel) {
+    const want = params.get('bashkia');
+    if (want && [...citySel.options].some((o) => o.value === want)) citySel.value = want;
+    else if (cfg.perCity) citySel.value = [...citySel.options].some((o) => o.value === 'tirane') ? 'tirane' : citySel.options[0].value;
+  }
+  for (const f of filters) f.value = params.get(f.dataset.filter!) ?? '';
+  q.value = params.get('q') ?? '';
+
+  // Links that need a bashki: "Ku përdoret" and the way back to the catalogue keep the one chosen here.
+  function syncLinks() {
+    const c = citySel?.value ?? '';
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-city-href]')) {
+      a.href = c ? a.dataset.cityHref!.replace('{city}', c) : '#eksploro';
+      const name = citySel?.selectedOptions[0]?.textContent;
+      a.textContent = a.textContent!.replace(/ · .*$/, '') + (c ? ` · ${name}` : '');
+    }
+    const hint = document.querySelector<HTMLElement>('[data-pick-city]');
+    if (hint) hint.hidden = !!c;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-keep-city]')) a.href = `${cfg.base}te-dhenat/katalogu/${c ? `?bashkia=${c}` : ''}`;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-docs-href]')) {
+      const u = new URL(a.href);
+      if (c) u.searchParams.set('bashkia', c); else u.searchParams.delete('bashkia');
+      a.href = u.toString();
+    }
+  }
+
+  async function load() {
+    const key = cfg.perCity ? citySel!.value : '';
+    if (loadedFor === key) return;
+    status.textContent = 'Po ngarkohen të dhënat…';
+    const paths = cfg.perCity ? (cfg.cities![key] ?? []).map((s) => cfg.files![s]) : [cfg.file!];
+    try {
+      const texts = await Promise.all(paths.map(async (p) => {
+        const res = await fetch(`${cfg.base}${p}`);
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      }));
+      if (cfg.format === 'csv') {
+        const parsed = parseCsv(texts[0]);
+        columns = parsed.columns; rows = parsed.rows; features = [];
+      } else {
+        features = texts.flatMap((t) => (JSON.parse(t).features as Feature[]));
+        columns = cfg.columns.map((c) => c.name);
+        rows = features.map((f) => columns.map((c) => {
+          const v = f.properties?.[c];
+          return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+        }));
+      }
+      if (cfg.perCity && paths.length === 1) fileLink.href = `${cfg.base}${paths[0]}`;
+      fileLink.hidden = cfg.perCity && paths.length !== 1;
+      loadedFor = key;
+      sortCol = -1;
+      drawHead();
+    } catch {
+      status.textContent = 'Të dhënat nuk u ngarkuan. Provo të rifreskosh faqen.';
+      throw new Error('load failed');
+    }
+  }
+
+  const labelOf = (name: string) => cfg.columns.find((c) => c.name === name)?.label;
+  const isNum = (name: string) => cfg.columns.find((c) => c.name === name)?.type === 'numër';
+
+  function drawHead() {
+    head.innerHTML = columns.map((c, i) =>
+      `<th scope="col" class="${isNum(c) ? 'num' : ''}"><button type="button" data-sort="${i}" title="${esc(labelOf(c) ?? '')}">${esc(c)}<span aria-hidden="true">${sortCol === i ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</span></button></th>`).join('');
+  }
+
+  function cell(col: string, v: string) {
+    if (!v) return '<td></td>';
+    if (/^https?:\/\//.test(v)) return `<td><a href="${esc(v)}" target="_blank" rel="noreferrer">${esc(v.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}${v.length > 50 ? '…' : ''} ↗</a></td>`;
+    const label = col === cfg.place ? cfg.places[v] : cfg.lookup[col]?.[v];
+    if (label && label !== v) return `<td title="${esc(v)}">${esc(label)} <span class="code">${esc(v)}</span></td>`;
+    // Years (whole numbers 1900–2100) are written as they are, other numbers with the thousands separator.
+    if (isNum(col) && v.trim() !== '' && !Number.isNaN(Number(v))) return `<td class="num">${/^(19|20)\d\d$|^2100$/.test(v) ? v : nf.format(Number(v))}</td>`;
+    return `<td>${esc(v)}</td>`;
+  }
+
+  function apply() {
+    const c = citySel?.value ?? '';
+    const placeIdx = cfg.place ? columns.indexOf(cfg.place) : -1;
+    const mine = !cfg.perCity && c && placeIdx >= 0 ? new Set(cfg.cities?.[c] ?? []) : null;
+    const want = filters.map((f) => [columns.indexOf(f.dataset.filter!), f.value] as const).filter(([i, v]) => i >= 0 && v);
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    view = [];
+    rows.forEach((r, n) => {
+      if (mine && !mine.has(r[placeIdx])) return;
+      if (want.some(([i, v]) => r[i] !== v)) return;
+      if (words.length) {
+        const text = r.map((v, i) => `${v} ${columns[i] === cfg.place ? cfg.places[v] ?? '' : cfg.lookup[columns[i]]?.[v] ?? ''}`).join(' ').toLowerCase();
+        if (!words.every((w) => text.includes(w))) return;
+      }
+      view.push(n);
+    });
+    if (sortCol >= 0) {
+      const num = isNum(columns[sortCol]);
+      view.sort((a, b) => {
+        const x = rows[a][sortCol], y = rows[b][sortCol];
+        if (x === '' || y === '') return x === y ? 0 : x === '' ? 1 : -1;
+        return sortDir * (num ? Number(x) - Number(y) : x.localeCompare(y, 'sq'));
+      });
+    }
+    shown = PAGE;
+    drawBody();
+    if (map) drawMap();
+    const cityName = citySel?.selectedOptions[0]?.value ? citySel.selectedOptions[0].textContent : '';
+    status.innerHTML = `<b>${nf.format(view.length)}</b> nga ${nf.format(rows.length)} ${cfg.format === 'geojson' ? 'objekte' : 'rreshta'}${cityName ? ` · ${esc(cityName!)}` : ''}`;
+    $<HTMLButtonElement>('[data-download]')!.disabled = !view.length;
+    const next = new URLSearchParams();
+    if (c) next.set('bashkia', c);
+    for (const f of filters) if (f.value) next.set(f.dataset.filter!, f.value);
+    if (q.value) next.set('q', q.value);
+    history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}${location.hash}`);
+    syncLinks();
+  }
+
+  function drawBody() {
+    body.innerHTML = view.slice(0, shown).map((n) => `<tr data-row="${n}">${rows[n].map((v, i) => cell(columns[i], v)).join('')}</tr>`).join('')
+      || `<tr><td colspan="${columns.length}" class="muted">${rows.length ? 'Asnjë rresht nuk përputhet.' : 'Skedari është bosh: ka vetëm kolonat, pa asnjë rresht ende.'}</td></tr>`;
+    more.hidden = view.length <= shown;
+    more.textContent = `Shfaq më shumë (${nf.format(view.length - shown)} të tjera)`;
+  }
+
+  // ------------------------------------------------------------------ map (GeoJSON only)
+  let map: L.Map | null = null, layer: L.GeoJSON | null = null;
+  const layers = new Map<number, L.Layer>();
+  const mapEl = $('[data-map]');
+  if (mapEl) {
+    map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([41.15, 20.05], 7);
+    // The OpenStreetMap tiles, made light with a CSS filter (.map .leaflet-tile-pane), so the data stands out over them.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    map.on('focus', () => map!.scrollWheelZoom.enable());
+  }
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#e6007e';
+  const colorOf = (f: Feature) => cfg.colors[String(f.properties?.pillar ?? '')] ?? ink;
+  const popupOf = (n: number) => `<table class="popup">${columns.map((c, i) => rows[n][i] ? `<tr><th>${esc(c)}</th>${cell(c, rows[n][i])}</tr>` : '').join('')}</table>`;
+
+  /** The rows in view on the map, zoomed to them. */
+  function drawMap() {
+    layer?.remove(); layers.clear();
+    const idx = new Map(features.map((f, n) => [f, n]));
+    const keep = new Set(view);
+    layer = L.geoJSON({ type: 'FeatureCollection', features: features.filter((_, n) => keep.has(n)) } as any, {
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 5, weight: 1, color: '#fff', fillColor: colorOf(f as Feature), fillOpacity: .9 }),
+      style: (f) => ({ color: colorOf(f as Feature), weight: 1.5, fillOpacity: .2 }),
+      onEachFeature: (f, l) => { const n = idx.get(f as Feature)!; layers.set(n, l); l.bindPopup(() => popupOf(n), { maxWidth: 360 }); },
+    }).addTo(map!);
+    const bounds = layer.getBounds();
+    if (bounds.isValid()) map!.fitBounds(bounds, { padding: [20, 20] });
+  }
+
+  // ------------------------------------------------------------------ events
+  head.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-sort]');
+    if (!btn) return;
+    const i = Number(btn.dataset.sort);
+    sortDir = sortCol === i ? -sortDir : 1; sortCol = i;
+    drawHead(); apply();
+  });
+  body.addEventListener('click', (e) => {
+    if (!map || (e.target as HTMLElement).closest('a')) return;
+    const tr = (e.target as HTMLElement).closest<HTMLElement>('[data-row]');
+    const l = tr && layers.get(Number(tr.dataset.row)) as any;
+    if (!l) return;
+    if (l.getBounds) map.fitBounds(l.getBounds(), { maxZoom: 16 }); else map.setView(l.getLatLng(), 16);
+    l.openPopup();
+    mapEl!.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  more.addEventListener('click', () => { shown += PAGE; drawBody(); });
+  $('[data-download]')!.addEventListener('click', () => {
+    const c = citySel?.value;
+    const name = `${cfg.id}${c ? `-${c}` : ''}${filters.some((f) => f.value) || q.value ? '-pamje' : ''}`;
+    const blob = cfg.format === 'csv'
+      ? new Blob([toCsv(columns, view.map((n) => rows[n]))], { type: 'text/csv;charset=utf-8' })
+      : new Blob([JSON.stringify({ type: 'FeatureCollection', features: view.map((n) => features[n]) })], { type: 'application/geo+json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${name}.${cfg.format}` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  let timer = 0;
+  root.addEventListener('input', (e) => {
+    if (e.target === citySel && cfg.perCity) { load().then(apply).catch(() => {}); return; }
+    clearTimeout(timer); timer = window.setTimeout(apply, e.target === q ? 150 : 0);
+  });
+
+  syncLinks();
+  load().then(apply).catch(() => {});
+</script>
+
+<style>
+  .hero--slim { padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .hero--slim .eyebrow a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .notice { max-width: 60ch; margin-top: 1rem; padding: .75rem 1rem; border: 1px dashed var(--line-strong, var(--line)); border-radius: var(--radius); color: var(--muted); }
+  .title { font-size: clamp(2rem, 5vw, 3.25rem); }
+  .ds { padding-top: 1.5rem; }
+  .ds-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 2.5rem; align-items: start; }
+  .h3 { margin: 0 0 .75rem; font-size: 1.15rem; }
+  .h3:not(:first-child) { margin-top: 2rem; }
+  .files { display: grid; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+  .files li { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .files li > span:nth-child(2) { flex: 1; }
+  .all-files summary { cursor: pointer; font-weight: 600; }
+  .all-files .chip-list a { color: var(--secondary); }
+  .small { font-size: .85rem; }
+  .used { padding-left: 1.1rem; margin: 0; line-height: 1.8; }
+  .more { color: var(--secondary); font-weight: 500; }
+  .used a, .facts a { color: var(--secondary); font-weight: 500; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1rem; margin: 0; }
+  .facts dt { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .facts dd { margin: 0; overflow-wrap: anywhere; }
+  .badge { padding: .05rem .5rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .badge--csv { background: var(--secondary-soft); }
+  .badge--geojson { background: var(--accent-soft); }
+  code { font-size: .85em; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
+  .field { display: grid; gap: .3rem; font-size: .8rem; font-weight: 600; }
+  .field--grow { flex: 1 1 16rem; }
+  .field input, .field select { min-height: 2.4rem; max-width: 18rem; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: .95rem; font-weight: 400; }
+  .field--grow input { max-width: none; width: 100%; }
+  .status { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin: 1.25rem 0 .75rem; }
+  .status p { margin: 0; }
+  .status .actions { display: flex; gap: .5rem; margin: 0; }
+  .map { background: #fff; }
+  .map :global(.leaflet-tile-pane) { filter: grayscale(1) brightness(1.1) contrast(.85); opacity: .55; }
+  .map { height: clamp(320px, 50vh, 520px); margin-bottom: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  .table-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  /* The explorer's rows are written by the script, so its table is styled with :global. */
+  .table-scroll table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .table-scroll :global(th), .table-scroll :global(td) { padding: .45rem .65rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .table-scroll :global(td) { max-width: 28rem; }
+  .table-scroll :global(thead th) { position: sticky; top: 0; z-index: 1; border-top: 0; background: var(--surface-alt); white-space: nowrap; }
+  .table-scroll :global(thead button) { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+  .table-scroll :global(.num) { text-align: right; font-variant-numeric: tabular-nums; }
+  .explorer :global(tbody tr:hover) { background: var(--surface-alt); }
+  .explorer :global(td a) { color: var(--secondary); }
+  .explorer :global(.code) { color: var(--muted); font-size: .8em; }
+  .more { margin-top: .75rem; }
+  .dict td.values { color: var(--muted); }
+  .dict th code { white-space: nowrap; }
+  :global(.popup) { border-collapse: collapse; font-size: .8rem; }
+  :global(.popup th) { padding: .1rem .5rem .1rem 0; color: #666; font-weight: 600; text-align: left; vertical-align: top; }
+  :global(.popup td) { padding: .1rem 0; }
+  @media (max-width: 860px) { .ds-grid { grid-template-columns: 1fr; } }
+</style>

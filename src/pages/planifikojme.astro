@@ -24,7 +24,7 @@
  */
 import Base from '../layouts/Base.astro';
 import { cities, newCounties, newMapCities } from '../data/cities.ts';
-import { pillarKeys, pillars } from '../data/pillars.ts';
+import { mapPillars, pillars } from '../data/pillars.ts';
 import { parties, partyOf } from '../data/parties.ts';
 import { councilRecords, unitRecords, type Side } from '../data/history.ts';
 import { swing } from '../data/swing.ts';
@@ -161,7 +161,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
             {dataLayers.map(([k, label, on]) => <label><input type="checkbox" data-layer={k} checked={on} /> {label}</label>)}
           </div>
           <div class="board__checks board__checks--svc">
-            {pillarKeys.map((k) => <label title={pillars[k].label}><input type="checkbox" data-layer={`svc-${k}`} checked /> <i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</label>)}
+            {mapPillars.map((k) => <label title={pillars[k].label}><input type="checkbox" data-layer={`svc-${k}`} checked /> <i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</label>)}
           </div>
         </details>
       </div>
@@ -288,7 +288,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
     TerraDrawPolygonMode, TerraDrawRectangleMode, TerraDrawSelectMode, type GeoJSONStoreFeatures,
   } from 'terra-draw';
   import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
-  import { pillarKeys, pillars, type PillarKey } from '../data/pillars.ts';
+  import { mapPillars, pillars, type PillarKey } from '../data/pillars.ts';
 
   type Point = [number, number];
   type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: any[] };
@@ -375,7 +375,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
       { id: 'units', type: 'line', source: 'units', paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [3, 2] } },
       { id: 'inner', type: 'line', source: 'inner', paint: { 'line-color': '#f08c00', 'line-width': 3, 'line-dasharray': [1, 1.5] } },
       { id: 'border', type: 'line', source: 'border', paint: { 'line-color': '#e64980', 'line-width': 3.5 } },
-      ...pillarKeys.map((k) => ({
+      ...mapPillars.map((k) => ({
         id: `svc-${k}`, type: 'circle' as const, source: 'services', filter: ['==', ['get', 'p'], k] as any,
         paint: { 'circle-color': pillars[k].color, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 15, 6] as any, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 },
       })),
@@ -397,7 +397,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
   const groups: Record<string, string[]> = {
     kufiri: ['border', 'inner'], njesite: ['units-casing', 'units'], emrat: ['names'], zonat: ['gaps'], shenimet: ['notes'],
     mbrojtura: ['parks', 'parks-line'], maleve: ['mountain', 'mountain-line'],
-    ...Object.fromEntries(pillarKeys.map((k) => [`svc-${k}`, [`svc-${k}`]])),
+    ...Object.fromEntries(mapPillars.map((k) => [`svc-${k}`, [`svc-${k}`]])),
   };
   const show = (ids: string[], on: boolean) => ids.forEach((id) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
   function applyPanel() {
@@ -596,12 +596,12 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
       let html = `<p class="board__measure"><small>Zonë</small>${showArea(polyArea(rings))}</p>${note}`;
       if (data) {
         const cells = data.gaps.filter((c) => inPoly(c.c, rings));
-        const missing = pillarKeys.map((k) => [k, cells.filter((c) => c.m.includes(k)).length] as const).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+        const missing = mapPillars.map((k) => [k, cells.filter((c) => c.m.includes(k)).length] as const).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
         html += cells.length
           ? `<p><b>${num(cells.length)}</b> qeliza 250 m me banesa ku mungon të paktën një shërbim. Mungojnë më shpesh: ${missing.slice(0, 3).map(([k, n]) => `${pillars[k].short} (${num(n)})`).join(', ')}.</p>`
           : '<p>Asnjë qelizë me banesa pa shërbime brenda.</p>';
         const inside = data.services.filter((s) => inPoly(s.c, rings));
-        html += `<ul>${pillarKeys.map((k) => {
+        html += `<ul>${mapPillars.map((k) => {
           const n = inside.filter((s) => s.p === k).length;
           return `<li class="${n ? '' : 'is-none'}" title="${pillars[k].label}"><span><i style="background:${pillars[k].color}"></i>${pillars[k].short}</span><b>${num(n)}</b></li>`;
         }).join('')}</ul><p><small>Shërbimet brenda, sipas të dhënave të ${esc(pick.selectedOptions[0]?.text)}.</small></p>`;
@@ -615,7 +615,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
   // While moving around (no drawing tool), a click on a service or a cell says what it is.
   map.on('click', (e) => {
     if (draw?.getMode() !== 'static') return;
-    const layers = [...pillarKeys.map((k) => `svc-${k}`), 'gaps', 'parks', 'mountain', 'units-politics', 'politics'].filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
+    const layers = [...mapPillars.map((k) => `svc-${k}`), 'gaps', 'parks', 'mountain', 'units-politics', 'politics'].filter((id) => map.getLayoutProperty(id, 'visibility') !== 'none');
     const hit = map.queryRenderedFeatures(e.point, { layers })[0];
     if (!hit) return;
     const p = hit.properties as { p?: PillarKey; n?: string | number; name?: string; kategoria?: string; slug?: string };

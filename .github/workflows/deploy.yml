@@ -37,6 +37,11 @@ jobs:
 
       - run: npm ci
 
+      # npm run build runs the Python analysis first (scripts/local_elections, standard library only).
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
       # SITE_URL and BASE_PATH are optional repository variables, e.g. for a custom domain (BASE_PATH=/).
       - name: Build
         env:

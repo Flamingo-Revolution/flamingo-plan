@@ -1,0 +1,565 @@
+# Data layers (local_elections/layers.py): what is known about each place, whatever the source.
+# Facts are numbers: one row per place, variable, year and source. The layer is the first part of the variable id.
+# Services per pillar (services.<pillar>.count / .access / .quality) come from pillars.toml and need no entry here.
+
+# ------------------------------------------------------------------------------------------------ sources
+
+[sources.osm]
+label = "OpenStreetMap contributors (ODbL)"
+url = "https://www.openstreetmap.org/copyright"
+date = "2026-09-28"
+
+[sources.osm-population]
+label = "OpenStreetMap, population tag (mostly Census 2011)"
+url = "https://www.openstreetmap.org/copyright"
+
+[sources.census-2023]
+label = "INSTAT, Census of Population and Housing 2023 (the 12 qark publications)"
+url = "https://www.instat.gov.al/media/14303/cens-2023.pdf"
+date = "2024-10-31"
+
+[sources.shssh-2024]
+label = "Shërbimi Social Shtetëror, raportet vjetore 2024 dhe 2025 (ndihma ekonomike, PAK), by qark"
+url = "https://www.sherbimisocial.gov.al/wp-content/uploads/2025/05/RAPORT-VJETOR-SHSSH-2024.pdf"
+
+[sources.issh-2024]
+label = "Instituti i Sigurimeve Shoqërore, Statistika janar–dhjetor 2024, by regional directorate (qark)"
+url = "https://www.issh.gov.al/wp-content/uploads/2025/06/Permbledhje_statistika_2024_25.06.2025-1.pdf"
+
+[sources.akpt]
+label = "AKPT, Planet e Përgjithshme Vendore (data/sources/akpt)"
+url = "https://planifikimi.gov.al/index.php?id=732"
+date = "2026-12-15"
+
+[sources.bashki-budgets]
+label = "Buxheti 2026 dhe PBA 2026–2028 në faqet e bashkive (data/sources/buxheti)"
+date = "2026-12-15"
+
+[sources.editorial]
+label = "Plani Flamingo: raste dhe ngjarje me burim (data/editorial/sheets.json), si i numëron indeksi i lëvizshmërisë"
+
+[sources.lfs-2025]
+label = "INSTAT, Tregu i punës 2025 (Labour Force Survey), by qark"
+url = "https://www.instat.gov.al/media/z2spcnzy/tregu-i-punes-2025____.pdf"
+
+[sources.kqz-2023]
+label = "KQZ, rezultatet e zgjedhjeve vendore 14 maj 2023 (data/sources/kqz)"
+url = "https://iemis.kqz.gov.al/results2023/results2023.htm"
+date = "2023-06-28"
+
+[sources.kqz-2025]
+label = "KQZ, rezultatet e zgjedhjeve parlamentare 11 maj 2025, pa votat nga jashtë (data/sources/kqz)"
+url = "https://iemis.kqz.gov.al/results2025/"
+date = "2025-05-26"
+
+[sources.instat-ry-2024]
+label = "INSTAT, Regional Statistical Yearbook 2024"
+url = "https://www.instat.gov.al/en/publications/books/2025/regional-statistical-yearbook-2024/"
+
+# ------------------------------------------------------------------------------------------------ variables
+
+# How the three variables of each pillar are worded: [label, unit]; {label} and {minutes} are the pillar's.
+[pillar_variables]
+count = ["{label}: numri", "objekte"]
+access = ["{label}, brenda {minutes} min në këmbë", "% e banimit"]
+quality = ["{label}: cilësia", "0–100"]
+
+[variables."population.total"]
+label = "Popullsia"
+unit = "banorë"
+
+[variables."population.households"]
+label = "Familje (NjEF)"
+unit = "familje"
+
+[variables."population.age_0_14_share"]
+label = "Fëmijë 0–14 vjeç"
+unit = "% e popullsisë"
+
+[variables."population.age_65_plus_share"]
+label = "Të moshuar 65+"
+unit = "% e popullsisë"
+
+[variables."population.returned_share"]
+label = "Të kthyer nga emigracioni pas 2011"
+unit = "% e popullsisë"
+
+# Social classes. Education and household goods are the bashki's own (census 2023); work is known only by qark
+# (labour force survey), and so are social protection and pensions (SHSSH, ISSH): each bashki gets its qark's
+# rate as a proxy.
+[variables."social.tertiary_share"]
+label = "Me arsim të lartë"
+unit = "% e 15+ vjeç"
+
+[variables."social.low_education_share"]
+label = "Pa arsim ose vetëm me arsim fillor"
+unit = "% e 15+ vjeç"
+
+[variables."social.car_share"]
+label = "Familje me makinë"
+unit = "% e familjeve"
+
+[variables."social.computer_share"]
+label = "Familje me kompjuter"
+unit = "% e familjeve"
+
+[variables."social.internet_share"]
+label = "Familje me internet fiks"
+unit = "% e familjeve"
+
+[variables."social.air_conditioner_share"]
+label = "Familje me kondicioner"
+unit = "% e familjeve"
+
+[variables."social.employment_rate"]
+label = "Shkalla e punësimit (15+)"
+unit = "%"
+
+[variables."social.unemployment_rate"]
+label = "Shkalla e papunësisë"
+unit = "%"
+
+[variables."social.participation_rate"]
+label = "Pjesëmarrja në forcat e punës"
+unit = "%"
+
+[variables."social.agriculture_jobs_share"]
+label = "Të punësuar në bujqësi"
+unit = "% e të punësuarve"
+
+[variables."social.difficulty_share"]
+label = "Me vështirësi (aftësi të kufizuar), 5+ vjeç"
+unit = "% e popullsisë 5+"
+
+[variables."social.difficulty_65_share"]
+label = "Të moshuar 65+ me vështirësi"
+unit = "% e 65+ vjeç"
+
+[variables."social.economic_aid_share"]
+label = "Familje me ndihmë ekonomike"
+unit = "% e familjeve"
+
+[variables."social.disability_payment_share"]
+label = "Persona me aftësi të kufizuar me pagesë (PAK)"
+unit = "% e popullsisë"
+
+[variables."social.pensioners_share"]
+label = "Pensione pleqërie"
+unit = "% e popullsisë"
+
+[variables."social.invalidity_pension_share"]
+label = "Pensione invaliditeti"
+unit = "% e popullsisë"
+
+[variables."services.kindergarten_children"]
+label = "Fëmijë në kopshte"
+unit = "fëmijë"
+
+[variables."services.pupils_9_year"]
+label = "Nxënës në arsimin 9-vjeçar"
+unit = "nxënës"
+
+[variables."services.class_size"]
+label = "Nxënës për klasë (9-vjeçare)"
+unit = "nxënës"
+
+[variables."services.pupils_per_teacher"]
+label = "Nxënës për mësues (9-vjeçare)"
+unit = "nxënës"
+
+[variables."services.pupils_upper_secondary"]
+label = "Nxënës në arsimin e mesëm"
+unit = "nxënës"
+
+[variables."services.vocational_share"]
+label = "Nxënës në arsimin profesional"
+unit = "%"
+
+[variables."services.health_centres"]
+label = "Qendra shëndetësore"
+unit = "qendra"
+
+[variables."services.primary_care_doctors"]
+label = "Mjekë të kujdesit parësor"
+unit = "mjekë"
+
+[variables."services.primary_care_nurses"]
+label = "Infermierë të kujdesit parësor"
+unit = "infermierë"
+
+[variables."services.hospitals"]
+label = "Spitale"
+unit = "spitale"
+
+[variables."services.hospital_beds"]
+label = "Shtretër spitalorë"
+unit = "shtretër"
+
+[variables."infrastructure.homes"]
+label = "Banesa"
+unit = "ndërtesa banimi"
+
+[variables."infrastructure.floor_km2"]
+label = "Sipërfaqja e banimit"
+unit = "km²"
+
+[variables."infrastructure.area_km2"]
+label = "Sipërfaqja"
+unit = "km²"
+
+[variables."infrastructure.homes_per_km2"]
+label = "Dendësia e banesave"
+unit = "banesa/km²"
+
+[variables."infrastructure.cycle_km"]
+label = "Korsi biçikletash"
+unit = "km"
+
+[variables."infrastructure.piped_water_share"]
+label = "Banesa me ujësjellës brenda banesës"
+unit = "% e banesave të banuara"
+
+[variables."infrastructure.flush_toilet_share"]
+label = "Banesa me tualet brenda banesës"
+unit = "% e banesave të banuara"
+
+# Governance: how the bashki is run. Only what a source records for every bashki, or says "unknown" for.
+[variables."governance.ppv_approved"]
+label = "Plan i Përgjithshëm Vendor i miratuar"
+unit = "1 po, 0 jo"
+
+[variables."governance.ppv_year"]
+label = "Viti i miratimit të PPV"
+unit = "viti"
+
+[variables."governance.ppv_changes"]
+label = "Ndryshime të PPV pas miratimit"
+unit = "ndryshime"
+
+[variables."governance.budget_final_published"]
+label = "Buxheti 2026 përfundimtar i publikuar"
+unit = "1 po, 0 vetëm projekt"
+
+[variables."governance.documented_cases"]
+label = "Raste të dokumentuara me burim (kryetarë nën hetim, akuzë ose vendim)"
+unit = "raste"
+
+[variables."governance.disruptions"]
+label = "Ngjarje që ndërprenë mandatin (dorëheqje, shkarkim, gjykatë)"
+unit = "ngjarje"
+
+# Elections (KQZ, data/sources/kqz): who votes and how close the race is. Filed under governance, the layer of who
+# runs the municipality; no problem rule reads them.
+[variables."governance.registered_voters"]
+label = "Zgjedhës në listë"
+unit = "zgjedhës"
+
+[variables."governance.turnout_local"]
+label = "Pjesëmarrja në zgjedhjet vendore"
+unit = "% e zgjedhësve"
+
+[variables."governance.mayor_ps_share"]
+label = "Kandidati i PS për kryetar"
+unit = "% e votave të vlefshme"
+
+[variables."governance.mayor_bf_share"]
+label = "Kandidati i Bashkë Fitojmë për kryetar"
+unit = "% e votave të vlefshme"
+
+[variables."governance.mayor_margin"]
+label = "Diferenca e kryetarit fitues nga i dyti"
+unit = "pikë përqindjeje"
+
+[variables."governance.turnout_parliament"]
+label = "Pjesëmarrja në zgjedhjet parlamentare"
+unit = "% e zgjedhësve"
+
+[variables."governance.parliament_ps_share"]
+label = "PS në zgjedhjet parlamentare"
+unit = "% e votave të vlefshme"
+
+[variables."governance.parliament_pd_share"]
+label = "PD-ASHM në zgjedhjet parlamentare"
+unit = "% e votave të vlefshme"
+
+[variables."governance.parliament_margin"]
+label = "Diferenca e partisë së parë nga e dyta, parlamentare"
+unit = "pikë përqindjeje"
+
+# ------------------------------------------------------------------------------------------------ inputs
+
+# What the map measured (services and infrastructure of every bashki and njësi).
+[map]
+source = "osm"
+year = 2026
+population_source = "osm-population"
+
+# Figures the dataset holds per bashki (Municipality.metrics), and the variable each one is.
+[metrics.population]
+variable = "population.total"
+source = "census-2023"
+year = 2023
+
+[metrics.class_size]
+variable = "services.class_size"
+source = "instat-ry-2024"
+year = 2023
+
+# How the dataset's region names become place ids (region:<id>), to match tables by prefecture.
+[regions]
+"Qarku i Beratit" = "berat"
+"Qarku i Dibrës" = "diber"
+"Qarku i Durrësit" = "durres"
+"Qarku i Elbasanit" = "elbasan"
+"Qarku i Fierit" = "fier"
+"Qarku i Gjirokastrës" = "gjirokaster"
+"Qarku i Korçës" = "korce"
+"Qarku i Kukësit" = "kukes"
+"Qarku i Lezhës" = "lezhe"
+"Qarku i Shkodrës" = "shkoder"
+"Qarku i Tiranës" = "tirane"
+"Qarku i Vlorës" = "vlore"
+
+# Wide CSV tables: `place` is the column naming the place (matched by slug of its name or id at `level`),
+# `columns` maps a column to a variable. Paths are from the repository root. Rows named in `skip` are left out.
+[[tables]]
+file = "data/sources/instat/education-municipal-2023-2024.csv"
+source = "instat-ry-2024"
+year = 2023
+level = "municipality"
+place = "slug"
+[tables.columns]
+children_in_kindergartens = "services.kindergarten_children"
+pupils_in_9_year_education = "services.pupils_9_year"
+class_size_9_year = "services.class_size"
+pupils_per_teacher_9_year = "services.pupils_per_teacher"
+pupils_upper_secondary = "services.pupils_upper_secondary"
+vocational_pct = "services.vocational_share"
+
+[[tables]]
+file = "data/sources/instat/health-primary-care-prefectures-2023.csv"
+source = "instat-ry-2024"
+year = 2023
+level = "region"
+place = "prefecture"
+skip = ["Albania"]
+[tables.columns]
+health_centers = "services.health_centres"
+primary_care_doctors = "services.primary_care_doctors"
+primary_care_nurses = "services.primary_care_nurses"
+
+[[tables]]
+file = "data/sources/instat/health-hospitals-prefectures-2023.csv"
+source = "instat-ry-2024"
+year = 2023
+level = "region"
+place = "prefecture"
+skip = ["Albania"]
+[tables.columns]
+hospitals = "services.hospitals"
+hospital_beds = "services.hospital_beds"
+
+# Census 2023 by bashki (data/sources/instat/census_2023.py). Counts: a merged bashki is the sum of its parts.
+[[tables]]
+file = "data/sources/instat/census-2023-municipal.csv"
+source = "census-2023"
+year = 2023
+level = "municipality"
+place = "slug"
+additive = true
+[tables.columns]
+population = "population.total"
+households = "population.households"
+[tables.shares]
+"population.returned_share" = [["returned_since_2011"], "population"]
+"social.difficulty_share" = [["with_difficulty"], "pop_5_plus"]
+"social.difficulty_65_share" = [["with_difficulty_65_plus"], "age_65_plus"]
+"population.age_0_14_share" = [["age_0_14"], "population"]
+"population.age_65_plus_share" = [["age_65_plus"], "population"]
+"social.tertiary_share" = [["edu_short_tertiary", "edu_bachelor", "edu_master_doctorate"], "pop_15_plus"]
+"social.low_education_share" = [["edu_none", "edu_primary", "edu_never"], "pop_15_plus"]
+"social.car_share" = [["hh_car"], "households"]
+"social.computer_share" = [["hh_computer"], "households"]
+"social.internet_share" = [["hh_internet"], "households"]
+"social.air_conditioner_share" = [["hh_air_conditioner"], "households"]
+"infrastructure.piped_water_share" = [["dwellings_piped_water"], "dwellings_inhabited"]
+"infrastructure.flush_toilet_share" = [["dwellings_flush_toilet"], "dwellings_inhabited"]
+
+# Work by qark (labour force survey 2025): there is no figure by bashki, so the qark's stands in (proxy).
+[[tables]]
+file = "data/sources/instat/lfs-2025-prefectures.csv"
+source = "lfs-2025"
+year = 2025
+level = "region"
+place = "prefecture"
+proxy = true
+[tables.columns]
+employment_rate = "social.employment_rate"
+unemployment_rate = "social.unemployment_rate"
+participation_rate = "social.participation_rate"
+[tables.shares]
+"social.agriculture_jobs_share" = [["employed_agriculture"], "employed"]
+
+# Governance by bashki (data/sources/qeverisja/build.py). An empty budget cell is unknown and makes no fact.
+[[tables]]
+file = "data/sources/qeverisja/governance-municipal.csv"
+source = "akpt"
+year = 2026
+level = "municipality"
+place = "slug"
+[tables.columns]
+ppv_approved = "governance.ppv_approved"
+ppv_year = "governance.ppv_year"
+ppv_changes = "governance.ppv_changes"
+
+[[tables]]
+file = "data/sources/qeverisja/governance-municipal.csv"
+source = "bashki-budgets"
+year = 2026
+level = "municipality"
+place = "slug"
+[tables.columns]
+budget_2026_final = "governance.budget_final_published"
+
+# Election results by bashki (data/sources/kqz/build.py). Counts are additive, so a merged bashki gets the shares of
+# its parts together; the margin is not, so it is a table of its own and a merged bashki has none.
+[[tables]]
+file = "data/sources/kqz/pjesemarrja-2023.csv"
+source = "kqz-2023"
+year = 2023
+level = "municipality"
+place = "bashkia"
+additive = true
+[tables.columns]
+zgjedhes = "governance.registered_voters"
+[tables.shares]
+"governance.turnout_local" = [["votues"], "zgjedhes"]
+"governance.mayor_ps_share" = [["ps_vota"], "te_vlefshme"]
+"governance.mayor_bf_share" = [["bf_vota"], "te_vlefshme"]
+
+[[tables]]
+file = "data/sources/kqz/pjesemarrja-2023.csv"
+source = "kqz-2023"
+year = 2023
+level = "municipality"
+place = "bashkia"
+[tables.columns]
+diferenca_pp = "governance.mayor_margin"
+
+[[tables]]
+file = "data/sources/kqz/pjesemarrja-2025.csv"
+source = "kqz-2025"
+year = 2025
+level = "municipality"
+place = "bashkia"
+additive = true
+[tables.columns]
+zgjedhes = "governance.registered_voters"
+[tables.shares]
+"governance.turnout_parliament" = [["votues"], "zgjedhes"]
+"governance.parliament_ps_share" = [["ps_vota"], "te_vlefshme"]
+"governance.parliament_pd_share" = [["pd_vota"], "te_vlefshme"]
+
+[[tables]]
+file = "data/sources/kqz/pjesemarrja-2025.csv"
+source = "kqz-2025"
+year = 2025
+level = "municipality"
+place = "bashkia"
+[tables.columns]
+diferenca_pp = "governance.parliament_margin"
+
+# Documented cases and disruptions, from the dataset's political record.
+[politics]
+source = "editorial"
+
+# Social protection by qark, 2024 (data/sources/mbrojtja-sociale/build.py): no agency publishes it by bashki, so
+# the qark's share stands in (proxy). Denominators are the qark's census 2023 population and households.
+[[tables]]
+file = "data/sources/mbrojtja-sociale/social-protection-prefectures.csv"
+source = "shssh-2024"
+year = 2024
+level = "region"
+place = "prefecture"
+proxy = true
+[tables.shares]
+"social.economic_aid_share" = [["economic_aid_families"], "households_2023"]
+"social.disability_payment_share" = [["disability_payment_persons"], "population_2023"]
+
+[[tables]]
+file = "data/sources/mbrojtja-sociale/social-protection-prefectures.csv"
+source = "issh-2024"
+year = 2024
+level = "region"
+place = "prefecture"
+proxy = true
+[tables.shares]
+"social.pensioners_share" = [["pensions_old_age"], "population_2023"]
+"social.invalidity_pension_share" = [["pensions_invalidity"], "population_2023"]
+
+# ------------------------------------------------------------------------------------------------ problems
+
+# A fact becomes a problem of a bashki when it crosses a line. The first rule that matches a variable decides;
+# a rule without `below` or `above` makes none. Street lighting and toilets: the map is too incomplete to call a gap.
+[[problems]]
+variable = "services.ndricimi.*"
+
+[[problems]]
+variable = "services.tualete.*"
+
+[[problems]]
+variable = "services.*.access"
+below = 50
+title = "{label}: vetëm {value}{unit}"
+
+[[problems]]
+variable = "infrastructure.piped_water_share"
+below = 70
+title = "{label}: vetëm {value}{unit}"
+
+[[problems]]
+variable = "services.class_size"
+above = 22
+title = "{label}: {value} {unit}"
+
+[[problems]]
+variable = "governance.ppv_approved"
+below = 1
+title = "Pa Plan të Përgjithshëm Vendor të miratuar"
+
+[[problems]]
+variable = "governance.budget_final_published"
+below = 1
+title = "Buxheti 2026 i gjetur vetëm si projekt"
+
+# ------------------------------------------------------------------------------------------------ links
+
+# The variable each point moves, for the points the scorer has no open-data measure for (governance, economy).
+# Only for the link to facts and problems: the scoring does not change. Points with no fitting variable are left out:
+# ndarja-mbetjeve, plane-permbytjesh (no data yet), afatet-pergjigjes,
+# vetevleresim-12 (nothing measured), prokurim-lote, taksa-biznese-reja, leje-nje-sportel, punetori-prona-publike
+# (no data on businesses or municipal property by bashki).
+[links]
+ndricimi-rrugeve = "services.ndricimi.access"
+tualete-publike = "services.tualete.access"
+buxhet-i-hapur = "governance.budget_final_published"
+buxhetim-pjesemarres = "governance.budget_final_published"
+leje-ndertimi-hapur = "governance.ppv_changes"
+konsultim-para-vendimit = "governance.ppv_changes"
+regjistri-kontratave = "governance.documented_cases"
+ndjekja-auditimit = "governance.documented_cases"
+etika-interesi = "governance.documented_cases"
+prona-publike = "governance.documented_cases"
+punesim-me-konkurs = "governance.documented_cases"
+trotuare-pa-pengesa = "social.difficulty_share"
+aksesueshmeria = "social.difficulty_share"
+kujdes-shtepiak = "social.difficulty_65_share"
+uji-24-ore = "infrastructure.piped_water_share"
+tregje-fermeret = "social.agriculture_jobs_share"
+agroturizem = "social.agriculture_jobs_share"
+praktika-me-page = "social.unemployment_rate"
+zyra-kthimit = "population.returned_share"
+bursa-kthimit = "population.returned_share"
+keshill-diaspores = "population.returned_share"
+banesa-profesionistet = "population.returned_share"
+qender-pune-distance = "population.returned_share"
