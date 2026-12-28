@@ -1,0 +1,71 @@
+---
+/**
+ * The tab Problematikat of a city's page: the documented cases of /problemet/ that happened here, each in full when opened, then
+ * the cases tied to the people who run or ran the city (#skandalet, from the team's sheet).
+ */
+import { cityHref, type City } from '../data/bashkite/cities.ts';
+import { cases, caseStatuses, caseTopics, onNewMap, statusOrder } from '../data/problemet/dosja.ts';
+import { peopleOf, scandalsOf, stageLabels } from '../editorial/index.ts';
+interface Props { city: City }
+const { city } = Astro.props;
+const base = import.meta.env.BASE_URL, ext = { target: '_blank', rel: 'noreferrer' };
+/** The dossier follows the new map: an old bashki that merges shows the cases of the merged one. */
+const row = city.plus ? city : onNewMap(city.slug);
+const own = cases.filter((c) => c.cities.some((x) => x.slug === row.slug)).sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || b.year.localeCompare(a.year));
+const scandals = scandalsOf(city.slug), byId = new Map(peopleOf(city.slug).map((c) => [c.id, c]));
+const date = (iso: string) => (iso.length === 4 ? iso : new Date(iso).toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' }));
+const parts = (text: string) => text.split('**');
+---
+<div class="cases">
+  {row.slug !== city.slug && own.length > 0 && <p class="muted">Rastet janë mbledhur për {row.name}, bashkinë e bashkuar.</p>}
+  {own.length > 0 ? (
+    <ul class="folds">
+      {own.map((c) => (
+        <li id={`rast-${c.id}`}>
+          <details class="fold">
+            <summary><span class="fold__t"><b>{c.title}</b><small><i style={`background:${caseStatuses[c.status].color}`} aria-hidden="true"></i>{caseStatuses[c.status].label}{c.year && ` · ${c.year}`}</small></span></summary>
+            <div class="fold__in">
+              <p>{c.summary}</p>
+              {c.paragraphs.map((p) => <p>{parts(p).map((x, i) => (i % 2 ? <b>{x}</b> : x))}</p>)}
+              {c.cost && <p><b>Shuma:</b> {c.cost}</p>}
+              <p class="muted">{caseTopics[c.topic].label}{c.places.length > 0 && ` · ${[...new Set(c.places)].join(', ')}`}</p>
+              <ul class="sources">{c.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  ) : <p class="empty">Nuk kemi gjetur raste të dokumentuara për këtë bashki. Kjo nuk provon se probleme nuk ka.</p>}
+  <p class="note">Hetimi ose akuza nuk është dënim, dhe një gjetje auditimi nuk është vendim gjykate. <a href={`${base}problemet/?bashkia=${row.slug}`}>Kërko në të gjitha rastet</a></p>
+
+  <div id="skandalet" class="cases__people">
+    <h3>Raste për kryetarët dhe kandidatët</h3>
+    {scandals.length > 0 ? (
+      <ul class="folds">
+        {scandals.map((s) => (
+          <li>
+            <details class="fold">
+              <summary><span class="fold__t"><b>{s.title}</b><small>{stageLabels[s.stage]} · {date(s.date)}{s.amount && ` · ${s.amount}`}</small></span></summary>
+              <div class="fold__in">
+                {s.people?.length ? <p>{s.people.map((id, i) => <>{i > 0 && ', '}{byId.has(id) ? <a href={`#k-${id}`}>{byId.get(id)!.name}</a> : id}</>)}</p> : null}
+                <p>{s.summary}{s.status === 'draft' && <> <span class="tag tag--draft">Draft</span></>}</p>
+                <ul class="sources">{s.sources.map((x) => <li><a href={x.url} {...ext}>{x.label}{x.date && ` (${x.date})`} ↗</a></li>)}</ul>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="muted">Asnjë rast i publikuar ende. Ke një dokument ose një burim? <a href={cityHref(city.slug, 'raporto')}>Dërgoje te Raporto</a>.</p>}
+  </div>
+</div>
+
+<style>
+  .cases summary i { display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; }
+  .cases .fold__in { display: grid; gap: .7rem; line-height: 1.6; }
+  .cases .fold__in > * { max-width: 72ch; }
+  .cases details p { margin: 0; overflow-wrap: anywhere; }
+  .cases a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-underline-offset: .18em; }
+  .cases p.empty { margin: 0; }
+  .cases__people { margin-top: 2.2rem; }
+  .cases__people h3 { margin-bottom: .8rem; font-size: 1.15rem; }
+</style>

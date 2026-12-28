@@ -1,0 +1,65 @@
+---
+/** Çfarë ndryshoi (Info menu, Kompetencat): the competences that moved between the bashki and the centre since 2001, year by year. */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import { RECENT, changeCount, timeline } from '../../data/politikat/kompetencat.ts';
+---
+<Base title="Çfarë iu dha dhe çfarë iu mor bashkisë · Plani27" description="Si kanë lëvizur kompetencat mes bashkisë dhe qeverisë që nga 2001, vit pas viti, me ligjin për çdo ndryshim.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Kompetencat</p>
+    <h1><span>Çfarë iu dha,</span> <span class="pink">çfarë iu mor</span></h1>
+    <p class="lead">Para vitit {RECENT}: {changeCount(false, false)} ndryshime drejt bashkisë, {changeCount(true, false)} drejt qendrës. Nga {RECENT}: {changeCount(false, true)} drejt bashkisë, {changeCount(true, true)} drejt qendrës, te lejet, bregdeti, uji, mbetjet, taksat dhe shërbimet online.</p>
+  </section>
+  <LayerNav family="kompetencat" />
+
+  <section class="section section--tight">
+    <div class="table-wrap"><table class="history">
+      <thead><tr><th>Viti</th><th>Drejt bashkisë</th><th>Drejt qendrës</th></tr></thead>
+      <tbody>
+        {timeline.map((t) => (
+          <tr><th scope="row">{t.year}</th>
+            {[t.given, t.taken].map((list, i) => (
+              <td class:list={[{ taken: i === 1 && list.length > 0, given: i === 0 && list.length > 0 }]} data-side={i === 0 ? 'Drejt bashkisë' : 'Drejt qendrës'}>
+                {list.map((x) => (
+                  <p><b>{x.names}.</b> {x.what}{x.reason && <> <span class="muted">Arsyeja e qeverisë: {x.reason}</span></>}
+                    <small>{x.references.map((r, j) => <>{j > 0 && ' · '}<a href={r.url} target="_blank" rel="noreferrer">{r.title.split(/ “| \(|,/)[0]}{r.article.startsWith('nen') && `, ${r.article}`}{/\(teksti [^)]*\)/.exec(r.title)?.[0] && ` ${/\(teksti [^)]*\)/.exec(r.title)![0]}`}</a></>)}</small></p>
+                ))}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table></div>
+
+    <div class="voices">
+      <blockquote><p>“Centralizimi vazhdon ende në disa shërbime publike të rëndësishme, sidomos te planifikimi i territorit, uji dhe kanalizimet, menaxhimi i mbetjeve dhe transporti publik, ku agjencitë qeveritare po fitojnë gjithnjë e më shumë ndikim.”</p>
+        <footer><a href="https://www.congress-monitoring.eu/en/35-pays.html" target="_blank" rel="noreferrer">Kongresi i Këshillit të Evropës, 2026</a> (përkthim i Plani27)</footer></blockquote>
+      <div><h2>Çfarë thotë qeveria</h2><p>Sipas të njëjtit raport, qeveria thotë se bashkitë nuk i ofrojnë dot siç duhet disa shërbime, si uji, për shkak të keqmenaxhimit vendor. Një kandidat duhet të ketë përgjigje për këtë: si do ta drejtojë më mirë shërbimin që kërkon të kthehet.</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .table-wrap { margin-bottom: 1.25rem; overflow-x: auto; }
+  .history { width: 100%; border-collapse: collapse; line-height: 1.55; }
+  .history th, .history td { width: 46%; padding: .9rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .history th:first-child { width: 8%; padding-left: 0; font-size: 1.1rem; }
+  .history td p + p { margin-top: .8rem; }
+  .history td small { display: block; margin-top: .15rem; font-size: .8rem; }
+  .history a, .voices a { color: var(--secondary); text-decoration: underline; }
+  .history td.given { box-shadow: inset 4px 0 #c22c5e; }
+  .history td.taken { box-shadow: inset 4px 0 #8b8a83; background: var(--surface); }
+  @media (max-width: 700px) {
+    .history thead { display: none; }
+    .history tr, .history th:first-child, .history td { display: block; width: auto; }
+    .history th:first-child { padding-bottom: .3rem; border: 0; }
+    .history td:not(.given, .taken) { display: none; }
+    .history td::before { content: attr(data-side); font-size: .85rem; font-weight: 600; }
+  }
+  .voices { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; line-height: 1.6; }
+  .voices blockquote { margin: 0; }
+  .voices blockquote p { font-size: 1.1rem; }
+  .voices footer { margin-top: .5rem; color: var(--muted); font-size: .85rem; }
+  .voices h2 { margin-bottom: .4rem; font-size: 1.1rem; }
+  @media (max-width: 700px) { .voices { grid-template-columns: 1fr; } }
+</style>

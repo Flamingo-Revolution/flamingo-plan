@@ -3,7 +3,7 @@
  * /<city>/kontribuo/ is now part of Raporto: the detailed expert form is #kontribuo-me-detaje on /<city>/raporto/.
  * This page keeps old links working, with their ?osm= or ?at= (from /harta/).
  */
-import { cities, cityHref, allCities } from '../../data/cities.ts';
+import { cities, cityHref, allCities } from '../../data/bashkite/cities.ts';
 
 export function getStaticPaths() {
   return allCities.map((c) => ({ params: { city: c.slug } }));

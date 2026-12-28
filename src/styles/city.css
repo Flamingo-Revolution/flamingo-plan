@@ -1,0 +1,28 @@
+/* The collapsibles of a city's page, one look for all. `folds`: a list of them; `fold`: a card row that opens; `fold--in`: a
+   quieter one inside an open card. The summary holds a title (`fold__t`: <b>, then <small>) and anything after it; the arrow is drawn here. */
+.folds { display: grid; gap: .65rem; padding: 0; margin: 0; list-style: none; }
+.folds > li { min-width: 0; scroll-margin-top: 6rem; }
+.fold { border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); box-shadow: var(--shadow-sm); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fold:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+.fold[open] { border-color: var(--primary); box-shadow: var(--shadow-md); }
+.folds > li:target > .fold { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fold > summary { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: inherit; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fold > summary::after {
+  content: ''; flex: none; width: 1.15rem; height: 1.15rem; margin-left: auto; background: var(--muted); transition: transform 180ms ease;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.fold > summary:hover::after, .fold[open] > summary::after { background: var(--primary); }
+.fold[open] > summary::after { transform: rotate(180deg); }
+.fold__t { flex: 1; min-width: 0; }
+.fold__t > b { display: block; font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; line-height: 1.35; }
+.fold__t > small { display: block; margin-top: .2rem; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.fold__in { padding: 1.1rem 1.2rem 1.3rem; border-top: 1px solid var(--line); }
+
+.fold--in, .fold--in:hover, .fold--in[open] { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.fold--in > summary { padding: .85rem 0; font-weight: 600; }
+.fold--in > summary:hover { color: var(--primary); }
+.fold--in > .fold__in { padding: .1rem 0 1.2rem; border: 0; }
+@media (max-width: 600px) { .fold > summary { gap: .7rem; padding: .9rem 1rem; } .fold__in { padding: 1rem; } .fold--in > summary { padding: .85rem 0; } }
+@media (prefers-reduced-motion: reduce) { .fold, .fold > summary::after { transition: none; } }

@@ -11,7 +11,7 @@ Labour Market 2025 report, reads them with `pdftotext -layout` (poppler-utils), 
     lfs-2025-prefectures.csv    one row per qark (12): employment, unemployment and participation rates, employment by
                                 sector (Labour Market 2025, Tab. 3.3–3.8). There is no employment by bashki.
 
-Every table is checked against its own totals and against the census population in src/data/population.ts.
+Every table is checked against its own totals and against the census population in src/data/bashkite/population.ts.
 The figures are counts as INSTAT publishes them; shares are computed in layers.toml, not here.
 """
 from __future__ import annotations
@@ -223,7 +223,7 @@ def lfs(ps: list[str]) -> list[dict]:
 
 
 def census_population() -> dict[str, int]:
-    text = (REPO / "src/data/population.ts").read_text(encoding="utf-8")
+    text = (REPO / "src/data/bashkite/population.ts").read_text(encoding="utf-8")
     return {k.strip("'"): int(v) for k, v in re.findall(r"('[\w-]+'|\w+):\s*(\d+)", text)}
 
 

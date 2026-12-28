@@ -1,0 +1,155 @@
+---
+/**
+ * The economy of one bashki: four figures from INSTAT, the business mix on OpenStreetMap against the country's, and the map of
+ * its commercial, tourist and industrial areas (src/data/treguesit/ekonomia.ts). The map is drawn when it is first seen.
+ */
+import { areaKinds, economyOf, minPoints, nation, type AreaKind } from '../data/treguesit/ekonomia.ts';
+import { fmt } from '../data/bashkite/cities.ts';
+import { financeOf, nationFinance } from '../data/treguesit/financat.ts';
+import { nationWork, workOf } from '../data/treguesit/puna.ts';
+interface Props { city: string; name: string }
+const { city, name } = Astro.props;
+const e = economyOf(city);
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n), 1)}%`;
+const scale = Math.max(...e.mix.flatMap((m) => [m.share, m.national]), 1);
+const kinds = (Object.keys(areaKinds) as AreaKind[]).map((k) => ({ ...areaKinds[k], n: e.areas.filter((a) => a[4] === k).length })).filter((k) => k.n);
+const f = financeOf(city), lek = (n: number) => `${fmt(Math.round(n / 10) * 10)} lekë`;
+const w = workOf(city), share = (n: number | null) => (n === null ? '–' : `${fmt(n, 1)}%`);
+/** Label, here, the country. Unemployment and farming are the qark's: we have no employment by bashki. */
+const more: [string, string, string?][] = [
+  ['Ndërmarrje të drejtuara nga gra', share(e.women), share(nation.women)],
+  ['Ndërmarrje që prodhojnë mallra', share(e.goods), share(nation.goods)],
+  ['Ndërmarrje me 10+ të punësuar', e.ten === null ? '–' : fmt(e.ten)],
+  ['Banorë në moshë pune (15–64)', share(w.workingAge), share(nationWork.workingAge)],
+  ['Me arsim universitar (15+)', share(w.tertiary), share(nationWork.tertiary)],
+  ['Të kthyer nga jashtë që nga 2011', share(w.returned), share(nationWork.returned)],
+  [`Papunësia, qarku i ${w.qark.name}`, share(w.qark.unemployment)],
+  [`Të punësuar në bujqësi, qarku i ${w.qark.name}`, share(w.qark.agriculture), share(nationWork.agriculture)],
+  ['Bashkia mbledh vetë, për banor', lek(f.own), lek(nationFinance.own)],
+  ['Pjesa që mbledh vetë bashkia', share(f.autonomy), share(nationFinance.autonomy)],
+  ['Bashkia investon, për banor', lek(f.invested), lek(nationFinance.invested)],
+  ['Transferta e shtetit 2026, për banor', lek(f.transfer), lek(nationFinance.transfer)],
+];
+const b = import.meta.env.BASE_URL;
+---
+<div class="economy">
+  <div class="economy__figures">
+    <article class="card"><strong>{fmt(e.active)}</strong><span>ndërmarrje aktive në fund të 2025</span></article>
+    <article class="card"><strong>{fmt(e.per1000)}</strong><span>ndërmarrje për 1.000 banorë<small>Shqipëria: {fmt(nation.per1000)}</small></span></article>
+    <article class="card"><strong>{signed(e.growth)}</strong><span>ndërmarrje që nga 2021<small>Shqipëria: {signed(nation.growth)}</small></span></article>
+    <article class="card"><strong>{fmt(e.permits)}</strong><span>milionë lekë leje ndërtimi, 2023–2025<small>vlerë e përafërt; fundi i 2025 paraprak</small></span></article>
+  </div>
+
+  <div class:list={['economy__grid', { 'economy__grid--one': !e.areas.length }]}>
+    <div class="card economy__mix">
+      <h3>Çfarë biznesesh ka</h3>
+      {e.mix.length ? (
+        <>
+          <p>{e.standOut.length
+            ? <>Më shumë se në pjesën tjetër të vendit: {e.standOut.map((m, i) => <>{i > 0 && ', '}<b>{m.label.toLowerCase()}</b> ({fmt(m.ratio, 1)} herë mesatarja)</>)}.</>
+            : <>Asnjë grup nuk del qartë mbi mesataren e vendit.</>}</p>
+          <p class="economy__key"><span><i class="economy__swatch"></i>{name}</span><span><i class="economy__tick"></i>Shqipëria</span></p>
+          <ul>
+            {e.mix.map((m) => (
+              <li title={`${m.label}: ${fmt(m.count)} nga ${fmt(e.economic)} pika në hartë`}>
+                <span>{m.label}</span>
+                <b>{fmt(m.share, 1)}%<small> · {fmt(m.national, 1)}%</small></b>
+                <div class="economy__bar" aria-hidden="true"><i style={`width:${(100 * m.share) / scale}%`}></i><em style={`left:${(100 * m.national) / scale}%`}></em></div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : <p>Në OpenStreetMap ka vetëm {fmt(e.economic)} pika ekonomike për {name}, më pak se {minPoints}: shumë pak për të treguar përbërjen.</p>}
+      {e.industrialKm2 >= 0.05 && <p>Tokë industriale në hartë: <b>{fmt(e.industrialKm2, 1)} km²</b>.</p>}
+    </div>
+
+    {e.areas.length > 0 && (
+      <div class="economy__map">
+        <h3>Ku janë</h3>
+        <div class="economy__canvas" data-economy-map data-city={city} data-areas={JSON.stringify(e.areas)} role="region" aria-label={`Harta e zonave ekonomike në ${name}`}><p>Po ngarkohet harta…</p></div>
+        <ul class="economy__legend">{kinds.map((k) => <li><i style={`background:${k.color}`}></i>{k.label} <small>({k.n})</small></li>)}</ul>
+        <p class="economy__small">Katrorë 500 × 500 m me të paktën 5 pika ekonomike, ose me një të katërtën tokë industriale. Në kllapa: sa katrorë.</p>
+      </div>
+    )}
+  </div>
+
+  <dl class="card economy__more">
+    {more.map(([label, here, country]) => <div><dt>{label}</dt><dd><b>{here}</b>{country && <small>Shqipëria: {country}</small>}</dd></div>)}
+  </dl>
+
+  <p class="note">Ndërmarrjet dhe lejet: <a href="https://www.instat.gov.al/sq/temat/statistikat-e-pergjithshme-dhe-rajonale/tregues-sipas-bashkive/" target="_blank" rel="noreferrer">INSTAT, Tregues sipas Bashkive</a>, pa fermerët; “–” kur INSTAT nuk e jep shifrën. Banorët: Censi 2023; papunësia dhe bujqësia: Tregu i Punës 2025, vetëm sipas qarkut. Financat: AMVV 2024 dhe buxheti i shtetit 2026, mesatare e përafërt për bashkitë e bashkuara. <a href={`${b}ekonomia/`}>Krahaso bashkitë</a>. Bizneset dhe zonat: © OpenStreetMap contributors, ku harta nuk është njësoj e plotë kudo: këtu ka {fmt(e.mapped)} pika për 100 ndërmarrje, në gjithë vendin {fmt(nation.mapped)}. Prandaj krahaso përqindjet, jo numrin e pikave. Grupimi është i Plani27. Të dhënat: <a href={`${b}te-dhenat/katalogu/ndermarrjet/`}>ndërmarrjet</a>, <a href={`${b}te-dhenat/katalogu/pikat-bashkite/`}>pikat</a>, <a href={`${b}te-dhenat/katalogu/pikat-zonat/`}>zonat</a>.</p>
+</div>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import type { Area } from '../data/treguesit/ekonomia.ts';
+
+  // Repeated here: importing the module would send its CSV files to the browser.
+  const kinds: Record<Area[4], [string, string]> = {
+    tregti: ['Tregti dhe shërbime', '#257de0'], turizem: ['Hotele, bare dhe restorante', '#f47230'], industri: ['Industri, miniera dhe gurore', '#00b894'], perzier: ['E përzier', '#75746c'],
+  };
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  // Leaflet cannot measure a map inside a closed section.
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); draw(e.target as HTMLElement); }
+  }, { rootMargin: '300px' });
+  for (const el of document.querySelectorAll<HTMLElement>('[data-economy-map]')) seen.observe(el);
+
+  async function draw(el: HTMLElement) {
+    const areas = JSON.parse(el.dataset.areas!) as Area[];
+    el.replaceChildren();
+    const map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    map.on('focus', () => map.scrollWheelZoom.enable());
+    map.on('blur', () => map.scrollWheelZoom.disable());
+    const cells = L.featureGroup(areas.map(([w, s, e, n, kind, holds]) => {
+      const [label, color] = kinds[kind];
+      return L.rectangle([[s, w], [n, e]], { color: '#ffffff', weight: 1, fillColor: color, fillOpacity: 0.65 }).bindTooltip(`<b>${label}</b><br>${holds}`, { sticky: true });
+    })).addTo(map);
+    map.fitBounds(cells.getBounds(), { padding: [12, 12], maxZoom: 14 });
+    try {
+      const d = await (await fetch(`${baseUrl}/data/cities/${el.dataset.city}.json`)).json();
+      L.geoJSON(d.municipality, { interactive: false, style: { color: '#1c1c1c', weight: 1.5, fill: false } }).addTo(map);
+    } catch { /* the areas are enough without the border */ }
+  }
+</script>
+
+<style>
+  .economy { display: grid; gap: 1rem; }
+  .economy__figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+  .economy__figures .card { display: grid; align-content: start; gap: .45rem; }
+  .economy__figures strong { font-size: 2rem; line-height: 1; }
+  .economy__figures span { color: var(--muted); line-height: 1.4; }
+  .economy__figures small { display: block; font-size: .85rem; }
+  .economy__more { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.5rem; margin: 0; }
+  .economy__more dt { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+  .economy__more dd { display: flex; align-items: baseline; gap: .6rem; margin: .2rem 0 0; }
+  .economy__more small { color: var(--muted); }
+  .economy__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem; align-items: start; }
+  .economy__grid--one { grid-template-columns: minmax(0, 1fr); }
+  .economy h3 { margin: 0; }
+  .economy__mix { display: grid; gap: .75rem; }
+  .economy__mix p { margin: 0; line-height: 1.5; }
+  .economy__mix ul { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+  .economy__mix li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .75rem; font-size: .9rem; }
+  .economy__mix small { color: var(--muted); font-weight: 400; }
+  .economy__bar { position: relative; grid-column: 1 / -1; height: .6rem; border-radius: 0 4px 4px 0; background: var(--secondary-soft); }
+  .economy__bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--primary); }
+  .economy__bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+  .economy__key { display: flex; gap: 1.2rem; color: var(--muted); font-size: .85rem; }
+  .economy__key span { display: inline-flex; align-items: center; gap: .4rem; }
+  .economy__swatch { width: .9rem; height: .6rem; border-radius: 2px; background: var(--primary); }
+  .economy__tick { width: 2px; height: .9rem; background: var(--ink); }
+  .economy__map { display: grid; gap: .6rem; }
+  .economy__canvas { height: clamp(320px, 52vh, 500px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); overflow: hidden; isolation: isolate; }
+  .economy__canvas > p { padding: 1rem; color: var(--muted); }
+  .economy__legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+  .economy__legend li { display: inline-flex; align-items: center; gap: .4rem; }
+  .economy__legend i { width: .8rem; height: .8rem; border-radius: 2px; }
+  .economy__legend small, .economy__small { color: var(--muted); }
+  .economy__small { margin: 0; font-size: .85rem; }
+  .economy .note a { color: var(--secondary); font-weight: 500; }
+  @media (max-width: 900px) { .economy__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) { .economy__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

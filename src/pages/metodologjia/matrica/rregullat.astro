@@ -1,0 +1,113 @@
+---
+/**
+ * Rregullat (Shtresat menu, Treguesit): the rules between the two matrices, in words and numbers. Every need with the figures that show it,
+ * where it starts and where it is full, and the policies it opens; then the rules of the policies that are not needs. Collapsed by theme. Read from needs.csv and rules.csv
+ * (src/data/politikat/rregullat.ts), so the page follows the files. How the rules are combined is in scripts/local_elections/rules.py: the steps here say the same.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/metodologjia.css';
+import LayerNav from '../../../components/LayerNav.astro';
+import { show } from '../../../data/politikat/pershtatja.ts';
+import { casesByPolicy, linkedCases } from '../../../data/problemet/rastet.ts';
+import { themes } from '../../../data/politikat/politikat.ts';
+import { needs, otherRules, type Indicator, type Limit } from '../../../data/politikat/rregullat.ts';
+
+const b = import.meta.env.BASE_URL;
+const groups = Object.entries(themes).map(([key, label]) => ({ label, needs: needs.filter((n) => n.theme === key), others: otherRules.filter((r) => r.theme === key), cases: casesByPolicy(key), key }))
+  .map((g) => ({ ...g, count: g.needs.reduce((n, x) => n + x.policies.length, 0) + g.others.length })).filter((g) => g.count || g.cases.length);
+const measured = needs.filter((n) => n.figures.length);
+const unitOf = (i: Indicator) => (i.unit.startsWith('1 po') ? 'po ose jo' : i.unit);
+const roles = { kusht: 'Kusht', lloji: 'Vetëm për', sqaron: 'Sqaron', 'pa-te-dhena': 'Mungojnë të dhënat', zgjedhje: 'Zgjedhje politike' };
+const total = groups.reduce((n, g) => n + g.count, 0);
+const shareOf = (l: Limit) => (l.share === undefined ? '' : l.share === 50 ? 'mesi i bashkive' : `${l.share}% e bashkive janë më poshtë`);
+const side = (i: Indicator, l: Limit, up: boolean) => `nga ${show(i, l.value)} e ${up ? 'lart' : 'poshtë'}`;
+---
+<Base title="Rregullat · Plani27" description="Rregullat që lidhin shifrat me politikat: ku nis çdo nevojë, ku është e plotë, cilat politika hap dhe çfarë duhet të plotësohet.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Treguesit</p>
+    <h1><span>Nga shifra</span> <span class="pink">te politika</span></h1>
+    <p class="lead">{total} rregulla sipas temës, me {measured.length} nevoja që i masim me shifra: ku nis secila, ku është e plotë dhe cilat politika hap.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Kufijtë i ka caktuar Plani27, pa kontroll nga ekspertët. Me këto rregulla zgjidhen politikat te faqja e çdo bashkie.</p>
+  </section>
+  <LayerNav family="treguesit" />
+
+  <section class="section section--tight">
+    <ol class="how">
+      <li><b>Shifra tregon nevojën.</b> Çdo shifër ka dy kufij: te i pari nuk ka nevojë, te i dyti nevoja është e plotë. Mes tyre rritet pak nga pak.</li>
+      <li><b>Çdo burim numërohet një herë.</b> Kur disa burime tregojnë të njëjtën nevojë, marrim mesataren e tyre. Shifra që dihet vetëm për qarkun nuk mjafton e vetme.</li>
+      <li><b>Nevoja hap politikën.</b> Kur një politikë u përgjigjet disa nevojave, vlen më e forta. Kushtet mund ta ulin ose ta mbyllin.</li>
+      <li><b>Problematikat japin peshë.</b> {linkedCases} çështje me burim mbështesin politikën që u përgjigjet, në bashkinë ku ndodhën. <a href={`${b}metodologjia/#problematikat`}>Si numërohen</a></li>
+      <li><b>Rezultati.</b> Nga 67% e lart politika vlen fort, nga 10% pjesërisht, më poshtë nuk vlen. Kur mungon shifra, e themi; politika nuk fshihet.</li>
+    </ol>
+  </section>
+
+  <section class="section part" id="temat">
+    <div class="section-heading"><h2>Rregullat sipas temës</h2><p>Hap një temë për nevojat, kufijtë dhe politikat e saj.</p></div>
+    {groups.map((g) => <details class="theme" id={g.key}>
+      <summary><h3>{g.label}</h3><span>{g.count} rregulla</span></summary>
+      {g.needs.length > 0 && <div class="table-wrap table-card" tabindex="0" role="region" aria-label={`${g.label}: nevojat`}><table class="needs">
+        <thead><tr><th scope="col">Nevoja</th><th scope="col">Shifra që e tregon</th><th scope="col">Asnjë nevojë</th><th scope="col">Nevojë e plotë</th><th scope="col">Politikat që hap</th></tr></thead>
+        <tbody>{g.needs.map((n) => {
+          const span = Math.max(n.figures.length, 1);
+          const name = <th scope="row" rowspan={span}>{n.name}</th>;
+          const opens = <td rowspan={span}>{n.policies.length ? <ul>{n.policies.map((p) => <li>{p.title}<small>{p.why}</small></li>)}</ul> : 'Ende asnjë'}</td>;
+          return n.figures.length ? n.figures.map((f, i) => <tr>
+            {i === 0 && name}
+            <td>{f.indicator.name}<small>{unitOf(f.indicator)}{f.indicator.regional && ' · sipas qarkut'} · {f.indicator.source}</small></td>
+            {[f.none, f.full].map((l) => <td class="bound">{show(f.indicator, l.value)}{shareOf(l) && <small>{shareOf(l)}</small>}</td>)}
+            {i === 0 && opens}
+          </tr>) : <tr>{name}<td colspan="3">{n.missing}</td>{opens}</tr>;
+        })}</tbody>
+      </table></div>}
+      {g.others.length > 0 && <>
+        <h4>Rregulla të tjera të politikave</h4>
+        <div class="table-wrap table-card" tabindex="0" role="region" aria-label={`${g.label}: rregulla të tjera`}><table class="needs">
+          <thead><tr><th scope="col">Politika</th><th scope="col">Rregulli</th><th scope="col">Çfarë thotë</th></tr></thead>
+          <tbody>{g.others.map((r) => <tr>
+            <th scope="row">{r.policy}</th>
+            <td class="bound">{roles[r.role]}</td>
+            <td>{r.role === 'kusht' ? `${r.indicator!.name} (${unitOf(r.indicator!)}): nuk vlen ${side(r.indicator!, r.none!, r.full!.value < r.none!.value)}, vlen plotësisht ${side(r.indicator!, r.full!, r.full!.value > r.none!.value)}`
+              : r.indicator?.name ?? r.kinds?.join(' ose ') ?? r.why}{(r.indicator || r.kinds) && <small>{r.why}</small>}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </>}
+      {g.cases.length > 0 && <>
+        <h4>Problematikat që i mbështesin</h4>
+        <div class="table-wrap table-card" tabindex="0" role="region" aria-label={`${g.label}: problematikat`}><table class="needs">
+          <thead><tr><th scope="col">Politika</th><th scope="col">Çfarë gjetëm dhe ku</th></tr></thead>
+          <tbody>{g.cases.map(([title, links]) => <tr>
+            <th scope="row">{title}</th>
+            <td><ul>{links.map((l) => <li><b>{l.case.places.join(', ')}:</b> <a href={`${b}problemet/#${l.case.id}`}>{l.why}</a></li>)}</ul></td>
+          </tr>)}</tbody>
+        </table></div>
+        <p class="muted small">Hetimi ose akuza nuk është dënim, dhe gjetja e KLSH-së nuk është vendim gjykate.</p>
+      </>}
+    </details>)}
+    <p class="muted small">Një shifër që sqaron nuk e hap politikën: ndihmon të vendoset si ose ku. Disa politika janë edhe vetëm për bashki të një madhësie të caktuar: shihen te <a href={`${b}politikat/`}>Të gjitha politikat</a>.</p>
+  </section>
+</Base>
+
+<script>
+  // A link to a theme (#familja) opens it.
+  const open = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el instanceof HTMLDetailsElement) el.open = true; };
+  open();
+  addEventListener('hashchange', open);
+</script>
+
+<style>
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem 2rem; margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.55; }
+  .how b { display: block; color: var(--text); }
+  .needs { min-width: 46rem; }
+  .needs small { display: block; margin-top: .15rem; color: var(--muted); font-size: .8rem; font-weight: 400; }
+  .needs ul { margin: 0; padding-left: 1rem; }
+  .needs li + li { margin-top: .35rem; }
+  .theme { max-width: 72rem; border-top: 1px solid var(--line-strong); }
+  .theme:last-of-type { margin-bottom: 1.5rem; border-bottom: 1px solid var(--line-strong); }
+  .theme summary { padding: 1rem 0; cursor: pointer; }
+  .theme summary h3 { display: inline; margin: 0 .6rem 0 .3rem; font-size: 1.2rem; }
+  .theme summary span { color: var(--muted); font-size: .9rem; }
+  .theme h4 { margin: 1.5rem 0 .6rem; }
+  .theme > .table-card:last-child { margin-bottom: 1.5rem; }
+  .needs .bound { min-width: 8rem; font-variant-numeric: tabular-nums; }
+  .small a, .needs a, .how a { color: var(--secondary); text-decoration: underline; }
+</style>

@@ -2,22 +2,23 @@
 /**
  * Fushata → Vullnetarët (/fushata/vullnetaret/): the call for volunteers. Plani27 is a community effort: no party, no
  * office, only people in each bashki. Lists the roles (mirroring the plan's steps), how volunteers work, and how to join,
- * which for now is the Flamingo Discord, as on /ekspertet/. A shared volunteer register is still missing (see the plan).
+ * which for now is the Flamingo Discord; then the call for experts (#ekspertet), who help write and check each Programi. A shared volunteer register is still missing (see the plan).
  */
 import Base from '../../layouts/Base.astro';
 
 const b = import.meta.env.BASE_URL;
-/** The Flamingo community's Discord, as on /ekspertet/. */
+/** The Flamingo community's Discord, as on flamingo-revolution-site. */
 const DISCORD = 'https://discord.gg/flamingorevolution';
 ---
-<Base title="Vullnetarët · Fushata · Plani27" description="Plani27 është një përpjekje komunitare. Bëhu vullnetar në bashkinë tënde për zgjedhjet vendore 2027: derë më derë, rrjete sociale, evente, hartë dhe vëzhgim.">
+<Base title="Bashkohu · Fushata · Plani27" description="Plani27 është një përpjekje komunitare. Bëhu vullnetar në bashkinë tënde për zgjedhjet vendore 2027: derë më derë, rrjete sociale, evente, hartë dhe vëzhgim.">
   <section class="hero">
-    <p class="eyebrow eyebrow--display">Fushata · Vullnetarët</p>
+    <p class="eyebrow eyebrow--display">Fushata · Bashkohu</p>
     <h1><span>Një fushatë që e bëjnë </span><span class="pink">banorët vetë</span></h1>
     <p class="lead">Plani27 është një përpjekje komunitare. Nuk ka parti pas saj, nuk ka zyrë dhe nuk ka staf me pagë: ka njerëz në çdo bashki që japin pak kohë që lagjja e tyre të dëgjohet në zgjedhjet vendore 2027.</p>
     <div class="actions">
       <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
-      <a class="button button--ghost" href={`${b}fushata/plani/`}>Plani i fushatës →</a>
+      <a class="button button--ghost" href={`${b}fushata/plani/`}>Udhëzuesi i fushatës →</a>
+      <a class="button button--ghost" href="#ekspertet">Je ekspert? ↓</a>
     </div>
   </section>
 
@@ -31,10 +32,33 @@ const DISCORD = 'https://discord.gg/flamingorevolution';
       <article class="card card--pink"><h3>Rrjete sociale</h3><p class="muted">Shpërndan kartat e gatshme të bashkisë tënde dhe mban gjallë grupin e lagjes.</p></article>
       <article class="card card--blue"><h3>Evente dhe stenda</h3><p class="muted">Organizon takime lagjesh dhe stenda, me <a href={`${b}fushata/materiale/`}>materialet</a> e standardizuara.</p></article>
       <article class="card"><h3>Ekipi i qytetit</h3><p class="muted">Lexon raportet, shkruan situatën dhe programin e bashkisë dhe koordinon vullnetarët e saj.</p></article>
-      <article class="card card--pink"><h3>Harta dhe të dhënat</h3><p class="muted">Shton në OpenStreetMap shërbimet që mungojnë dhe kontrollon llogaritjet. <a href={`${b}te-dhenat/#openstreetmap`}>Si fillohet</a></p></article>
+      <article class="card card--pink"><h3>Harta dhe të dhënat</h3><p class="muted">Shton në OpenStreetMap shërbimet që mungojnë dhe kontrollon llogaritjet. <a href={`${b}te-dhenat/openstreetmap/`}>Si fillohet</a></p></article>
       <article class="card card--blue"><h3>Vëzhgues në votim</h3><p class="muted">Në ditën e votimit ndjek një qendër votimi dhe raporton rezultatin.</p></article>
     </div>
-    <p class="experts-cta">Je mësues, mjek, urbanist, ekonomist apo jurist? <a href={`${b}ekspertet/`}>Ndihmo si ekspert në Programin e Plani27 →</a></p>
+  </section>
+
+  <section class="section" id="ekspertet">
+    <div class="section-heading">
+      <p class="eyebrow">Ekspertët</p>
+      <h2>Programi ka nevojë për dijen tënde</h2>
+      <p>Të dhënat tregojnë çfarë mungon. Që zgjidhjet të jenë të sakta, të realizueshme dhe me kosto të arsyeshme, na duhen njerëz që i njohin nga afër. Nuk ka rëndësi ku punon, dhe nuk kërkojmë CV.</p>
+    </div>
+    <div class="grid-3 roles">
+      <article class="card"><h3>Shërbimet e lagjes</h3><p class="muted">Mësues, edukatore, drejtues shkollash, mjekë e infermierë të kujdesit parësor, punonjës socialë, trajnerë e animatorë kulturorë.</p></article>
+      <article class="card card--pink"><h3>Qyteti dhe territori</h3><p class="muted">Urbanistë, arkitektë, inxhinierë, specialistë të transportit, ujit, mbetjeve dhe mjedisit, agronomë për njësitë rurale.</p></article>
+      <article class="card card--blue"><h3>Qeverisja dhe paraja</h3><p class="muted">Ekonomistë, specialistë të buxhetit vendor dhe prokurimeve, juristë, ish-punonjës të bashkive, analistë të dhënash dhe gazetarë.</p></article>
+    </div>
+    <div class="prose does">
+      <h3>Çfarë do të bësh</h3>
+      <ul>
+        <li><b>Rishikon një kapitull</b> të Programit për një qytet ose për të gjithë vendin: a është angazhimi i realizueshëm, sa kushton, kush e ka përgjegjësinë?</li>
+        <li><b>Shkruan angazhime</b> të matshme për fushën tënde: çfarë duhet bërë deri në 2031 dhe si do ta dimë që u bë.</li>
+        <li><b>Kontrollon në terren</b> shërbimet që llogarisim nga harta: a funksionon kopshti, sa i mirë është, a mungon diçka.</li>
+        <li><b>Ndihmon në përkufizimin e treguesve</b> për qytetin tënd: çfarë duhet matur, si llogaritet dhe cilat burime e vërtetojnë.</li>
+        <li><b>Përgatit pyetjet</b> që i bëjmë kandidatëve, që përgjigjet të jenë të krahasueshme dhe të kontrollueshme pas votimit.</li>
+      </ul>
+      <p>Ke një fakt të vetëm për të na treguar, jo kohë për të punuar me ekipin? Përdor <a href={`${b}raporto/#ekspertet`}>formularin për ekspertët</a>.</p>
+    </div>
   </section>
 
   <section class="section section--cool">
@@ -44,6 +68,8 @@ const DISCORD = 'https://discord.gg/flamingorevolution';
         <li><b>Pa ngjyrë partiake.</b> Plani27 nuk mbështet asnjë parti apo kandidat. Kandidatëve u kërkojmë përgjigje, jo vota.</li>
         <li><b>Fakte me burim.</b> Flasim me shifrat e bashkisë dhe me raportet e banorëve, jo me slogane. Nuk premtojmë gjëra në emër të askujt.</li>
         <li><b>Çdo kontribut vlen.</b> Nga një postim i vetëm deri te koordinimi i një bashkie: ti zgjedh.</li>
+        <li><b>Emri yt publikohet vetëm nëse do.</b> Mund të dalësh me emër si kontribues, ose të mbetesh anonim.</li>
+        <li><b>Konflikti i interesit deklarohet.</b> Nëse je kandidat, punon për një bashki ose për një kontraktor të saj, na e thuaj: nuk të përjashton, por e mbajmë parasysh.</li>
         <li><b>Të dhënat e të tjerëve mbrohen.</b> Emrat dhe kontaktet e banorëve që takon nuk publikohen dhe nuk ndahen.</li>
       </ul>
     </div>
@@ -53,7 +79,7 @@ const DISCORD = 'https://discord.gg/flamingorevolution';
     <div class="section-heading">
       <p class="eyebrow">Bashkohu</p>
       <h2>Na gjej në Discord</h2>
-      <p>Hyr në Discord-in e komunitetit Flamingo dhe prezantohu shkurt: bashkia, njësia dhe çfarë mund të bësh. Të lidhim me ekipin e qytetit tënd.</p>
+      <p>Hyr në Discord-in e komunitetit Flamingo dhe prezantohu shkurt: bashkia, njësia, fusha jote dhe sa kohë ke. Të lidhim me ekipin e qytetit tënd.</p>
     </div>
     <div class="actions">
       <a class="button button--primary" href={DISCORD} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
@@ -66,7 +92,7 @@ const DISCORD = 'https://discord.gg/flamingorevolution';
   .roles .card--pink { background: var(--primary-soft); }
   .roles .card--blue { background: var(--secondary-soft); }
   .roles p { line-height: 1.55; }
-  .roles a, .experts-cta a { color: var(--secondary); font-weight: 600; }
-  .experts-cta { margin-top: 1.5rem; font-weight: 500; }
+  .roles a, .does a { color: var(--secondary); font-weight: 600; }
+  .does { margin-top: 2rem; }
   .join .actions { margin-top: 0; }
 </style>

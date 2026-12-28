@@ -1,21 +1,28 @@
 ---
 /**
- * Zgjedhjet, the three pages of the navbar's Zgjedhjet menu, one view each, sharing the data, script and styles:
- * `situata` (/zgjedhjet/, Situata27), `historiku` (/zgjedhjet/historiku/) and `te-ndryshueshem`
- * (/zgjedhjet/te-ndryshueshem/). Together: the 2027 local elections as a whole. The latest updates (by-elections, resignations, dismissals, rulings:
- * the Ngjarjet tab, newest first), who holds the 61 bashki and how that changed since 2015, every race in one table,
- * and everyone running; last, the swing index (src/data/swing.ts): where the 2027 race looks most open. Before 2015 (src/data/history.ts): every cycle since 2000, and who won each of the 61 bashki's old units. Everything comes from the data workbook (Mandatet, Kandidatët, Skandalet, Ngjarjet): nothing is written here.
+ * Zgjedhjet, the pages of the Shtresat menu's Zgjedhjet group: one view each, sharing the data, script and styles.
+ * `situata` (/zgjedhjet/): the political map of today (src/data/zgjedhjet/harta.ts). `perditesimet`: the latest updates (by-elections,
+ * resignations, dismissals, rulings: the Ngjarjet tab, newest first). `bashkite`: who holds the 61 bashki, how that changed
+ * since 2015, and every race in one table. `lekundja`: the swing index (src/data/zgjedhjet/swing.ts), where the 2027 race looks most
+ * open. `historiku`: every cycle since 2000 (src/data/zgjedhjet/history.ts). `nder-vite` (/zgjedhjet/historiku/bashkite/): who held each
+ * of the 61 bashki, cycle by cycle. Everything comes from the data workbook (Mandatet, Kandidatët, Skandalet, Ngjarjet):
+ * nothing is written here.
  */
 import Base from '../layouts/Base.astro';
+import LayerNav from './LayerNav.astro';
+import NationalMap from './NationalMap.astro';
+import OldAnchors from './OldAnchors.astro';
+import SortTable from './SortTable.astro';
 import Timeline from './Timeline.astro';
-import { allCities, cities, cityData, cityHref, fmt } from '../data/cities.ts';
-import { reform } from '../data/reform.ts';
-import { parties, partyOf } from '../data/parties.ts';
-import { swing, swingParts, swingYears, type SwingPart } from '../data/swing.ts';
-import { councilRecords as councils, cycles as history, historySources, unitRecords as records, type Council, type Side, type UnitRecord } from '../data/history.ts';
-import { candidatesOf, incumbentOf, mandatesOf, partyName, scandalsOf, timelineOf } from '../editorial/index.ts';
+import { mapModes } from '../data/zgjedhjet/harta.ts';
+import { allCities, cities, cityData, cityHref, countryIndex, fmt, newMapCities } from '../data/bashkite/cities.ts';
+import { reform } from '../data/bashkite/reform.ts';
+import { parties, partyOf } from '../data/zgjedhjet/parties.ts';
+import { swing, swingParts, swingYears, type SwingPart } from '../data/zgjedhjet/swing.ts';
+import { councilRecords as councils, cycles as history, historySources, unitRecords as records, type Council, type Side, type UnitRecord } from '../data/zgjedhjet/history.ts';
+import { candidatesOf, incumbentOf, mandatesOf, partyName, reportsOf, scandalsOf, timelineOf } from '../editorial/index.ts';
 
-export type View = 'situata' | 'historiku' | 'te-ndryshueshem';
+export type View = 'situata' | 'perditesimet' | 'bashkite' | 'lekundja' | 'historiku' | 'nder-vite';
 interface Props { view: View }
 const { view } = Astro.props;
 
@@ -65,7 +72,7 @@ const caseCount = races.reduce((s, r) => s + r.cases, 0);
 const events = timelineOf(cities.map((c) => c.slug)).filter((i) => i.type === 'ngjarje');
 const latest = events[0] && new Date(events[0].date).toLocaleDateString('sq-AL', events[0].date.length > 7 ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' });
 // History since 2000, for all 61 bashki. Before 2015 each bashki was several units (a town and komuna, now its njësi):
-// a cell shows the mayor of its main town and how all its old units voted (data/elections/*.csv, read by src/data/history.ts);
+// a cell shows the mayor of its main town and how all its old units voted (data/elections/*.csv, read by src/data/zgjedhjet/history.ts);
 // after 2015 the Mandatet tab.
 const sideOf = Object.fromEntries(parties.map((p) => [p.id, p])) as Record<Side, Group>;
 const maxTurnout = Math.max(...history.map((c) => c.turnout));
@@ -110,7 +117,7 @@ const historyRows = races.map(({ city, mayor }) => {
   cells.push({ name: mayor?.name, side: partyOf(mayor?.party) });
   return { city, cells };
 });
-// Swing index: where the race looks most open (src/data/swing.ts)
+// Swing index: where the race looks most open (src/data/zgjedhjet/swing.ts)
 // On the new map of the reform: a merged bashki is one row, named after its parts and with no single mayor.
 const cityOf = new Map(allCities.map((c) => [c.slug, c]));
 const swingRows = swing.map((s) => {
@@ -121,10 +128,28 @@ const swingRows = swing.map((s) => {
 const swingTop = swingRows.slice(0, 10);
 const partKeys = Object.keys(swingParts) as SwingPart[];
 const swingBand = (v: number) => (v >= 50 ? 'e hapur' : v >= 35 ? 'e lëkundshme' : v >= 20 ? 'pak e lëvizshme' : 'e qëndrueshme');
+// What the map of today shows, as a table: a merged bashki has a line for each mayor it has now.
+const governs = newMapCities.map((c) => {
+  const now = (c.plus ?? [c.slug]).map((s) => ({ mayor: incumbentOf(s), name: cityOf.get(s)?.name }));
+  return {
+    name: c.name, href: cityHref(c.slug),
+    texts: [
+      now.map((p) => ({ text: p.mayor?.name ?? 'Pa të dhëna', sub: c.plus ? p.name : undefined })),
+      now.map((p) => ({ text: p.mayor ? partyName(p.mayor.party) || 'I pavarur' : 'Pa të dhëna', color: partyOf(p.mayor?.party)?.color ?? '#aeb4bd' })),
+    ],
+    scandals: scandalsOf(c.slug).length, reports: reportsOf(c.slug).length, index: c.index,
+  };
+}).sort((a, b) => a.name.localeCompare(b.name, 'sq'));
+/** While only example reports exist, the table leaves the column out. */
+const realReports = governs.some((g) => g.reports > 0);
+const governsValues = (scandals: number, reports: number, index: number) => (realReports ? [scandals, reports, index] : [scandals, index]);
 const meta: Record<View, { title: string; description: string }> = {
-  situata: { title: 'Situata27 · Zgjedhjet Vendore 2027 · Plani27', description: 'Zgjedhjet vendore 2027 në 61 bashkitë e Shqipërisë: përditësimet e fundit, kush i qeveris sot, si ka ndryshuar pushteti që nga 2015 dhe kush kandidon.' },
-  historiku: { title: 'Historiku i zgjedhjeve vendore 2000–2023 · Plani27', description: 'Shtatë zgjedhje vendore në Shqipëri, nga 2000 te 2023: pjesëmarrja, fituesit dhe kush i ka mbajtur 61 bashkitë e sotme cikël pas cikli.' },
-  'te-ndryshueshem': { title: 'Të ndryshueshëm · Zgjedhjet Vendore 2027 · Plani27', description: 'Indeksi i lëkundjes: në cilat nga 46 bashkitë e hartës së re gara e 2027 duket më e hapur, nga ndryshimet e krahut, këshillat e 2023 dhe rastet e dokumentuara.' },
+  situata: { title: 'Situata27 · Zgjedhjet Vendore 2027 · Plani27', description: 'Zgjedhjet vendore 2027 në 61 bashkitë e Shqipërisë: kush i qeveris sot, në hartën e re.' },
+  perditesimet: { title: 'Përditësimet e zgjedhjeve 2027 · Plani27', description: 'Çfarë po ndodh në zgjedhjet vendore: kandidatura, zgjedhje të pjesshme, dorëheqje, shkarkime dhe vendime gjykate, me burim.' },
+  bashkite: { title: 'Zgjedhjet, bashki për bashki · Plani27', description: 'Të 61 bashkitë e Shqipërisë: kush i mban, që kur, dhe sa sfidues ka gara e 2027.' },
+  lekundja: { title: 'Ku gara duket më e hapur · Plani27', description: 'Indeksi i lëkundjes: bashkitë ku gara e 2027 duket më e hapur, sipas të dhënave të zgjedhjeve të mëparshme.' },
+  historiku: { title: 'Historiku i zgjedhjeve vendore 2000–2023 · Plani27', description: 'Shtatë zgjedhje vendore në Shqipëri, nga 2000 te 2023: pjesëmarrja, fituesit dhe çfarë ndodhi në secilën.' },
+  'nder-vite': { title: 'Kush i ka mbajtur bashkitë, 2000–sot · Plani27', description: 'Të 61 bashkitë e Shqipërisë, cikël pas cikli: kryetari, partia dhe këshilli që nga 2000.' },
 };
 const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]), ['ndryshuan', 'Ndryshuan krah']];
 ---
@@ -135,12 +160,7 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
       <div>
         <p class="eyebrow eyebrow--display">Situata27 · Zgjedhjet Vendore 2027</p>
         <h1><span>Zgjedhjet në</span><span class="pink">61 bashkitë</span></h1>
-        <p class="lead">Ku jemi sot, e përditësuar sapo ndodh diçka: kush e mban secilën bashki, si ka lëvizur pushteti që nga 2015 dhe kush kandidon.</p>
-        <div class="actions">
-          <a class="button button--primary" href="#perditesimet">Përditësimet →</a>
-          <a class="button" href="#bashkite">Bashki për bashki</a>
-          <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/historiku/`}>Historiku që nga 2000 →</a>
-        </div>
+        <p class="lead">Ku jemi sot: kush e mban secilën bashki, në hartën me të cilën votohet në 2027.</p>
       </div>
       <aside class="card facts">
         <dl>
@@ -158,38 +178,105 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
   </section>
   )}
   {view === 'historiku' && (
-  <section class="hero">
+  <section class="hero hero--compact">
     <p class="eyebrow eyebrow--display">Historiku · 2000–2023</p>
-    <h1><span>Shtatë zgjedhje</span><span class="pink">vendore</span></h1>
+    <h1><span>Shtatë zgjedhje</span> <span class="pink">vendore</span></h1>
     <p class="lead">Çdo cikël që nga 2000: kur u votua, sa njerëz votuan, kush fitoi dhe çfarë ndodhi. Deri në 2015 Shqipëria kishte rreth 373 bashki e komuna; reforma territoriale i bashkoi në 61, dhe ato janë sot njësitë administrative të tyre.</p>
-    <div class="actions">
-      <a class="button button--primary" href="#ciklet">Ciklet</a>
-      <a class="button" href="#bashkite-nder-vite">Bashkitë ndër vite</a>
-      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/te-ndryshueshem/`}>Ku mund të ndryshojë në 2027 →</a>
-    </div>
   </section>
   )}
-  {view === 'te-ndryshueshem' && (
-  <section class="hero">
-    <p class="eyebrow eyebrow--display">Të ndryshueshëm · Indeksi i lëkundjes</p>
-    <h1><span>Ku mund të ndryshojë</span><span class="pink">gara në 2027</span></h1>
-    <p class="lead">Bashkitë ku gara duket më e hapur për një kandidat të pavarur: ato që kanë ndryshuar krah më parë, ku këshilli u nda ngushtë, ku votuesit zgjedhin tashmë jashtë PS dhe PD, dhe ku pushteti është tronditur. Është tregues nga të dhënat, jo parashikim: nuk ka sondazhe dhe as përqindje votash për çdo bashki pas 2015. Llogaritet mbi {reform.after} bashkitë e hartës së re ({reform.voted}): ku disa bashki bashkohen, gara është një dhe shifrat e tyre mblidhen; një + pas emrit (Berat+) shënon bashkinë e bashkuar.</p>
-    <div class="actions">
-      <a class="button button--primary" href="#renditja">Renditja e plotë</a>
-      <a class="button" href="#si-llogaritet">Si llogaritet</a>
-      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}zgjedhjet/historiku/`}>Historiku →</a>
+  {view === 'perditesimet' && (
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Zgjedhjet · Përditësimet</p>
+    <h1><span>Çfarë po ndodh</span> <span class="pink">në zgjedhje</span></h1>
+    <p class="lead">Lajmet e zgjedhjeve sapo ndodhin, secili me burimin e vet: kandidatura, zgjedhje të pjesshme e të përsëritura, dorëheqje, shkarkime dhe vendime gjykate.{latest && <> Përditësimi i fundit: <b>{latest}</b>.</>} Skandalet janë te <a href={`${import.meta.env.BASE_URL}flamingot/#skandalet`}>Flamingot</a>.</p>
+  </section>
+  )}
+  {view === 'bashkite' && (
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Zgjedhjet · Bashki për bashki</p>
+    <h1><span>Të 61 bashkitë,</span> <span class="pink">një nga një</span></h1>
+    <p class="lead">Kush e mban bashkinë, që kur e mban krahu i tij, sa sfidues ka dalë kundër dhe sa raste të dokumentuara ka. Kliko një bashki për kandidatët e saj.</p>
+  </section>
+  )}
+  {view === 'lekundja' && (
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Zgjedhjet · Indeksi i lëkundjes</p>
+    <h1><span>Ku gara duket</span> <span class="pink">më e hapur</span></h1>
+    <p class="lead">Bashkitë ku gara duket më e hapur për një kandidat të pavarur: ato që kanë ndryshuar krah më parë, ku këshilli u nda ngushtë, ku votuesit zgjedhin tashmë jashtë PS dhe PD, dhe ku pushteti është tronditur. Është tregues nga të dhënat, jo parashikim.</p>
+  </section>
+  )}
+  {view === 'nder-vite' && (
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Historiku · 2000–sot</p>
+    <h1><span>Kush i ka mbajtur</span> <span class="pink">bashkitë</span></h1>
+    <p class="lead">Të 61 bashkitë, cikël pas cikli: kryetari i çdo zgjedhjeje dhe, poshtë emrit, njësitë ose këshilli.</p>
+  </section>
+  )}
+  {view === 'situata' && <OldAnchors to={{ perditesimet: 'zgjedhjet/perditesimet/', pushteti: 'zgjedhjet/bashkite/', bashkite: 'zgjedhjet/bashkite/', lekundja: 'zgjedhjet/lekundja/', renditja: 'zgjedhjet/lekundja/', 'si-llogaritet': 'zgjedhjet/lekundja/', historia: 'zgjedhjet/historiku/' }} />}
+  {view === 'historiku' && <OldAnchors to={{ 'bashkite-nder-vite': 'zgjedhjet/historiku/bashkite/' }} />}
+  <LayerNav family="zgjedhjet" />
+  {view === 'situata' && (
+  <section class="section" id="harta">
+    <div class="section-heading">
+      <p class="eyebrow">Situata sot · në hartë</p>
+      <h2>Kush qeveris ku</h2>
+      <p>Qeverisja, skandalet, raportimet dhe mbulimi me shërbime, në hartën e re me {reform.after} bashki me të cilën votohet në 2027. Kliko një bashki për faqen e saj.</p>
     </div>
+    <NationalMap modes={mapModes} newMap protectedAreas label="Harta politike e Shqipërisë sipas bashkive të hartës së re" />
+
+    <h2 class="table-title" id="tabela">Të njëjtat të dhëna, në tabelë</h2>
+    <p class="note">Kliko një kolonë për ta renditur. Bashkitë e bashkuara (Berat+) kanë ende një kryetar për secilën pjesë.</p>
+    <SortTable label="Kush qeveris çdo bashki" texts={['Kryetari sot', 'Partia']} rows={governs.map((g) => ({ ...g, values: governsValues(g.scandals, g.reports, g.index) }))}
+      total={governsValues(governs.reduce((s, g) => s + g.scandals, 0), governs.reduce((s, g) => s + g.reports, 0), countryIndex)} columns={[
+        { label: 'Skandale', title: 'Raste të dokumentuara me burim publik; hetimi nuk është dënim', show: (n) => fmt(n) },
+        ...(realReports ? [{ label: 'Raportime', show: (n: number) => fmt(n) }] : []),
+        { label: 'Mbulimi', title: 'Mbulimi mesatar i 6 shërbimeve në këmbë, nga 0 në 100', show: (n) => fmt(n) },
+      ]} />
+    <p class="note">Skandalet kanë burim publik; hetimi nuk është dënim. Mbulimi është mesatarja e 6 shërbimeve që arrihen në këmbë, nga 0 në 100.</p>
   </section>
   )}
 
-  {view === 'situata' && (<>
-  <section class="section" id="perditesimet">
-    <div class="section-heading">
-      <p class="eyebrow">Përditësimet</p>
-      <h2>Çfarë po ndodh në zgjedhje</h2>
-      <p>Lajmet e zgjedhjeve sapo ndodhin, secili me burimin e vet: kandidatura, zgjedhje të pjesshme e të përsëritura, dorëheqje, shkarkime dhe vendime gjykate.{latest && <> Përditësimi i fundit: <b>{latest}</b>.</>} Skandalet janë te <a href={`${import.meta.env.BASE_URL}flamingot/#skandalet`}>Flamingot</a>.</p>
-    </div>
+  {view === 'perditesimet' && (
+  <section class="section section--tight" id="perditesimet">
     <Timeline items={events} initial={6} />
+  </section>
+  )}
+
+  {view === 'bashkite' && (<>
+  <section class="section section--tight" id="bashkite">
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Shfaq">
+        {filters.map(([id, text], i) => <button type="button" aria-pressed={String(i === 0)} data-filter={id}>{text}</button>)}
+      </div>
+      <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë" data-race-search />
+    </div>
+    <div class="table-wrap">
+      <table class="races">
+        <thead>
+          <tr><th scope="col">Bashkia</th><th scope="col">Kryetari sot</th><th scope="col">Krahu që nga</th><th scope="col">Sfidues 2027</th><th scope="col">Raste</th></tr>
+        </thead>
+        <tbody>
+          {races.map((r) => (
+            <tr data-party={r.now?.id ?? ''} data-changed={String(r.changed)} data-name={r.city.name.toLowerCase()}>
+              <th scope="row"><a href={`${cityHref(r.city.slug)}#zgjedhjet`}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
+              <td>
+                {r.mayor ? <>{r.mayor.name}<small><i class="dot" style={`background:${r.now?.color ?? 'var(--line-strong)'}`}></i>{partyName(r.mayor.party) || 'I pavarur'}</small></> : <span class="muted">Në përgatitje</span>}
+              </td>
+              <td>
+                <span class="since">{r.now ? `${short[r.now.id]} ${r.since === 'pas 2023' ? r.since : `që nga ${r.since}`}` : '–'}</span>
+                <span class="trail" aria-label={`Fitues: ${r.held.map((h, i) => `${cycles[i]} ${h ? short[h.id] : 'pa të dhëna'}`).join(', ')}`}>
+                  {[...r.held, r.now].map((h) => <i style={`background:${h?.color ?? 'var(--line)'}`}></i>)}
+                </span>
+              </td>
+              <td>{r.challengers ? r.challengers : <span class="muted">–</span>}</td>
+              <td>{r.cases ? <a href={`${cityHref(r.city.slug)}#skandalet`}>{r.cases}</a> : <span class="muted">0</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-no-race hidden>Asnjë bashki me këto kritere.</p>
+    <p class="note">Shiritat tregojnë fituesin pas 2015, 2019, 2023 dhe kush qeveris sot. Rastet janë skandalet me burim publik për kryetarë e kandidatë të bashkisë; hetimi nuk është dënim.</p>
   </section>
 
   <section class="section" id="pushteti">
@@ -210,52 +297,10 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
       <ul class="legend">{parties.map((p) => <li><i style={`background:${p.color}`}></i>{p.label}</li>)}</ul>
     </div>
   </section>
-
-  <section class="section" id="bashkite">
-    <div class="section-heading">
-      <p class="eyebrow">Bashki për bashki</p>
-      <h2>Të 61 bashkitë, një nga një</h2>
-      <p>Kush e mban bashkinë, që kur e mban krahu i tij, sa sfidues ka dalë kundër dhe sa raste të dokumentuara ka. Kliko një bashki për kandidatët e saj.</p>
-    </div>
-    <div class="toolbar">
-      <div class="chips" role="group" aria-label="Shfaq">
-        {filters.map(([id, text], i) => <button type="button" aria-pressed={String(i === 0)} data-filter={id}>{text}</button>)}
-      </div>
-      <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë" data-race-search />
-    </div>
-    <div class="table-wrap">
-      <table class="races">
-        <thead>
-          <tr><th scope="col">Bashkia</th><th scope="col">Kryetari sot</th><th scope="col">Krahu që nga</th><th scope="col">Sfidues 2027</th><th scope="col">Raste</th></tr>
-        </thead>
-        <tbody>
-          {races.map((r) => (
-            <tr data-party={r.now?.id ?? ''} data-changed={String(r.changed)} data-name={r.city.name.toLowerCase()}>
-              <th scope="row"><a href={cityHref(r.city.slug, 'kandidatet')}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
-              <td>
-                {r.mayor ? <>{r.mayor.name}<small><i class="dot" style={`background:${r.now?.color ?? 'var(--line-strong)'}`}></i>{partyName(r.mayor.party) || 'I pavarur'}</small></> : <span class="muted">Në përgatitje</span>}
-              </td>
-              <td>
-                <span class="since">{r.now ? `${short[r.now.id]} ${r.since === 'pas 2023' ? r.since : `që nga ${r.since}`}` : '–'}</span>
-                <span class="trail" aria-label={`Fitues: ${r.held.map((h, i) => `${cycles[i]} ${h ? short[h.id] : 'pa të dhëna'}`).join(', ')}`}>
-                  {[...r.held, r.now].map((h) => <i style={`background:${h?.color ?? 'var(--line)'}`}></i>)}
-                </span>
-              </td>
-              <td>{r.challengers ? r.challengers : <span class="muted">–</span>}</td>
-              <td>{r.cases ? <a href={`${cityHref(r.city.slug, 'kandidatet')}#skandalet`}>{r.cases}</a> : <span class="muted">0</span>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="note" data-no-race hidden>Asnjë bashki me këto kritere.</p>
-    <p class="note">Shiritat tregojnë fituesin pas 2015, 2019, 2023 dhe kush qeveris sot. Rastet janë skandalet me burim publik për kryetarë e kandidatë të bashkisë; hetimi nuk është dënim.</p>
-  </section>
-
   </>)}
 
   {view === 'historiku' && (
-  <section class="section" id="historia">
+  <section class="section section--tight" id="historia">
     <ol class="cycles" id="ciklet">
       {history.map((c) => (
         <li class={`card cycle ${c.year < 2015 ? 'cycle--old' : ''}`}>
@@ -283,11 +328,11 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
         </li>
       ))}
     </ol>
+  </section>
+  )}
 
-    <div class="section-heading seats-heading" id="bashkite-nder-vite">
-      <h2>Kush i ka mbajtur bashkitë, 2000–sot</h2>
-      <p>Të 61 bashkitë, cikël pas cikli. Para 2015 çdo bashki e sotme ishte disa njësi: qelia tregon kryetarin e qytetit kryesor dhe, poshtë, si votuan të gjitha njësitë e saj. Pas 2015 tregon kryetarin dhe, poshtë, vendet në këshillin bashkiak; koalicionet numërohen për partinë që i udhëhoqi (ASHE për PS, APPD për PD), por LSI numërohet veç, te të tjerat, si edhe kryetarët e saj. Për 2000 u gjetën vetëm disa kryetarë qytetesh, pa rezultatet e njësive. Ku burimi nuk jep partinë, emri shfaqet pa ngjyrë.</p>
-    </div>
+  {view === 'nder-vite' && (
+  <section class="section section--tight">
     <div class="toolbar">
       <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë në historinë" data-history-search />
     </div>
@@ -297,7 +342,7 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
         <tbody>
           {historyRows.map((r) => (
             <tr data-name={r.city.name.toLowerCase()}>
-              <th scope="row"><a href={cityHref(r.city.slug, 'kandidatet')}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
+              <th scope="row"><a href={`${cityHref(r.city.slug)}#zgjedhjet`}>{r.city.name}</a><small>{r.city.county.replace(/^Qarku i /, '')}</small></th>
               {r.cells.map((c) => (
                 <td class={c.side ? 'seat' : 'seat seat--none'} style={c.side ? `--side:${c.side.color}` : undefined}>
                   {c.side && <span class="seat__party">{short[c.side.id]}</span>}
@@ -322,6 +367,7 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
       </table>
     </div>
     <p class="note" data-no-history hidden>Asnjë bashki me këtë emër.</p>
+    <p class="note">Para 2015 çdo bashki e sotme ishte disa njësi: qelia tregon kryetarin e qytetit kryesor dhe, poshtë, si votuan të gjitha njësitë e saj. Pas 2015 tregon kryetarin dhe, poshtë, vendet në këshillin bashkiak; koalicionet numërohen për partinë që i udhëhoqi (ASHE për PS, APPD për PD), por LSI numërohet veç, te të tjerat, si edhe kryetarët e saj. Për 2000 u gjetën vetëm disa kryetarë qytetesh, pa rezultatet e njësive. Ku burimi nuk jep partinë, emri shfaqet pa ngjyrë.</p>
     <details class="sources">
       <summary>Burimet</summary>
       <ul>{historySources.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul>
@@ -330,18 +376,14 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
   </section>
   )}
 
-  {view === 'te-ndryshueshem' && (
-  <section class="section" id="lekundja">
-    <div class="section-heading">
-      <p class="eyebrow">Dhjetë më të hapurat</p>
-      <h2>Ku gara duket më e hapur</h2>
-    </div>
+  {view === 'lekundja' && (
+  <section class="section section--tight" id="lekundja">
     <ol class="swing-top">
       {swingTop.map((s, i) => (
         <li class="card">
           <span class="swing-top__rank">{i + 1}</span>
           <div>
-            <h3><a href={cityHref(s.city.slug, 'kandidatet')}>{s.city.name}</a></h3>
+            <h2><a href={`${cityHref(s.city.slug)}#zgjedhjet`}>{s.city.name}</a></h2>
             <small>{s.mayor ? `${s.mayor.name}, ${partyName(s.mayor.party) || 'i pavarur'}` : s.city.county}</small>
           </div>
           <b class="swing-top__index">{Math.round(s.index)}</b>
@@ -350,7 +392,8 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
     </ol>
 
     <div class="section-heading seats-heading" id="renditja">
-      <h3>Të {reform.after} bashkitë e hartës së re</h3>
+      <h2>Të {reform.after} bashkitë e hartës së re</h2>
+      <p>Një + pas emrit (Berat+) shënon bashkinë e bashkuar: gara është një dhe shifrat mblidhen.</p>
     </div>
     <div class="toolbar">
       <input class="race-filter" type="search" placeholder="Kërko bashkinë…" aria-label="Kërko bashkinë në indeksin e lëkundjes" data-swing-search />
@@ -368,7 +411,7 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
         <tbody>
           {swingRows.map((s) => (
             <tr data-name={s.parts.map((p) => p.name).join(' ').toLowerCase()}>
-              <th scope="row"><a href={cityHref(s.city.slug, 'kandidatet')}>{s.city.name}</a><small>{s.city.county.replace(/^Qarku i /, '')}</small></th>
+              <th scope="row"><a href={`${cityHref(s.city.slug)}#zgjedhjet`}>{s.city.name}</a><small>{s.city.county.replace(/^Qarku i /, '')}</small></th>
               <td class="swing__index">
                 <b>{Math.round(s.index)}</b>
                 <span class="meter"><i style={`width:${s.index}%`}></i></span>
@@ -401,28 +444,30 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
     <p class="note" data-no-swing hidden>Asnjë bashki me këtë emër.</p>
     <details class="sources" id="si-llogaritet">
       <summary>Si llogaritet</summary>
-      <p>Indeksi është mesatarja e katër pjesëve, secila nga 0 në 100, me peshë të njëjtë. Një pjesë pa të dhëna nuk hyn në mesatare.</p>
+      <p>Indeksi është mesatarja e katër pjesëve, secila nga 0 në 100, me peshë të njëjtë. Një pjesë pa të dhëna nuk hyn në mesatare. Nuk ka sondazhe dhe as përqindje votash për çdo bashki pas 2015.</p>
       <ul>
         <li><b>Ndryshime</b>: sa herë ndryshoi krahu që e mbante bashkinë, ndër zgjedhjet e 2003, 2007, 2011, 2015, 2023 dhe sot, mbi sa krahasime kishte të dhëna. Para 2015 numërohet qyteti kryesor (ose shumica e njësive, ku nuk kishte qytet). 2019 lihet jashtë: opozita e bojkotoi. LSI numërohet te të tjerat, si kudo në këtë faqe.</li>
         <li><b>Ngushtësia</b>: sa afër ishin dy krahët më të mëdhenj në këshillin e 2023. 100 kur kishin njësoj vende.</li>
         <li><b>Hapësira</b>: përqindja e vendeve në këshillin e 2023 që nuk i fituan as PS as PD: votues që zgjedhin tashmë dikë tjetër.</li>
         <li><b>Dobësia</b>: rastet e dokumentuara (me burim) dhe ngjarjet që nga maji 2023 (dorëheqje, shkarkime, vendime gjykate, zgjedhje të pjesshme), nga 0 në 3 e më shumë.</li>
       </ul>
-      <p>Bashkimi: gara e 2027 llogaritet mbi {reform.after} bashkitë e reformës së {reform.voted}. Për një bashki të re që bashkon disa të vjetra, ndryshimet dhe krahasimet, vendet e këshillave 2023, rastet dhe ngjarjet e secilës mblidhen bashkë, pastaj pjesët llogariten si më sipër. Kolona „Krahu ndër vite” tregon një vijë për secilën bashki të vjetër, me marrësen të parën. <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#bashkimi`}>Si llogaritet bashkimi</a></p>
+      <p>Bashkimi: gara e 2027 llogaritet mbi {reform.after} bashkitë e reformës së {reform.voted}. Për një bashki të re që bashkon disa të vjetra, ndryshimet dhe krahasimet, vendet e këshillave 2023, rastet dhe ngjarjet e secilës mblidhen bashkë, pastaj pjesët llogariten si më sipër. Kolona „Krahu ndër vite” tregon një vijë për secilën bashki të vjetër, me marrësen të parën. <a href={`${import.meta.env.BASE_URL}metodologjia/#bashkimi`}>Si llogaritet bashkimi</a></p>
       <p>Shkalla: 50 e lart „e hapur”, 35–50 „e lëkundshme”, 20–35 „pak e lëvizshme”, nën 20 „e qëndrueshme”. Shifrat e këshillave 2023 vijnë nga Wikipedia dhe nuk janë krahasuar ende me KQZ; një rregullim te <code>keshillat.csv</code> e ndryshon indeksin në ndërtimin e radhës.</p>
     </details>
   </section>
   )}
 
+  {view === 'situata' && (
   <section class="section cta">
     <h2>Zgjedhjet fillojnë në lagjen tënde</h2>
     <p class="lead">Hap bashkinë tënde për të parë kush kandidon, çfarë i mungon dhe çfarë propozojmë ne.</p>
     <div class="actions">
-      <a class="button button--primary" href={`${import.meta.env.BASE_URL}#qytetet`}>Zgjidh bashkinë</a>
+      <a class="button button--primary" href={`${import.meta.env.BASE_URL}#fillimi`}>Zgjidh bashkinë</a>
       <a class="button" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën</a>
       <a class="button button--ghost" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto →</a>
     </div>
   </section>
+  )}
 </Base>
 
 <script>
@@ -470,6 +515,8 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
 </script>
 
 <style>
+  .table-title { margin: clamp(2rem, 4vw, 3rem) 0 .5rem; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+  .table-title + .note { margin: 0 0 1rem; }
   .facts { display: grid; gap: 1rem; align-content: start; }
   .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
   .facts dt { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
@@ -554,8 +601,8 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
   .swing-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; padding: 0; margin: 0 0 2rem; list-style: none; }
   .swing-top li { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding: .9rem 1rem; }
   .swing-top__rank { color: var(--muted); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .swing-top h3 { margin: 0; font-size: 1.05rem; }
-  .swing-top h3 a { color: inherit; }
+  .swing-top h2 { margin: 0; font-size: 1.05rem; }
+  .swing-top h2 a { color: inherit; }
   .swing-top small { color: var(--muted); font-size: .8rem; }
   .swing-top__index { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; line-height: 1; color: var(--primary); font-variant-numeric: tabular-nums; }
   .swing { width: 100%; border-collapse: collapse; font-size: .88rem; }

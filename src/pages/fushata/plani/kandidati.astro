@@ -1,0 +1,30 @@
+---
+/** Udhëzuesi · Kandidati: the candidate's steps, dated. The legal rules are those of the Electoral Code (src/data/faqet/afatet.ts says which text). */
+import GuidePage from '../../../components/GuidePage.astro';
+import { dayBefore } from '../../../data/faqet/afatet.ts';
+import { methodHref } from '../../../data/faqet/methodology.ts';
+import { guideHref } from '../../../data/faqet/udhezuesi.ts';
+
+const b = import.meta.env.BASE_URL;
+const ext = { target: '_blank', rel: 'noreferrer' };
+const by = (days: number) => `Deri më ${dayBefore(days).label}`;
+/** The December 2026 changes to the Code, as reported; the consolidated text is not out yet. */
+const changesUrl = 'https://www.reporter.al/2026/12/22/ps-dhe-pd-i-japin-vetes-nje-mundesi-te-re-per-reformen-zgjedhore/';
+const decriminalisationUrl = 'https://kqz.gov.al/formularet-e-dekriminalizimit';
+---
+<GuidePage id="kandidati">
+  <Fragment slot="lead">Hapat me radhë. Kush humb një datë me ngjyrë, nuk regjistrohet. <a href={guideHref('afatet')}>Të gjitha afatet →</a></Fragment>
+    <ol class="steps">
+      <li><b>Kontrollo nëse mund të kandidosh.</b> <span class="when">Tani</span><p>Gjyqtarët, prokurorët, ushtarakët aktivë, policët, diplomatët, deputetët, prefektët dhe anëtarët e komisioneve zgjedhore duhet të japin dorëheqjen më parë (neni 63). Plotëso edhe <a href={decriminalisationUrl} {...ext}>formularin e dekriminalizimit</a>.</p></li>
+      <li><b>Zgjidh rrugën.</b> <span class="when">Tani</span><p>I pavarur, i propozuar nga një grup zgjedhësish, ose me një parti. I pavarur do të thotë pa parti në garë: nuk mund të jesh pjesë e saj dhe as të mbështesësh një kandidat tjetër në atë zonë (neni 70).</p></li>
+      <li><b>Bëj kontrollin tënd të integritetit.</b> <span class="when">Tani</span><p>Shkruaj çdo pronë, kontratë me bashkinë, borxh ndaj shtetit dhe lidhje familjare me kontraktorë. Publikoji vetë, para se t’i gjejë dikush tjetër.</p></li>
+      <li><b>Shndërro programin në 3–5 zotime.</b> <span class="when">Janar</span><p>Merr pikat e bashkisë dhe mbaj vetëm ato që kalojnë katër pyetje: a e ka bashkia në dorë? Sa kushton dhe nga vijnë paratë? Çfarë do të shihet pas një viti? Si matet në 2031? Ndarjen e kompetencave e gjen te <a href={`${b}qendrore-lokale/`}>Kompetencat</a>, arsyen e çdo mase te <a href={methodHref('programi')}>Si ndërtohet programi</a>.</p></li>
+      <li><b>Partia: regjistrohet në KQZ.</b> <span class="when when--key">{by(75)}</span><p>Emri i financierit dhe llogaria bankare jepen që tani (nenet 64 dhe 92/2). Partia pa asnjë mandat në Kuvend ose në këshillin e bashkisë mbledh edhe nënshkrime: 1% të zgjedhësve, nga 50 deri në 3 000 (neni 68).</p></li>
+      <li><b>I pavaruri: regjistron komitetin nismëtar.</b> <span class="when when--key">{by(70)}</span><p>Të paktën 9 zgjedhës të bashkisë, që mbledhin nënshkrimet (neni 70).</p></li>
+      <li><b>Mblidh nënshkrimet.</b> <span class="when">Nga {dayBefore(100).label}</span><p>Për kryetar bashkie: 1% e zgjedhësve dhe jo më pak se 50. Çdo zgjedhës nënshkruan vetë formularin e KQZ-së dhe bashkon fotokopjen e nënshkruar të letërnjoftimit (nenet 70 dhe 71). Mblidh më shumë se minimumi: nënshkrimet e parregullta nuk numërohen. Përjashtohen kryetarët e bashkive, këshilltarët e asaj bashkie dhe deputetët me mandat prej të paktën 6 muajsh.</p></li>
+      <li><b>Ndërto listën për këshillin.</b> <span class="when">Shkurt</span><p>Në çdo dy emra radhazi janë të dyja gjinitë (neni 67). Sipas ndryshimeve të dhjetorit 2026, listat ndahen sipas qyteteve të bashkisë dhe kandidati duhet të banojë në qytetin që përfaqëson (<a href={changesUrl} {...ext}>Reporter</a>).</p></li>
+      <li><b>Dorëzo kandidimin.</b> <span class="when when--key">I pavaruri: {by(50).toLowerCase()}</span><p>Propozimi, të dhënat dhe dokumenti i identifikimit, deklarata e vullnetit për të kandiduar, dorëheqja kur duhet dhe lista e nënshkrimeve (neni 72). Mos prit ditën e fundit: dokumentet mund të kthehen për korrigjim.</p></li>
+      <li><b>Bëj fushatë.</b> <span class="when">{dayBefore(30).label} – {dayBefore(2).label}</span><p>Tre probleme, tre propozime dhe një histori vendore, të njëjtat në çdo takim. Më {dayBefore(1).label} dhe në ditën e votimit është heshtje zgjedhore (neni 77).</p></li>
+      <li><b>Raporto paratë.</b> <span class="when">60 ditë pas rezultatit</span><p>Raporti financiar shkon në KQZ, edhe kur nuk ke fituar (neni 92/3).</p></li>
+    </ol>
+</GuidePage>

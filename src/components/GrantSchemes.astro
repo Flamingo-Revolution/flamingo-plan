@@ -1,0 +1,79 @@
+---
+/**
+ * The grant schemes as rows that open: who can apply, how much, with whom, until when.
+ * The state (open, expected or closed) follows the deadline in the reader's browser, so an old build does not call a closed call open.
+ */
+import { dateLabel, policyTitle, schemes, topics } from '../data/politikat/grantet.ts';
+import { counties, fmt } from '../data/bashkite/cities.ts';
+
+const base = import.meta.env.BASE_URL;
+const today = new Date().toISOString().slice(0, 10);
+const isOpen = (d?: string) => !!d && d >= today;
+/** Open calls first, then those with another call on the way. */
+const order = (s: (typeof schemes)[number]) => (isOpen(s.deadline) ? 0 : s.expected ? 1 : 2);
+const shown = [...schemes]
+  .sort((a, b) => order(a) - order(b) || (isOpen(a.deadline) ? a.deadline!.localeCompare(b.deadline!) : 0));
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-');
+/** "Qarku i Beratit" → "Beratit"; a single bashki is written with a +. */
+const areaName = (a: string) => (a[0] === '+' ? 'bashkia Tropojë' : `qarku i ${counties.find((c) => c.cities.some((x) => plain(x.slug) === a))?.short ?? a}`);
+---
+<div class="schemes" data-schemes>
+  {shown.map((s) => (
+    <details class:list={['scheme', { 'is-open': isOpen(s.deadline), 'is-expected': s.expected }]} data-deadline={s.deadline} id={s.id}>
+      <summary>
+        <span class="scheme__state" data-state>{isOpen(s.deadline) ? 'E hapur' : s.expected ? 'Pritet' : 'E mbyllur'}</span>
+        <span class="scheme__name"><b>{s.name}</b><small>{s.deadline ? `${s.expected ? 'Thirrja e fundit' : 'Afati'}: ${dateLabel(s.deadline)}` : 'Ende pa thirrje'}</small></span>
+        <span class="scheme__amount">{s.amount || 'Shuma pa u shpallur'}</span>
+      </summary>
+      <dl>
+        {s.funds && <div><dt>Çfarë financon</dt><dd>{s.funds}{s.excludes && <>. <b>Nuk financon:</b> {s.excludes.toLowerCase()}</>}</dd></div>}
+        {s.share && <div><dt>Sa mbulon granti</dt><dd>{s.share}</dd></div>}
+        {s.partners && <div><dt>Kush aplikon dhe me kë</dt><dd>{s.partners}</dd></div>}
+        {(s.areas.length > 0 || s.maxPopulation) && <div><dt>Për cilat bashki</dt><dd>{[s.areas.map(areaName).join(', '), s.maxPopulation && `nën ${fmt(s.maxPopulation)} banorë`].filter(Boolean).join('; ')}</dd></div>}
+        {s.duration && <div><dt>Kohëzgjatja</dt><dd>{s.duration}</dd></div>}
+        {s.next && <div><dt>Më tej</dt><dd>{s.next}</dd></div>}
+        <div><dt>Financuesi</dt><dd>{s.funder}</dd></div>
+        <div><dt>Fushat</dt><dd>{s.topics.map((t) => topics[t]).join(' · ')}</dd></div>
+        <div><dt>Politikat tona</dt><dd>{s.policies.length ? s.policies.map((p, i) => <>{i > 0 && ' · '}<a href={`${base}grantet/politikat/#${p}`}>{policyTitle(p)}</a></>) : 'Asnjë lidhje e drejtpërdrejtë'}</dd></div>
+        <div><dt>Burimi</dt><dd><a href={s.url} target="_blank" rel="noreferrer">{s.source}</a></dd></div>
+      </dl>
+    </details>
+  ))}
+</div>
+
+<script>
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tirane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  for (const s of document.querySelectorAll<HTMLElement>('.scheme[data-deadline]')) {
+    const open = s.dataset.deadline! >= today;
+    s.classList.toggle('is-open', open);
+    s.querySelector('[data-state]')!.textContent = open ? 'E hapur' : s.classList.contains('is-expected') ? 'Pritet' : 'E mbyllur';
+  }
+  // A link to one scheme (#id) opens it.
+  const reveal = () => { const s = document.getElementById(location.hash.slice(1)); if (s instanceof HTMLDetailsElement) { s.open = true; s.scrollIntoView(); } };
+  addEventListener('hashchange', reveal);
+  reveal();
+</script>
+
+<style>
+  .schemes { border-bottom: 1px solid var(--line); }
+  .scheme { scroll-margin-top: 6rem; border-top: 1px solid var(--line); }
+  .scheme summary { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding: .85rem .25rem; cursor: pointer; list-style: none; }
+  .scheme summary::-webkit-details-marker { display: none; }
+  .scheme summary:hover b { color: var(--primary); }
+  .scheme__state { justify-self: start; padding: .15rem .6rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+  .scheme.is-open .scheme__state { border-color: #c22c5e; background: #c22c5e; color: #fff; }
+  .scheme.is-expected:not(.is-open) .scheme__state { border-color: var(--ink); color: var(--ink); }
+  .scheme__name small { display: block; color: var(--muted); }
+  .scheme__amount { font-weight: 600; text-align: right; }
+  .scheme dl { display: grid; gap: .6rem; max-width: 52rem; margin: 0; padding: .25rem .25rem 1.25rem 8.75rem; line-height: 1.55; }
+  .scheme dl div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .2rem 1rem; }
+  .scheme dt { color: var(--muted); }
+  .scheme dd { margin: 0; }
+  .scheme a { color: var(--secondary); font-weight: 600; }
+  @media (max-width: 700px) {
+    .scheme summary { grid-template-columns: 1fr; gap: .3rem; }
+    .scheme__amount { text-align: left; }
+    .scheme dl { padding-left: .25rem; }
+    .scheme dl div { grid-template-columns: 1fr; }
+  }
+</style>

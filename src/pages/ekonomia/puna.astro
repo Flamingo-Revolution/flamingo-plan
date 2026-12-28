@@ -1,0 +1,44 @@
+---
+/** Ekonomia (Shtresat menu): who can work and how they live per bashki (Census 2023), and the labour market per qark (labour force survey 2025), the smallest place INSTAT gives it for (src/data/treguesit/puna.ts). */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { economies, workModes } from '../../data/treguesit/ekonomia-harta.ts';
+import { nationWork, qarks } from '../../data/treguesit/puna.ts';
+
+const b = import.meta.env.BASE_URL;
+const share = (n: number) => `${fmt(n, 1)}%`;
+const values = (w: Pick<typeof nationWork, 'workingAge' | 'tertiary' | 'returned' | 'car' | 'computer'>) => [w.workingAge, w.tertiary, w.returned, w.car, w.computer];
+---
+<EconomyPage title="Puna dhe banorët sipas bashkisë" description="Sa banorë janë në moshë pune, sa kanë arsim universitar dhe sa janë kthyer nga emigracioni në çdo bashki; punësimi dhe papunësia sipas qarkut."
+  heading={['Kush', 'punon']} lead="Sa banorë janë në moshë pune, çfarë arsimi kanë dhe sa janë kthyer nga jashtë; dhe si është tregu i punës në çdo qark."
+  figures={[
+    { value: share(nationWork.agriculture), label: 'e të punësuarve punojnë në bujqësi' },
+    { value: share(nationWork.tertiary), label: 'e banorëve 15+ kanë arsim universitar' },
+    { value: share(nationWork.returned), label: 'e banorëve janë kthyer nga jashtë që nga 2011' },
+  ]}>
+  <section class="section" id="harta">
+    <NationalMap modes={workModes} newMap noIndex label="Harta e arsimit, moshës dhe papunësisë" />
+    <p class="note">Papunësia jepet vetëm sipas qarkut: çdo bashki ka ngjyrën e qarkut të saj.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Bashki për bashki</h2><p>Nga Censi 2023. Makina dhe kompjuteri tregojnë përafërsisht si jetojnë familjet. Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Banorët sipas bashkisë" total={values(nationWork)} rows={economies.map((e) => ({ name: e.name, href: e.href, values: values(e.work) }))} columns={[
+      { label: 'Në moshë pune', title: '15–64 vjeç, % e banorëve', show: share },
+      { label: 'Arsim universitar', title: '% e banorëve 15 vjeç e lart', show: share },
+      { label: 'Të kthyer nga jashtë', title: 'Që nga 2011, % e banorëve', show: share },
+      { label: 'Familje me makinë', show: share },
+      { label: 'Familje me kompjuter', show: share },
+    ]} />
+  </section>
+  <section class="section" id="qarqet">
+    <div class="section-heading"><h2>Tregu i punës sipas qarkut</h2><p>Punësimin e 2025 e gjetëm vetëm sipas qarkut, jo sipas bashkisë.</p></div>
+    <SortTable label="Tregu i punës sipas qarkut" nameLabel="Qarku" rows={qarks.map((q) => ({ name: `Qarku i ${q.name}`, values: [q.employment, q.unemployment, q.agriculture, q.industry, q.services, q.aid, q.pensioners] }))} columns={[
+      { label: 'Punësimi', show: share }, { label: 'Papunësia', show: share },
+      { label: 'Në bujqësi', title: '% e të punësuarve', show: share }, { label: 'Në industri', title: '% e të punësuarve', show: share }, { label: 'Në shërbime', title: '% e të punësuarve', show: share },
+      { label: 'Familje me ndihmë ekonomike', title: '2024, % e familjeve', show: share }, { label: 'Pensionistë', title: 'Pensione pleqërie 2024, % e banorëve', show: share },
+    ]} />
+    <p class="note">Burimi: INSTAT, Censi 2023 dhe Tregu i Punës 2025; ndihma ekonomike nga SHSSH dhe pensionet nga ISSH, 2024. Të dhënat: <a href={`${b}te-dhenat/katalogu/census-2023/`}>Censi</a>, <a href={`${b}te-dhenat/katalogu/tregu-i-punes-2025/`}>tregu i punës</a>.</p>
+  </section>
+</EconomyPage>

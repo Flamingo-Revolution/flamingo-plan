@@ -1,0 +1,43 @@
+---
+/** Ekonomia (Shtresat menu): what kinds of businesses each bashki has more of than the country, from OpenStreetMap. Shares, never counts: the map is not equally complete everywhere. */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { minPoints, nation, nationMix } from '../../data/treguesit/ekonomia.ts';
+import { economies, minShare, mixMode } from '../../data/treguesit/ekonomia-harta.ts';
+
+const b = import.meta.env.BASE_URL;
+/** Percentage points from the country's share, not the ratio: in the small groups one business more would colour a cell. */
+const near = 3, far = 10;
+const tone = (national: number) => (n: number) => { const d = n - national; return Math.sign(d) * (Math.abs(d) >= far ? 2 : Math.abs(d) >= near ? 1 : 0); };
+const key = [
+  ['rgba(217, 121, 59, .5)', `${far}+ pikë nën vendin`], ['rgba(217, 121, 59, .22)', `${near}–${far} pikë nën`], ['var(--surface)', 'afër mesatares'],
+  ['rgba(74, 134, 192, .22)', `${near}–${far} pikë mbi`], ['rgba(74, 134, 192, .5)', `${far}+ pikë mbi vendin`],
+];
+const share = (n: number) => `${fmt(n, 1)}%`;
+---
+<EconomyPage title="Llojet e bizneseve sipas bashkisë" description="Me çfarë merren bizneset në çdo bashki dhe në çfarë dallohet nga pjesa tjetër e vendit: tregti, hotele, restorante, prodhim, miniera."
+  heading={['Me çfarë', 'merren bizneset']} lead="Në çfarë dallohet çdo bashki nga pjesa tjetër e vendit: hotele, tregti, prodhim apo miniera e puse nafte."
+  figures={nationMix.slice(0, 4).map((g) => ({ value: share(g.share), label: `${g.label.toLowerCase()}, në gjithë vendin` }))}>
+  <section class="section" id="harta">
+    <NationalMap modes={[mixMode]} newMap noIndex label="Harta e llojeve të bizneseve ku dallohet çdo bashki" />
+    <p class="note">Ngjyra tregon grupin që del më shumë mbi mesataren e vendit: të paktën 1,5 herë pjesa e tij kombëtare, 10 pika në hartë dhe {minShare}% e bizneseve të bashkisë. Nuk do të thotë se është grupi më i madh. Kliko një bashki për hartën e zonave të saj.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Përbërja, bashki për bashki</h2><p>Sa përqind e bizneseve në hartë i takon çdo grupi. Ngjyra tregon sa pikë përqindjeje është mbi ose nën pjesën e tij në gjithë vendin. Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Përbërja e bizneseve sipas bashkisë" noteLabel="Dallohet për" total={nationMix.map((g) => g.share)}
+      columns={nationMix.map((g) => ({ label: g.label, show: share, tone: tone(g.share) }))}
+      rows={economies.map((e) => ({ name: e.name, href: e.href, values: nationMix.map((g) => e.mix.find((m) => m.id === g.id)?.share ?? null),
+        note: e.standOut.map((m) => `${m.label.toLowerCase()} (${fmt(m.ratio, 1)}×)`).join(', ') }))}>
+      <ul class="key" slot="key">{key.map(([color, label]) => <li><i style={`background:${color}`}></i>{label}</li>)}</ul>
+    </SortTable>
+    <p class="note">Burimi: © OpenStreetMap contributors, {fmt(nation.economic)} pika. Harta nuk është njësoj e plotë kudo, prandaj krahasohen përqindjet, jo numri i bizneseve; prodhimi dhe magazinat mungojnë më shumë. “–” në përqindje: nën {minPoints} pika, shumë pak për të treguar përbërjen. Puset e naftës numërohen një nga një, aktive ose jo. Grupimi është i Plani27. <a href={`${b}te-dhenat/katalogu/pikat-bashkite/`}>Të dhënat</a></p>
+  </section>
+</EconomyPage>
+
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .9rem; padding: 0; list-style: none; font-size: .9rem; }
+  .key li { display: inline-flex; align-items: center; gap: .4rem; }
+  .key i { width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-radius: 3px; }
+</style>

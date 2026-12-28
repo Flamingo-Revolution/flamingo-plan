@@ -1,0 +1,193 @@
+---
+/**
+ * The memo: one city, one programme, one A4 page. It is the end of the method (/metodologjia/programi/): the needs from SMP 2024,
+ * OpenStreetMap and INSTAT, the fixed core, the two agendas and, when the reader has one, the political direction. Nothing is
+ * decided here: the rows are the drafts of data/generated/directions/. The visitor's settings moderate it: the direction picks
+ * the programme (none: need first), the detail hides or adds lines. `?drejtimi=` opens one direction.
+ * A city gets a memo once its programme has been read through: add it to `ready`.
+ */
+import Base from '../../layouts/Base.astro';
+import { cityData, cityHref, weakest, type CityData } from '../../data/bashkite/cities.ts';
+import { flamingoPrinciples, frameworks, type FrameworkKey, type FlamingoKey } from '../../data/politikat/catalogue.ts';
+import { bodyOf, choices, coreFigures, drafts, type Choice } from '../../data/politikat/directions.ts';
+import { directions, listTotals, measures as tagged } from '../../data/politikat/politikat.ts';
+import { methodHref } from '../../data/faqet/methodology.ts';
+import { pillarKeys, type PillarKey } from '../../data/treguesit/pillars.ts';
+import { comparison } from '../../data/treguesit/smp.ts';
+
+export function getStaticPaths() {
+  const ready = ['tirane'];
+  return ready.map((slug) => ({ params: { city: slug }, props: { d: cityData(slug) } }));
+}
+const { d } = Astro.props as { d: CityData };
+const { city, units } = d;
+const draft = drafts.cities[city.slug];
+
+const labels: Record<Choice, string> = { flamingo: 'Pa drejtim', ...Object.fromEntries(Object.entries(directions).map(([k, x]) => [k, x.label])) } as Record<Choice, string>;
+const costs: Record<string, string> = { 1: 'nën 200 mijë €', 2: 'deri 2 mln €', 3: 'mbi 2 mln €' };
+const figure = (id: string, v: string) => v.replace('.', ',') + drafts.indicators[id][1];
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Where a figure comes from; for what the map measures, also the units that are worst off. */
+const sourceOf = (id: string) => id.startsWith('smp:') ? comparison.find((x) => x.id === id.slice(4))!.source.replace('AMVV, ', '')
+  : id.endsWith('.access') ? 'OpenStreetMap 2026' : id === 'services.class_size' ? 'INSTAT 2023–24' : 'Censusi 2023';
+const whereOf = (id: string) => {
+  const k = id.split('.')[1] as PillarKey;
+  return id.endsWith('.access') && pillarKeys.includes(k) ? weakest(units, k).map((u) => u.name).join(', ') : '';
+};
+
+/** Every measure of every choice once, the largest need first; the script shows those of one. */
+const rows = [...new Set(choices.flatMap((c) => draft.picks[c].map((p) => p.measure)))].map((i) => {
+  const m = drafts.measures[i];
+  const needs = draft.needs.filter((n) => n.answers.includes(i) && n.target && n.target !== n.value);
+  const inn = choices.filter((c) => draft.picks[c].some((p) => p.measure === i));
+  return {
+    ...m, needs, body: bodyOf(m.id), inn, gap: Math.max(0, ...needs.map((n) => n.need)),
+    own: inn.filter((c) => c !== 'flamingo' && draft.picks[c].find((p) => p.measure === i)!.kind.includes('own')),
+    kinds: [...new Set(inn.flatMap((c) => draft.picks[c].find((p) => p.measure === i)!.profile))].map((k) => drafts.kinds[k]),
+    lists: tagged.find((x) => x.id === m.id)?.lists,
+    /** Politikat lists only the policies with a European proposal. */
+    listed: !!tagged.find((x) => x.id === m.id)?.policies.length,
+  };
+}).sort((a, b) => b.gap - a.gap || a.title.localeCompare(b.title, 'sq'));
+const core = draft.core.map((i) => ({ ...drafts.measures[i], figures: coreFigures(city.slug, drafts.measures[i].id) }));
+
+const top = draft.needs.slice(0, 3);
+/** What the municipality can afford: the SMP indicators with the role `kapacitet`, and how much of the budget is spent. */
+const can = [['buxheti_per_fryme', 'buxhet për banor'], ['investime_per_fryme', 'investime për banor'], ['ekzekutimi_i_buxhetit', 'e buxhetit të planifikuar u shpenzua']]
+  .flatMap(([id, label]) => {
+    const x = comparison.find((c) => c.id === id)!, v = x.values[city.slug];
+    if (v === null || v === undefined) return [];
+    const all = Object.values(x.values).filter((n): n is number => n !== null);
+    return [{ label, value: x.unit === '%' ? `${v.toLocaleString('sq-AL')}%` : `${v.toLocaleString('sq-AL')} lekë`, rank: 1 + all.filter((n) => n > v).length, of: all.length }];
+  });
+---
+<Base title={`Memo për ${city.name}`} description={`Programi Flamingo për ${city.name} 2027–2031 në një faqe: çfarë mungon, çfarë premtohet dhe si matet.`} city={city}>
+  <section class="section memo" data-memo data-labels={JSON.stringify(labels)}>
+    <div class="memo__tools">
+      <div role="group" aria-label="Drejtimi politik">{choices.map((c) => <button type="button" data-choice={c} aria-pressed={c === 'flamingo' ? 'true' : 'false'}>{labels[c].replace('Flamingo ', '').replace(/^./, (x) => x.toUpperCase())}</button>)}</div>
+      <button type="button" data-print>Printo (A4)</button>
+    </div>
+
+    <header>
+      <p class="memo__kicker">Memo për kandidatin · {city.name} · 2027–2031 · <span data-label>{labels.flamingo}</span> <span class="tag tag--draft">Provizor</span></p>
+      <h1>Memo për <span class="pink">{city.name}</span></h1>
+      <p class="memo__lead">Mungesat më të mëdha: {top.map((n, i) => <>{i > 0 && (i === top.length - 1 ? ' dhe ' : ', ')}<b>{lower(drafts.indicators[n.indicator][0])}</b> ({figure(n.indicator, n.value)})</>)}. Programi ka <b data-count>{draft.picks.flamingo.length}</b> masa mbi një bërthamë prej {core.length} pikash.</p>
+    </header>
+
+    <h2>Çfarë premton</h2>
+    <table>
+      <thead><tr><th scope="col">Masa</th><th scope="col">Pse këtu</th><th scope="col" class="num">Sot → 2031</th><th scope="col">Kosto</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr data-in={r.inn.join(' ')} data-own={r.own.join(' ')} hidden={!r.inn.includes('flamingo')}>
+            <th scope="row">{r.listed ? <a href={`${import.meta.env.BASE_URL}politikat/#${r.id}`}>{r.title}</a> : r.title}<p data-detaj>{r.body}</p>
+              <p class="memo__more">{r.principles.map((k) => flamingoPrinciples[k as FlamingoKey].label).join(', ')} · {r.frameworks.map((k) => frameworks[k as FrameworkKey].short).join(', ')}{r.lists && ` · Evropë: ${Object.entries(r.lists).map(([k, n]) => `${directions[k as keyof typeof directions].label.replace('Flamingo ', '')} ${n}/${listTotals[k as keyof typeof listTotals]}`).join(', ')}`}</p></th>
+            <td>{r.needs.length
+              ? r.needs.map((n) => <p>{drafts.indicators[n.indicator][0]}{whereOf(n.indicator) && <>. Më keq: {whereOf(n.indicator)}</>} <small data-detaj>{sourceOf(n.indicator)}</small></p>)
+              : r.kinds.length ? <p>{r.kinds.join(', ')}: nuk ka ende tregues për këtë <small data-detaj>Profili i qytetit, Plani27</small></p>
+              : <p>Zgjedhje e drejtimit: nuk ka ende tregues për këtë <small data-detaj>Propozimet evropiane 2004–2026</small></p>}</td>
+            <td class="num">{r.needs.length ? r.needs.map((n) => <p>{figure(n.indicator, n.value)} → <b>{figure(n.indicator, n.target)}</b></p>) : <p>matet vitin e parë</p>}</td>
+            <td>{costs[r.cost]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <div class="memo__two">
+      <div>
+        <h2>Bërthama: çdo kandidat Flamingo</h2>
+        <ul>{core.map((c) => <li>{c.title}{c.figures.length > 0 && <small> ({c.figures.map((f) => `${f.label}: ${f.value.replace('.', ',')}% → ${f.target.replace('.', ',')}%`).join('; ')})</small>}</li>)}</ul>
+      </div>
+      <div>
+        <h2>A e përballon bashkia?</h2>
+        <ul>{can.map((x) => <li><b>{x.value}</b> {x.label} <small>(vendi {x.rank} nga {x.of})</small></li>)}</ul>
+        <p>Kostot e masave janë vlerësime të përafërta dhe nuk janë mbledhur me buxhetin.</p>
+      </div>
+    </div>
+
+    <footer>
+      <p><b>Ku duhet kujdes.</b> SMP 2024 raportohet kryesisht nga vetë bashkitë. Synimet i jep një rregull (bashkitë e ngjashme, ligji ose gjysma e rrugës), jo një ekspert. {draft.unknown.length > 0 && <>Pa shifër: {draft.unknown.map((i) => lower(drafts.indicators[i][0])).join('; ')}. </>}Raportet e banorëve nuk janë ende brenda.</p>
+      <p><b>Burimet.</b> AMVV, SMP 2024 · © OpenStreetMap contributors (ODbL) · INSTAT · propozimet e kandidatëve evropianë 2004–2026 · parimet Flamingo · standardet e KiE, BE dhe OECD. <a href={`${methodHref('programi')}?bashkia=${city.slug}`}>Si ndërtohet</a> · <a href={`${cityHref(city.slug, 'programi')}#drejtimi`}>Ndrysho masat</a></p>
+    </footer>
+  </section>
+</Base>
+
+<script>
+  import { settings } from '../../settings.ts';
+  const root = document.querySelector<HTMLElement>('[data-memo]')!;
+  const labels: Record<string, string> = JSON.parse(root.dataset.labels!);
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-choice]')], rows = [...root.querySelectorAll<HTMLElement>('tr[data-in]')];
+  const show = (k: string) => {
+    for (const r of rows) {
+      r.hidden = !r.dataset.in!.split(' ').includes(k);
+      r.classList.toggle('is-own', r.dataset.own!.split(' ').includes(k));
+    }
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.choice === k));
+    root.querySelector('[data-label]')!.textContent = labels[k];
+    root.querySelector('[data-count]')!.textContent = String(rows.filter((r) => !r.hidden).length);
+  };
+  for (const b of buttons) b.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('drejtimi', b.dataset.choice!);
+    history.replaceState(null, '', url);
+    show(b.dataset.choice!);
+  });
+  root.querySelector('[data-print]')!.addEventListener('click', () => print());
+  // The address first, then the visitor's own setting; `tjeter` or nothing: the programme without a direction.
+  const asked = new URLSearchParams(location.search).get('drejtimi') ?? settings().drejtimi ?? '';
+  show(Object.hasOwn(labels, asked) ? asked : 'flamingo');
+</script>
+
+<style>
+  .memo { background: none !important; max-width: 62rem; margin-inline: auto; padding: 1.5rem var(--pad-x) 3rem; font-size: .92rem; line-height: 1.4; }
+  .memo p { margin: 0; }
+  .memo [hidden] { display: none; }
+  .memo__tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: 1.5rem; }
+  .memo__tools > div { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .memo__tools button { min-height: 2.5rem; padding: 0 .9rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+  .memo__tools button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .memo__kicker { color: var(--muted); font-size: .85rem; }
+  .memo h1 { margin: .2rem 0 .4rem; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.1; }
+  .memo .memo__lead { max-width: 75ch; font-size: 1.05rem; }
+  .memo h2 { max-width: none; margin: 1.3rem 0 .4rem; font-size: 1.1rem; line-height: 1.2; letter-spacing: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: .3rem .8rem .3rem 0; border-bottom: 2px solid var(--ink); font-size: .8rem; text-align: start; }
+  tbody :is(th, td) { padding: .45rem .8rem .45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: start; font-weight: 400; }
+  tbody th { width: 44%; }
+  tbody th a { color: inherit; font-weight: 600; text-decoration: none; }
+  tbody th a:hover { text-decoration: underline; }
+  tbody th p { color: var(--muted); font-size: .85rem; }
+  .is-own th a::after { content: ' · zgjedhje e drejtimit'; color: var(--primary); font-size: .8rem; font-weight: 500; }
+  .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td:last-child { white-space: nowrap; }
+  small { color: var(--muted); font-size: .8rem; }
+  .memo .memo__more { display: none; }
+  :global(html[data-detaje='avancuar']) .memo__more { display: block; }
+  .memo__two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0 2rem; }
+  .memo ul { margin: 0 0 .4rem; padding-left: 1.1rem; }
+  .memo footer { display: grid; gap: .4rem; margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: .82rem; }
+  @media (max-width: 720px) {
+    .memo__two { grid-template-columns: minmax(0, 1fr); }
+    thead { display: none; }
+    tbody tr { display: grid; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+    tbody :is(th, td) { width: auto; padding: .1rem 0; border: 0; }
+  }
+  @media print {
+    @page { size: A4; margin: 11mm 12mm; }
+    :global(.topbar), :global(.footer), :global(.simple-note), :global(.skip-link), .memo__tools { display: none !important; }
+    :global(html), :global(body) { background: #fff !important; }
+    .memo { max-width: none; padding: 0; font-size: 8pt; line-height: 1.28; color: #1c1c1c; }
+    .memo h1 { font-size: 17pt; }
+    .memo .memo__lead { max-width: none; font-size: 9pt; }
+    .memo h2 { margin: 7pt 0 2pt; font-size: 9.5pt; }
+    thead { display: table-header-group; }
+    tbody tr { display: table-row; padding: 0; }
+    tbody tr[hidden] { display: none; }
+    tbody :is(th, td) { padding: 2.2pt 8pt 2.2pt 0; border-bottom: 1px solid #e6e5de; }
+    tbody th { width: 44%; }
+    .is-own th a::after, tbody th p, small, .memo footer, thead th, .memo__kicker { font-size: 7.2pt; }
+    .memo__two { grid-template-columns: 1.35fr 1fr; }
+    .memo footer { margin-top: 5pt; padding-top: 4pt; gap: 2pt; }
+  }
+</style>

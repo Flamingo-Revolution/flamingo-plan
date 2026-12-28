@@ -1,0 +1,181 @@
+id,shkurt,emri,tema,njesia,niveli,roli,kahu,burimi,shenime
+population.total,Popullsia,Popullsia,,banorë,bashki,kusht,,census-2023;osm-population,Kusht për politika që duan shumë përdorues
+population.households,Familje,Familje (NjEF),,familje,bashki,kontekst,,census-2023,Madhësia dhe përbërja e popullsisë; pa kahe
+population.age_0_14_share,Fëmijë 0–14,Fëmijë 0–14 vjeç,,% e popullsisë,bashki,kontekst,,census-2023,Madhësia dhe përbërja e popullsisë; pa kahe
+population.age_65_plus_share,Banorë 65+,Të moshuar 65+,familja,% e popullsisë,bashki,nevoje,poshte,census-2023,"Nevojë për kujdes, jo problem në vetvete"
+population.returned_share,Të kthyer,Të kthyer nga emigracioni pas 2011,ekonomia,% e popullsisë,bashki,nevoje,poshte,census-2023,"Sa kthehen: nevojë për shërbime kthimi, jo problem në vetvete"
+social.tertiary_share,Me arsim të lartë,Me arsim të lartë,ekonomia,% e 15+ vjeç,bashki,kontekst,,census-2023,Tregon gjendjen e familjeve; asnjë politikë e jona nuk e lëviz drejtpërdrejt
+social.low_education_share,Me arsim fillor ose pa,Pa arsim ose vetëm me arsim fillor,ekonomia,% e 15+ vjeç,bashki,kontekst,,census-2023,Tregon gjendjen e familjeve; asnjë politikë e jona nuk e lëviz drejtpërdrejt
+social.car_share,Familje me makinë,Familje me makinë,rruget,% e familjeve,bashki,nevoje,poshte,census-2023,"Provë e tërthortë për trafikun, që nuk matet askund"
+social.computer_share,Familje me kompjuter,Familje me kompjuter,ekonomia,% e familjeve,bashki,kontekst,,census-2023,Tregon gjendjen e familjeve; asnjë politikë e jona nuk e lëviz drejtpërdrejt
+social.internet_share,Familje me internet,Familje me internet fiks,ekonomia,% e familjeve,bashki,kontekst,,census-2023,Tregon gjendjen e familjeve; asnjë politikë e jona nuk e lëviz drejtpërdrejt
+social.air_conditioner_share,Familje me kondicioner,Familje me kondicioner,ekonomia,% e familjeve,bashki,kontekst,,census-2023,Tregon gjendjen e familjeve; asnjë politikë e jona nuk e lëviz drejtpërdrejt
+social.employment_rate,Punësimi,Shkalla e punësimit (15+),ekonomia,%,qark,kontekst,,lfs-2025,
+social.unemployment_rate,Papunësia,Shkalla e papunësisë,ekonomia,%,qark,nevoje,poshte,lfs-2025,
+social.participation_rate,Në forcat e punës,Pjesëmarrja në forcat e punës,ekonomia,%,qark,kontekst,,lfs-2025,
+social.agriculture_jobs_share,Punë në bujqësi,Të punësuar në bujqësi,ekonomia,% e të punësuarve,qark,kontekst,,lfs-2025,
+social.difficulty_share,Me aftësi të kufizuar,"Me vështirësi (aftësi të kufizuar), 5+ vjeç",familja,% e popullsisë 5+,bashki,nevoje,poshte,census-2023,
+social.difficulty_65_share,65+ me vështirësi,Të moshuar 65+ me vështirësi,familja,% e 65+ vjeç,bashki,nevoje,poshte,census-2023,
+social.economic_aid_share,"Ndihmë ekonomike, SHSSH",Familje me ndihmë ekonomike,familja,% e familjeve,qark,nevoje,poshte,shssh-2024,Shifër e qarkut
+social.disability_payment_share,Me pagesë PAK,Persona me aftësi të kufizuar me pagesë (PAK),familja,% e popullsisë,qark,nevoje,poshte,shssh-2024,Shifër e qarkut
+social.pensioners_share,Pensionistë,Pensione pleqërie,familja,% e popullsisë,qark,nevoje,poshte,issh-2024,Shifër e qarkut; konfirmon moshën
+social.invalidity_pension_share,Pensione invaliditeti,Pensione invaliditeti,familja,% e popullsisë,qark,kontekst,,issh-2024,"Tregon varfërinë ose moshën, jo punën e bashkisë"
+services.kindergarten_children,Fëmijë në kopshte,Fëmijë në kopshte,familja,fëmijë,bashki,kontekst,,instat-ry-2024,Numër nxënësish; pa kahe
+services.pupils_9_year,"Nxënës, 9-vjeçare",Nxënës në arsimin 9-vjeçar,familja,nxënës,bashki,kontekst,,instat-ry-2024,Numër nxënësish; pa kahe
+services.class_size,Nxënës për klasë,Nxënës për klasë (9-vjeçare),familja,nxënës,bashki,nevoje,poshte,instat-ry-2024,
+services.pupils_per_teacher,Nxënës për mësues,Nxënës për mësues (9-vjeçare),familja,nxënës,bashki,nevoje,poshte,instat-ry-2024,
+services.pupils_upper_secondary,"Nxënës, e mesme",Nxënës në arsimin e mesëm,familja,nxënës,bashki,kontekst,,instat-ry-2024,Numër nxënësish; pa kahe
+services.vocational_share,Në arsim profesional,Nxënës në arsimin profesional,familja,%,bashki,kontekst,,instat-ry-2024,Numër nxënësish; pa kahe
+services.health_centres,,Qendra shëndetësore,familja,qendra,qark,kontekst,,instat-ry-2024,Vetëm sipas qarkut
+services.primary_care_doctors,,Mjekë të kujdesit parësor,familja,mjekë,qark,kontekst,,instat-ry-2024,Vetëm sipas qarkut
+services.primary_care_nurses,,Infermierë të kujdesit parësor,familja,infermierë,qark,kontekst,,instat-ry-2024,Vetëm sipas qarkut
+services.hospitals,,Spitale,familja,spitale,qark,kontekst,,instat-ry-2024,Vetëm sipas qarkut
+services.hospital_beds,,Shtretër spitalorë,familja,shtretër,qark,kontekst,,instat-ry-2024,Vetëm sipas qarkut
+infrastructure.homes,Banesa,Banesa,,ndërtesa banimi,bashki,kontekst,,osm,Madhësia; pa kahe
+infrastructure.floor_km2,Sipërfaqe banimi,Sipërfaqja e banimit,,km²,bashki,kontekst,,osm,Madhësia; pa kahe
+infrastructure.area_km2,Sipërfaqja,Sipërfaqja,,km²,bashki,kontekst,,osm,Madhësia; pa kahe
+infrastructure.homes_per_km2,,Dendësia e banesave,,banesa/km²,qark,kontekst,,osm,Madhësia; pa kahe
+infrastructure.cycle_km,Korsi biçikletash,Korsi biçikletash,rruget,km,bashki,nevoje,lart,osm,"Gjatësi, jo për banor: krahasohet vetëm mes bashkive të ngjashme"
+infrastructure.piped_water_share,Ujë në banesë,Banesa me ujësjellës brenda banesës,mjedisi,% e banesave të banuara,bashki,nevoje,lart,census-2023,
+infrastructure.flush_toilet_share,Tualet në banesë,Banesa me tualet brenda banesës,mjedisi,% e banesave të banuara,bashki,nevoje,lart,census-2023,
+governance.ppv_approved,Plan vendor (PPV),Plan i Përgjithshëm Vendor i miratuar,qeverisja,"1 po, 0 jo",bashki,nevoje,lart,akpt,
+governance.ppv_year,Viti i PPV,Viti i miratimit të PPV,qeverisja,viti,bashki,kontekst,,akpt,Ndryshimet mund të jenë përmirësim ose shmangie
+governance.ppv_changes,Ndryshime të PPV,Ndryshime të PPV pas miratimit,qeverisja,ndryshime,bashki,kontekst,,akpt,Ndryshimet mund të jenë përmirësim ose shmangie
+governance.budget_final_published,Publikon buxhetin,Buxheti 2026 përfundimtar i publikuar,qeverisja,"1 po, 0 vetëm projekt",bashki,berthame,lart,bashki-budgets,
+governance.documented_cases,Raste me burim,"Raste të dokumentuara me burim (kryetarë nën hetim, akuzë ose vendim)",qeverisja,raste,bashki,berthame,poshte,editorial,"Vetëm raste me burim: zero do të thotë që nuk kemi gjetur, jo që nuk ka"
+governance.disruptions,Mandate të ndërprera,"Ngjarje që ndërprenë mandatin (dorëheqje, shkarkim, gjykatë)",qeverisja,ngjarje,bashki,kontekst,,editorial,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.registered_voters,Zgjedhës,Zgjedhës në listë,qeverisja,zgjedhës,bashki,kontekst,,kqz-2023;kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.turnout_local,"Pjesëmarrja, vendore",Pjesëmarrja në zgjedhjet vendore,qeverisja,% e zgjedhësve,bashki,kontekst,,kqz-2023,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.mayor_ps_share,"PS, kryetar",Kandidati i PS për kryetar,qeverisja,% e votave të vlefshme,bashki,kontekst,,kqz-2023,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.mayor_bf_share,"BF, kryetar",Kandidati i Bashkë Fitojmë për kryetar,qeverisja,% e votave të vlefshme,bashki,kontekst,,kqz-2023,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.mayor_margin,"Diferenca, kryetar",Diferenca e kryetarit fitues nga i dyti,qeverisja,pikë përqindjeje,bashki,kontekst,,kqz-2023,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.turnout_parliament,"Pjesëmarrja, parlament",Pjesëmarrja në zgjedhjet parlamentare,qeverisja,% e zgjedhësve,bashki,kontekst,,kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.parliament_ps_share,"PS, parlament",PS në zgjedhjet parlamentare,qeverisja,% e votave të vlefshme,bashki,kontekst,,kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.parliament_pd_share,"PD-ASHM, parlament",PD-ASHM në zgjedhjet parlamentare,qeverisja,% e votave të vlefshme,bashki,kontekst,,kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë"
+governance.parliament_margin,"Diferenca, parlament","Diferenca e partisë së parë nga e dyta, parlamentare",qeverisja,pikë përqindjeje,bashki,kontekst,,kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë"
+services.kopshte.count,Kopshte në hartë,Çerdhe & kopshte: numri,familja,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.kopshte.access,Kopsht afër,"Çerdhe & kopshte, brenda 8 min në këmbë",familja,% e banimit,bashki,nevoje,lart,osm,Mbulimi i hartës është i pjesshëm: mungesa mund të jetë e hartës
+services.kopshte.quality,,Çerdhe & kopshte: cilësia,familja,0–100,bashki,kontekst,lart,osm,Pothuajse pa vlerësime ende
+services.shkolla.count,Shkolla në hartë,Shkolla: numri,familja,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.shkolla.access,Shkollë afër,"Shkolla, brenda 13 min në këmbë",familja,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.shkolla.quality,,Shkolla: cilësia,familja,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.shendeti.count,Shëndet në hartë,Shëndeti: numri,familja,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.shendeti.access,Mjek afër,"Shëndeti, brenda 10 min në këmbë",familja,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.shendeti.quality,,Shëndeti: cilësia,familja,0–100,bashki,kontekst,lart,osm,Pothuajse pa vlerësime ende
+services.gjelberim.count,Parqe në hartë,Parqe & lulishte: numri,mjedisi,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.gjelberim.access,Park afër,"Parqe & lulishte, brenda 6 min në këmbë",mjedisi,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.gjelberim.quality,,Parqe & lulishte: cilësia,mjedisi,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.loje.count,Fusha në hartë,Argëtim & sport: numri,qeverisja,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.loje.access,Fushë lojërash afër,"Argëtim & sport, brenda 6 min në këmbë",qeverisja,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.loje.quality,,Argëtim & sport: cilësia,qeverisja,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.transport.count,Stacione në hartë,Transport publik: numri,transporti,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.transport.access,Stacion afër,"Transport publik, brenda 5 min në këmbë",transporti,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.transport.quality,,Transport publik: cilësia,transporti,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.kulture.count,Kulturë në hartë,Kulturë & komunitet: numri,qeverisja,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.kulture.access,Kulturë afër,"Kulturë & komunitet, brenda 15 min në këmbë",qeverisja,% e banimit,bashki,nevoje,lart,osm,Mesatare e bashkisë: fsheh njësitë pa shërbim
+services.kulture.quality,,Kulturë & komunitet: cilësia,qeverisja,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.ndricimi.count,Drita rruge në hartë,Ndriçim rrugor: numri,siguria,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.ndricimi.access,Rrugë me dritë afër,"Ndriçim rrugor, brenda 1 min në këmbë",siguria,% e banimit,bashki,nevoje,lart,osm,Mbulimi i hartës është i pjesshëm: mungesa mund të jetë e hartës
+services.ndricimi.quality,,Ndriçim rrugor: cilësia,siguria,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+services.tualete.count,Tualete në hartë,Tualete publike: numri,mjedisi,objekte,bashki,kontekst,,osm,Numër; aksesi e mat më mirë
+services.tualete.access,Tualet publik afër,"Tualete publike, brenda 8 min në këmbë",mjedisi,% e banimit,bashki,nevoje,lart,osm,Mbulimi i hartës është i pjesshëm: mungesa mund të jetë e hartës
+services.tualete.quality,,Tualete publike: cilësia,mjedisi,0–100,,kontekst,lart,,Pothuajse pa vlerësime ende
+smp:te_ardhurat_e_veta_per_fryme,Të ardhura të bashkisë,Të ardhurat e veta për frymë,qeverisja,lekë,bashki,nevoje,lart,smp-2024,Provë e tërthortë për ekonominë vendore; te perdorimi.csv është kontekst
+smp:autonomia_vendore,Autonomia vendore,Autonomia vendore (Të ardhurat e veta vs. Transfertave në %),qeverisja,%,bashki,kontekst,,smp-2024,"E njëjta gjë si të ardhurat e veta për frymë, e matur ndaj transfertave"
+smp:te_ardhurat_e_veta_ndaj_buxhetit,Të ardhura ndaj buxhetit,Raporti i të ardhurave të veta ndaj buxhetit (%),qeverisja,%,bashki,kontekst,,smp-2024,E njëjta gjë si autonomia; kalon 100% në disa bashki
+smp:perdorimi_i_te_ardhurave,Të ardhura të përdorura,Shkalla e përdorimit të të ardhurave (%),qeverisja,%,bashki,kontekst,,smp-2024,Mbi 100% mund të jetë mirë ose keq (përdorim i tepricave)
+smp:taksa_e_pasurise_ndaj_te_ardhurave_vendore,Nga taksa e pasurisë,Të ardhurat nga taksa e pasurisë në raport me të ardhurat vendore (%),qeverisja,%,bashki,kontekst,,smp-2024,Pa drejtim: pjesa ulet edhe kur rriten të ardhurat e tjera; taksat i zgjedh drejtimi politik
+smp:buxheti_per_fryme,Buxheti për banor,Buxheti për frymë,qeverisja,lekë,bashki,kusht,lart,smp-2024,Sa ka bashkia për të shpenzuar për çdo banor
+smp:ekzekutimi_i_buxhetit,Buxhet i zbatuar,Shkalla e ekzekutimit të buxhetit: fakt përkundrejt plan (%),qeverisja,%,bashki,nevoje,lart,smp-2024,Paratë e miratuara që nuk u kthyen në punë
+smp:investime_per_fryme,Investime për banor,Investime për frymë,qeverisja,lekë,bashki,kusht,lart,smp-2024,Sa investohet sot për çdo banor
+smp:pesha_e_investimeve,Investime në buxhet,Pesha e investimeve në buxhet (%),qeverisja,%,bashki,kontekst,,smp-2024,"E njëjta gjë si investimet për frymë, e matur ndaj buxhetit"
+smp:pesha_e_personelit,Paga në buxhet,Pesha e personelit në buxhet (%),qeverisja,%,bashki,kontekst,,smp-2024,Pa drejtim: bashkitë e vogla kanë detyrimisht peshë më të lartë
+smp:pesha_e_shpenzimeve_operative,Operative në buxhet,Pesha e shpenzimeve operacionale në buxhet (%),qeverisja,%,bashki,kontekst,,smp-2024,Pa drejtim: mund të jetë shërbim më i mirë ose shpenzim i kotë
+smp:pesha_e_detyrimeve_te_papaguara,Fatura të papaguara,Pesha e detyrimeve financiare të papaguara ndaj të tretëve (%),ekonomia,%,bashki,nevoje,poshte,smp-2024,Bizneset që presin pagesën nga bashkia
+smp:regjistrimi_cerdhe_publike,Fëmijë në çerdhe,Shkalla e regjistrimit në çerdhe publike për fëmijët e moshës 0 deri në 3 vjeç,familja,%,bashki,nevoje,lart,smp-2024,Fëmijë 0–3 vjeç që kanë vend në çerdhe publike
+smp:regjistrimi_kopshte_publike,Fëmijë në kopsht publik,Shkalla e regjistrimit në kopshte publike për fëmijët e moshës 3 deri në 6 vjeç,familja,%,bashki,nevoje,lart,smp-2024,Fëmijë 3–6 vjeç që kanë vend në kopsht publik
+smp:regjistrimi_kopshte_private,Në kopsht privat,Shkalla e regjistrimit në kopshte private për fëmijët e moshës 3 deri në 6 vjeç,familja,%,bashki,kontekst,,smp-2024,Zgjedhje e familjes ose mungesë vendesh publike; nuk dihet cila
+smp:regjistrimi_kopshte_gjithsej,"Në kopsht, gjithsej",Shkalla e regjistrimit në kopshte publike dhe private për fëmijët e moshës 3 deri në 6 vjeç,familja,%,bashki,kontekst,,smp-2024,"Përfshin kopshtet publike, që numërohen më vete"
+smp:femije_per_mesues_kopshte_publike,Fëmijë për edukatore,Raporti fëmijë - mësues në kopshte publike,familja,fëmijë,bashki,nevoje,poshte,smp-2024,Sa fëmijë ka çdo edukatore në kopshtet publike
+smp:femije_per_mesues_kopshte_private,"Për edukatore, privat",Raporti fëmijë - mësues në kopshte private,familja,fëmijë,bashki,kontekst,,smp-2024,Nuk e vendos bashkia
+smp:kanale_ujitje_funksionale,Kanale ujitjeje,Përqindja e kanaleve funksionale të ujitjes,ekonomia,%,bashki,nevoje,lart,smp-2024,Kanale ujitjeje që punojnë
+smp:kanale_kullimi_funksionale,Kanale kullimi,Përqindja e kanaleve funksionale të kullimit,ekonomia,%,bashki,nevoje,lart,smp-2024,I njëjti burim si kanalet e ujitjes: numërohen si një
+smp:toke_bujqesore_me_kanale,Tokë me kanale,Përqindja e tokës bujqësore të pajisur me kanale ujitje/kullimi,ekonomia,%,bashki,kontekst,,smp-2024,Varet nga terreni dhe nga investime të shtetit
+smp:pyje_me_plan_mbareshtimi,Pyje me plan,Shkalla e fondit pyjor dhe kullosor e mbuluar me plan mbarështimi,mjedisi,%,bashki,nevoje,lart,smp-2024,Pyje dhe kullota me plan
+smp:punonjes_pyjesh_per_1000_ha,Punonjës pyjesh,"Punonjës për 1,000 hektarë",mjedisi,punonjës,bashki,kontekst,,smp-2024,"Norma ligjore ndryshon sipas llojit të pyllit, që këtu nuk dihet"
+smp:zjarrfikes_per_1500_banore,"Zjarrfikës, SMP","Zjarrëfikës për 1,500 banorë",siguria,zjarrfikës,bashki,nevoje,lart,smp-2024,Ka normë ligjore: 1 për 1.500–2.000 banorë (ligji 152/2015)
+smp:automjete_zjarrfikese_per_10000_banore,Makina zjarrfikëse,"Automjete Zjarrëfikëse për 10,000 banorë",siguria,automjete,bashki,kontekst,,smp-2024,E njëjta mungesë si zjarrfikësit; nuk numërohet dy herë
+smp:mbetje_mbulimi_urban,Mbeturina në qytet,Mbulimi i popullsisë me shërbimin e menaxhimit të mbetjeve në zonat urbane,mjedisi,%,bashki,kontekst,,smp-2024,100% pothuajse kudo: nuk dallon bashkitë
+smp:mbetje_mbulimi_rural,Mbeturina në fshat,Mbulimi i popullsisë me shërbimin e menaxhimit të mbetjeve në zonat rurale,mjedisi,%,bashki,nevoje,lart,smp-2024,Banorë të fshatit me grumbullim mbeturinash
+smp:mbetje_kg_per_banor,Mbeturina për banor,Mbetjet e gjeneruara në vit (kg/banorë),mjedisi,kg,bashki,kontekst,,smp-2024,Pa drejtim: më shumë mbeturina ose më shumë grumbullim
+smp:mbetje_kosto_e_mbuluar_nga_tarifa,Kosto nga tarifa,Mbulimi i kostos së menaxhimit të mbetjeve nga tarifa e shërbimit (%),mjedisi,%,bashki,kontekst,,smp-2024,Sa duhet ta mbulojë tarifa është zgjedhje politike
+smp:mbetje_kosto_per_ton,Kosto për ton,Efikasiteti i kostos së menaxhimit të mbetjeve (Lek/ton),mjedisi,lekë,bashki,kontekst,,smp-2024,Varet nga distanca dhe terreni
+smp:ndihma_ekonomike_perfitues_ndaj_aplikuesve,Ndihma e pranuar,Përqindja e përfituesve të ndihmës ekonomike ndaj aplikuesve,familja,%,bashki,kontekst,,smp-2024,Pa drejtim: sipas AMVV mund të tregojë edhe filtra të dobët
+smp:ndihma_ekonomike_perfitues_per_1000_njef,"Ndihmë ekonomike, SMP",Numri i përfituesve të ndihmës ekonomike për 1000 NJEF,familja,familje,bashki,nevoje,poshte,smp-2024,Varfëria si nevojë; te perdorimi.csv është kontekst
+smp:strehimi_social_miratimi,Kërkesa strehimi të pranuara,Shkalla e miratimit të strehimit social,strehimi,%,bashki,nevoje,lart,smp-2024,Kërkesa për banesë sociale që marrin përgjigje pozitive
+smp:qendra_sociale_per_10000_banore,Qendra sociale,"Numri i qendrave sociale komunitare publike të licensuara për 10,000 banorë",familja,qendra,bashki,nevoje,lart,smp-2024,"Qendra publike me qëndrim 24 orë: streha, shtëpi për fëmijë dhe të moshuar"
+smp:mkr_raste_qe_perfitojne_sherbime,Raste dhune me ndihmë,Përqindja e rasteve të referuara nga mekanizmi i koordinuar i referimit (MKR) që përfitojnë shërbime sociale,familja,%,bashki,nevoje,lart,smp-2024,Raste dhune në familje që marrin shërbim
+smp:pak_me_mbeshtetje_sociale,PAK me mbështetje,"Përqindja e personave me aftësi të kufizuar, të referuar nga komisionet bio-psiko-sociale që marrin mbështetje sociale të integruara",familja,%,bashki,nevoje,lart,smp-2024,Persona me aftësi të kufizuar që marrin mbështetje
+smp:rotacioni_i_punonjesve,Punonjës që ndërrohen,Shkalla e rotacionit të punonjësve të bashkisë (%),qeverisja,%,bashki,berthame,poshte,smp-2024,Punonjës që ndërrohen brenda vitit
+smp:stafi_i_trajnuar,Staf i trajnuar,Përqindja e stafit të bashkisë e trajnuar,qeverisja,%,bashki,kontekst,,smp-2024,Asnjë masë e jona nuk e lëviz drejtpërdrejt
+smp:punonjes_per_1000_banore,Punonjës bashkie,"Punonjës për 1,000 banorë",qeverisja,punonjës,bashki,kontekst,,smp-2024,"Pa drejtim, dhe bie ndesh me burime të tjera"
+smp:gra_ne_poste_te_zgjedhura,Gra të zgjedhura,"Përqindja e grave në pozicione: Kryetare, Zv.kryetare, Anëtare në Këshill Bashkiak dhe Administratorë",qeverisja,%,bashki,kontekst,,smp-2024,"E vendosin listat dhe votuesit, jo programi"
+smp:gra_ne_poste_drejtuese,Gra drejtuese,"Përqindja e grave në pozicione drejtuese të ndryshme (të lartë, të mesme, të ulët) në bashki",qeverisja,%,bashki,kontekst,,smp-2024,Asnjë masë e jona nuk e lëviz drejtpërdrejt
+smp:marreveshje_nderbashkiake,Marrëveshje bashkish,Numri i marrëveshjeve ndërbashkiake të nënshkruara nga secila bashki,qeverisja,marrëveshje,bashki,kontekst,,smp-2024,Numri nuk tregon çfarë sjellin marrëveshjet
+smp:projekte_be_fituar_ndaj_aplikuar,Projekte BE të fituara,Projekte të fituara kundrejt të aplikuara nga BE (2023-2024),qeverisja,%,bashki,kontekst,,smp-2024,Përqindja nuk tregon sa projekte janë; një fitore nga një aplikim jep 100%
+smp:publikimi_vendimeve_kb,Publikon vendimet,Publikimi i vendimeve të Këshillit Bashkiak,qeverisja,%,bashki,kontekst,,smp-2024,100% pothuajse kudo: nuk dallon bashkitë
+smp:publikimi_pba,Publikon PBA,Publikimi i Planit Buxhetor Afatmesëm,qeverisja,%,bashki,berthame,lart,smp-2024,Buxheti afatmesëm i publikuar
+smp:publikimi_paketes_fiskale,Publikon taksat,Publikimi i Paketës Fiskale,qeverisja,%,bashki,berthame,lart,smp-2024,Taksat dhe tarifat e publikuara
+smp:konsultimi_publik_i_akteve,Akte me konsultim,Përqindja e akteve për të cilat është i detyrueshëm konsultimi publik,qeverisja,%,bashki,berthame,lart,smp-2024,Akte që kalojnë në konsultim publik
+units.transport_without,Njësi pa autobus,Njësi ku nën 20% e banimit ka stacion afër,transporti,% e njësive,bashki,nevoje,poshte,osm,Llogaritet nga services.transport.access i njësive: mesatarja e bashkisë i fsheh fshatrat pa autobus
+units.gjelberim_without,Lagje pa park,Njësi të qytetit ku nën 20% e banimit ka park afër,mjedisi,% e njësive jo rurale,bashki,nevoje,poshte,osm;urbanizimi,Llogaritet nga services.gjelberim.access; njësitë rurale lihen jashtë
+population.urban_share,Banorë në qytet,Banorë në njësi qytet ose qytezë,,% e popullsisë,bashki,kusht,,urbanizimi,Nga shkalla e urbanizimit e njësive
+economy.enterprises_per_1000,Biznese për banor,Ndërmarrje aktive për 1.000 banorë,ekonomia,ndërmarrje,bashki,nevoje,lart,instat-ndermarrjet-2025,Fermerët nuk numërohen: zonat rurale duken më të dobëta se ç’janë
+instat.kindergarten_per_child,"Fëmijë në kopsht, INSTAT",Fëmijë në kopsht për 100 fëmijë 0–14 vjeç,familja,fëmijë,bashki,nevoje,lart,instat-ry-2024,Nga vjetari i INSTAT 2023 dhe censusi; kontroll i pavarur i regjistrimit
+budget.fire_staff_per_1500,"Zjarrfikës, buxheti","Punonjës të mbrojtjes nga zjarri për 1.500 banorë, buxheti 2026",siguria,punonjës,bashki,nevoje,lart,bashki-budgets,Vetëm bashkitë me tabelë stafi; përfshin edhe mbrojtjen civile
+budget.transport_per_resident,Buxheti: transport,"Shpenzime për transport publik, buxheti 2026",transporti,lekë për banor,bashki,kontekst,,bashki-budgets,"Tregon çfarë bën bashkia, jo sa mungon: nuk numërohet si provë e nevojës"
+budget.housing_per_resident,Buxheti: strehim,"Shpenzime për strehim social, buxheti 2026",strehimi,lekë për banor,bashki,kontekst,,bashki-budgets,"Tregon çfarë bën bashkia, jo sa mungon: nuk numërohet si provë e nevojës"
+transfer.fire_per_resident,Para shteti për zjarrfikës,Transferta e shtetit për zjarrfikësit 2026,siguria,lekë për banor,bashki,nevoje,lart,transfertat-2026,Për të gjitha bashkitë
+economy.permits_per_1000,Leje ndërtimi,Leje ndërtimi 2023–2025 për 1.000 banorë,strehimi,leje,bashki,nevoje,poshte,instat-lejet,"Godina të reja, tre vjet bashkë; një projekt i madh mund ta ndryshojë vitin"
+economy.growth,Rritja e bizneseve,"Ndryshimi i numrit të ndërmarrjeve, 2021–2025",ekonomia,%,bashki,nevoje,lart,instat-ndermarrjet-2025,Nën zero: më pak biznese se në 2021
+economy.goods_share,Prodhojnë mallra,"Ndërmarrje që prodhojnë mallra (bujqësi, industri, ndërtim)",ekonomia,% e ndërmarrjeve,bashki,kontekst,,instat-ndermarrjet-2025,INSTAT e jep sipas bashkisë vetëm si mallra ose shërbime
+economy.ten_plus_share,Me 10+ punonjës,Ndërmarrje me 10 ose më shumë të punësuar,ekonomia,% e ndërmarrjeve,bashki,kontekst,,instat-ndermarrjet-2025,Bosh kur INSTAT e fsheh grupin e vogël
+economy.legal_share,Persona juridikë,Ndërmarrje të regjistruara si persona juridikë,ekonomia,% e ndërmarrjeve,bashki,kontekst,,instat-ndermarrjet-2025,Të tjerat janë persona fizikë
+economy.foreign_share,Me kapital të huaj,Ndërmarrje të huaja ose të përbashkëta,ekonomia,% e ndërmarrjeve,bashki,kontekst,,instat-ndermarrjet-2025,Bosh kur INSTAT e fsheh grupin e vogël
+economy.permit_value_per_resident,Vlera e lejeve,Vlera e lejeve të ndërtimit 2023–2025,strehimi,mijë lekë për banor,bashki,kontekst,,instat-lejet,Vlerë e përafërt; një projekt i madh mund ta ndryshojë
+economy.industry_jobs_share,Punë në industri,Të punësuar në industri dhe ndërtim,ekonomia,% e të punësuarve,qark,kontekst,,lfs-2025,Shifër e qarkut
+economy.services_jobs_share,Punë në shërbime,Të punësuar në shërbime,ekonomia,% e të punësuarve,qark,kontekst,,lfs-2025,Shifër e qarkut
+points.trade_share,Tregti,Tregti: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese"
+points.food_share,Bare e restorante,Bare dhe restorante: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese"
+points.office_share,Zyra e shërbime,Zyra dhe shërbime: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese"
+points.vehicles_share,Shërbime makinash,Shërbime për automjete: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese"
+points.lodging_share,Hotele e akomodim,Hotele dhe akomodim: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese"
+points.production_share,Prodhim e zejtari,"Prodhim, zejtari dhe energji: pjesa e bizneseve në hartë",ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese. Prodhimi është pak i hartuar"
+points.storage_share,Magazina,Magazina dhe logjistikë: pjesa e bizneseve në hartë,ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese. Magazinat janë pak të hartuara"
+points.extraction_share,Miniera e naftë,"Miniera, gurore dhe puse nafte: pjesa e bizneseve në hartë",ekonomia,% e bizneseve në hartë,bashki,kontekst,,osm-pikat,"Pjesa në bizneset e hartës; harta nuk është njësoj e plotë kudo, prandaj nuk hap politikë. Bosh nën 30 biznese. Çdo pus nafte numërohet më vete"
+points.mapped,Sa e plotë është harta,Biznese në hartë për 100 ndërmarrje të regjistruara,ekonomia,biznese,bashki,kontekst,,osm-pikat;instat-ndermarrjet-2025,Tregon sa t’u besosh pjesëve sipas llojit; nuk është përqindje
+points.industrial_km2,Tokë industriale,Tokë industriale në hartë,ekonomia,km²,bashki,kontekst,,osm-pikat,Minimum: vetëm ajo që është shënuar në hartë
+points.commercial_km2,Tokë tregtare,Tokë tregtare në hartë,ekonomia,km²,bashki,kontekst,,osm-pikat,Minimum: vetëm ajo që është shënuar në hartë
+points.quarry_km2,Gurore,Gurore në hartë,mjedisi,km²,bashki,kontekst,,osm-pikat,Minimum: vetëm ajo që është shënuar në hartë
+grants.eu_projects,Projekte Interreg,Projekte bashkëpunimi të BE-së me bashkinë partnere,qeverisja,projekte,bashki,kontekst,,keep-eu,"Projekte në keep.eu, të mbyllura dhe në punë; zero do të thotë që nuk u gjet asnjë"
+grants.donor_projects,Projekte me donatorë,"Projekte me donatorë që bashkia zbatoi, 2021–2023",qeverisja,projekte,bashki,kontekst,,donatoret-2023,Përfshin edhe projekte Interreg: mos i mblidh me ato të keep.eu
+grants.donor_eur_per_resident,Para nga donatorët,"Vlera e projekteve me donatorë, 2021–2023",qeverisja,€ për banor,bashki,kontekst,,donatoret-2023,Vlera e gjithë projektit; kreditë nuk janë brenda
+transfer.roads_per_resident,Shteti: rrugët,Transferta e shtetit 2026 për rrugët,rruget,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+transfer.social_per_resident,Shteti: sociale,Transferta e shtetit 2026 për shërbimet sociale,familja,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+transfer.irrigation_per_resident,Shteti: ujitja,Transferta e shtetit 2026 për ujitjen dhe kullimin,ekonomia,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+transfer.forests_per_resident,Shteti: pyjet,Transferta e shtetit 2026 për pyjet,mjedisi,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+transfer.waste_per_resident,Shteti: mbeturinat,Transferta e shtetit 2026 për mbeturinat,mjedisi,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+transfer.total_per_resident,Shteti: gjithsej,"Transferta e shtetit 2026 për bashkinë, gjithsej",qeverisja,lekë për banor,bashki,kontekst,,transfertat-2026,"Tregon paratë që vijnë, jo sa mungon"
+budget.development_per_resident,Buxheti: ekonomia,"Shpenzime për zhvillimin ekonomik, buxheti 2026",ekonomia,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.agriculture_per_resident,Buxheti: bujqësia,"Shpenzime për bujqësinë dhe ushqimin, buxheti 2026",ekonomia,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.irrigation_per_resident,Buxheti: ujitja,"Shpenzime për ujitjen dhe kullimin, buxheti 2026",ekonomia,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.forests_per_resident,Buxheti: pyjet,"Shpenzime për pyjet dhe kullotat, buxheti 2026",mjedisi,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.roads_per_resident,Buxheti: rrugë rurale,"Shpenzime për rrugët rurale, buxheti 2026",rruget,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.waste_per_resident,Buxheti: mbeturinat,"Shpenzime për mbeturinat, buxheti 2026",mjedisi,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.public_services_per_resident,Buxheti: shërbime publike,"Shpenzime për shërbimet publike vendore, buxheti 2026",qeverisja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.sport_per_resident,Buxheti: sporti,"Shpenzime për sportin, buxheti 2026",familja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.culture_per_resident,Buxheti: kultura,"Shpenzime për kulturën dhe trashëgiminë, buxheti 2026",familja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.education_per_resident,"Buxheti: kopshte, shkolla","Shpenzime për arsimin bazë dhe parashkollor, buxheti 2026",familja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.social_per_resident,Buxheti: sociale,"Shpenzime për kujdesin social, buxheti 2026",familja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+budget.police_per_resident,Buxheti: policia vendore,"Shpenzime për policinë vendore, buxheti 2026",siguria,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon"
+dosja.cases,Çështje në hetim ose me dënim,"Çështje për paratë, tokën dhe detyrën, në hetim ose me dënim",qeverisja,çështje,bashki,berthame,poshte,dosja,"Nga Problematikat; hetimi nuk është vendim, dhe zero do të thotë që nuk kemi gjetur, jo që nuk ka"

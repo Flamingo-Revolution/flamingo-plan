@@ -1,0 +1,47 @@
+---
+/**
+ * Grantet sipas nevojës (Shtresat menu, Grantet): a row per bashki, a column per indicator that a grant can answer. The number is the projects
+ * found on the policies that indicator opens (lidhjet.csv, then rules.csv); the pink is the need, as on /metodologjia/matrica/bashkite/.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/metodologjia.css';
+import LayerNav from '../../components/LayerNav.astro';
+import Matrix, { type Cell, type Row } from '../../components/Matrix.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { fundedNeeds, fundedProjects, needsOf } from '../../data/politikat/grantet.ts';
+import { bashkite, figures, groupsOf, type Indicator } from '../../data/politikat/rregullat.ts';
+
+const b = import.meta.env.BASE_URL;
+const groups = groupsOf((i) => fundedNeeds.has(i.id)), total = groups.reduce((n, g) => n + g.rows.length, 0);
+const rows: Row[] = bashkite.map((r) => ({ id: r.city.slug, name: r.city.name, href: `${b}grantet/#${r.city.slug}`, profiles: r.profile }));
+const cell = (i: Indicator, r: Row): Cell | undefined => {
+  const f = figures.get(i.id)!.get(r.id), own = fundedProjects.filter((p) => p.row === r.id && p.policies.some((id) => needsOf(id).includes(i.id)));
+  if (!f && !own.length) return;
+  const d = f?.degree ?? undefined, titles = own.map((p) => p.title);
+  return {
+    text: String(own.length), need: d, order: d ?? -1,
+    says: `${own.length ? `${own.length} ${own.length === 1 ? 'projekt' : 'projekte'} (${titles.slice(0, 3).join('; ')}${titles.length > 3 ? '; …' : ''})` : 'asnjë projekt i gjetur'}. ${d === undefined ? 'Nevoja nuk dihet' : `${d >= .67 ? 'Nevojë e fortë' : d >= .1 ? 'Nevojë e pjesshme' : 'Nevoja nuk duket'} (${fmt(d * 100)} nga 100)`}.`,
+  };
+};
+---
+<Base title="Grantet sipas nevojës · Plani27" description="A shkuan grantet atje ku mungesa është më e madhe: projektet e çdo bashkie përballë treguesve të nevojës.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Grantet</p>
+    <h1><span>A shkuan grantet</span> <span class="pink">ku duheshin</span></h1>
+    <p class="lead">{total} tregues për {rows.length} bashki. Numri tregon sa projekte gjetëm për politikat që i përgjigjen treguesit. Sa më rozë kutia, aq më e fortë nevoja: një 0 në rozë të errët është nevojë pa projekt.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Lidhjet dhe kufijtë e nevojës i ka vendosur Plani27, pa kontroll nga ekspertët. Një 0 do të thotë që nuk gjetëm projekt, jo që nuk ka.</p>
+  </section>
+  <LayerNav family="grantet" />
+
+  <section class="section section--tight">
+    <Matrix groups={groups} rows={rows} cell={cell} empty="pa shifër dhe pa projekt." words={{ one: 'Bashkia', many: 'bashki', all: 'Të gjitha' }}>
+      <Fragment slot="legend"><b>Nevoja:</b><span><i class="scale" style="--d:0"></i> nuk duket</span><span><i class="scale" style="--d:.5"></i> e pjesshme</span><span><i class="scale" style="--d:1"></i> e fortë</span><span><b>2</b> projekte të gjetura</span><span>· pa shifër</span></Fragment>
+    </Matrix>
+    <p class="muted small">Një projekt numërohet te çdo tregues i politikës së vet, prandaj numrat e një rreshti nuk mblidhen. Shifrat vetë: <a href={`${b}metodologjia/matrica/bashkite/`}>Bashkitë dhe treguesit</a>. Lidhja mes politikave dhe projekteve: <a href={`${b}grantet/politikat/`}>Sipas politikës</a>. Mungojnë grantet e qeverisë dhe të FSHZH-së.</p>
+  </section>
+</Base>
+
+<style>
+  .small { font-size: .9rem; }
+  .small a { color: var(--secondary); text-decoration: underline; }
+</style>

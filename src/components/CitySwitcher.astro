@@ -1,15 +1,11 @@
 ---
 /**
- * The city name in an app's navbar, opening a list of every bashki by county. A link keeps the current section, so
- * Plani of Durrës leads to Plani of Shkodër. Without `city` (the landing navbar) it reads "Qytetet" and links to each
- * city's Situata. Works without JavaScript; the filter field needs it.
+ * "Qytetet" in the navbar: a list of every bashki by county, each linking to its page; `city` marks the one being read. Works without JavaScript; the filter field needs it.
  */
-import { cities, cityHref, grade, newCounties, type City } from '../data/cities.ts';
-import type { Section } from '../layouts/Base.astro';
+import { cities, cityHref, grade, newCounties, type City } from '../data/bashkite/cities.ts';
 import { scandalsOf } from '../editorial/index.ts';
-interface Props { city?: City; section?: Section }
-const { city, section = 'statusi' } = Astro.props;
-const page = section === 'statusi' ? '' : section;
+interface Props { city?: City }
+const { city } = Astro.props;
 /** The 46 bashki of the new map (9 Oct 2026 reform), as in the home table. A merged one (Berat+) is also found by the
  * names of the bashki it is made of; their own pages are linked from its banner. */
 const groups = newCounties.map((c) => ({ name: c.short, cities: c.cities }));
@@ -17,7 +13,7 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
 ---
 <details class="city-switch" data-city-switch>
   <summary>
-    {city ? <b>{city.name}</b> : <span class="city-switch__plain">Qytetet</span>}
+    <span class="city-switch__plain">Qytetet</span>
     <i aria-hidden="true">▾</i>
   </summary>
   <div class="city-switch__panel">
@@ -29,7 +25,7 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
           <ul>
             {c.cities.map((x) => (
               <li data-name={searchName(x)}>
-                <a href={cityHref(x.slug, page)} aria-current={x.slug === city?.slug ? 'page' : undefined}>
+                <a href={cityHref(x.slug)} aria-current={x.slug === city?.slug ? 'page' : undefined}>
                   <span>{x.name}</span>
                   {(() => { const n = scandalsOf(x.slug).length; return n > 0 && (
                     <em class="city-switch__flag" title={n === 1 ? '1 skandal i dokumentuar' : `${n} skandale të dokumentuara`}>
@@ -44,7 +40,7 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
         </div>
       ))}
     </div>
-    <a class="city-switch__all" href={`${import.meta.env.BASE_URL}#qytetet`}>Të gjitha në hartë →</a>
+    <a class="city-switch__all" href={`${import.meta.env.BASE_URL}#harta`}>Të gjitha në hartë →</a>
   </div>
 </details>
 
@@ -74,12 +70,11 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
     background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; list-style: none; user-select: none;
   }
   .city-switch summary::-webkit-details-marker { display: none; }
-  .city-switch summary b { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; letter-spacing: -.01em; }
   .city-switch summary i { font-style: normal; font-weight: 600; transition: transform 160ms ease; }
   .city-switch[open] summary i { transform: rotate(180deg); }
-  .city-switch:not(:has(b)) summary { align-items: center; gap: .35rem; padding: .5rem .85rem; border-color: transparent; background: none; box-shadow: none; font-size: .95rem; font-weight: 500; }
-  .city-switch:not(:has(b)) summary:hover, .city-switch:not(:has(b))[open] summary { background: var(--paper-cool); }
-  .city-switch:not(:has(b)) { margin-right: 0; }
+  .city-switch summary { align-items: center; gap: .35rem; padding: .5rem .85rem; border-color: transparent; background: none; box-shadow: none; font-size: .95rem; font-weight: 500; }
+  .city-switch summary:hover, .city-switch[open] summary { background: var(--paper-cool); }
+  .city-switch { margin-right: 0; }
   .city-switch__panel {
     position: absolute; top: calc(100% + .7rem); right: 0; z-index: 1100; display: grid; gap: .8rem;
     width: min(56rem, calc(100vw - 2.5rem)); max-height: min(70vh, 36rem); padding: 1rem; overflow-y: auto;
@@ -107,7 +102,6 @@ const searchName = (x: City) => [x.name, ...(x.plus ?? []).map((s) => cities.fin
   @media (max-width: 860px) {
     .city-switch { position: static; margin-right: 0; }
     .city-switch summary { max-width: 100%; padding: .4rem .65rem; gap: .35rem; }
-    .city-switch summary b { min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
     .city-switch__panel {
       position: static; width: auto; max-height: 55dvh; margin-top: .5rem; padding: .75rem; box-shadow: none;
     }

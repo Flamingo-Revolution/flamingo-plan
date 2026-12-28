@@ -1,0 +1,52 @@
+nevoja,emri,tema,treguesi,nga,plote,pse
+pa-autobus,Fshatra dhe lagje pa autobus,transporti,units.transport_without,0,50,Njësi të tëra pa stacion
+kopsht-pa-vend,Fëmijë pa vend në kopsht,familja,smp:regjistrimi_kopshte_publike,80,50,"Fëmijë 3–6 vjeç të regjistruar, sipas bashkisë"
+kopsht-pa-vend,Fëmijë pa vend në kopsht,familja,instat.kindergarten_per_child,p75,p10,"Fëmijë në kopsht ndaj fëmijëve 0–14 vjeç, sipas INSTAT"
+kopsht-larg,Kopsht larg shtëpisë,familja,services.kopshte.access,60,20,Banesa pa kopsht afër në hartë
+klasa-plot,Klasa të mbingarkuara,familja,services.class_size,18,25,Nxënës për klasë
+klasa-plot,Klasa të mbingarkuara,familja,services.pupils_per_teacher,p50,p90,Nxënës për mësues
+shkolla-larg,Shkolla larg shtëpisë,familja,services.shkolla.access,80,40,Banesa pa shkollë afër
+te-moshuar,Shumë të moshuar,familja,population.age_65_plus_share,14,24,Banorë 65+ në census
+te-moshuar,Shumë të moshuar,familja,social.pensioners_share,p25,p75,"Pensione pleqërie të paguara, sipas qarkut"
+aftesi-kufizuar,Shumë njerëz me aftësi të kufizuar,familja,social.difficulty_share,p25,p75,Banorë me vështirësi në census
+pa-mbeshtetje,Aftësi e kufizuar pa mbështetje sociale,familja,smp:pak_me_mbeshtetje_sociale,80,30,Raste që nuk marrin mbështetje
+aftesi-kufizuar,Shumë njerëz me aftësi të kufizuar,familja,social.disability_payment_share,p25,p75,"Pagesa PAK, sipas qarkut"
+varferi,Familje të varfra,familja,smp:ndihma_ekonomike_perfitues_per_1000_njef,p50,p90,"Familje me ndihmë ekonomike, sipas bashkisë"
+varferi,Familje të varfra,familja,social.economic_aid_share,p50,p90,"E njëjta gjë nga Shërbimi Social, sipas qarkut"
+varferi,Familje të varfra,familja,social.unemployment_rate,p50,p90,"Papunësia, sipas qarkut"
+pa-park,Lagje pa park,mjedisi,units.gjelberim_without,0,50,Lagje ose qyteza të tëra pa park
+uje,Banesa pa ujë të rregullt,mjedisi,infrastructure.piped_water_share,95,70,Banesa pa ujësjellës brenda
+uje,Banesa pa ujë të rregullt,mjedisi,infrastructure.flush_toilet_share,98,90,Banesa pa tualet brenda
+mbetje-fshat,Fshatra pa grumbullim mbeturinash,mjedisi,smp:mbetje_mbulimi_rural,100,60,Banorë fshati pa shërbim
+ujitje,Kanale që nuk punojnë,ekonomia,smp:kanale_ujitje_funksionale,90,40,Kanale ujitjeje që punojnë
+ujitje,Kanale që nuk punojnë,ekonomia,smp:kanale_kullimi_funksionale,90,40,Kanale kullimi që punojnë
+pak-zjarrfikes,Më pak zjarrfikës se norma,siguria,smp:zjarrfikes_per_1500_banore,1,0.5,Ligji 152/2015: 1 për 1.500–2.000 banorë
+pak-zjarrfikes,Më pak zjarrfikës se norma,siguria,budget.fire_staff_per_1500,1,0.5,"E njëjta normë, nga stafi në buxhetin 2026"
+pak-zjarrfikes,Më pak zjarrfikës se norma,siguria,transfer.fire_per_resident,p50,p10,"Paratë e shtetit për zjarrfikësit, për banor"
+ekonomi-e-dobet,Ekonomi vendore e dobët,ekonomia,economy.enterprises_per_1000,50,20,Pak biznese për banor
+ekonomi-e-dobet,Ekonomi vendore e dobët,ekonomia,smp:te_ardhurat_e_veta_per_fryme,p50,p10,Bashkia mbledh pak nga ekonomia e vet
+strehim,Familje pa banesë sociale,strehimi,smp:strehimi_social_miratimi,80,30,Kërkesa pa përgjigje pozitive
+permbytje,Rrezik përmbytjeje,mjedisi,,,,Duhen zonat e përmbytjes ose dëmet sipas bashkisë; nuk i kemi
+korridor-plot,Korridore me shumë udhëtarë,transporti,,,,Duhen numërime udhëtarësh ose trafiku sipas korridorit; nuk i kemi
+pa-mjek,Mjeku larg shtëpisë,familja,services.shendeti.access,70,30,Banesa pa qendër shëndetësore afër
+pak-edukatore,Shumë fëmijë për edukatore,familja,smp:femije_per_mesues_kopshte_publike,15,25,Fëmijë për çdo edukatore në kopshtet publike
+dhune,Raste dhune pa ndihmë,familja,smp:mkr_raste_qe_perfitojne_sherbime,90,40,Raste të referuara që nuk marrin shërbim
+pa-strehe,Pak qendra strehimi e kujdesi,familja,smp:qendra_sociale_per_10000_banore,p75,p10,Qendra publike me qëndrim 24 orë
+pa-loje,Pa fusha sporti dhe lojërash,familja,services.loje.access,60,20,Banesa pa fushë ose kënd lojërash afër
+pa-kulture,Pa vend për kulturë e takime,familja,services.kulture.access,60,20,Banesa pa bibliotekë ose qendër kulture afër
+pyje,Pyje pa plan,mjedisi,smp:pyje_me_plan_mbareshtimi,90,30,Pyje dhe kullota pa plan
+ndertim-shume,Shumë ndërtime,strehimi,economy.permits_per_1000,p50,p90,"Leje ndërtimi 2023–2025: sa më shumë, aq më e madhe trysnia"
+shume-makina,Shumë makina,rruget,social.car_share,p50,p90,Familje me makinë; trafiku vetë nuk matet
+pak-bicikleta,Pak korsi biçikletash,rruget,infrastructure.cycle_km,10,0,Kilometra korsish në hartë
+kthim,Shumë të kthyer nga emigracioni,ekonomia,population.returned_share,p25,p75,Banorë të kthyer pas 2011
+pagesa-vone,Bashkia paguan me vonesë,ekonomia,smp:pesha_e_detyrimeve_te_papaguara,1,8,Detyrime të papaguara ndaj bizneseve
+investime-vone,Investime që nuk mbarojnë,qeverisja,smp:ekzekutimi_i_buxhetit,95,70,Para të miratuara që nuk u shpenzuan
+pa-transparence,Buxheti nuk publikohet i plotë,qeverisja,smp:publikimi_pba,100,0,"Buxheti afatmesëm, sipas monitorimit 2024"
+pa-transparence,Buxheti nuk publikohet i plotë,qeverisja,smp:publikimi_paketes_fiskale,100,0,"Taksat dhe tarifat, sipas monitorimit 2024"
+pa-transparence,Buxheti nuk publikohet i plotë,qeverisja,governance.budget_final_published,1,0,Buxheti 2026 i gjetur vetëm si projekt
+pa-konsultim,Vendime pa konsultim,qeverisja,smp:konsultimi_publik_i_akteve,100,50,Akte që nuk kaluan në konsultim
+raste,Raste të dokumentuara me burim,qeverisja,dosja.cases,0,2,Çështjet te Problematikat; zero do të thotë që nuk kemi gjetur
+rotacion,Punonjës që ndërrohen shpesh,qeverisja,smp:rotacioni_i_punonjesve,5,25,Punonjës të larguar ose të rinj brenda vitit
+biznese-ulen,Biznese që pakësohen,ekonomia,economy.growth,0,-15,Më pak ndërmarrje aktive se në 2021
+cerdhe-pa-vend,Pak vende në çerdhe,familja,smp:regjistrimi_cerdhe_publike,p75,p10,"Fëmijë 0–3 vjeç me vend në çerdhe publike, ndaj bashkive të tjera"
+moshuar-veshtiresi,Të moshuar që kanë vështirësi,familja,social.difficulty_65_share,p25,p75,"Banorë 65+ me vështirësi në census, ndaj bashkive të tjera"

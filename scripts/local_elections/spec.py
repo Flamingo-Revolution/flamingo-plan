@@ -6,6 +6,7 @@ exist) stops early with the file and the id.
 """
 from __future__ import annotations
 
+import csv
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,45 @@ def _read(folder: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def read_csv(path: Path) -> list[dict[str, str]]:
+    """A CSV as saved by hand: Excel in most European locales separates with semicolons and adds a BOM."""
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        head = fh.readline()
+        fh.seek(0)
+        return list(csv.DictReader(fh, delimiter=";" if head.count(";") > head.count(",") else ","))
+
+
+def _catalogue(path: Path) -> list[dict[str, Any]]:
+    """The scored rows (pikezohet = po) of a policies spreadsheet, as the [[recommendations]] they stand for."""
+    if not path.exists():
+        raise SpecError(f"{path}: missing (programme.toml, catalogue)")
+    many = lambda s: [x.strip() for x in s.split(";") if x.strip()]  # noqa: E731
+    out = []
+    for r in read_csv(path):
+        if r["pikezohet"] != "po":
+            continue
+        method, *args = r["nevoja"].split(":")
+        keys = {"metric_percentile": ["metric"], "share_units_without": ["pillar", "kind"]}.get(method, [])
+        try:
+            if len(args) != len(keys):
+                raise ValueError(f"nevoja '{r['nevoja']}' is not coverage_gap, metric_percentile:<metric> or share_units_without:<pillar>:<kind>")
+            rec = {
+                "id": r["id"], "domain": r["fusha"], "group": r["baza"], "title": r["titulli"], "body": r["pershkrimi"],
+                "scope": r["vlen_per"] or "all", "basis": r["arsyeja"], "competence": r["niveli"], "cost": int(r["kosto"]),
+                "months": int(r["muaj"]), "frameworks": many(r["kornizat"]), "principles": many(r["parimet"]),
+                "need": {"method": method, **dict(zip(keys, args))} if method else {}, "expertise": many(r["ekspertiza"]),
+                "good_governance": [int(x) for x in many(r["parimet_e_qeverisjes"])],
+                "evidence": {"expert": r["prova_eksperti"], "survey": r["prova_banoret"]},
+                "draft": r["gjendja"] == "draft", "focus": r["kryesore"] == "po",
+            }
+            if r["objektivi"]:
+                rec["target"] = float(r["objektivi"]) if "." in r["objektivi"] else int(r["objektivi"])
+        except ValueError as e:
+            raise SpecError(f"{path.name}, {r['id']}: {e}") from e
+        out.append(rec)
+    return out
+
+
 def _clauses(raw: list[dict[str, Any]] | None) -> list[Clause]:
     return [Clause({k: v if isinstance(v, list) else [v] for k, v in c.items()}) for c in raw or []]
 
@@ -81,7 +121,7 @@ def load(name_or_path: str) -> Spec:
             good_governance=r.get("good_governance", []), evidence=r.get("evidence", {}),
             draft=r.get("draft", False), focus=r.get("focus", False),
         )
-        for r in g.get("recommendations", [])
+        for r in [*(_catalogue(folder / g["catalogue"]) if "catalogue" in g else []), *g.get("recommendations", [])]
     ]
     phases = [
         Phase(ph["id"], ph["title"], ph.get("when", ""), ph.get("goal", ""),
@@ -113,7 +153,7 @@ def check(spec: Spec) -> None:
     domains = set(spec.pillars) | set(spec.weights.get("mapless_domains", []))
     ids: set[str] = set()
     for r in spec.recommendations:
-        where = f"programme.toml, recommendation {r.id}"
+        where = f"catalogue, recommendation {r.id}"
         if r.id in ids:
             errors.append(f"{where}: duplicate id")
         ids.add(r.id)

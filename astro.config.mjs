@@ -6,12 +6,12 @@ import { defineConfig } from 'astro/config';
 const tirane = JSON.parse(readFileSync(new URL('./data/generated/cities/tirane.json', import.meta.url), 'utf8'));
 const legacy = Object.fromEntries(tirane.units.map((u) => [`/njesite/${u.slug}/`, `/tirane/programi/${u.slug}/`]));
 
-// The plan lived at /<city>/plani/, then /<city>/plani27/, before /<city>/programi/.
+// The plan lived at /<city>/plani/, then /<city>/plani27/, then /<city>/programi/; now it is /<city>/ itself. The pages of the units stay under programi/.
 const citiesDir = new URL('./data/generated/cities/', import.meta.url);
 const oldPlan = Object.fromEntries(readdirSync(citiesDir).filter((f) => f.endsWith('.json')).flatMap((f) => {
   const { city, units } = JSON.parse(readFileSync(new URL(f, citiesDir), 'utf8'));
   return ['plani', 'plani27'].flatMap((old) => [
-    [`/${city.slug}/${old}/`, `/${city.slug}/programi/`],
+    [`/${city.slug}/${old}/`, `/${city.slug}/`],
     ...units.map((u) => [`/${city.slug}/${old}/${u.slug}/`, `/${city.slug}/programi/${u.slug}/`]),
   ]);
 }));
@@ -29,7 +29,7 @@ const site = process.env.SITE_URL || (owner ? `https://${owner.toLowerCase()}.gi
 // The site is served from /flamingo-plan/ whatever the repository is called. Astro does not add base to redirect
 // targets, so add it here.
 const base = (process.env.BASE_PATH || '/flamingo-plan').replace(/\/$/, '') || '/';
-// Read by the pages as import.meta.env.PUBLIC_REPO_URL (src/data/methodology.ts).
+// Read by the pages as import.meta.env.PUBLIC_REPO_URL (src/data/faqet/methodology.ts).
 process.env.PUBLIC_REPO_URL = repoUrl;
 const withBase = (routes) => Object.fromEntries(Object.entries(routes).map(([from, to]) => [from, `${base === '/' ? '' : base}${to}`]));
 
@@ -38,5 +38,5 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'always',
-  redirects: withBase({ '/si-funksionon/': '/metodologjia/', '/kontribuo/': '/te-dhenat/#openstreetmap', '/raportime/': '/problemet/', '/raportimet/': '/problemet/', '/problematikat/': '/problemet/', '/protestat/': '/flamingot/#protestat', '/skandalet/': '/flamingot/#skandalet', '/njesite/': '/tirane/programi/', '/programi/': '/tirane/programi/', '/board/': '/planifikojme/', '/fushata/': '/fushata/plani/', '/praktike/': '/fushata/plani/', '/metodologjia/guida/': '/metodologjia/detaje-teknike/', ...legacy, ...oldPlan }),
+  redirects: withBase({ '/programet/': '/#fillimi', '/rekomandimet/': '/politikat/', '/si-funksionon/': '/metodologjia/', '/kontribuo/': '/te-dhenat/openstreetmap/', '/raportime/': '/problemet/', '/raportimet/': '/problemet/', '/problematikat/': '/problemet/', '/protestat/': '/flamingot/#protestat', '/skandalet/': '/flamingot/#skandalet', '/njesite/': '/tirane/#renditja', '/programi/': '/tirane/', '/board/': '/planifikojme/', '/fushata/': '/fushata/plani/', '/praktike/': '/fushata/plani/', '/metodologjia/guida/': '/metodologjia/#riprodhimi', ...legacy, ...oldPlan }),
 });

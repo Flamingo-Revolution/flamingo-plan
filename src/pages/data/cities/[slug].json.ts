@@ -3,13 +3,13 @@
  * joining the files of the old bashki in public/data/cities/. Units move whole: their outlines, services and gap cells
  * are concatenated, the unit index `u` of each service and cell shifted, and a service listed twice kept once.
  * `outer` is its own border and `inner` the border between its old bashki, which the maps on its pages draw as yellow dots
- * (src/data/borders.ts).
+ * (src/data/bashkite/borders.ts).
  * The files of the 61 bashki of today stay static in public/.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { partsOf, plusSlug, receiverSlugs } from '../../../data/reform.ts';
-import { borders } from '../../../data/borders.ts';
+import { partsOf, plusSlug, receiverSlugs } from '../../../data/bashkite/reform.ts';
+import { borders } from '../../../data/bashkite/borders.ts';
 
 type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown[] };
 interface MapFile { fetchedAt: string; attribution: string; cell: number; municipality: Geometry; outer?: unknown; inner?: unknown; units: unknown[]; services: { o?: string; u: number }[]; gaps: { u: number }[] }

@@ -1,0 +1,62 @@
+---
+/**
+ * Politikat dhe treguesit (Shtresat menu, Treguesit): a row per policy with its profiles, a column per indicator that a policy uses. A
+ * dot says the figure shows the need the policy answers, a ring that it must hold for the policy to work, a small square that it
+ * helps decide how or where without opening the policy (src/data/politikat/rregullat.ts). Policies without a figure are listed below.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/metodologjia.css';
+import LayerNav from '../../../components/LayerNav.astro';
+import Matrix, { type Cell, type Row } from '../../../components/Matrix.astro';
+import { groupsOf, policiesOn, policyRows, unused, type Indicator } from '../../../data/politikat/rregullat.ts';
+import { themes } from '../../../data/politikat/politikat.ts';
+
+const b = import.meta.env.BASE_URL;
+const measured = policyRows.filter((p) => p.measured), choices = policyRows.filter((p) => p.choice), blind = policyRows.filter((p) => p.missing);
+const byId = new Map(policyRows.map((p) => [p.id, p]));
+const rows: Row[] = policyRows.filter((p) => p.cells.size).map((p) => ({ id: p.id, name: p.title, href: `${b}politikat/`, profiles: p.profile, group: themes[p.theme] }));
+const order = { nevoje: 3, kusht: 2, sqaron: 1 };
+const cell = (i: Indicator, r: Row): Cell | undefined => {
+  const link = byId.get(r.id)!.cells.get(i.id);
+  if (!link) return;
+  const mark = link.role as keyof typeof order;
+  return { mark, order: order[mark], says: `${link.why}. ${mark === 'nevoje' ? `Tregon nevojën: ${i.need}` : mark === 'kusht' ? 'Kusht që politika të vlejë' : 'Sqaron si ose ku; nuk e hap politikën vetë'}.` };
+};
+---
+<Base title="Politikat dhe treguesit · Plani27" description="Cilat të dhëna tregojnë se një bashki ka nevojë për një politikë: çdo tregues përballë çdo politike të Plani27 dhe profilit të saj.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Treguesit</p>
+    <h1><span>Cila shifër</span> <span class="pink">hap cilën politikë</span></h1>
+    <p class="lead">Një politikë hyn në lojë kur të dhënat tregojnë se mungon diçka. {measured.length} nga {policyRows.length} politikat tona i hap të paktën një tregues, {choices.length} janë zgjedhje politike dhe për {blind.length} na mungojnë të dhënat.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Lidhjet i ka vendosur Plani27, pa kontroll nga ekspertët. Programet e sotme ende nuk i përdorin.</p>
+  </section>
+  <LayerNav family="treguesit" />
+
+  <section class="section section--tight">
+    <Matrix groups={groupsOf((i) => policiesOn(i.id) > 0)} rows={rows} cell={cell} words={{ one: 'Politika', many: 'politika', all: 'Të gjitha' }}>
+      <Fragment slot="legend"><b>Lidhja:</b><span><i class="mark mark--nevoje"></i> tregon nevojën</span><span><i class="mark mark--kusht"></i> kusht që politika të vlejë</span><span><i class="mark mark--sqaron"></i> sqaron si ose ku, por nuk e hap politikën vetë</span></Fragment>
+    </Matrix>
+    <p class="muted small">Sa ka nevojë çdo bashki sipas të njëjtëve tregues: <a href={`${b}metodologjia/matrica/bashkite/`}>Bashkitë dhe treguesit</a>, me të gjithë treguesit që kemi. Llojet e bizneseve vijnë nga OpenStreetMap, që nuk është njësoj e plotë kudo: prandaj vetëm sqarojnë.</p>
+  </section>
+
+  <section class="section part" id="te-tjerat">
+    <details class="more"><summary>{choices.length + blind.length} politika që nuk i hap asnjë tregues</summary>
+      <div class="table-wrap table-card"><table>
+        <thead><tr><th scope="col">Politika</th><th scope="col">Pse</th><th scope="col">Shpjegimi</th></tr></thead>
+        <tbody>{[...blind, ...choices].map((p) => <tr><th scope="row">{p.title}</th><td>{p.choice ? 'Zgjedhje politike' : 'Mungojnë të dhënat'}</td><td>{p.choice ?? p.missing}</td></tr>)}</tbody>
+      </table></div>
+    </details>
+    <details class="more"><summary>{unused.length} tregues që nuk lidhen me asnjë politikë</summary>
+      <div class="table-wrap table-card"><table>
+        <thead><tr><th scope="col">Treguesi</th><th scope="col">Burimi</th><th scope="col">Bashki me shifër</th><th scope="col">Shënim</th></tr></thead>
+        <tbody>{unused.map((i) => <tr><th scope="row">{i.name}</th><td>{i.source || '–'}</td><td>{i.cities}{i.regional && ' (sipas qarkut)'}</td><td>{i.note || '–'}</td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </section>
+</Base>
+
+<style>
+  .more + .more { margin-top: 1rem; }
+  .more summary { color: var(--secondary); font-weight: 600; cursor: pointer; }
+  .more .table-card { margin-top: .75rem; }
+</style>

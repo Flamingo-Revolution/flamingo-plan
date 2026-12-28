@@ -1,0 +1,298 @@
+---
+/**
+ * The map of the landing page: the policies suggested for each bashki of the new map (src/data/politikat/pershtatja.ts), with filters by bashki, theme,
+ * policy, reason and cost. Without a filter a bashki has the colour of the theme most of its policies belong to; with one, the shade is the
+ * number that match. The colours are those of the city page (themeColors in pershtatja.ts). Hovering sums a bashki up; a click opens a card with its policies, each a closed row that opens to the reason, the facts and a link to its place on /<city>/.
+ * With weights of the visitor's own (/cilesimet/) a bashki shows instead the policies with most points, as many as its programme has.
+ */
+import NationalMap from './NationalMap.astro';
+import { costLabels } from '../data/politikat/catalogue.ts';
+import { cityHref, fmt, newCounties, newMapCities } from '../data/bashkite/cities.ts';
+import { programmeOf, themeColors, themeOf } from '../data/politikat/pershtatja.ts';
+import { themes } from '../data/politikat/politikat.ts';
+import { censusPopulation2023 } from '../data/bashkite/population.ts';
+
+/** As the notes on the city page: what a document shows counts as special to the bashki. */
+const whys = { vecante: 'Të veçanta për bashkinë', lloji: 'Për llojin e bashkisë', perbashket: 'Të përbashkëta me shumë bashki' };
+/** The same for one policy, as its tag in the card. */
+const tags = { vecante: 'E veçantë këtu', lloji: 'Për llojin e bashkisë', perbashket: 'E përbashkët', peshat: 'Sipas peshave të tua' };
+const whyOf = { 'e-vecante': 'vecante', dokument: 'vecante', lloji: 'lloji', 'e-perbashket': 'perbashket' } as const;
+
+const suggested = new Map<string, { title: string; body: string; theme: string; cost: string; n: number }>();
+const cities = Object.fromEntries(newMapCities.map((c) => {
+  const programme = programmeOf(c.slug)!;
+  const policies = programme.policies.map((p) => {
+    const theme = themeOf(p.id);
+    suggested.set(p.id, { title: p.title, body: p.body, theme, cost: p.cost, n: (suggested.get(p.id)?.n ?? 0) + 1 });
+    const need = p.needs[0], goal = p.goals[0];
+    return {
+      id: p.id, why: whyOf[p.why],
+      /** The need in a few words, for the closed row. */
+      need: need?.name ?? '',
+      reason: need ? `${need.name}${need.reason && `: ${need.reason}`}` : p.evidence[0]?.say ?? p.reason,
+      where: p.where.map((u) => u.name).join(', '), goal: goal ? { name: goal.goal, now: goal.now, target: goal.target } : undefined,
+    };
+  });
+  const own = policies.map((p) => suggested.get(p.id)!.theme), count = (t: string) => own.filter((x) => x === t).length;
+  const parts = c.plus ?? [c.slug];
+  const people = parts.every((x) => censusPopulation2023[x]) ? `${fmt(parts.reduce((n, x) => n + censusPopulation2023[x], 0))} banorë` : '';
+  // On a tie, the theme whose policy comes first.
+  return [c.slug, { theme: own.reduce((best, t) => (count(t) > count(best) ? t : best)), people, name: c.name, county: c.county, href: cityHref(c.slug), core: programme.core.length, policies }];
+}));
+const policyGroups = Object.entries(themes).map(([key, label]) => ({
+  key, label, policies: [...suggested].filter(([, p]) => p.theme === key).map(([id, p]) => ({ id, ...p })).sort((a, b) => b.n - a.n || a.title.localeCompare(b.title, 'sq')),
+})).filter((g) => g.policies.length);
+const costs = Object.values(costLabels).filter((l) => [...suggested.values()].some((p) => p.cost === l));
+const data = { cities, policies: Object.fromEntries(suggested), themes, tags, colors: themeColors };
+export type MapData = typeof data;
+const b = import.meta.env.BASE_URL;
+---
+<div class="smap" data-smap={JSON.stringify(data)}>
+  <form class="smap__filters" autocomplete="off">
+    <label>Bashkia
+      <select name="bashkia"><option value="">Zgjidh në hartë ose këtu</option>
+        {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+      </select>
+    </label>
+    <label>Tema
+      <select name="tema"><option value="">Të gjitha</option>{policyGroups.map((g) => <option value={g.key}>{g.label}</option>)}</select>
+    </label>
+    <label>Politika
+      <select name="politika"><option value="">Të gjitha</option>
+        {policyGroups.map((g) => <optgroup label={g.label} data-theme-group={g.key}>{g.policies.map((p) => <option value={p.id}>{p.title} ({p.n})</option>)}</optgroup>)}
+      </select>
+    </label>
+    <label>Pse sugjerohet
+      <select name="pse"><option value="">Çdo arsye</option>{Object.entries(whys).map(([k, l]) => <option value={k}>{l}</option>)}</select>
+    </label>
+    <label>Kostoja
+      <select name="kosto"><option value="">Çdo kosto</option>{costs.map((c) => <option value={c}>{c}</option>)}</select>
+    </label>
+  </form>
+  <p class="smap__own" data-own hidden>Politikat janë zgjedhur me peshat e tua. <a href={`${b}cilesimet/`}>Ndrysho peshat</a></p>
+  <p class="smap__note"><span aria-live="polite" data-note></span> <button type="button" data-clear hidden>Hiq filtrat</button></p>
+  <div class="smap__stage">
+    <NationalMap external newMap label="Harta e politikave të sugjeruara për 46 bashkitë e hartës së re" />
+    <aside class="smap__card" data-card tabindex="-1" aria-label="Politikat e bashkisë së zgjedhur" hidden></aside>
+  </div>
+  <div class="smap__legend" data-legend-box></div>
+</div>
+
+<script>
+  import type { MapData } from './SuggestedMap.astro';
+  import type { Scoring } from '../pages/data/pikezimi.json.ts';
+  import { choose, isStandard, type Weights } from '../scoring.ts';
+  import { settings, STORE } from '../settings.ts';
+  const root = document.querySelector<HTMLElement>('[data-smap]')!, usual: MapData = JSON.parse(root.dataset.smap!);
+  let data = usual;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const map = $('.national-map'), card = $('[data-card]'), note = $('[data-note]'), clear = $('[data-clear]'), legend = $('[data-legend-box]');
+  const form = $<HTMLFormElement>('form'), field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
+  const FILTERS = ['tema', 'politika', 'pse', 'kosto'], total = Object.keys(data.cities).length;
+  const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const themes: Record<string, string> = data.themes, colors = data.colors;
+  type City = MapData['cities'][string];
+  type Policy = Omit<City['policies'][number], 'why'> & { why: keyof MapData['tags']; points?: string };
+  /** From how many matching policies on, and the label; the shades are of the chosen theme's colour, or of a neutral one. */
+  const STEPS = [[1, '1–2'], [3, '3–4'], [5, '5+']] as const, NEUTRAL = '#6d6478';
+  const mix = (hex: string, to: number, part: number) => `#${[1, 3, 5].map((k) => Math.round(parseInt(hex.slice(k, k + 2), 16) * (1 - part) + to * part).toString(16).padStart(2, '0')).join('')}`;
+  const shades = () => { const base = colors[field('tema').value] ?? NEUTRAL; return [mix(base, 255, 0.6), base, mix(base, 0, 0.45)]; };
+  const count = (n: number) => `${n} ${n === 1 ? 'politikë' : 'politika'}`;
+
+  const filtered = () => FILTERS.some((n) => field(n).value);
+  const matches = (c: City) => {
+    const [tema, politika, pse, kosto] = FILTERS.map((n) => field(n).value);
+    return (c.policies as Policy[]).filter((p) => { const i = data.policies[p.id]; return (!tema || i.theme === tema) && (!politika || p.id === politika) && (!pse || p.why === pse) && (!kosto || i.cost === kosto); });
+  };
+  /** The policies by theme, the theme with most first. */
+  const byTheme = (list: Policy[]) => Object.keys(themes).map((t) => [t, list.filter((p) => data.policies[p.id].theme === t)] as const).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+  const swatch = (c: string) => `<i style="background:${c}"></i>`;
+
+  const tipOf = (c: City, list: Policy[]) => {
+    if (!list.length) return 'Asnjë politikë me këto zgjedhje';
+    if (field('politika').value) return escape(list[0].reason);
+    return `<b>${count(list.length)}</b>${byTheme(list).map(([t, l]) => `<br>${escape(themes[t])}: ${l.length}`).join('')}<br><em>Kliko për t’i parë</em>`;
+  };
+  const drawCard = () => {
+    const c = data.cities[field('bashkia').value];
+    card.hidden = !c;
+    if (!c) return;
+    const list = matches(c), fact = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${escape(v)}</dd></div>` : '');
+    const groups = byTheme(list), some = list.length < c.policies.length;
+    const row = (p: Policy) => {
+      const i = data.policies[p.id];
+      return `<li><details name="smap-politika"><summary><span>${escape(i.title)}${p.need ? `<small>${escape(p.need)}</small>` : ''}</span></summary>
+        <div class="smap__in"><p>${escape(i.body)}</p>
+        <div class="smap__why"><b>Pse këtu</b><em>${data.tags[p.why]}</em><p>${escape(p.reason)}</p></div>
+        ${p.goal ? `<div class="smap__goal"><span>${escape(p.goal.name)}</span><div><b>${escape(p.goal.now)}</b><small>sot</small></div><i aria-hidden="true">→</i><div><b>${escape(p.goal.target)}</b><small>synimi 2031</small></div></div>` : ''}
+        <dl>${fact('Ku fillon', p.where)}${fact('Kostoja', i.cost)}${fact('Pikët', p.points ?? '')}</dl>
+        <a href="${c.href}#${p.id}">Shiko politikën e plotë →</a></div></details></li>`;
+    };
+    card.innerHTML = `<header><div><h3>${escape(c.name)}</h3><p>${[c.county, c.people].filter(Boolean).map(escape).join(' · ')}</p></div><button type="button" data-close aria-label="Mbyll kartelën">×</button>
+        <div class="smap__sum"><p><b>${some ? `${list.length} nga ${count(c.policies.length)}` : count(list.length)}</b>${some ? ' <button type="button" data-all>Shfaqi të gjitha</button>' : ''}</p>
+        <div class="smap__bar" aria-hidden="true">${groups.map(([t, l]) => `<span style="flex:${l.length};background:${colors[t]}"></span>`).join('')}</div></div></header>
+      <div class="smap__list">${groups.map(([t, l]) => `<section style="--tema:${colors[t]}"><h4>${escape(themes[t])}<span>${l.length}</span></h4><ul>${l.map(row).join('')}</ul></section>`).join('') || '<p class="smap__none">Asnjë politikë me këto zgjedhje.</p>'}
+        ${some ? '' : `<p class="smap__core"><a href="${c.href}#berthama">Edhe ${count(c.core)} për qeverisje të pastër</a>, njësoj në çdo bashki.</p>`}</div>
+      <footer><a class="button button--primary" href="${c.href}#politikat">Hap faqen e bashkisë ${escape(c.name)} →</a></footer>`;
+  };
+  const draw = () => {
+    const on = filtered(), one = field('politika').value, scale = shades();
+    const lists = Object.entries(data.cities).map(([slug, c]) => [slug, c, matches(c)] as const);
+    const cities = Object.fromEntries(lists.map(([slug, c, list]) => [slug, {
+      color: !on ? colors[c.theme] : !list.length ? '--surface-alt' : one ? colors[data.policies[one].theme] : scale[STEPS.findLastIndex(([from]) => list.length >= from)],
+      faded: on && !list.length, tip: tipOf(c, list),
+    }]));
+    (map as any).nationalMapCities = cities;
+    map.dispatchEvent(new CustomEvent('national-map:set', { detail: { cities } }));
+    map.dispatchEvent(new CustomEvent('national-map:focus', { detail: { slug: field('bashkia').value || null } }));
+    const n = lists.filter(([, , l]) => l.length).length;
+    note.textContent = on ? `Sugjerohet për ${n} nga ${total} bashki.` : field('bashkia').value ? 'Hap një politikë te kartela, ose kliko një bashki tjetër.' : 'Kliko një bashki për politikat e saj.';
+    clear.hidden = !on;
+    const used = Object.keys(themes).filter((t) => lists.some(([, c]) => c.theme === t));
+    const entries = !on ? used.map((t) => [colors[t], themes[t]]) : one ? [[colors[data.policies[one].theme], 'Sugjerohet këtu']] : STEPS.map(([, l], i) => [scale[i], l]);
+    legend.innerHTML = `<span>${!on ? 'Tema me më shumë politika' : one ? 'Politika' : 'Politika që përputhen'}</span><ul>${entries.map(([c, l]) => `<li>${swatch(c)}${escape(l)}</li>`).join('')}</ul>`;
+    drawCard();
+  };
+  const open = (slug: string) => {
+    field('bashkia').value = slug;
+    draw();
+    card.querySelector('.smap__list')?.scrollTo(0, 0);
+    // Under the map on narrow screens: bring it into view.
+    if (slug && getComputedStyle(card).position !== 'absolute') card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const reset = () => { for (const n of FILTERS) field(n).value = ''; narrow(); draw(); };
+  /** The policies on offer are those of the chosen theme. */
+  const narrow = () => {
+    const theme = field('tema').value;
+    for (const g of root.querySelectorAll<HTMLOptGroupElement>('[data-theme-group]')) g.hidden = g.disabled = !!theme && g.dataset.themeGroup !== theme;
+    const one = field('politika').value;
+    if (theme && one && data.policies[one].theme !== theme) field('politika').value = '';
+  };
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('change', (e) => { narrow(); if (e.target === field('bashkia')) open(field('bashkia').value); else draw(); });
+  clear.addEventListener('click', reset);
+  map.addEventListener('national-map:click', (e) => { e.preventDefault(); open((e as CustomEvent).detail.slug); card.focus({ preventScroll: true }); });
+  const close = () => { open(''); field('bashkia').focus({ preventScroll: true }); };
+  card.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-close]')) close(); else if (t.closest('[data-all]')) { reset(); card.focus({ preventScroll: true }); }
+  });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+  /** The same map with the visitor's weights: in each bashki the policies with most points, as many as its programme has. */
+  let scoring: Promise<Scoring> | undefined;
+  const number = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+  const chosen = (s: Scoring, w: Weights): MapData => {
+    const used = new Map<string, number>();
+    const cities = Object.fromEntries(Object.entries(usual.cities).map(([slug, c]) => {
+      const policies = choose(s.cities[slug], w, c.policies.length).chosen.map(({ row, result: r }): Policy => {
+        used.set(row.id, (used.get(row.id) ?? 0) + 1);
+        const points = `${number(r.total)} nga ${number(r.max)}`, own = c.policies.find((p) => p.id === row.id), need = (r.from && row.points.needs[r.from]) || '';
+        return own ? { ...own, points } : { id: row.id, why: 'peshat', need, reason: need || 'Është ndër politikat me më shumë pikë këtu.', where: '', goal: undefined, points };
+      });
+      const count = (t: string) => policies.filter((p) => s.policies[p.id].theme === t).length;
+      const theme = policies.map((p) => s.policies[p.id].theme).reduce((best, t) => (count(t) > count(best) ? t : best));
+      return [slug, { ...c, theme, policies }];
+    }));
+    return { ...usual, cities: cities as MapData['cities'], policies: Object.fromEntries([...used].map(([id, n]) => [id, { ...s.policies[id], n }])) };
+  };
+  /** The policies to pick from are those on the map. */
+  const offer = () => {
+    const asked = field('politika').value;
+    field('politika').replaceChildren(new Option('Të gjitha', ''), ...Object.entries(themes).flatMap(([key, label]) => {
+      const own = Object.entries(data.policies).filter(([, p]) => p.theme === key).sort(([, x], [, y]) => y.n - x.n || x.title.localeCompare(y.title, 'sq'));
+      if (!own.length) return [];
+      const group = Object.assign(document.createElement('optgroup'), { label });
+      group.dataset.themeGroup = key;
+      group.append(...own.map(([id, p]) => new Option(`${p.title} (${p.n})`, id)));
+      return [group];
+    }));
+    field('politika').value = data.policies[asked] ? asked : '';
+    const mine = [...field('pse').options].find((o) => o.value === 'peshat');
+    if (data === usual) mine?.remove(); else if (!mine) field('pse').add(new Option(data.tags.peshat, 'peshat'));
+  };
+  const follow = async () => {
+    const w = settings().peshat;
+    let next = usual;
+    if (!isStandard(w)) {
+      try {
+        const s = await (scoring ??= fetch(`${import.meta.env.BASE_URL}data/pikezimi.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+        next = chosen(s, settings().peshat); // as they are now: a slider may have moved meanwhile
+        if (isStandard(settings().peshat)) next = usual;
+      } catch { scoring = undefined; } // the standard map stays, and says nothing of weights
+    }
+    if (next === data) return;
+    data = next;
+    $('[data-own]').hidden = data === usual;
+    offer();
+    narrow();
+    draw();
+  };
+  narrow();
+  draw();
+  follow();
+  addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) follow(); });
+</script>
+
+<style>
+  .smap__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .7rem; }
+  .smap__filters label { display: grid; gap: .25rem; min-width: 0; font-size: .88rem; font-weight: 600; }
+  .smap__filters select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; text-overflow: ellipsis; }
+  .smap__own { margin: .8rem 0 0; }
+  .smap__own[hidden] { display: none; }
+  .smap__own a { color: var(--secondary); font-weight: 600; text-decoration: underline; }
+  .smap__note { min-height: 1.6rem; margin: .8rem 0; color: var(--muted); }
+  .smap :global(button) { font: inherit; cursor: pointer; }
+  .smap [data-clear], .smap :global([data-all]) { padding: 0; border: 0; background: none; color: var(--secondary); font-weight: 600; text-decoration: underline; }
+  .smap__stage { position: relative; }
+  .smap__card { position: absolute; z-index: 1; top: .75rem; right: .75rem; bottom: .75rem; display: flex; flex-direction: column; width: 25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); overflow: hidden; }
+  .smap__card[hidden] { display: none; }
+  .smap__card:focus { outline: none; }
+  .smap__card :global(header) { display: grid; grid-template-columns: 1fr auto; gap: .8rem 1rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
+  .smap__card :global(h3) { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+  .smap__card :global(p) { margin: 0; font-size: .92rem; line-height: 1.45; }
+  .smap__card :global(header p) { color: var(--muted); }
+  .smap__card :global(h3 + p) { margin-top: .2rem; }
+  .smap__card :global([data-close]) { width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); font-size: 1.3rem; line-height: 1; }
+  .smap__card :global([data-close]:hover) { border-color: var(--text); }
+  .smap__card :global(.smap__sum) { grid-column: 1 / -1; display: grid; gap: .45rem; }
+  .smap__card :global(.smap__sum b) { color: var(--text); }
+  .smap__card :global([data-all]) { margin-left: .5rem; }
+  .smap__card :global(.smap__bar) { display: flex; gap: 2px; height: .5rem; border-radius: 999px; overflow: hidden; }
+  .smap__card :global(.smap__list) { flex: 1; min-height: 0; padding: 0 1.1rem 1.1rem; overflow-y: auto; overscroll-behavior: contain; }
+  .smap__card :global(section) { padding: 0; margin: 1.1rem 0 0; }
+  .smap__card :global(h4) { display: flex; justify-content: space-between; margin: 0 0 .4rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .smap__card :global(ul) { display: grid; gap: .4rem; padding: 0; margin: 0; list-style: none; }
+  .smap__card :global(details) { border: 1px solid var(--line); border-left: 4px solid var(--tema); border-radius: var(--radius); }
+  .smap__card :global(summary) { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 2.75rem; padding: .6rem .8rem; font-size: .95rem; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
+  .smap__card :global(summary:hover) { background: var(--surface-alt); }
+  .smap__card :global(summary:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .smap__card :global(summary::-webkit-details-marker) { display: none; }
+  .smap__card :global(summary::after) { content: '+'; flex: none; color: var(--muted); font-size: 1.2rem; line-height: 1; }
+  .smap__card :global(details[open] > summary::after) { content: '−'; }
+  .smap__card :global(small) { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .smap__card :global(.smap__in) { display: grid; gap: .8rem; padding: .2rem .8rem .9rem; }
+  .smap__card :global(.smap__why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .6rem; font-size: .85rem; }
+  .smap__card :global(.smap__why em) { padding: .1rem .55rem; border-radius: 999px; background: var(--flamingo-soft); font-size: .78rem; font-style: normal; font-weight: 600; }
+  .smap__card :global(.smap__why p) { flex: 1 1 100%; }
+  .smap__card :global(.smap__goal) { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .3rem .9rem; padding: .65rem .8rem; border-radius: var(--radius); background: var(--surface-alt); }
+  .smap__card :global(.smap__goal > span) { grid-column: 1 / -1; font-size: .85rem; font-weight: 600; }
+  .smap__card :global(.smap__goal b) { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.1; }
+  .smap__card :global(.smap__goal i) { width: auto; height: auto; margin: 0; border: 0; color: var(--muted); font-style: normal; }
+  .smap__card :global(dl) { display: grid; gap: .25rem; margin: 0; font-size: .88rem; line-height: 1.4; }
+  .smap__card :global(dl div) { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; }
+  .smap__card :global(dt) { color: var(--muted); }
+  .smap__card :global(dd) { margin: 0; }
+  .smap__card :global(.smap__in > a) { justify-self: start; font-size: .92rem; font-weight: 600; }
+  .smap__card :global(.smap__none), .smap__card :global(.smap__core) { margin-top: 1.1rem; }
+  .smap__card :global(footer) { padding: .8rem 1.1rem; border-top: 1px solid var(--line); }
+  .smap__card :global(footer .button) { width: 100%; justify-content: center; text-align: center; }
+  .smap :global(i) { flex: none; display: inline-block; width: 1rem; height: .8rem; margin-right: .4rem; border: 1px solid var(--line); border-radius: var(--radius); vertical-align: -1px; }
+  .smap__legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: .8rem; font-size: .88rem; font-weight: 600; }
+  .smap__legend :global(ul) { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }
+  /* No room beside the country: the card goes under the map. */
+  @media (max-width: 1100px) {
+    .smap__card { position: static; width: auto; margin-top: .8rem; scroll-margin-top: 6rem; }
+    .smap__card :global(.smap__list) { overflow: visible; }
+  }
+</style>

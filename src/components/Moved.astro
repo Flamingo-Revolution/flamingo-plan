@@ -1,0 +1,27 @@
+---
+/**
+ * An address that moved into another page. Sends the visitor on with the anchor and the ?parameters they came with, so old
+ * deep links land on the same part; `anchors` says where an anchor went when its name changed. Without JavaScript: to `to`.
+ */
+interface Props { to: string; anchors?: Record<string, string> }
+const { to, anchors = {} } = Astro.props;
+const b = import.meta.env.BASE_URL, target = b + to;
+const moved = Object.fromEntries(Object.entries(anchors).map(([k, v]) => [k, b + v]));
+---
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+    <title>Plani27</title>
+    <script is:inline define:vars={{ target, moved }}>
+      const here = location.hash.slice(1), to = new URL(moved[here] ?? target, location.href);
+      new URLSearchParams(location.search).forEach((v, k) => to.searchParams.append(k, v));
+      if (here && !moved[here]) to.hash = here;
+      location.replace(to);
+    </script>
+  </head>
+  <body><p><a href={target}>Kjo faqe u zhvendos →</a></p></body>
+</html>

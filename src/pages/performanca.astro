@@ -1,0 +1,26 @@
+---
+/** Performanca (Shtresat menu, Shërbimet): the 61 bashki compared on AMVV's SMP indicators, table and map (CompareBars). */
+import Base from '../layouts/Base.astro';
+import LayerNav from '../components/LayerNav.astro';
+import CompareBars from '../components/CompareBars.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Performanca e bashkive · Plani27" description="61 bashkitë e Shqipërisë krahasuar sipas transfertës së buxhetit 2026 dhe 47 treguesve të performancës që mat AMVV për 2024, në tabelë dhe në hartë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shërbimet · 61 bashkitë e sotme</p>
+    <h1><span>Performanca</span> <span class="pink">e bashkive</span></h1>
+    <p class="lead">Transferta e buxhetit 2026 dhe 47 treguesit që Agjencia për Mbështetjen e Vetëqeverisjes Vendore mat për 2024: financat, stafi, kopshtet, mbetjet, shërbimet sociale, transparenca. Krahaso bashki të së njëjtës madhësie. Përveç financave dhe transparencës, shifrat i raporton vetë bashkia.</p>
+  </section>
+  <LayerNav family="sherbimet" />
+  <section class="section section--tight" id="krahasimi">
+    <CompareBars />
+    <p class="actions"><a class="button" href={`${b}qendrore-lokale/`}>Cilat shërbime varen nga bashkia →</a></p>
+  </section>
+</Base>
+
+<style>
+  .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .hero--compact h1 { margin-bottom: 0; }
+  .hero--compact .lead { margin-top: .8rem; }
+  .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); }
+</style>

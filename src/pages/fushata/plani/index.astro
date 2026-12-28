@@ -1,0 +1,81 @@
+---
+/**
+ * Fushata → Udhëzuesi (/fushata/plani/): the start of the campaign guide. The tools of one bashki, then the guide's pages,
+ * one short page each (src/data/faqet/udhezuesi.ts, src/components/GuidePage.astro). For any candidate on equal terms: Plani27
+ * supports none. The guide was one long page: its old anchors (#kandidati, #afatet, …) lead to their pages.
+ */
+import Base from '../../../layouts/Base.astro';
+import GuideNav from '../../../components/GuideNav.astro';
+import { cityHref, newCounties } from '../../../data/bashkite/cities.ts';
+import { codeUrl } from '../../../data/faqet/afatet.ts';
+import { guideHref, guidePages } from '../../../data/faqet/udhezuesi.ts';
+
+const b = import.meta.env.BASE_URL;
+const ext = { target: '_blank', rel: 'noreferrer' };
+const moved = Object.fromEntries(guidePages.map((p) => [p.id, guideHref(p.id)]));
+/** The tools of one bashki; the picker swaps the slug in each address. */
+const start = 'tirane';
+const tools = [
+  { title: 'Të dhënat', text: 'Çfarë mungon dhe ku: tre problemet e tua.', href: `${cityHref(start)}#te-dhenat` },
+  { title: 'Politikat', text: 'Pikat nga të cilat zgjedh propozimet.', href: `${cityHref(start)}#politikat` },
+  { title: 'Kandidatët', text: 'Kush qeveris, kush garon, çfarë u premtua.', href: `${cityHref(start)}#zgjedhjet` },
+  { title: 'Raporto', text: 'Ku dërgohen problemet që dëgjon në derë.', href: cityHref(start, 'raporto') },
+  { title: 'Materiale', text: 'Fletëpalosje, postera dhe skripti derë më derë.', href: `${b}fushata/materiale/?bashkia=${start}` },
+];
+---
+<Base title="Udhëzuesi i fushatës · Plani27" description="Si bëhesh kandidat dhe si bën fushatë për zgjedhjet vendore të 9 majit 2027: hapat, datat, rregullat dhe mjetet e gatshme për çdo bashki.">
+  <script is:inline define:vars={{ moved }}>
+    const to = moved[location.hash.slice(1)];
+    if (to) location.replace(to + location.search);
+  </script>
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Fushata · Udhëzuesi</p>
+    <h1><span>Nga programi</span><span class="pink">te fushata</span></h1>
+    <p class="lead">Dy rrugë: një për atë që kandidon, një për atë që e ndihmon. Vlejnë njësoj për çdo kandidat; Plani27 nuk mbështet asnjë. Rregullat ligjore vijnë nga <a href={codeUrl} {...ext}>Kodi Zgjedhor</a>, me numrin e nenit pranë.</p>
+  </section>
+
+  <GuideNav />
+
+  <section class="section" id="bashkia">
+    <div class="section-heading">
+      <h2>Nis nga vendi yt</h2>
+      <p>Zgjidh bashkinë dhe hap mjetet e saj. Të dyja rrugët më poshtë i përdorin.</p>
+    </div>
+    <label class="pick"><span>Bashkia</span>
+      <select class="button" data-pick autocomplete="off">
+        {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug} selected={x.slug === start}>{x.name}</option>)}</optgroup>)}
+      </select>
+    </label>
+    <ul class="tools">
+      {tools.map((t) => <li><a href={t.href} data-tool={t.href.replace(start, '{slug}')}><b>{t.title} →</b><span>{t.text}</span></a></li>)}
+    </ul>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading"><h2>Faqet e udhëzuesit</h2></div>
+    <ul class="tools">
+      {guidePages.map((p) => <li><a href={guideHref(p.id)}><b>{p.label} →</b><span>{p.text}</span></a></li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { settings } from '../../../settings.ts';
+  // The picker points every tool at the chosen bashki; ?bashkia= opens the page on one.
+  const pick = document.querySelector<HTMLSelectElement>('[data-pick]')!;
+  const point = () => document.querySelectorAll<HTMLAnchorElement>('[data-tool]').forEach((a) => { a.href = a.dataset.tool!.replace('{slug}', pick.value); });
+  const asked = new URLSearchParams(location.search).get('bashkia') ?? settings().bashkia;
+  if (asked && [...pick.options].some((o) => o.value === asked)) pick.value = asked;
+  point();
+  pick.addEventListener('change', point);
+</script>
+
+<style>
+  .lead a { color: var(--secondary); font-weight: 600; }
+  .pick { display: inline-grid; gap: .4rem; max-width: 100%; font-weight: 600; }
+  .pick select { appearance: auto; min-width: min(20rem, 100%); }
+  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; max-width: 72rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .tools a { display: grid; align-content: start; gap: .3rem; height: 100%; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: inherit; }
+  .tools a:hover, .tools a:focus-visible { border-color: var(--primary); }
+  .tools span { color: var(--muted); font-size: .92rem; line-height: 1.45; }
+</style>

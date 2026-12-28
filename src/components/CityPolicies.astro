@@ -1,0 +1,387 @@
+---
+/**
+ * The top of a city's page: the policies suggested for it, each with why here, where to start, the target and the money; the full
+ * reasoning folds under each one. The suggested ones share one tab, by area as in the card of the landing map,
+ * the highest score first in each (the tab Vlerësimi); a note on each row says why it is
+ * here (special to the city, for its kind of city, shared with most), with an (i) that explains it; then a tab each for the team's own sourced points, the clean-government core that is the same everywhere, the problems left out with the reason, and the score of every policy (CityScores.astro). From src/data/politikat/pershtatja.ts. Residents vote on each (<city>:<id>) once the votes have an address to go to.
+ * With weights of the visitor's own (/cilesimet/) the script of CityScores.astro shows instead the policies with most points, as many as
+ * the programme has: those outside it wait in a <template>, shorter, because only the programme has a place to start and a target.
+ * An old bashki that the reform merges has no programme of its own (`programme` undefined): it points to the merged one.
+ */
+import CityScores from './CityScores.astro';
+import PolicyElsewhere from './PolicyElsewhere.astro';
+import SpectrumBar from './SpectrumBar.astro';
+import Tabs from './Tabs.astro';
+import { cityHref, fmt, unitHref, type City, type Unit } from '../data/bashkite/cities.ts';
+import { costLabels } from '../data/politikat/catalogue.ts';
+import { dateLabel } from '../data/politikat/grantet.ts';
+import { mergerOf, plusOf } from '../data/bashkite/merger.ts';
+import { barKey, byTheme, most, policyCard, scoresOf, themeColors, themeOf, type Evidence, type Programme } from '../data/politikat/pershtatja.ts';
+import { themes } from '../data/politikat/politikat.ts';
+import { editorialOf } from '../editorial/index.ts';
+interface Props { city: City; units: Unit[]; programme?: Programme }
+const { city, units, programme } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const ext = { target: '_blank', rel: 'noreferrer' };
+const ed = editorialOf(city.slug);
+/** Points only this city has, kept when they are sourced and rest on an EU framework and a Flamingo principle. */
+const own = [
+  ...(ed.local ?? []).filter((p) => p.sources.some((x) => /^https?:\/\//.test(x.url)) && p.frameworks.length && p.flamingo.length)
+    .map((p) => ({ id: p.id, title: p.title, body: p.body, situation: p.situation, target: p.target, cost: costLabels[p.cost], sources: p.sources, draft: p.status === 'draft' })),
+  ...(ed.extra ?? []).map((c) => ({ id: c.id, title: c.title, body: c.body, situation: '', target: c.target, cost: '', sources: [], draft: c.status === 'draft' })),
+];
+const m = mergerOf(city.slug), merged = m && plusOf(m.role === 'absorbed' ? m.into.slug : city.slug);
+const today = new Date().toISOString().slice(0, 10);
+const unitOf = new Map(units.map((u) => [u.name, u]));
+const usable = (s: { deadline?: string; expected: boolean }) => s.expected || !s.deadline || s.deadline >= today;
+const callState = (s: { deadline?: string; expected: boolean }) => (s.deadline && s.deadline >= today ? `afati ${dateLabel(s.deadline)}` : s.expected ? 'pritet thirrje tjetër' : 'ende pa thirrje');
+const endpoint = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
+/** Why a policy is on the list: the note on its row, and what its (i) says. */
+const kinds: Record<Programme['policies'][number]['why'], { label: string; about: string }> = {
+  'e-vecante': { label: 'E veçantë këtu', about: 'Problemi këtu është më i rëndë se në shumicën e bashkive.' },
+  dokument: { label: 'E veçantë këtu', about: 'E tregon një dokument për këtë bashki.' },
+  lloji: { label: 'Për llojin e bashkisë', about: 'E kërkon vendi vetë: bregu, lumi, mali, industria, kufiri, turizmi ose universiteti.' },
+  'e-perbashket': { label: 'E përbashkët', about: 'Nevoja është e fortë këtu, por edhe në shumicën e bashkive të tjera.' },
+};
+const scores = scoresOf(city.slug);
+/** The suggested policies with their scores, in the order of the scores; then by area. */
+const suggested = scores.flatMap((x) => { const p = programme?.policies.find((q) => q.id === x.id); return p ? [{ p, score: x, kind: kinds[p.why] }] : []; });
+if (suggested.length !== (programme?.policies.length ?? 0)) throw new Error(`${city.slug}: një politikë e programit nuk ka pikë te scores.json. Ekzekuto: npm run analysis`);
+const areas = byTheme(suggested, (x) => x.p.id);
+/** The areas with no policy in the programme stay hidden until the visitor's weights bring one. */
+const allAreas = [...areas, ...Object.entries(themes).filter(([k]) => !areas.some((a) => a.key === k)).map(([key, label]) => ({ key, label, color: themeColors[key], items: [] as typeof suggested }))];
+const others = suggested.length ? scores.filter((s) => s.fits && !s.place).map((s) => ({ s, card: policyCard(s.id) })) : [];
+const tabs = [
+  ...(suggested.length ? [{ id: 'per-kete-bashki', label: 'Për këtë bashki', count: suggested.length }] : []),
+  ...(own.length ? [{ id: 'nga-ekipi', label: 'Nga ekipi', count: own.length }] : []),
+  ...(programme ? [{ id: 'berthama', label: 'Në çdo bashki', count: programme.core.length }] : []),
+  ...(programme?.left.length ? [{ id: 'jashte', label: 'Mbetën jashtë', count: programme.left.reduce((n, l) => n + l.names.length, 0) }] : []),
+  ...(scores.length ? [{ id: 'vleresimi', label: 'Vlerësimi', count: scores.length }] : []),
+];
+/** The main reason in a line, for the closed row. */
+const gist = (p: Programme['policies'][number]) => { const n = p.needs[0]; return n ? `${n.name}${n.reason && `: ${n.reason}`}` : p.evidence[0]?.say ?? p.reason; };
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
+---
+<div class="pol" data-policies>
+  {!programme && merged && (
+    <div class="empty pol__merged"><b>Programi është i bashkisë së bashkuar</b><p>Në 2027 votohet për {merged.name}, prandaj politikat dhe arsyet janë te faqja e saj. Më poshtë mbeten të dhënat për {city.name} me kufijtë e sotëm.</p><a class="button button--primary" href={`${cityHref(merged.slug)}#politikat`}>Politikat për {merged.name} →</a></div>
+  )}
+  {tabs.length > 1 && <Tabs label={`Politikat për ${city.name}`} tabs={tabs} />}
+  {suggested.length > 0 && (
+    <div class="panel" role="tabpanel" id="per-kete-bashki" aria-labelledby="tab-per-kete-bashki">
+    <h3 class="panel__h">Për këtë bashki</h3>
+    <p class="pol__about" data-sc-programme hidden>Politikat janë zgjedhur me peshat e tua: ato me më shumë pikë. <a href={`${base}cilesimet/`}>Ndrysho peshat</a></p>
+    <div class="pol__bar" aria-hidden="true" data-sc-bar>{areas.map((a) => <span style={`flex:${a.items.length};background:${a.color}`}></span>)}</div>
+    {allAreas.map((a) => (
+    <section class="pol__area" hidden={!a.items.length} data-sc-area={a.key} data-color={a.color} style={`--tema:${a.color}`} aria-labelledby={`tema-${a.key}`}>
+    <h4 id={`tema-${a.key}`}>{a.label} <span>{a.items.length}</span></h4>
+    <ul class="folds">
+      {a.items.map(({ p, score, kind }) => {
+        const calls = p.calls.filter(usable);
+        return (
+          <li class="pol__item" id={p.id} data-area={a.key}>
+            <details class="fold">
+            <summary>
+              <span class="fold__t"><b>{p.title}</b><small>{gist(p)}</small>
+                <small class="pol__about-kind" id={`pse-${p.id}`} hidden>{kind.about}</small></span>
+              <small class="pol__kind">{kind.label} <button type="button" aria-label={`Çfarë do të thotë: ${kind.label}`} aria-expanded="false" aria-controls={`pse-${p.id}`} data-info>i</button></small>
+              <SpectrumBar from={p.elsewhere} />
+            </summary>
+            <div class="fold__in pol__in">
+            <p class="pol__body">{p.body}</p>
+            <dl class="pol__facts">
+              <div class="pol__why">
+                <dt>Pse këtu</dt>
+                <dd>
+                  <ul>
+                    {p.reason && <li>{p.reason}</li>}
+                    {p.needs.map((n) => <li><b>{n.name}</b>{n.reason && `: ${n.reason}`}</li>)}
+                    {p.evidence.map((e) => <li><b>{e.how}:</b> {e.say} <a class="pol__src" href={e.href} {...ext}>{cited(e)} ↗</a></li>)}
+                    {p.backing > 0 && <li>Raportet për këtë bashki i japin <b>{p.backing} pikë</b>. <a class="pol__src" href={`${base}metodologjia/#raportet`}>Si numërohen</a></li>}
+                  </ul>
+                </dd>
+              </div>
+              {p.where.length > 0 && (
+                <div><dt>Ku fillon</dt><dd><ul>{p.where.map((u) => { const x = unitOf.get(u.name); return <li>{x ? <a href={unitHref(city.slug, x.slug)}>{u.name}</a> : u.name} <small>rreth {fmt(u.people)} banorë pa shërbimin</small></li>; })}</ul></dd></div>
+              )}
+              {p.goals.length > 0 && (
+                <div><dt>Synimi 2031</dt><dd><ul>{p.goals.map((g) => <li>{g.goal}: nga {g.now} në <b>{g.target}</b></li>)}</ul></dd></div>
+              )}
+              <div>
+                <dt>Paratë</dt>
+                <dd><ul><li>Kostoja: {p.cost}</li>{calls.map((s) => <li><a href={`${base}grantet/skemat/#${s.id}`}>{s.name}</a> <small>{callState(s)}</small></li>)}</ul></dd>
+              </div>
+              <div>
+                <dt>Vlerësimi</dt>
+                <dd><ul data-sc-sum={p.id}><li><b data-sc-total>{score.total} nga {most} pikë</b></li><li>{score.parts.map((x) => <span data-sc-part={x.key} hidden={x.key === 'direction'}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}>{x.points ?? '–'}</span></span>)}</li><li><a class="pol__src" href="#vleresimi">Si numërohen</a></li></ul></dd>
+              </div>
+            </dl>
+            <div>
+            <details class="fold fold--in">
+              <summary>Arsyetimi i plotë</summary>
+              <div class="fold__in pol__more">
+                {p.needs.map((n) => (
+                  <div class="pol__scroll">
+                    <table>
+                      <caption>{n.name}</caption>
+                      <thead><tr><th scope="col">Treguesi</th><th scope="col">Këtu</th><th scope="col">Mesi i bashkive</th><th scope="col">Synimi</th></tr></thead>
+                      <tbody>{n.figures.map((f) => <tr><th scope="row">{f.name}<small>{f.unit}{f.regional && ' · shifër e qarkut'} · {f.source}</small></th><td>{f.now}</td><td>{f.median}</td><td>{f.target || '–'}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                ))}
+                {p.how.length > 0 && <><h4>Çfarë është ndryshe këtu</h4><ul>{p.how.map((h) => <li>{h.say} <small>({h.name}: {h.value}, {h.high ? 'më lart' : 'më poshtë'} se pothuajse kudo)</small></li>)}</ul></>}
+                {p.done.length > 0 && <><h4>Çfarë është financuar tashmë</h4><ul>{p.done.map((t) => <li>{t}</li>)}</ul></>}
+                {p.instead.length > 0 && <><h4>Politika të tjera për të njëjtin problem</h4><ul>{p.instead.map((x) => <li>{x.href ? <a href={x.href}>{x.title}</a> : x.title}</li>)}</ul></>}
+                <h4>Sa e sigurt është</h4>
+                <p>{p.proof} {p.check}</p>
+                {p.measure && <><h4>Si matet</h4><p>{p.measure}</p></>}
+              </div>
+            </details>
+            <PolicyElsewhere id={p.id} from={p.elsewhere} />
+            </div>
+            {endpoint && <div class="vote" data-fit={`${city.slug}:${p.id}`} role="group" aria-label={`Sa i përshtatet bashkisë: ${p.title}`}>
+              <span>I përshtatet?</span>
+              {[['shume', 'Shumë'], ['pak', 'Pak'], ['aspak', 'Aspak']].map(([k, label]) => <button type="button" data-fit-vote={k}>{label} <b data-fit-n={k}>–</b></button>)}
+            </div>}
+            </div>
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+    </section>
+    ))}
+    <template data-sc-others>
+      {others.map(({ s, card }) => (
+        <li class="pol__item" id={s.id} data-area={themeOf(s.id)}>
+          <details class="fold">
+            <summary><span class="fold__t"><b>{s.title}</b>{s.needs[0] && <small>{s.needs[0].name}</small>}</span><small class="pol__kind">Sipas peshave të tua</small></summary>
+            <div class="fold__in pol__in">
+              <p class="pol__body">{card.body}</p>
+              <dl class="pol__facts">
+                <div class="pol__why"><dt>Pse këtu</dt><dd><ul>
+                  {s.needs.map((n) => <li data-sc-need={n.from}>{n.why}</li>)}
+                  {s.parts.flatMap((x) => x.links).map((l) => <li>{l.say && `${l.say}. `}<a class="pol__src" href={l.href} {...ext}>{l.label}{l.state && `, ${l.state}`} ↗</a></li>)}
+                  <li>Nuk është në programin standard, prandaj nuk ka ende vend ku fillon dhe synim.</li>
+                </ul></dd></div>
+                <div><dt>Paratë</dt><dd><ul><li>Kostoja: {card.cost}</li></ul></dd></div>
+                <div><dt>Vlerësimi</dt><dd><ul data-sc-sum={s.id}><li><b data-sc-total></b></li><li>{s.parts.map((x) => <span data-sc-part={x.key} hidden={x.key === 'direction'}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}></span></span>)}</li><li><a class="pol__src" href={`#pike-${s.id}`}>Si numërohen</a></li></ul></dd></div>
+              </dl>
+              {s.href && <p class="pol__body"><a href={s.href}>Politika dhe kush e propozon në Evropë →</a></p>}
+            </div>
+          </details>
+        </li>
+      ))}
+    </template>
+    </div>
+  )}
+
+  {own.length > 0 && (
+    <div class="panel" role="tabpanel" id="nga-ekipi" aria-labelledby="tab-nga-ekipi">
+      <h3 class="panel__h">Nga ekipi</h3>
+      <p class="pol__about">Pika të mbledhura nga ekipi për këtë bashki, jashtë rregullave të përgjithshme.</p>
+      <ul class="folds pol__rows">
+        {own.map((p) => (
+          <li id={p.id}>
+            <details class="fold">
+              <summary><span class="fold__t"><b>{p.title}</b></span>{p.draft && <span class="tag tag--draft">Draft</span>}</summary>
+              <div class="fold__in">
+                <p>{p.body}</p>
+                {p.situation && <p><b>Sot:</b> {p.situation}</p>}
+                {p.target && <p><b>Synimi 2031:</b> {p.target}</p>}
+                {p.cost && <p><b>Kostoja:</b> {p.cost}</p>}
+                {p.sources.length > 0 && <ul class="sources">{p.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>}
+            {endpoint && <div class="vote" data-fit={`${city.slug}:${p.id}`} role="group" aria-label={`Sa i përshtatet bashkisë: ${p.title}`}>
+              {[['shume', 'Shumë'], ['pak', 'Pak'], ['aspak', 'Aspak']].map(([k, label]) => <button type="button" data-fit-vote={k}>{label} <b data-fit-n={k}>–</b></button>)}
+            </div>}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {programme && (
+    <>
+      <div class="panel" role="tabpanel" id="berthama" aria-labelledby="tab-berthama">
+        <h3 class="panel__h">Në çdo bashki</h3>
+        <p class="pol__about">Qeverisje e pastër. Këto {programme.core.length} politika janë të njëjta kudo dhe nuk varen nga shifrat.</p>
+        <ul class="folds pol__rows">
+          {programme.core.map((p) => {
+            const n = p.evidence.length + p.cases.filter((c) => !p.evidence.some((e) => e.label === c.title)).length;
+            return (
+              <li id={p.id}>
+                <details class="fold">
+                  <summary><span class="fold__t"><b>{p.title}</b>{n > 0 && <small>{n === 1 ? '1 rast ose dokument këtu' : `${n} raste ose dokumente këtu`}</small>}</span><SpectrumBar from={p.elsewhere} /></summary>
+                  <div class="fold__in">
+                    <p>{p.body}</p>
+                    {n > 0 && (
+                      <ul>
+                        {p.evidence.map((e) => <li><b>{e.how}:</b> {e.say} <a class="pol__src" href={e.href} {...ext}>{cited(e)} ↗</a></li>)}
+                        {p.cases.filter((c) => !p.evidence.some((e) => e.label === c.title)).map((c) => <li><a href={`#rast-${c.id}`}>{c.title}</a></li>)}
+                      </ul>
+                    )}
+                    <p><b>{p.elsewhere.verdict}</b>{p.elsewhere.proposals.length > 0 && <> P.sh. {p.elsewhere.proposals.slice(0, 3).map((x, i) => <>{i > 0 && ', '}{/^https?:/.test(x.url) ? <a href={x.url} {...ext}>{x.city} {x.year}</a> : `${x.city} ${x.year}`}</>)}. <a href={`${base}politikat/#${p.id}`}>Të gjitha →</a></>}</p>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {programme.left.length > 0 && (
+        <div class="panel pol__left" role="tabpanel" id="jashte" aria-labelledby="tab-jashte">
+          <h3 class="panel__h">Mbetën jashtë</h3>
+          <p class="pol__about">Probleme që shihen këtu, por që nuk morën vend në program, me arsyen.<span data-sc-programme hidden> Kjo listë është sipas peshave standarde.</span></p>
+          <dl>{programme.left.map((l) => <div><dt>{capital(l.why)}</dt><dd>{l.names.join(' · ')}</dd></div>)}</dl>
+        </div>
+      )}
+    </>
+  )}
+  {scores.length > 0 && (
+    <div class="panel" role="tabpanel" id="vleresimi" aria-labelledby="tab-vleresimi">
+      <h3 class="panel__h">Vlerësimi</h3>
+      <CityScores scores={scores} />
+    </div>
+  )}
+  {programme && <p class="pol__key"><span>Kush i propozon në Evropë:</span>{barKey.map((k) => <span><i style={`background:${k.color}`} aria-hidden="true"></i>{k.label}</span>)}<span>Numri: propozime</span></p>}
+  {programme && <p class="note">Me peshat standarde, politikat nuk varen nga krahu politik. <a href={`${base}metodologjia/programi/?bashkia=${city.slug}`}>Një program për {city.name} sipas drejtimit: majtas, i gjelbër, në qendër, djathtas →</a></p>}
+</div>
+
+<script>
+  // The (i) of a row opens its explanation, not the row.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-info]')) b.addEventListener('click', (e) => {
+    e.preventDefault();
+    const text = document.getElementById(b.getAttribute('aria-controls')!)!;
+    text.hidden = !text.hidden;
+    b.setAttribute('aria-expanded', String(!text.hidden));
+  });
+
+  // Votes on how well a policy fits this city, keyed <city>:<id>. Totals are read once from the Apps Script (GET ?votes=1);
+  // one vote per policy per browser, kept in localStorage.
+  const endpoint: string = import.meta.env.PUBLIC_REPORT_ENDPOINT ?? '';
+  type Fit = 'shume' | 'pak' | 'aspak';
+  const FITS: Fit[] = ['shume', 'pak', 'aspak'], STORE = 'plani27-fit';
+  const root = document.querySelector<HTMLElement>('[data-policies]');
+  let mine: Record<string, Fit> = {};
+  try { mine = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch {}
+  const keep = () => { try { localStorage.setItem(STORE, JSON.stringify(mine)); } catch {} };
+  const tally: Record<string, Partial<Record<Fit, number>>> = {};
+  const paint = () => {
+    for (const box of root!.querySelectorAll<HTMLElement>('[data-fit]')) {
+      const key = box.dataset.fit!, t = tally[key] || {};
+      for (const f of FITS) {
+        box.querySelector(`[data-fit-n="${f}"]`)!.textContent = String(t[f] ?? 0);
+        box.querySelector(`[data-fit-vote="${f}"]`)!.setAttribute('aria-pressed', String(mine[key] === f));
+      }
+      box.classList.toggle('is-voted', !!mine[key]);
+    }
+  };
+  if (root && endpoint) {
+    paint();
+    fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}votes=1`).then((r) => r.json()).then((d) => { Object.assign(tally, d.votes || {}); paint(); }).catch(() => {});
+    root.addEventListener('click', async (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-fit-vote]'), box = b?.closest<HTMLElement>('[data-fit]');
+      if (!b || !box) return;
+      const key = box.dataset.fit!, vote = b.dataset.fitVote as Fit;
+      if (mine[key]) return;
+      const t = tally[key] || (tally[key] = {});
+      t[vote] = (t[vote] ?? 0) + 1;
+      mine[key] = vote;
+      keep();
+      paint();
+      const appsScript = /^https:\/\/script\.google(usercontent)?\.com\//.test(endpoint);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST', body: JSON.stringify({ type: 'vote', id: key, vote }),
+          headers: { 'Content-Type': appsScript ? 'text/plain;charset=utf-8' : 'application/json', Accept: 'application/json' },
+        });
+        const reply = await res.json().catch(() => null);
+        if (!res.ok || reply?.ok === false) throw new Error();
+      } catch {
+        t[vote]!--;
+        delete mine[key];
+        keep();
+        paint();
+        b.title = 'Vota nuk u dërgua. Provo përsëri.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .pol__key { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: 1.4rem 0 0; color: var(--muted); font-size: .85rem; }
+  .pol__key i { display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: 2px; }
+  @media (max-width: 600px) {
+    .pol :global(.fold:not(.fold--in) > summary) { flex-wrap: wrap; row-gap: .6rem; }
+    .fold__t { flex-basis: calc(100% - 6rem); }
+    .pol :global(.fold > summary > .spec) { order: 3; flex-basis: 100%; }
+    .pol :global(.fold > summary > .pol__kind) { order: 3; }
+    .pol :global(.fold > summary > .pol__kind + .spec) { flex-basis: auto; }
+  }
+  .pol .pol__kind { flex: none; font-size: .8rem; font-weight: 400; text-align: right; white-space: nowrap; }
+  .pol .fold__t > .pol__about-kind { font-size: .8rem; }
+  .pol .fold__t > .pol__about-kind[hidden] { display: none; }
+  .pol__kind button { position: relative; width: 1.05rem; height: 1.05rem; padding: 0; margin-left: .15rem; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: inherit; font: inherit; font-size: .68rem; font-weight: 600; line-height: 1; cursor: pointer; }
+  .pol__kind button::after { content: ''; position: absolute; inset: -.45rem; } /* easier to touch */
+  .pol__kind button:hover, .pol__kind button[aria-expanded='true'] { border-color: currentColor; color: var(--text); }
+  .pol__kind button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pol__about { margin: 0 0 .8rem; color: var(--muted); line-height: 1.55; }
+  /* The list of policies is tighter than the other collapsibles of the page. */
+  .pol .folds { gap: .4rem; }
+  .pol :global(.folds > li > .fold > summary) { padding-block: .6rem; }
+  .pol .fold__t > b { font-size: 1.02rem; line-height: 1.3; }
+  .pol .fold__t > small { margin-top: .05rem; line-height: 1.4; }
+  .pol__bar { display: flex; gap: 2px; height: .5rem; border-radius: 999px; overflow: hidden; }
+  .pol__area { padding: 0; margin: 1.3rem 0 0; }
+  .pol__area > h4 { display: flex; justify-content: space-between; margin: 0 0 .4rem; color: var(--muted); font-size: .9rem; font-weight: 600; }
+  .pol__area > .folds > li > .fold { border-left: 4px solid var(--tema); }
+  .pol__in { display: grid; gap: 1rem; }
+  .pol__body { max-width: 68ch; margin: 0; line-height: 1.6; }
+  .pol__facts { display: flex; flex-wrap: wrap; gap: 1.1rem 2rem; margin: 0; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--surface-alt); }
+  .pol__facts > div { flex: 1 1 13rem; min-width: 0; }
+  .pol__facts > .pol__why { flex: 2 1 24rem; }
+  .pol__facts dt { margin-bottom: .25rem; color: var(--muted); font-size: .84rem; font-weight: 600; }
+  .pol__facts dd { margin: 0; }
+  .pol ul { line-height: 1.5; }
+  .pol__facts ul { display: grid; gap: .3rem; padding: 0; margin: 0; list-style: none; }
+  .pol small { color: var(--muted); font-size: .86rem; }
+  .pol a:not(.button) { color: var(--secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+  .pol a:not(.button):hover { text-decoration-color: currentColor; }
+  .pol__src { font-size: .86rem; }
+  .pol__more { display: grid; gap: .5rem; max-width: 60rem; }
+  .pol__rows .fold__in { display: grid; gap: .6rem; line-height: 1.6; }
+  .pol__rows .fold__in > * { max-width: 72ch; }
+  .pol__more h4 { margin: .5rem 0 0; font-size: .95rem; }
+  .pol__more p { margin: 0; line-height: 1.55; }
+  .pol__more ul, .pol__rows ul:not(.sources) { display: grid; gap: .25rem; margin: 0; padding-left: 1.1rem; }
+  .pol__scroll { overflow-x: auto; }
+  .pol table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .pol caption { padding-bottom: .3rem; font-weight: 600; text-align: left; }
+  .pol thead th { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .pol th, .pol td { padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .pol tbody th { font-weight: 500; }
+  .pol tbody th small { display: block; }
+  .pol td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pol thead th:not(:first-child), .pol td { text-align: right; }
+
+  .vote { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+  .vote > span { margin-right: .4rem; color: var(--muted); font-size: .86rem; }
+  .vote button { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .vote button b { color: var(--muted); font-size: .78rem; }
+  .vote button:hover { border-color: var(--text); }
+  .vote button[aria-pressed='true'] { border-color: var(--secondary); background: var(--secondary); color: var(--ink-reverse); }
+  .vote button[aria-pressed='true'] b { color: inherit; }
+  .vote.is-voted button { cursor: default; }
+
+  .pol__merged:not(:last-child) { margin-bottom: 1.6rem; }
+  .pol__merged { display: grid; gap: .7rem; justify-items: start; }
+  .pol__merged .button { color: var(--primary-ink); }
+  .pol__merged b, .pol__merged p { margin: 0; max-width: 62ch; }
+  .pol__rows details p { margin: 0; }
+  .pol__left dl { display: grid; gap: .7rem; max-width: 62rem; margin: 0; }
+  .pol__left dt { font-weight: 600; }
+  .pol__left dd { margin: .1rem 0 0; color: var(--muted); line-height: 1.5; }
+</style>

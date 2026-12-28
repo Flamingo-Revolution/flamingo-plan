@@ -1,4 +1,4 @@
-# Ported from the Plani Flamingo site (tirana27): src/pages/fushata/plani.astro, src/materials/materials.ts, kit.ts.
+# Ported from the Plani Flamingo site (tirana27): src/pages/fushata/plani/, src/materials/materials.ts, kit.ts.
 # The campaign: the plan in phases (each step ready / partial / missing, with where the site covers it), the
 # materials kit, and the text fields every material is filled with. Defaults may use {name}, {lacks}, {proposals},
 # {index}, {rank}, {rank_of}: the facts of each municipality.
@@ -12,9 +12,9 @@ when = "Tani"
 goal = "Një zë i njëjtë në 46 bashki, me fjalët dhe shifrat e çdo qyteti."
 steps = [
   { title = "Mesazhi kryesor dhe sloganet", state = "partial", link = "/rreth/", body = "Një rresht kombëtar dhe një rresht vendor për çdo bashki. Baza: “Pushtet publik. Përgjegjësi politike.”" },
-  { title = "Programi i çdo bashkie", state = "ready", link = "/rekomandimet/", body = "Pikat standarde dhe pikat vendore, të votuara nga banorët." },
+  { title = "Programi i çdo bashkie", state = "ready", link = "/politikat/", body = "Pikat standarde dhe pikat vendore, të votuara nga banorët." },
   { title = "Materialet e standardizuara", state = "partial", link = "/fushata/materiale/", body = "Poster, fletëpalosje, njoftim për tabelë, distinktivë, ngjitëse, karta për rrjetet." },
-  { title = "Përgjigje për pyetjet e vështira", state = "missing", body = "Kush ju financon? A jeni parti? Pse t’ju votoj? Përgjigje të shkurtra për vullnetarët." },
+  { title = "Përgjigje për pyetjet e vështira", state = "ready", link = "/fushata/plani/pyetjet/", body = "Kush ju financon? A jeni parti? Pse t’ju votoj? Përgjigje të shkurtra për vullnetarët." },
 ]
 
 [[phases]]
@@ -25,7 +25,7 @@ goal = "Një koordinator për çdo bashki dhe ekipe për njësitë."
 steps = [
   { title = "Regjistrimi i vullnetarëve", state = "partial", link = "/fushata/vullnetaret/", body = "Emri, bashkia, njësia dhe çfarë mund të bëjë: derë më derë, rrjete sociale, evente, vëzhgues." },
   { title = "Koordinatorët e bashkive", state = "missing", body = "Një person përgjegjës për çdo bashki, pastaj ekipe sipas njësive." },
-  { title = "Ekspertët", state = "ready", link = "/ekspertet/", body = "Mësues, mjekë, urbanistë, juristë që kontrollojnë programin." },
+  { title = "Ekspertët", state = "ready", link = "/fushata/vullnetaret/#ekspertet", body = "Mësues, mjekë, urbanistë, juristë që kontrollojnë programin." },
   { title = "Kandidatët dhe listat", state = "partial", link = "/zgjedhjet/", body = "Kush kandidon, listat e këshilltarëve dhe rregullat e verifikimit (pa skandale, pa konflikt interesi)." },
 ]
 
@@ -35,7 +35,7 @@ title = "Guida dhe fleta e bashkisë"
 when = "3 muaj para"
 goal = "Çdo vullnetar di çfarë të thotë dhe çfarë jo."
 steps = [
-  { title = "Guida e vullnetarit", state = "missing", body = "Si flitet në derë, çfarë nuk premtohet, si raportohet një bisedë." },
+  { title = "Guida e vullnetarit", state = "ready", link = "/fushata/plani/fushatuesi/", body = "Si flitet në derë, çfarë nuk premtohet, si raportohet një bisedë." },
   { title = "Fleta njëfaqëshe e bashkisë", state = "partial", link = "/tirane/", body = "3 probleme, 3 propozime dhe një histori vendore, nga të dhënat e Situatës." },
 ]
 
@@ -45,7 +45,7 @@ title = "Terreni"
 when = "2 muaj para → votimi"
 goal = "Të arrijmë njësitë e harruara para të tjerëve."
 steps = [
-  { title = "Ku shkojmë së pari", state = "ready", link = "/zgjedhjet/te-ndryshueshem/", body = "Njësitë më larg shërbimeve dhe bashkitë më të ndryshueshme." },
+  { title = "Ku shkojmë së pari", state = "ready", link = "/zgjedhjet/lekundja/", body = "Njësitë më larg shërbimeve dhe bashkitë më të ndryshueshme." },
   { title = "Harta e punës", state = "ready", link = "/planifikojme/", body = "Vizato zonat, rrugët dhe pikat e stendave në hartën e bashkisë." },
   { title = "Ndjekja e kontakteve", state = "missing", body = "Dyer të trokitura, biseda, përgjigje, në një tabelë të përbashkët." },
   { title = "Kalendari i eventeve", state = "missing", body = "Takime lagjesh, stenda, protesta, për çdo bashki." },
@@ -70,9 +70,9 @@ title = "Paraja dhe ligji"
 when = "Para nisjes zyrtare"
 goal = "Transparencë: çdo lek i dhuruar dhe i shpenzuar, publik."
 steps = [
-  { title = "Dhurimet", state = "missing", body = "Si mblidhen dhe si raportohen, sipas rregullave të financimit të fushatës." },
+  { title = "Dhurimet", state = "partial", link = "/fushata/plani/rregullat/", body = "Si mblidhen dhe si raportohen, sipas rregullave të financimit të fushatës. Rregullat janë shkruar; regjistri i dhurimeve mungon." },
   { title = "Buxheti publik i çdo bashkie", state = "missing", body = "Sa shpenzohet dhe për çfarë: printime, evente, reklama." },
-  { title = "Afatet dhe rregullat", state = "missing", body = "Regjistrimi i kandidatëve në KQZ, afatet, rregullat për materialet elektorale dhe periudha zyrtare e fushatës. Të kontrollohen në Kodin Zgjedhor." },
+  { title = "Afatet dhe rregullat", state = "ready", link = "/fushata/plani/afatet/", body = "Regjistrimi i kandidatëve në KQZ, afatet, rregullat për materialet elektorale dhe periudha zyrtare e fushatës." },
 ]
 
 [[phases]]

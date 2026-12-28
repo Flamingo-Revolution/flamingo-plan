@@ -1,0 +1,8 @@
+lloji,emri,pike,pse,institucionet
+klsh,Kontrolli i Lartë i Shtetit,4,"Kontrollon nga afër paratë dhe punën e vetë institucioneve, dhe nuk varet nga qeveria apo bashkia",KLSH
+institucion-vendas,Institucion shqiptar ose ministri,3,"Ka të dhënat zyrtare dhe përgjegjësinë, por është pjesë e shtetit",Avokati i Popullit;Ministria e Financave;AMVV;FSHZH;ERRU;Bashkitë;AKM;AKMC;DPSHTRR;INSTAT;Banka e Shqipërisë;Shërbimi Social Shtetëror;Komisioneri për të Drejtën e Informimit;Ministria e Arsimit;Ministria e Bujqësisë;Ministria e Infrastrukturës;Ministria e Shëndetësisë;Ministria e Turizmit dhe Mjedisit;Ministria e Zhvillimit Urban
+institut-vendas,Institut shqiptar,3,"I pavarur dhe afër vendit, por me më pak mjete",ISP;Co-PLAN;Këshilli i Investimeve;Faktoje
+institut-nderkombetar,Institut ose organizatë ndërkombëtare,2,"E vlerëson vendin nga jashtë, me të njëjtat kritere si vendet e tjera",Bashkimi Evropian;Këshilli i Evropës;OECD;OSBE/ODIHR;NALAS
+organizate-zhvillimi,Organizatë ndërkombëtare zhvillimi,2,"E njeh vendin nga projektet, por shpesh vlerëson punën e vet","UNDP;OKB (agjenci të tjera);GIZ;JICA;Italia (AICS);Austria (ADA);USAID;Zvicra (SDC, SECO);Fondi i Përshtatjes"
+banke,Bankë,1,"Ka analizë të fortë, por mund të japë hua për atë që propozon",Banka Botërore;KfW;BEI;BERZH
+rast,Rast i dokumentuar pa raport,1,"Tregon një problem, jo sa i përhapur është",

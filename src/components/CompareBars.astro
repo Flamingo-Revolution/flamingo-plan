@@ -1,6 +1,6 @@
 ---
 /**
- * The 61 old bashki compared one area at a time (src/data/smp.ts): one toolbar (area, qark, size, name search, colouring),
+ * The 61 old bashki compared one area at a time (src/data/treguesit/smp.ts): one toolbar (area, qark, size, name search, colouring),
  * a matrix with a row per bashki and a column per indicator of the area, each cell coloured against its own column
  * (darker = higher), and under it a map. The colouring is by quantile groups (default) or from the column's min to max.
  * Qark and size narrow the group the scales are computed in; the search only hides rows. A click on a column header sorts
@@ -8,8 +8,8 @@
  * The values are printed in the cells, so the matrix is its own table. Rendered by the script; styles are global under
  * .cmp because the script writes the table.
  */
-import { areaLabels, bashki, comparison, sizeLabels, sources } from '../data/smp.ts';
-import { cityHref } from '../data/cities.ts';
+import { areaLabels, bashki, comparison, sizeLabels, sources } from '../data/treguesit/smp.ts';
+import { cityHref } from '../data/bashkite/cities.ts';
 import NationalMap from './NationalMap.astro';
 
 const areas = Object.keys(areaLabels).filter((a) => comparison.some((c) => c.area === a));

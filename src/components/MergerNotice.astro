@@ -4,15 +4,15 @@
  * a merger, and the merged ("Plus") bashki computed from them. On a merged bashki it is a boxed notice with one
  * link card per old bashki, so the reader sees at once that the figures are summed and can open each part.
  */
-import { cities, cityHref, fmt, type City } from '../data/cities.ts';
-import { listSq, mergerOf, plusOf, reform } from '../data/merger.ts';
-import { censusPopulation2023 } from '../data/population.ts';
+import { cities, cityHref, fmt, type City } from '../data/bashkite/cities.ts';
+import { listSq, mergerOf, plusOf, reform } from '../data/bashkite/merger.ts';
+import { censusPopulation2023 } from '../data/bashkite/population.ts';
 
 interface Props { city: City }
 const { city } = Astro.props;
 const m = mergerOf(city.slug);
 const link = (c: City) => `<a href="${cityHref(c.slug)}">${c.name}</a>`;
-const method = `${import.meta.env.BASE_URL}metodologjia/koncepti/#bashkimi`;
+const method = `${import.meta.env.BASE_URL}metodologjia/#bashkimi`;
 const parts = city.plus?.map((s) => cities.find((c) => c.slug === s)!);
 const plus = m && plusOf(m.role === 'absorbed' ? m.into.slug : city.slug);
 ---

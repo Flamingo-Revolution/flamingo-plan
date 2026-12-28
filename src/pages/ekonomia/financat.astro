@@ -1,0 +1,58 @@
+---
+/** Ekonomia (Shtresat menu): what each bashki collects, spends and owes (AMVV 2024, state budget 2026; src/data/treguesit/financat.ts). */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { economies, financeModes } from '../../data/treguesit/ekonomia-harta.ts';
+import { nationFinance } from '../../data/treguesit/financat.ts';
+
+const b = import.meta.env.BASE_URL;
+type Finance = Omit<typeof nationFinance, 'arrears'> & { arrears: number | null };
+const lek = (n: number) => fmt(Math.round(n / 10) * 10), share = (n: number) => `${fmt(n)}%`;
+/** The lowest and the highest quarter of the bashki in each column. */
+const quarters = (value: (f: Finance) => number | null) => {
+  const s = economies.map((e) => value(e.finance)).filter((v) => v !== null).sort((x, y) => x - y);
+  const low = s[Math.floor(s.length / 4)], high = s[Math.floor((3 * s.length) / 4)];
+  return (n: number) => (n < low ? -1 : n >= high ? 1 : 0);
+};
+const columns: { label: string; title: string; show: (n: number) => string; of: (f: Finance) => number | null }[] = [
+  { label: 'Të ardhura të veta / banor', title: 'Taksa dhe tarifa vendore, lekë, 2024', show: lek, of: (f) => f.own },
+  { label: 'Sa mbahet vetë', title: 'Të ardhurat e veta ndaj të vetave dhe transfertave, 2024', show: share, of: (f) => f.autonomy },
+  { label: 'Transferta / banor', title: 'Transferta e pakushtëzuar e shtetit, lekë, 2026', show: lek, of: (f) => f.transfer },
+  { label: 'Buxheti / banor', title: 'Lekë, 2024', show: lek, of: (f) => f.budget },
+  { label: 'Investime / banor', title: 'Lekë, 2024', show: lek, of: (f) => f.invested },
+  { label: 'Investime në buxhet', title: '2024', show: share, of: (f) => f.investedShare },
+  { label: 'Paga në buxhet', title: 'Shpenzimet e personelit, 2024', show: share, of: (f) => f.staffShare },
+  { label: 'Buxheti i zbatuar', title: 'Shpenzuar ndaj planit, 2024', show: share, of: (f) => f.executed },
+  { label: 'Fatura të papaguara', title: 'Detyrimet ndaj të tretëve, siç i jep AMVV, 2024', show: share, of: (f) => f.arrears },
+];
+const values = (f: Finance) => columns.map((c) => c.of(f));
+const poor = economies.filter((e) => e.finance.autonomy < 30).length;
+---
+<EconomyPage title="Financat e bashkive" description="Sa mbledh vetë çdo bashki, sa merr nga shteti, sa investon dhe sa fatura ka të papaguara, për banor dhe në përqindje."
+  heading={['Paratë', 'e bashkisë']} lead="Sa mbledh vetë çdo bashki, sa merr nga shteti, sa investon dhe sa fatura ka lënë pa paguar."
+  figures={[
+    { value: `${lek(nationFinance.own)} lekë`, label: 'të ardhura të veta për banor në 2024, mesatarja e vendit' },
+    { value: `${lek(nationFinance.invested)} lekë`, label: 'investime për banor në 2024' },
+    { value: `${poor} nga ${economies.length}`, label: 'bashki mbledhin vetë më pak se 30% të të ardhurave' },
+  ]}>
+  <section class="section" id="harta">
+    <NationalMap modes={financeModes} newMap noIndex label="Harta e financave të bashkive" />
+    <p class="note">Për banor sipas Censit 2023. Në bashkitë turistike, si Himara, taksat i paguajnë edhe pronarët që nuk banojnë aty.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Bashki për bashki</h2><p>Shumat janë në lekë për banor. Ngjyra tregon çerekun më të ulët dhe më të lartë të bashkive, jo çfarë është mirë ose keq. Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Financat sipas bashkisë" total={values(nationFinance)} columns={columns.map((c) => ({ label: c.label, title: c.title, show: c.show, tone: quarters(c.of) }))}
+      rows={economies.map((e) => ({ name: e.name, href: e.href, values: values(e.finance) }))}>
+      <ul class="key" slot="key"><li><i style="background:rgba(217, 121, 59, .22)"></i>çereku më i ulët</li><li><i style="background:rgba(74, 134, 192, .22)"></i>çereku më i lartë</li></ul>
+    </SortTable>
+    <p class="note">Burimi: <a href="https://qeverisjavendore.gov.al/wp-content/uploads/2025/11/SMP-2024.pdf" target="_blank" rel="noreferrer">AMVV, SMP 2024</a>, me të dhëna të Ministrisë së Financave, lexuar nga grafikët e raportit; transferta nga ligji i buxhetit 2026. Bashkitë e bashkuara (Berat+) dhe Shqipëria janë mesatare të peshuara nga Plani27, pra të përafërta. “–”: raporti nuk tregon vlerë, ose sepse është zero, ose sepse nuk u raportua. <a href={`${b}te-dhenat/katalogu/smp-2024/`}>Të dhënat</a> · <a href={`${b}performanca/`}>Të gjithë treguesit</a></p>
+  </section>
+</EconomyPage>
+
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .9rem; padding: 0; list-style: none; font-size: .9rem; }
+  .key li { display: inline-flex; align-items: center; gap: .4rem; }
+  .key i { width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-radius: 3px; }
+</style>

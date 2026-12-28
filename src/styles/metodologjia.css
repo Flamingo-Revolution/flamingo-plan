@@ -1,4 +1,4 @@
-/* The Metodologjia section (/metodologjia/ and its pages Kornizat, Koncepti, Guida). Imported only by those pages. */
+/* The Metodologjia section (/metodologjia/, Kornizat, Programi) and the campaign guide (/fushata/plani/). Imported only by those pages. */
 /* Hero: the four-step flow */
 .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; max-width: 62rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
 .flow li { position: relative; display: grid; align-content: start; gap: .25rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
@@ -137,8 +137,8 @@ main .formula code { padding: 0; background: none; }
 .state--jo, .state--mungon { background: var(--secondary-soft); }
 
 /* References */
-.refs { display: grid; max-width: 62rem; margin: 0 0 2.5rem; padding: 0; list-style: none; counter-reset: ref; }
-.refs li { position: relative; padding: .75rem .5rem .75rem 3rem; border-bottom: 1px solid var(--line-strong); counter-increment: ref; line-height: 1.5; scroll-margin-top: calc(var(--topbar-h, 4.25rem) + 4rem); }
+.refs { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 62rem; margin: 0 0 2.5rem; padding: 0; list-style: none; counter-reset: ref; }
+.refs li { position: relative; overflow-wrap: anywhere; padding: .75rem .5rem .75rem 3rem; border-bottom: 1px solid var(--line-strong); counter-increment: ref; line-height: 1.5; scroll-margin-top: calc(var(--topbar-h, 4.25rem) + 4rem); }
 .refs li::before { content: '[' counter(ref) ']'; position: absolute; left: .25rem; top: .75rem; color: var(--primary); font-family: var(--font-display); font-weight: 700; }
 .refs li:target { border-radius: var(--radius-sm); background: var(--primary-soft); }
 .refs__by { color: var(--muted); }
@@ -159,11 +159,10 @@ main .formula code { padding: 0; background: none; }
 .why { max-width: 66ch; margin: 0 0 1rem; color: var(--muted); line-height: 1.6; }
 .why b { color: var(--text); }
 
-/* Hub: the three pages */
-.method-cards .card { display: grid; align-content: start; gap: .6rem; text-decoration: none; color: inherit; transition: transform .15s ease; }
-.method-cards .card:hover { transform: translateY(-2px); }
-.method-cards .card h3 { margin: 0; }
-.method-cards .card .more { color: var(--primary); font-weight: 600; }
-.method-cards ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .95rem; line-height: 1.55; }
-
+/* The pseudocode of a step, folded under its explanation */
+.pseudo-fold { max-width: none !important; margin-top: 1rem; }
+.pseudo-fold > summary { color: var(--secondary); font-weight: 600; cursor: pointer; }
+.pseudo-fold small { font-weight: 400; }
+.pseudo-fold[open] > summary { margin-bottom: .75rem; }
 .blocks + .discuss { margin-top: 2.5rem; }
+main .pseudo code { padding: 0; background: none; }

@@ -1,0 +1,34 @@
+---
+/**
+ * Previous and next bashki, in the order of the "Qytetet" list (by county, then by name), going round at the ends.
+ * An old bashki of a merger steps from the place of its merged one. The buttons keep their size, so they can be clicked repeatedly.
+ */
+import { cityHref, newCounties, type City } from '../data/bashkite/cities.ts';
+import { mergedInto, plusSlug } from '../data/bashkite/reform.ts';
+interface Props { city: City }
+const { city } = Astro.props;
+const list = newCounties.flatMap((c) => c.cities);
+const at = [city.slug, plusSlug(mergedInto[city.slug] ?? city.slug)].map((s) => list.findIndex((c) => c.slug === s)).find((i) => i >= 0);
+if (at === undefined) throw new Error(`${city.slug} is not in the list of bashki`);
+const prev = list[(at - 1 + list.length) % list.length];
+const next = list[(at + 1) % list.length];
+---
+<nav class="city-step" aria-label="Bashkia para dhe pas">
+  <a href={cityHref(prev.slug)} rel="prev" aria-label={`Bashkia e mëparshme: ${prev.name}`} title={prev.name}><i aria-hidden="true">←</i><span>{prev.name}</span></a>
+  <a href={cityHref(next.slug)} rel="next" aria-label={`Bashkia tjetër: ${next.name}`} title={next.name}><span>{next.name}</span><i aria-hidden="true">→</i></a>
+</nav>
+
+<style>
+  .city-step { display: flex; flex: none; gap: .5rem; }
+  .city-step a {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 10rem; min-height: 2.75rem; padding: .4rem .85rem;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .95rem; font-weight: 600;
+  }
+  .city-step a:hover, .city-step a:focus-visible { border-color: var(--muted); background: var(--surface-alt); }
+  .city-step span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .city-step i { font-style: normal; }
+  @media (max-width: 720px) {
+    .city-step a { justify-content: center; width: 2.75rem; padding: 0; }
+    .city-step span { display: none; }
+  }
+</style>

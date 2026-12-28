@@ -2,15 +2,24 @@
 /**
  * Katalogu i të dhënave: every CSV and GeoJSON behind the analysis, like the dataset list of a CKAN portal. Search,
  * filter by theme and format, and pick a bashki to see only what covers it (?bashkia=<slug>, kept in the links to each
- * dataset). Each dataset has its own page with its explorer (./[id].astro). The list is src/data/datasets.ts.
+ * dataset). Each dataset has its own page with its explorer (./[id].astro). The list is src/data/treguesit/datasets.ts.
+ *
+ * A second view (?pamja=dokumentet) lists the PDFs the data is taken from, with who publishes them, the place they are
+ * about and the datasets that use them (?te=<dataset>). Both views share the search and the bashki. The documents are
+ * `documents` of datasets.json, gathered by scripts/local_elections/opendata.py.
  */
 import Base from '../../../layouts/Base.astro';
-import { bytesLabel, cityGroups, datasetHref, datasets, documents, documentsHref, formatLabel, generatedAt, levels, sizeOf, themes } from '../../../data/datasets.ts';
-import { fmt } from '../../../data/cities.ts';
+import LayerNav from '../../../components/LayerNav.astro';
+import { bytesLabel, cityGroups, datasetHref, datasets, documents, formatLabel, generatedAt, levels, placeNames, sizeOf, themes } from '../../../data/treguesit/datasets.ts';
+import { fmt } from '../../../data/bashkite/cities.ts';
 
 const formats = [...new Set(datasets.map((d) => d.format))];
 const count = (key: 'theme' | 'format', v: string) => datasets.filter((d) => d[key] === v).length;
 const b = import.meta.env.BASE_URL;
+const titleOf = Object.fromEntries(datasets.map((d) => [d.id, d.title]));
+const used = [...new Set(documents.flatMap((doc) => doc.datasets))].sort((x, y) => titleOf[x].localeCompare(titleOf[y], 'sq'));
+const countDocs = (id: string) => documents.filter((doc) => doc.datasets.includes(id)).length;
+const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((p) => placeNames[p] ?? p).join(', ');
 ---
 <Base title="Katalogu i të dhënave · Plani27" description="Të gjitha të dhënat që përdor Plani27, në CSV dhe GeoJSON: shërbimet në hartë, regjistrimi, arsimi, shëndeti, zgjedhjet dhe analiza, për çdo bashki. Kërko, eksploro, shkarko.">
   <section class="hero hero--slim">
@@ -19,7 +28,13 @@ const b = import.meta.env.BASE_URL;
     <p class="lead">Çdo skedar që lexon ose shkruan analiza e Plani27, me burimin, licencën dhe kolonat e tij. Zgjidh një bashki për të parë vetëm të dhënat e saj, hape një skedar për ta eksploruar në tabelë ose në hartë, dhe shkarkoje të plotë ose vetëm pjesën që të duhet.</p>
   </section>
 
+  <LayerNav family="te-dhenat" />
+
   <section class="section catalogue" data-catalogue>
+    <div class="views" role="group" aria-label="Çfarë shfaqet">
+      <button type="button" data-view="te-dhenat" aria-pressed="true">Të dhënat <small>{datasets.length}</small></button>
+      <button type="button" data-view="dokumentet" aria-pressed="false">Dokumentet PDF <small>{documents.length}</small></button>
+    </div>
     <div class="search-bar">
       <label class="field field--grow"><span>Kërko</span><input type="search" data-q placeholder="p.sh. kopshte, popullsia, kryetarët…" /></label>
       <label class="field"><span>Bashkia</span>
@@ -29,7 +44,7 @@ const b = import.meta.env.BASE_URL;
         </select>
       </label>
     </div>
-    <div class="layout">
+    <div class="layout" data-panel="te-dhenat">
       <aside class="facets">
         <fieldset>
           <legend>Tema</legend>
@@ -41,7 +56,6 @@ const b = import.meta.env.BASE_URL;
           <legend>Formati</legend>
           {formats.map((f) => <label><input type="checkbox" name="format" value={f} /> {formatLabel(f)} <em>{count('format', f)}</em></label>)}
         </fieldset>
-        <p class="small"><a class="docs-link" href={documentsHref()} data-docs-link>Katalogu i dokumentave: {documents.length} PDF →</a><br /><span class="muted">Buxhetet, planet vendore, regjistrimi dhe raportet nga janë marrë shifrat.</span></p>
         <p class="muted small">Përditësuar më {generatedAt}. Skedarët e OpenStreetMap ndryshojnë me çdo ekstrakt të ri.</p>
       </aside>
       <div>
@@ -67,6 +81,34 @@ const b = import.meta.env.BASE_URL;
         <p class="empty muted" data-empty hidden>Asnjë grup të dhënash nuk përputhet me kërkimin.</p>
       </div>
     </div>
+
+    <div class="layout" data-panel="dokumentet" hidden>
+      <aside class="facets">
+        <fieldset>
+          <legend>Për të dhënat</legend>
+          {used.map((id) => <label><input type="checkbox" name="dataset" value={id} /> {titleOf[id]} <em>{countDocs(id)}</em></label>)}
+        </fieldset>
+        <p class="muted small">Lidhjet të çojnë te faqet e institucioneve: nëse një dokument lëviz ose hiqet, lidhja mund të mos punojë më.</p>
+      </aside>
+      <div>
+        <p class="result-count" data-count aria-live="polite">{documents.length} dokumente</p>
+        <ol class="results results--docs">
+          {documents.map((doc) => (
+            <li data-item data-datasets={doc.datasets.join(' ')} data-cities={(doc.cities ?? []).join(' ')} data-national={doc.places ? '' : '1'}
+              data-text={[doc.title, doc.publisher, placeLabel(doc), ...doc.datasets.map((id) => titleOf[id])].join(' ').toLowerCase()}>
+              <a class="title" href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a>
+              <p class="meta">
+                <span class="badge badge--pdf">PDF</span>
+                <span>{doc.publisher}</span>
+                <span>{doc.places ? placeLabel(doc) : 'Kombëtare'}</span>
+                <span>Te: {doc.datasets.map((id, i) => <>{i > 0 && ', '}<a href={datasetHref(id)} data-link>{titleOf[id]}</a></>)}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+        <p class="empty muted" data-empty hidden>Asnjë dokument nuk përputhet me kërkimin.</p>
+      </div>
+    </div>
   </section>
 </Base>
 
@@ -74,47 +116,61 @@ const b = import.meta.env.BASE_URL;
   const root = document.querySelector<HTMLElement>('[data-catalogue]')!;
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
   const city = root.querySelector<HTMLSelectElement>('[data-city]')!;
-  const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+  const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
   const checked = (name: string) => [...root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+  const noun: Record<string, string> = { 'te-dhenat': 'grupe të dhënash', dokumentet: 'dokumente' };
 
   const params = new URLSearchParams(location.search);
+  let view = params.get('pamja') === 'dokumentet' ? 'dokumentet' : 'te-dhenat';
   city.value = params.get('bashkia') ?? '';
+  if (city.selectedIndex < 0) city.value = '';
   q.value = params.get('q') ?? '';
+  for (const id of params.getAll('te')) {
+    const box = root.querySelector<HTMLInputElement>(`input[name="dataset"][value="${CSS.escape(id)}"]`);
+    if (box) box.checked = true;
+  }
 
   function update() {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const themes = checked('theme'), formats = checked('format'), c = city.value;
+    const themes = checked('theme'), formats = checked('format'), sets = checked('dataset'), c = city.value;
     const cityName = city.selectedOptions[0]?.textContent ?? '';
-    let shown = 0;
-    for (const li of items) {
-      const covers = (li.dataset.cities ?? '').split(' ').includes(c);
-      const national = li.dataset.national === '1';
-      const ok = words.every((w) => li.dataset.text!.includes(w))
-        && (!themes.length || themes.includes(li.dataset.theme!))
-        && (!formats.length || formats.includes(li.dataset.format!))
-        && (!c || covers || national);
-      li.hidden = !ok;
-      if (ok) shown++;
-      const link = li.querySelector<HTMLAnchorElement>('[data-link]')!;
-      const url = new URL(link.href);
-      if (c && covers) url.searchParams.set('bashkia', c); else url.searchParams.delete('bashkia');
-      link.href = url.toString();
-      const note = li.querySelector<HTMLElement>('[data-for-city]')!;
-      note.hidden = !c;
-      note.textContent = c ? (covers ? `Ka të dhëna për ${cityName}` : 'Kombëtare: nuk ndahet sipas bashkisë') : '';
-      note.classList.toggle('for-city--national', !covers);
+    for (const v of views) v.setAttribute('aria-pressed', String(v.dataset.view === view));
+    for (const panel of root.querySelectorAll<HTMLElement>('[data-panel]')) {
+      const name = panel.dataset.panel!;
+      panel.hidden = name !== view;
+      let shown = 0;
+      for (const li of panel.querySelectorAll<HTMLElement>('[data-item]')) {
+        const covers = (li.dataset.cities ?? '').split(' ').includes(c);
+        const ok = words.every((w) => li.dataset.text!.includes(w))
+          && (name === 'dokumentet'
+            ? !sets.length || li.dataset.datasets!.split(' ').some((id) => sets.includes(id))
+            : (!themes.length || themes.includes(li.dataset.theme!)) && (!formats.length || formats.includes(li.dataset.format!)))
+          && (!c || covers || li.dataset.national === '1');
+        li.hidden = !ok;
+        if (ok) shown++;
+        for (const link of li.querySelectorAll<HTMLAnchorElement>('[data-link]')) {
+          const url = new URL(link.href);
+          if (c && covers) url.searchParams.set('bashkia', c); else url.searchParams.delete('bashkia');
+          link.href = url.toString();
+        }
+        const note = li.querySelector<HTMLElement>('[data-for-city]');
+        if (note) {
+          note.hidden = !c;
+          note.textContent = c ? (covers ? `Ka të dhëna për ${cityName}` : 'Kombëtare: nuk ndahet sipas bashkisë') : '';
+          note.classList.toggle('for-city--national', !covers);
+        }
+      }
+      panel.querySelector('[data-count]')!.textContent = `${shown} ${noun[name]}${c ? ` për ${cityName} dhe kombëtare` : ''}`;
+      panel.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
     }
-    root.querySelector('[data-count]')!.textContent = `${shown} grupe të dhënash${c ? ` për ${cityName}` : ''}`;
-    root.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
     const next = new URLSearchParams();
+    if (view === 'dokumentet') next.set('pamja', view);
     if (c) next.set('bashkia', c);
     if (q.value) next.set('q', q.value);
+    if (view === 'dokumentet') for (const id of sets) next.append('te', id);
     history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}`);
-    const docs = root.querySelector<HTMLAnchorElement>('[data-docs-link]')!;
-    const du = new URL(docs.href);
-    if (c) du.searchParams.set('bashkia', c); else du.searchParams.delete('bashkia');
-    docs.href = du.toString();
   }
+  for (const v of views) v.addEventListener('click', () => { view = v.dataset.view!; update(); });
   root.addEventListener('input', update);
   update();
 </script>
@@ -127,6 +183,12 @@ const b = import.meta.env.BASE_URL;
   .field { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
   .field--grow { flex: 1 1 22rem; }
   .field input, .field select { min-height: 2.6rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; font-weight: 400; font-size: 1rem; }
+  .views { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+  .views button { padding: .5rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  .views button:hover { border-color: var(--ink); }
+  .views button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .views small { opacity: .75; font-weight: 500; }
+  .layout[hidden] { display: none; }
   .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
   .facets { position: sticky; top: 5rem; display: grid; gap: 1.25rem; }
   .facets fieldset { display: grid; gap: .45rem; padding: 0; margin: 0; border: 0; }
@@ -134,10 +196,9 @@ const b = import.meta.env.BASE_URL;
   .facets label { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
   .facets em { margin-left: auto; color: var(--muted); font-size: .85rem; font-style: normal; }
   .small { font-size: .85rem; line-height: 1.5; }
-  .docs-link { color: var(--secondary); font-weight: 600; }
   .result-count { margin: 0 0 .75rem; color: var(--muted); font-weight: 500; }
-  .results { display: grid; gap: .75rem; padding: 0; margin: 0; list-style: none; }
-  .results li { padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .results { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 0; margin: 0; list-style: none; }
+  .results li { overflow-wrap: anywhere; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .results li:hover { border-color: var(--muted); }
   .title { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
   .title:hover { color: var(--secondary); }
@@ -146,8 +207,14 @@ const b = import.meta.env.BASE_URL;
   .badge { padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
   .badge--csv { background: var(--secondary-soft); border-color: transparent; }
   .badge--geojson { background: var(--accent-soft); border-color: transparent; }
+  .badge--pdf { background: var(--accent-soft); border-color: transparent; }
+  .results--docs { gap: .6rem; }
+  .results--docs .title { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .results--docs .meta a { color: var(--secondary); }
   .badge--plain { border-style: dashed; color: var(--muted); }
   .for-city { font-size: .85rem; font-weight: 600; color: var(--secondary); }
   .for-city--national { color: var(--muted); font-weight: 500; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .facets { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .facets { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  /* Phones: one filter under the other; a long list scrolls in place, so the results stay near the top. */
+  @media (max-width: 640px) { .facets { grid-template-columns: minmax(0, 1fr); } .facets fieldset { max-height: 16rem; overflow-y: auto; } .facets label { padding-block: .15rem; } }
 </style>

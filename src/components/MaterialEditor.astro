@@ -9,7 +9,7 @@
  * the script (material-editor.ts) shows those of the chosen material, draws the preview in the browser and makes the
  * file. Nothing here is per city: the facts of the 46 bashki go to the browser as JSON.
  */
-import { newCounties } from '../data/cities.ts';
+import { newCounties } from '../data/bashkite/cities.ts';
 import { qrTargets, schemeList, schemeRoles, textFields, themes, type TextField } from '../materials/kit.ts';
 import { catalogue, editorData, groupKeys, groups, kindOf, sizeOf, statusLabels, statusOf } from '../materials/materials.ts';
 
@@ -245,6 +245,16 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
             <small class="usedin" data-usedin hidden></small>
           </label>
         ))}
+        <div class="opt own-logo" data-logo-box hidden>
+          <span>Logoja jote (opsionale)</span>
+          <img data-logo-img alt="Logoja e ngarkuar" hidden />
+          <div class="own-logo__row">
+            <label class="button button--small pkg__open"><span data-logo-label>Shto logon…</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" data-logo-in aria-label="Ngarko logon" /></label>
+            <button class="button button--small" type="button" data-logo-remove hidden>Hiqe</button>
+          </div>
+          <small>Del pranë logos Flamingo në të gjitha materialet e vizatuara, për të gjitha bashkitë. Pa të, materialet mbeten si janë. PNG ose SVG; ruhet vetëm në këtë shfletues dhe në paketë.</small>
+          <small class="warn" data-logo-status aria-live="polite" hidden></small>
+        </div>
         <label class="opt opt--check" data-shenim-box hidden>
           <input type="checkbox" data-shenim />
           <span>Shënim personal</span>
@@ -297,6 +307,10 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .tb__view input:focus-visible + span { outline: 2px solid #ef537d; outline-offset: -4px; }
   .pkg__open { position: relative; cursor: pointer; text-align: center; }
   .pkg__open input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .own-logo { display: grid; gap: .45rem; }
+  .own-logo__row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .own-logo img { max-width: 100%; max-height: 4rem; justify-self: start; padding: .4rem; border: 1px solid rgba(20,20,20,.25); background: #fff; }
+  .own-logo img[hidden] { display: none; }
   .pkg__open:has(input:focus-visible) { outline: 2px solid #ef537d; outline-offset: 2px; }
   .tb__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
   .menu--dl .dl__summary { background: #ef537d; color: #fff; font-weight: 700; }

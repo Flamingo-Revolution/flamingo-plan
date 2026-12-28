@@ -1,0 +1,21 @@
+---
+/** Politikat në hartën e Evropës (Shtresat menu): every European proposal of data/politikat.csv, by area. */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import PolicyMap from '../../components/PolicyMap.astro';
+import { europeCities, europeJson } from '../../data/politikat/evropa.ts';
+import { policies } from '../../data/politikat/politikat.ts';
+---
+<Base title="Politikat në hartën e Evropës · Plani27" description="Çfarë propozuan kandidatët në zgjedhjet vendore të Evropës, në hartë: sipas qytetit, shërbimit, krahut dhe vitit, me burimin e secilit propozim.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Politikat</p>
+    <h1><span>Çfarë propozohet</span> <span class="pink">në Evropë</span></h1>
+    <p class="lead">{policies.length} propozime nga {europeCities.length} qytete e zona, 2004–2026, edhe ato që nuk i kemi ende te politikat tona. Kliko një qytet për propozimet e tij.</p>
+  </section>
+  <LayerNav family="politikat" />
+
+  <script type="application/json" id="evropa-data" set:html={europeJson} />
+  <section class="section section--tight">
+    <PolicyMap />
+  </section>
+</Base>

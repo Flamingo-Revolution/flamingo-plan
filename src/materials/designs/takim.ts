@@ -2,16 +2,16 @@
  * A meeting in the neighbourhood, announced two ways that share their texts: an A4 poster to print at home (no
  * bleed, 10 mm inside the sheet) and a story to share. When, where, what about, and a QR code.
  */
-import { big, c, display, eyebrow, formats, h, lines, logo, logos, mm, page, qr, qrUrlOf, shortUrl, supporter, themes, type Design } from '../kit.ts';
+import { big, brand, imprint, c, display, eyebrow, formats, h, lines, mm, page, qr, qrUrlOf, shortUrl, supporter, themes, type Design } from '../kit.ts';
 
-const fields: Design['fields'] = ['emri', 'takimi', 'data', 'ora', 'vendi', 'pershkrimi', 'skano'];
+const fields: Design['fields'] = ['emri', 'takimi', 'data', 'ora', 'vendi', 'pershkrimi', 'skano', 'pergjegjesia'];
 /** The place's first line, and the rest (the address). */
 const placeOf = (s: string) => { const [first = '', ...rest] = lines(s); return { place: first, address: rest.join(', ') }; };
 
 export const meetingA4: Design = {
   format: formats.a4sheet,
   fields,
-  options: ['tema', 'qr', 'shenim'],
+  options: ['tema', 'qr', 'shenim', 'logo'],
   build: (x, t, o) => {
     const th = themes[o.tema];
     const url = qrUrlOf(x, o);
@@ -22,13 +22,13 @@ export const meetingA4: Design = {
         h('div', { fontFamily: display, fontSize: 44, fontWeight: 700, lineHeight: 1.05 }, value),
         sub && h('div', { fontSize: 20, fontWeight: 600, color: c.muted }, sub)));
     return [page(formats.a4sheet, c.white, 10, {},
-      h('div', { flexDirection: 'column', flexGrow: 1, padding: '40px 44px', background: th.bg, color: th.text, border: `5px solid ${c.ink}`, gap: 26 },
+      h('div', { flexDirection: 'column', flexGrow: 1, padding: o.shenim ? '26px 44px' : '34px 44px', background: th.bg, color: th.text, border: `5px solid ${c.ink}`, gap: o.shenim ? 16 : 22 },
         h('div', { justifyContent: 'space-between', alignItems: 'center' },
           eyebrow(16, th.text, `Plani27 · ${t.emri}`),
-          h('div', { padding: '8px 12px', background: c.white }, logo(logos.light, 40))),
+          h('div', { padding: '8px 12px', background: c.white }, brand(o, 40))),
         h('div', { flexDirection: 'column', gap: 10 },
           eyebrow(22, o.tema === 'leter' ? th.accent : th.slogan, 'Ftesë'),
-          big(96, th.name, t.takimi, { lineHeight: 0.96 })),
+          big(o.shenim ? 74 : 92, th.name, t.takimi, { lineHeight: 0.96 })),
         h('div', { flexDirection: 'column', gap: 16, padding: '22px 28px 26px', background: c.white, color: c.ink, border: `4px solid ${c.ink}`, boxShadow: `10px 10px 0 ${o.tema === 'boje' ? c.pink : c.ink}` },
           row('Kur', t.data, t.ora && `Ora ${t.ora}`),
           row('Ku', place, address)),
@@ -39,15 +39,16 @@ export const meetingA4: Design = {
           h('div', { flexDirection: 'column', gap: 8, flexShrink: 1 },
             h('div', { fontFamily: display, fontSize: 32, fontWeight: 700, lineHeight: 1.1 }, t.skano),
             h('div', { fontSize: 18, fontWeight: 700, color: c.strong }, shortUrl(url)),
-            h('div', { fontSize: 16, fontWeight: 600, color: c.muted }, 'Hyrja e lirë. Eja me fqinjët.')))),
+            h('div', { fontSize: 16, fontWeight: 600, color: c.muted }, 'Hyrja e lirë. Eja me fqinjët.'),
+            imprint(t, 12, c.ink)))),
     )];
   },
 };
 
 export const meetingStory: Design = {
   format: formats.story,
-  fields: ['emri', 'takimi', 'data', 'ora', 'vendi', 'pershkrimi'],
-  options: ['tema'],
+  fields: ['emri', 'takimi', 'data', 'ora', 'vendi', 'pershkrimi', 'pergjegjesia'],
+  options: ['tema', 'logo'],
   build: (x, t, o) => {
     const th = themes[o.tema];
     const { place, address } = placeOf(t.vendi);
@@ -58,7 +59,7 @@ export const meetingStory: Design = {
     return [page(formats.story, th.bg, 80, { paddingTop: 220, paddingBottom: 220, justifyContent: 'space-between', color: th.text },
       h('div', { justifyContent: 'space-between', alignItems: 'center' },
         eyebrow(28, th.text, `Plani27 · ${t.emri}`),
-        h('div', { padding: '10px 14px', background: c.white }, logo(logos.light, 52))),
+        h('div', { padding: '10px 14px', background: c.white }, brand(o, 52))),
       h('div', { flexDirection: 'column', gap: 18 },
         eyebrow(34, o.tema === 'leter' ? th.accent : th.slogan, 'Ftesë'),
         big(148, th.name, t.takimi, { lineHeight: 0.95 })),
@@ -67,7 +68,8 @@ export const meetingStory: Design = {
         item('Ku', place, address)),
       h('div', { flexDirection: 'column', gap: 14 },
         t.pershkrimi && h('div', { fontSize: 36, fontWeight: 600, lineHeight: 1.3 }, t.pershkrimi),
-        h('div', { fontSize: 30, fontWeight: 700, color: o.tema === 'roze' ? c.white : c.pink }, shortUrl(x.url))),
+        h('div', { fontSize: 30, fontWeight: 700, color: o.tema === 'roze' ? c.white : c.pink }, shortUrl(x.url)),
+        imprint(t, 22, th.text)),
     )];
   },
 };

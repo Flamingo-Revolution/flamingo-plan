@@ -1,0 +1,59 @@
+---
+/** Ekonomia (Shtresat menu): active enterprises per bashki, how many and whether they grow (INSTAT; src/data/treguesit/ekonomia-harta.ts). */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { nation } from '../../data/treguesit/ekonomia.ts';
+import { economies, enterpriseModes, signed } from '../../data/treguesit/ekonomia-harta.ts';
+
+const b = import.meta.env.BASE_URL;
+const values = (e: typeof nation) => [e.active, e.per1000, e.growth, e.ten, e.women, e.goods, e.foreign];
+const share = (n: number) => `${fmt(n, 1)}%`;
+/** INSTAT's own tables (GeoData Hub, CC BY-NC-ND): linked, not copied. An id is an ArcGIS item. */
+const more: { title: string; links: [string, string][] }[] = [
+  { title: 'Pagat dhe PBB-ja', links: [['Paga mesatare, 2025', '5ca598eb194c4899a7fe65c33ea52802'], ['PBB-ja sipas qarkut', 'https://www.instat.gov.al/sq/temat/ekonomi-dhe-finance/llogarite-rajonale-ne-shqiperi/']] },
+  { title: 'Bujqësia', links: [['Sipërfaqja e mbjellë, 2025', '07e3daaa69384c848f1c653add3de7ac'], ['Perimet, 2025', '28bd060b6ac141b5ac55c9e281583cf7'], ['Ullinjtë, 2025', '791ffe5098c54eaba82fc16accc874f6'], ['Rrushi, 2025', '6b63257392d549babf53c46ff9085a60'], ['Pemët frutore, 2025', '7956968545ad41d78326ce5247189fd3']] },
+  { title: 'Blegtoria', links: [['Gjedhët, 2026', '0ae13f8e86454469b83f44369c97dcb4'], ['Të leshtat, 2026', '32fddda249b84d179b27c484786b580c'], ['Të dhirtat, 2026', 'aeffc1e190f04574a0a9b8a9a9a85492']] },
+];
+const shrinking = economies.filter((e) => e.growth < 0).length;
+---
+<EconomyPage title="Ndërmarrjet sipas bashkisë" description="Sa ndërmarrje aktive ka çdo bashki, sa për 1.000 banorë dhe a janë shtuar që nga 2021, në hartë dhe në tabelë."
+  heading={['Ku ka', 'ndërmarrje']} lead="Sa ndërmarrje aktive ka çdo bashki dhe a janë shtuar apo pakësuar që nga 2021."
+  figures={[
+    { value: fmt(nation.active), label: 'ndërmarrje aktive në fund të 2025' },
+    { value: signed(nation.growth), label: 'në gjithë vendin që nga 2021' },
+    { value: share(nation.women!), label: 'i drejton një grua' },
+    { value: `${shrinking} nga ${economies.length}`, label: 'bashki kanë më pak ndërmarrje se në 2021' },
+  ]}>
+  <section class="section" id="harta">
+    <NationalMap modes={enterpriseModes} newMap noIndex label="Harta e ndërmarrjeve sipas bashkisë" />
+    <p class="note">Kliko një bashki për ekonominë e saj. Banorët janë ata të Censit 2023, pa pushuesit: prandaj bashkitë turistike dalin më lart.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Bashki për bashki</h2><p>Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Ndërmarrjet sipas bashkisë" total={values(nation)} rows={economies.map((e) => ({ name: e.name, href: e.href, values: values(e) }))} columns={[
+      { label: 'Ndërmarrje 2025', show: (n) => fmt(n) },
+      { label: 'Për 1.000 banorë', show: (n) => fmt(n) },
+      { label: 'Që nga 2021', show: signed },
+      { label: 'Me 10+ të punësuar', show: (n) => fmt(n) },
+      { label: 'Drejtuar nga gra', title: 'Pronari ose administratori është grua', show: share },
+      { label: 'Prodhojnë mallra', title: 'Të tjerat japin shërbime', show: share },
+      { label: 'Të huaja ose të përbashkëta', show: share },
+    ]} />
+    <p class="note">Burimi: <a href="https://www.instat.gov.al/sq/temat/statistikat-e-pergjithshme-dhe-rajonale/tregues-sipas-bashkive/" target="_blank" rel="noreferrer">INSTAT, Tregues sipas Bashkive</a>. Fermerët nuk janë brenda, prandaj ekonomitë rurale duken më të vogla se ç’janë. “–”: INSTAT nuk e jep shifrën kur grupi është i vogël. Bashkitë e bashkuara (Berat+) janë shuma e pjesëve. <a href={`${b}te-dhenat/katalogu/ndermarrjet/`}>Të dhënat</a></p>
+    <p class="actions"><a class="button" href={`${b}politikat/?tema=ekonomia`}>Politikat për ekonominë →</a></p>
+  </section>
+  <section class="section" id="instat">
+    <div class="section-heading"><h2>Më shumë te INSTAT-i</h2><p>Shifra që licenca e INSTAT-it nuk na lejon t’i përpunojmë këtu. Çdo lidhje hap tabelën e tij. Fermerët nuk janë te ndërmarrjet: për bujqësinë shiko këto.</p></div>
+    <div class="more">
+      {more.map((g) => <article class="card"><h3>{g.title}</h3><ul>{g.links.map(([label, id]) => <li><a href={id.startsWith('http') ? id : `https://www.arcgis.com/home/item.html?id=${id}#data`} target="_blank" rel="noreferrer">{label} ↗</a></li>)}</ul></article>)}
+    </div>
+  </section>
+</EconomyPage>
+
+<style>
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .75rem; }
+  .more h3 { margin: 0 0 .6rem; }
+  .more ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+</style>

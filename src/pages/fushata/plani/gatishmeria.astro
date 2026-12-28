@@ -1,0 +1,11 @@
+---
+/** Udhëzuesi · Çfarë është gati: how ready each piece of the campaign is (CampaignPlan.astro). */
+import GuidePage from '../../../components/GuidePage.astro';
+import CampaignPlan from '../../../components/CampaignPlan.astro';
+
+const b = import.meta.env.BASE_URL;
+---
+<GuidePage id="gatishmeria">
+  <Fragment slot="lead">Çfarë duhet për fushatën dhe çfarë mungon ende. E bëjnë vullnetarë. <a href={`${b}fushata/vullnetaret/`}>Bashkohu →</a></Fragment>
+  <CampaignPlan />
+</GuidePage>

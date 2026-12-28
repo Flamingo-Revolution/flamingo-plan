@@ -1,0 +1,35 @@
+---
+/** The tab Treguesit of a city's page: every figure we have for it, by theme, beside the middle of the bashki; a strong need is marked. */
+import type { City } from '../data/bashkite/cities.ts';
+import { indicatorsOf } from '../data/politikat/pershtatja.ts';
+interface Props { city: City }
+const groups = indicatorsOf(Astro.props.city.slug);
+const base = import.meta.env.BASE_URL;
+---
+<div class="figs">
+  <p class="muted">Mesi është shifra e bashkisë që qëndron në mes të listës. <span class="figs__mark">E theksuar</span>: shifra tregon një nevojë të fortë.</p>
+  {groups.map((g) => (
+    <details class="fold">
+      <summary><span class="fold__t"><b>{g.label}</b><small>{g.rows.length} tregues{g.rows.some((r) => r.strong) && ` · ${g.rows.filter((r) => r.strong).length} me nevojë të fortë`}</small></span></summary>
+      <div class="fold__in figs__scroll">
+        <table>
+          <thead><tr><th scope="col">Treguesi</th><th scope="col">Këtu</th><th scope="col">Mesi</th></tr></thead>
+          <tbody>{g.rows.map((r) => <tr><th scope="row">{r.name}<small>{r.unit}{r.regional && ' · shifër e qarkut'} · {r.source}</small></th><td>{r.strong ? <b class="figs__mark">{r.value}<span class="sr-only"> (nevojë e fortë)</span></b> : r.value}</td><td>{r.median}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  ))}
+  <p class="note"><a href={`${base}metodologjia/matrica/bashkite/`}>Krahaso të gjitha bashkitë →</a></p>
+</div>
+
+<style>
+  .figs { display: grid; gap: .65rem; }
+  .figs__scroll { overflow-x: auto; }
+  .figs table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  .figs th, .figs td { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .figs thead th { color: var(--muted); font-size: .84rem; }
+  .figs tbody th { font-weight: 500; }
+  .figs th small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .figs td, .figs thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .figs__mark { padding: .05rem .4rem; border-radius: 4px; background: var(--primary-soft); color: var(--text); font-weight: 600; }
+</style>

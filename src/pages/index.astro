@@ -1,83 +1,12 @@
 ---
+/** The landing page: the hero with the way to a bashki, then one map of the policies suggested for each (SuggestedMap.astro). */
 import Base from '../layouts/Base.astro';
-import RankTable from '../components/RankTable.astro';
-import NationalMap from '../components/NationalMap.astro';
-import CompareBars from '../components/CompareBars.astro';
-import { cities, cityHref, country, countryIndex, fmt, grade, newCounties, newMapCities } from '../data/cities.ts';
-import { governanceOf, reportsOf, scandalsOf } from '../editorial/index.ts';
-import { partyOf } from '../data/parties.ts';
-import { censusPopulation2023, censusPopulationSource } from '../data/population.ts';
-import { reform } from '../data/merger.ts';
-
-import { groups, groupKeys } from '../data/groups.ts';
-import { reportCategories } from '../data/reports.ts';
-import { recommendations } from '../data/recommendations.ts';
-
-
-// The three basics of the Flamingo plan, F1–F3, each with its problems (reports, by the group of their first category,
-// as Problemet groups them) and its recommendations (catalogue proposals, as Rekomandimet groups them).
-const reportGroup = new Map(reportCategories.map((c) => [c.value, c.group]));
-const reportGroups = cities.flatMap((c) => reportsOf(c.slug)).map((r) => reportGroup.get(r.categories[0]));
-const pillars = groupKeys.map((key) => ({
-  key, ...groups[key],
-  problems: reportGroups.filter((g) => g === key).length,
-  recs: recommendations.filter((r) => r.group === key).length,
-}));
+import SuggestedMap from '../components/SuggestedMap.astro';
+import OldAnchors from '../components/OldAnchors.astro';
+import { cityHref, country, fmt, grade, newCounties, newMapCities } from '../data/bashkite/cities.ts';
 
 // On the new map: Vlorë, Elbasan and Korçë are the merged Vlorë+, Elbasan+ and Korçë+.
 const quick = ['tirane', 'durres', 'shkoder', 'vlore-plus', 'elbasan-plus', 'korce-plus'].map((s) => newMapCities.find((c) => c.slug === s)).filter((c) => !!c);
-const mapModes = [
-  {
-    id: 'qeverisja', label: 'Qeverisja',
-    legend: [
-      { color: '#e0566b', label: 'Partia Socialiste' },
-      { color: '#3f7ac4', label: 'Partia Demokratike' },
-      { color: '#3a9d6e', label: 'Të tjera' },
-      { color: '#aeb4bd', label: 'Pa të dhëna' },
-    ],
-    cities: Object.fromEntries(newMapCities.flatMap((c) => {
-      // A merged bashki (Berat+) takes the mayor and party of its core bashki (Berat), and says so when its parts are mixed.
-      const { mayor, core, mixed } = governanceOf(c.slug), party = partyOf(mayor?.party);
-      const of = core ? `<br>kryetar në ${cities.find((x) => x.slug === core)?.name}${mixed ? `<br>Përzier: ${mixed.join(', ')}` : ''}` : '';
-      // On the map each of its old bashki keeps the colour of who governs it today (NationalMap prefers these entries).
-      const parts = (c.plus ?? []).map((s) => {
-        const m = governanceOf(s).mayor, pp = partyOf(m?.party);
-        return [s, { color: pp?.color ?? '#aeb4bd', tip: m ? `${m.name}${m.party ? ` · ${m.party}` : ''}` : 'Pa të dhëna për kryetarin' }];
-      });
-      return [[c.slug, { color: party?.color ?? '#aeb4bd', tip: mayor ? `${mayor.name}${mayor.party ? ` · ${mayor.party}` : ''}${of}` : 'Pa të dhëna për kryetarin' }], ...parts];
-    })),
-  },
-  {
-    id: 'skandalet', label: 'Skandale',
-    legend: [
-      { color: '#d9dde3', label: 'Asnjë i dokumentuar' },
-      { color: '#f4b942', label: '1–2' },
-      { color: '#e67e45', label: '3–5' },
-      { color: '#c83e58', label: '6+' },
-    ],
-    cities: Object.fromEntries(newMapCities.map((c) => {
-      const n = scandalsOf(c.slug).length;
-      const color = n === 0 ? '#d9dde3' : n < 3 ? '#f4b942' : n < 6 ? '#e67e45' : '#c83e58';
-      return [c.slug, { color, tip: `${n} ${n === 1 ? 'skandal i dokumentuar' : 'skandale të dokumentuara'}` }];
-    })),
-  },
-  {
-    id: 'raportimet', label: 'Raportime',
-    legend: [
-      { color: '#d9dde3', label: 'Asnjë' },
-      { color: '#f4b942', label: '1–2' },
-      { color: '#e67e45', label: '3–5' },
-      { color: '#c83e58', label: '6+' },
-    ],
-    cities: Object.fromEntries(newMapCities.map((c) => {
-      const reports = reportsOf(c.slug), n = reports.length;
-      const color = n === 0 ? '#d9dde3' : n < 3 ? '#f4b942' : n < 6 ? '#e67e45' : '#c83e58';
-      const statuses = ['hapur', 'ne-proces', 'zgjidhur'].map((status) => reports.filter((r) => r.status === status).length);
-      const note = reports.some((r) => r.example) ? ' · shembuj' : '';
-      return [c.slug, { color, tip: `${n} raportime${note}<br>${statuses[0]} të hapura · ${statuses[1]} në proces · ${statuses[2]} të zgjidhura` }];
-    })),
-  },
-];
 ---
 <Base title="Plani27 · Zgjedhjet Vendore 2027 · Alternativa Flamingo" description="Plani27: statusi, plani dhe raportet e qytetarëve për secilën nga 46 bashkitë e hartës së re, për zgjedhjet vendore 2027.">
   <section class="hero landing-hero" id="fillimi">
@@ -86,11 +15,10 @@ const mapModes = [
         <b>Fushatë Informuese</b>
         <em>Për kandidatët <mark>e pavarur</mark> 2027</em>
       </h1>
-      <p class="lead">Çdo qytet i Shqipërisë, i matur lagje për lagje: si qeveriset sot, çfarë i mungon, dhe çfarë do ndryshuar.</p>
       <form class="find" action={`${import.meta.env.BASE_URL}`} onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
         <div class="find__row">
           <label class="sr-only" for="city-pick">Zgjidh bashkinë</label>
-          <select id="city-pick" name="city" class="button" onchange="if(this.value)location.href=this.value">
+          <select id="city-pick" name="city" class="button" data-bashkia-ime onchange="if(this.value)location.href=this.value">
             <option value="">Zgjidh bashkinë…</option>
             {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={cityHref(x.slug)}>{x.name}</option>)}</optgroup>)}
           </select>
@@ -108,100 +36,16 @@ const mapModes = [
     </div>
   </section>
 
-  <section class="section pillars" id="plani">
+  <section class="section" id="harta">
     <div class="section-heading">
-      <p class="eyebrow">Plani Flamingo · 3 bazat</p>
-      <h2>Çfarë ofrojmë</h2>
+      <h2>Politikat që sugjerojmë</h2>
+      <p>Për çdo bashki, politikat që i përgjigjen më mirë nevojave të saj.</p>
     </div>
-    <ol class="pillars__list">
-      {pillars.map((p) => (
-        <li class="pillar">
-          <span class="pillar__n">{p.key}</span>
-          <h3><b>{p.yes},</b> <span>jo {p.no}</span></h3>
-          <p>{p.text}</p>
-          <ul class="pillar__counts">
-            <li><a href={`${import.meta.env.BASE_URL}problemet/#${p.key}`}><b>{p.problems}</b> {p.problems === 1 ? 'problem' : 'probleme'}</a></li>
-            <li><a href={`${import.meta.env.BASE_URL}rekomandimet/#${p.key}`}><b>{p.recs}</b> {p.recs === 1 ? 'rekomandim' : 'rekomandime'}</a></li>
-          </ul>
-        </li>
-      ))}
-    </ol>
-    <a class="landing-map__link" href={`${import.meta.env.BASE_URL}rekomandimet/`}>Shiko rekomandimet →</a>
+    <SuggestedMap />
   </section>
 
-  <section class="section actions-do" id="cfare-mund-te-besh">
-    <div class="section-heading">
-      <p class="eyebrow">Ti · 3 hapa</p>
-      <h2>Çfarë mund të bësh</h2>
-    </div>
-    <ol class="pillars__list">
-      {[
-        { n: 'Q1', title: 'Raporto', text: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.', href: 'raporto/', cta: 'Raporto një problem' },
-        { n: 'Q2', title: 'Voto', text: 'Voto pikat e programit që i duhen më shumë bashkisë sate.', href: 'rekomandimet/', cta: 'Shiko propozimet' },
-        { n: 'Q3', title: 'Ndaj', text: 'Ndaj me fqinjët, prindërit e shkollës, grupin e lagjes.', href: 'fushata/materiale/', cta: 'Merr materialet' },
-      ].map((a) => (
-        <li class="pillar">
-          <span class="pillar__n">{a.n}</span>
-          <h3><b>{a.title}</b></h3>
-          <p>{a.text}</p>
-          <a class="actions-do__link" href={`${import.meta.env.BASE_URL}${a.href}`}>{a.cta} →</a>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="section landing-map" id="harta">
-    <div class="section-heading">
-      <p class="eyebrow">{newMapCities.length} bashki · 4 pamje</p>
-      <h2>Shqipëria, në hartë</h2>
-      <p>Qeverisja, skandalet, raportimet dhe mbulimi për çdo bashki. Kliko një bashki për faqen e saj.</p>
-    </div>
-    <NationalMap modes={mapModes} newMap protectedAreas label="Harta e Shqipërisë sipas 46 bashkive të hartës së re" />
-    <a class="landing-map__link" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën e plotë të raportimeve →</a>
-  </section>
-
-  <section class="section section--cool" id="krahasimi">
-    <div class="section-heading">
-      <p class="eyebrow">Krahasimi · 61 bashkitë e sotme</p>
-      <h2>Bashkitë në shifra</h2>
-      <p>Sa merr çdo bashki nga shteti dhe si performon, krahasuar me të tjerat: transferta e buxhetit 2026 dhe 47 treguesit që Agjencia për Mbështetjen e Vetëqeverisjes Vendore mat për 2024 (financat, stafi, kopshtet, mbetjet, shërbimet sociale, transparenca). Krahaso bashki të së njëjtës madhësie. Shifrat janë për 61 bashkitë e sotme, jo për hartën e re; përveç financave dhe transparencës, i raporton vetë bashkia.</p>
-    </div>
-    <CompareBars />
-  </section>
-
-  <section class="section" id="renditja">
-    <div class="section-heading">
-      <p class="eyebrow">{newMapCities.length} bashki · 12 qarqe</p>
-      <h2>Bashkitë krah për krah</h2>
-      <p>Mbulimi tregon sa për qind e banesave i kanë shërbimet bazë në këmbë. Popullsia: <a href={censusPopulationSource} target="_blank" rel="noreferrer">Censusi 2023</a>. Për zonat rurale shih <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#aksesi`}>kufizimet</a>.
-        Sipas hartës së re ({reform.before} → {reform.after} bashki), me të cilën votohet në 2027. Berat+ = bashki e bashkuar nga disa të sotme. <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#bashkimi`}>Si llogaritet</a></p>
-    </div>
-    <RankTable
-      nameLabel="Bashkia"
-      grouped
-      compact
-      showHomes={false}
-      rows={newMapCities.map((c) => {
-        // A merged bashki shows the mayor of its core bashki (Berat for Berat+); its population is the sum of its parts when all are known.
-        const parts = c.plus ?? [c.slug], { mayor, core, mixed } = governanceOf(c.slug);
-        return { href: cityHref(c.slug), name: c.name, plus: !!c.plus, sub: c.county.replace(/^Qarku i /, ''), homes: c.homes,
-          population: parts.every((s) => censusPopulation2023[s]) ? parts.reduce((n, s) => n + censusPopulation2023[s], 0) : undefined,
-          flags: scandalsOf(c.slug).length, governor: mayor && { name: mayor.name, party: mayor.party, of: core && cities.find((x) => x.slug === core)?.name, mixed }, index: c.index, access: c.access, rank: c.rank };
-      })}
-      total={{ label: 'Shqipëria', homes: country.homes, index: countryIndex, access: country.access }}
-    />
-  </section>
-
-  <section class="section cta">
-    <h2>Çfarë mungon në lagjen tënde?</h2>
-    <p class="lead">Gjej njësinë ku jeton, shiko planin dhe raporto çfarë mungon.</p>
-    <div class="actions">
-      <a class="button button--primary" href="#fillimi">Zgjidh qytetin</a>
-      <a class="button" href={`${import.meta.env.BASE_URL}harta/`}>Hap hartën</a>
-      <a class="button" href={`${import.meta.env.BASE_URL}metodologjia/`}>Si llogaritet</a>
-      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Përmirëso hartën →</a>
-    </div>
-  </section>
+  {/* Parts that used to be here and now live only on their own pages. */}
+  <OldAnchors to={{ plani: 'politikat/', krahasimi: 'performanca/#krahasimi', renditja: 'aksesi/#harta' }} />
 </Base>
 
 <style>
@@ -215,7 +59,6 @@ const mapModes = [
     padding: 0 .08em; color: var(--text); font-weight: 600;
     background: linear-gradient(transparent 60%, var(--flamingo-soft) 60%, var(--flamingo-soft) 92%, transparent 92%);
   }
-  .landing-hero .lead { margin: 1.5rem auto 0; }
   .find { width: min(40rem, 100%); margin-top: 2.25rem; }
   .find__row { display: flex; flex-wrap: wrap; gap: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-md); }
   .find select { flex: 1 1 14rem; width: 100%; min-width: 0; border: 0; border-radius: 999px; background: transparent; appearance: auto; font-size: 1.02rem; }
@@ -230,29 +73,4 @@ const mapModes = [
   .facts div { display: grid; gap: .2rem; }
   .facts dt { order: 2; color: var(--muted); font-size: .85rem; }
   .facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
-
-  /* The three basics of the plan */
-  .pillars__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
-  .pillar { display: grid; grid-template-rows: auto auto 1fr auto; gap: .6rem; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-  .pillar__n { display: inline-grid; place-items: center; justify-self: start; min-width: 2.5rem; height: 2rem; padding-inline: .6rem; border-radius: 999px; background: var(--flamingo-soft); font-family: var(--font-display); font-weight: 600; }
-  .pillar h3 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 1.15; letter-spacing: -.02em; }
-  .pillar h3 b { font-weight: 600; }
-  .pillar h3 span { color: var(--muted); font-weight: 500; }
-  .pillar p { margin: 0; color: var(--muted); }
-  .pillar__counts { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem 0 0; margin: auto 0 0; border-top: 1px solid var(--line); list-style: none; }
-  .pillar__counts a { display: inline-flex; align-items: baseline; gap: .3rem; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: .88rem; text-decoration: none; }
-  .pillar__counts a:hover { border-color: var(--text); }
-  .pillar__counts b { font-family: var(--font-display); font-weight: 600; }
-
-  .landing-map__link { justify-self: start; font-weight: 600; }
-  .actions-do__link { margin-top: auto; padding-top: .6rem; border-top: 1px solid var(--line); font-weight: 600; }
-  .merger-note { margin-top: .5rem; color: var(--muted); font-size: .9rem; }
-  .merger-note a { color: var(--secondary); font-weight: 600; }
-
-
-  /* Closing call to action */
-  .cta { display: grid; justify-items: center; text-align: center; }
-  .cta h2 { max-width: 20ch; }
-  .cta .lead { margin-inline: auto; }
-  .cta .actions { justify-content: center; }
 </style>

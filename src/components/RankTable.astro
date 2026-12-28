@@ -1,7 +1,7 @@
 ---
 /** Municipality comparison table. Can retain ranking sort, or serve as a fixed county grouped reference. */
-import { pillarKeys, pillars } from '../data/pillars.ts';
-import { fmt, grade, pct, type Access } from '../data/cities.ts';
+import { pillarKeys, pillars } from '../data/treguesit/pillars.ts';
+import { fmt, grade, pct, type Access } from '../data/bashkite/cities.ts';
 
 export interface Row { href: string; name: string; /** A merged bashki of the 9 Oct 2026 reform (Berat+): its mayor is elected in 2027. */ plus?: boolean; sub?: string; homes: number; population?: number; units?: number; flags?: number; governor?: { name: string; party?: string; /** For a merged bashki: the core bashki the mayor governs today, and the parties of its old bashki if they differ. */ of?: string; mixed?: string[] }; index: number; access: Access; rank: number }
 interface Props { rows: Row[]; nameLabel: string; total?: { label: string; homes: number; index: number; access: Access }; /** Show only this many rows until the reader asks for all. */ limit?: number; grouped?: boolean; /** The residential-buildings column; the home table leaves it out. */ showHomes?: boolean; /** Short rows that scroll inside the card, the mayor on one line (the landing page). */ compact?: boolean }
@@ -47,7 +47,7 @@ const groups = grouped
               ? <span title={[u.governor.party ?? 'E pavarur', u.governor.of && `kryetar në ${u.governor.of}`, u.governor.mixed && `përzier: ${u.governor.mixed.join(', ')}`].filter(Boolean).join(' · ')}><b>{u.governor.name}</b> <small>{u.governor.party ? abbr(u.governor.party) : 'Pav.'}{u.governor.of && <span class="core"> · {u.governor.of}</span>}</small></span>
               : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>
             : <td class="governor">{u.governor ? <><b>{u.governor.name}</b><small>{u.governor.party ?? 'E pavarur'}</small>{u.governor.of && <small class="core">kryetar në {u.governor.of}{u.governor.mixed && <span class="mixed" title={u.governor.mixed.join(', ')}> · përzier: {u.governor.mixed.map(abbr).join(' + ')}</span>}</small>}</> : <span class="muted">{u.plus ? 'Zgjidhet në 2027' : 'Pa të dhëna'}</span>}</td>)}
-          {rows.some((r) => r.flags !== undefined) && <td>{u.flags ? <a class="case-flag" href={`${u.href.replace(/\/$/, '')}/kandidatet/#skandalet`} title={`${u.flags} skandale të dokumentuara`}><span aria-hidden="true">⚑</span> {u.flags}</a> : <span class="muted">—</span>}</td>}
+          {rows.some((r) => r.flags !== undefined) && <td>{u.flags ? <a class="case-flag" href={`${u.href}#skandalet`} title={`${u.flags} skandale të dokumentuara`}><span aria-hidden="true">⚑</span> {u.flags}</a> : <span class="muted">—</span>}</td>}
         </tr>
       ))}</>)}
     </tbody>

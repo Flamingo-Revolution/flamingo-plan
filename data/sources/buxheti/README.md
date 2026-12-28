@@ -6,8 +6,8 @@
 
 - **Source:** each municipality's website. Files were found through the WordPress media listing
   (`/wp-json/wp/v2/media?search=…`) where the site allowed it, and through web search otherwise.
-- **Retrieved:** 2026-12-15; Tiranë added 2026-12-22
-- **Coverage:** 33 of 61 municipalities. The rest had no findable 2026 budget or PBA document; several sites
+- **Retrieved:** 2026-12-15; Tiranë added 2026-12-22; Kolonjë, Kukës, Lushnjë, Poliçan, Selenicë and more tables 2026-12-26
+- **Coverage:** 38 of 61 municipalities. The rest had no findable 2026 budget or PBA document; several sites
   were unreachable or behind the shared government firewall, which blocks automated requests.
 - **Licence:** public government documents; no licence stated.
 
@@ -27,6 +27,7 @@
 
 ```
 python3 data/sources/buxheti/fetch.py   # downloads the documents once into .cache/buxheti/<slug>/ (gitignored)
+python3 data/sources/buxheti/ocr.py     # reads the scans (slow: minutes per 100 pages)
 python3 data/sources/buxheti/build.py   # reads them with pdftotext -layout
 ```
 
@@ -45,6 +46,7 @@ It writes:
 | `sherbimet.csv` | bashki × function: offered or not, spending, staff, per resident (census 2023), rating, notes |
 | `stafi.csv` | bashki × spending unit |
 | `lexuar.csv` | document: what could be read from it |
+| `permbledhje.csv` | bashki: budget, staff, services, and what is known about each |
 
 **Rating** (`vleresimi_*`): the bashki's lek per resident, or staff per 1,000 residents, against the median of the
 bashki that report that function with a value above zero: `mungon` (0), `shumë e ulët` (< ½), `e ulët` (< 0.8),
@@ -68,11 +70,38 @@ tirana.al → Buxheti → Planifikimi i Buxhetit → 2025. Two are read:
   a proxy: the 9,167 spread over the functions in proportion to their wages (art. 600). Checked against the units
   it lines up (police 632 vs 600, fire 224 vs 195, kindergartens 2,175 vs 2,333).
 
-**Coverage, 2026-12-22**: spending for 9 bashki (Delvinë, Dropull, Durrës, Elbasan, Kamëz, Konispol, Lezhë,
-Roskovec, Tiranë), staff for 9 (Berat, Bulqizë, Elbasan, Kamëz, Lezhë, Mirditë, Patos, Përmet, Tiranë). The rest are
-scans with no text layer (OCR is not set up here), documents without these tables, or downloads refused (Krujë:
-certificate; Peqin: 406; Vau i Dejës: 509). Bulqizë's PBA4 has a bad OCR layer and is not used. The budgets give
-headcounts, not names.
+**More sources, added 2026-12-26:**
+
+- **BV6** (2026 spending by output) is added up by function where a bashki publishes no PBA4. It is used only when the
+  rows match the table's own total within 0.5%. Checked on bashki that publish both: Elbasan matches on every
+  function, Lezhë on all but one 1,000-lek rounding.
+- **OCR** (`ocr.py`): scans are read with tesseract in Albanian into `.cache/buxheti-ocr/`. It reads headings and text
+  well and dense tables badly, and it cannot read pages scanned sideways.
+- **`shpenzimet.csv`**: spending (and for Lushnjë staff) by function, copied from the page images where OCR fails:
+  Bulqizë, Cërrik, Has, Krujë, Libohovë, Lushnjë, Malësi e Madhe, Pukë. Every block was added up against the total printed in the document:
+  Bulqizë, Cërrik, Krujë and Pukë match, Has, Lushnjë and Malësi e Madhe are 1–2 thousand lek off, Libohovë 31 thousand (0.02%),
+  counting 100 thousand of county membership that has no function. Cërrik and Has are drafts from mid-2025.
+  Malësi e Madhe is the "fillestar 2026" (initial) column of its PBA 2027–2029; its revised 2026 is 1,113,309.
+- **`totalet.csv`**: total budget and staff stated in a bashki's own document, when the tables cannot be read or
+  belong to an earlier draft (Divjakë, Kolonjë: functions from the draft, total from the decision; the two differ).
+- **`strukturat.csv`** links the staff structures; `fetch.py` downloads them into `.cache/buxheti-struktura/`.
+- **`drejtorite.csv`**: staff by department, enterprise or programme for 16 bashki, copied from those structures and from
+  the budgets. Each block adds up to its document's total. Divjakë is 2025; Libohovë is the 2026 column of the previous
+  PBA; Maliq is a draft decision; Durrës' table is headed 2026 but its total row says 2025. Korçë's budget programmes are
+  wider than the 38 functions, so only its staff by unit is given.
+- **`permbledhje.csv`**: one row for each of the 61 bashki. 2026 figures are the bashki's own plan. The `_perafrim` columns
+  are 2024, worked out as the SMP 2024 indicator (`../amvv/smp-2024.csv`) × census 2023 residents. They are the only
+  figure for bashki that publish nothing. Do not read the gap between a 2024 level and a 2026 plan as growth.
+
+**Figures to be careful with:** staff well below the SMP level in Bulqizë (0.72), Maliq (0.69) and Roskovec (0.53): their
+structures may leave out an enterprise. 2026 plan far above the 2024 level in Sarandë (2.3×), Divjakë (2.1×), Kamëz (1.9×),
+Durrës and Dropull (1.8×). Kamëz's total is printed the same in two of its tables. Sarandë's comes from the 2027–2029 report.
+
+**Coverage, 2026-12-26** (of 61): total budget 2026 for 34 (71% of residents), spending by function 24, total staff
+2026 for 26, staff by function 15, staff by unit or department 23; 2024 approximations for all 61. Vorë's document is only a
+mid-year change, so its budget is left empty; Selenicë has staff only. For the other 25 no readable 2026 document
+was found: their sites block automated requests, do not answer, or refuse the file (Peqin: 406; Vau i Dejës: 509).
+Requesting the documents under the right-to-information law (119/2014) would close the gap. The budgets give headcounts, not names.
 
 ## State transfers 2026 (`transfertat.csv`)
 

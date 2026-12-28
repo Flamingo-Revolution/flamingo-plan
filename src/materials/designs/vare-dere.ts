@@ -1,9 +1,9 @@
 /**
- * Door hanger, DL 99 × 210 mm, two sides, for door-to-door when nobody opens: the question on the front, what the city
- * lacks and a QR code to Raporto on the back. The print shop die-cuts the hole (Ø 34 mm, drawn as a grey line) and
+ * Door hanger, DL 99 × 210 mm, two sides, for door-to-door when nobody opens: the question on the front, two
+ * problems with our policies and a QR code to Raporto on the back. The print shop die-cuts the hole (Ø 34 mm, drawn as a grey line) and
  * the slit to it; the content stays below it.
  */
-import { big, c, display, eyebrow, formats, h, lacksOf, lines, logo, logos, mm, nameSize, page, qr, shortUrl, supporter, BLEED, type Design, type El } from '../kit.ts';
+import { big, brand, imprintBelow, c, display, eyebrow, formats, h, lines, mm, nameSize, page, pairList, pairsOf, qr, shortUrl, sourceLine, supporter, BLEED, type Design, type El } from '../kit.ts';
 
 const f = formats.dl;
 const HOLE = mm(34);
@@ -17,11 +17,12 @@ const below = mm(12 + 34 + 6);
 
 export const doorHanger: Design = {
   format: f,
-  fields: ['emri', 'zgjedhjet', 'pyetja', 'slogani', 'mungesat', 'raporto'],
-  options: ['shenim'],
-  lines: { mungesat: 3 },
+  fields: ['emri', 'zgjedhjet', 'pyetja', 'slogani', 'mungesat', 'propozimet', 'burimet', 'raporto', 'pergjegjesia'],
+  options: ['shenim', 'logo'],
+  // Only the first two, on purpose: the hole takes a quarter of the page.
+  lines: { mungesat: false, propozimet: false },
   build: (x, t, o) => {
-    const lacks = lacksOf(t).slice(0, 3);
+    const pairs = pairsOf(t).slice(0, 2);
     const front = page(f, c.pink, 8, { paddingTop: mm(BLEED) + below, justifyContent: 'space-between', position: 'relative' },
       hole(),
       h('div', { flexDirection: 'column', gap: 14 },
@@ -32,20 +33,20 @@ export const doorHanger: Design = {
       h('div', { flexDirection: 'column', gap: 6 },
         o.shenim && h('div', { marginBottom: 8 }, supporter(o, 13)),
         h('div', { fontSize: 15, fontWeight: 600, lineHeight: 1.3 }, 'Erdhëm, por nuk ishit në shtëpi. Kthejeni faqen.'),
-        h('div', { padding: '8px 10px', background: c.white, border: `3px solid ${c.ink}`, alignSelf: 'flex-start' }, logo(logos.light, 30))),
+        h('div', { padding: '8px 10px', background: c.white, border: `3px solid ${c.ink}`, alignSelf: 'flex-start' }, brand(o, 30))),
     );
-    const back = page(f, c.paper, 8, { paddingTop: mm(BLEED) + below, justifyContent: 'space-between', position: 'relative', gap: 14 },
+    const back = page(f, c.paper, 8, { paddingTop: mm(BLEED) + below, paddingBottom: mm(BLEED + 10), justifyContent: 'space-between', position: 'relative', gap: 14 },
       hole(),
-      lacks.length > 0 && h('div', { flexDirection: 'column', gap: 10 },
+      pairs.length > 0 && h('div', { flexDirection: 'column', gap: 10 },
         h('div', { fontFamily: display, fontSize: 22, fontWeight: 700, borderBottom: `3px solid ${c.ink}`, paddingBottom: 4 }, `Në ${t.emri} sot`),
-        ...lacks.map((l) => h('div', { flexDirection: 'column', gap: 2 },
-          big(34, c.strong, l.value),
-          h('div', { fontSize: 13, fontWeight: 500, lineHeight: 1.3 }, l.text)))),
+        ...pairList(pairs, { figure: 34, text: 13, gap: 8, stacked: true }),
+        sourceLine(t, 8)),
       h('div', { flexDirection: 'column', alignItems: 'center', gap: 10, padding: 14, background: c.white, border: `4px solid ${c.ink}` },
-        qr(x.reportUrl, mm(30)),
+        qr(x.reportUrl, mm(26)),
         h('div', { fontFamily: display, fontSize: 24, fontWeight: 700 }, 'Raporto'),
         t.raporto && h('div', { fontSize: 13, fontWeight: 600, color: c.muted, textAlign: 'center' }, t.raporto),
         h('div', { fontSize: 12, fontWeight: 700, color: c.strong, textAlign: 'center' }, shortUrl(x.reportUrl))),
+      imprintBelow(t, 9, c.ink, mm(BLEED + 6), mm(BLEED + 2.5)),
     );
     return [front, back];
   },

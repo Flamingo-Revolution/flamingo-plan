@@ -1,0 +1,21 @@
+---
+/**
+ * For a page some parts of which became pages of their own: a link to an old #part goes on to its page, with the
+ * ?parameters it came with. A key ending in * matches every anchor that starts so. The anchor is kept when `to` has none.
+ */
+interface Props { to: Record<string, string> }
+const moved = Object.fromEntries(Object.entries(Astro.props.to).map(([k, v]) => [k, import.meta.env.BASE_URL + v]));
+---
+<script is:inline define:vars={{ moved }}>
+  const follow = () => {
+    const here = decodeURIComponent(location.hash.slice(1));
+    const key = here && Object.keys(moved).find((k) => (k.endsWith('*') ? here.startsWith(k.slice(0, -1)) : k === here));
+    if (!key) return;
+    const to = new URL(moved[key], location.href);
+    to.search = location.search;
+    if (!to.hash) to.hash = here;
+    location.replace(to);
+  };
+  follow();
+  addEventListener('hashchange', follow);
+</script>

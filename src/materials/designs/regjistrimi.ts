@@ -2,7 +2,7 @@
  * Volunteer sign-up sheet, A4 to print at home: a table for 14 people (name, phone, neighbourhood, how they can help,
  * a box for consent), the consent text below it, and a QR code to sign up online instead.
  */
-import { big, c, display, eyebrow, formats, h, logo, logos, mm, page, qr, shortUrl, siteUrl, themes, type Design } from '../kit.ts';
+import { big, brand, imprint, c, display, eyebrow, formats, h, mm, page, qr, shortUrl, siteUrl, themes, type Design } from '../kit.ts';
 
 const ROWS = 14;
 /** Column widths in layout px: 760 px inside the margins, less the table's border (6) and the lines between columns (10). */
@@ -10,8 +10,8 @@ const cols: [string, number][] = [['Nr', 36], ['Emri dhe mbiemri', 226], ['Telef
 
 export const signupA4: Design = {
   format: formats.a4sheet,
-  fields: ['emri', 'regjistrimi', 'pelqimi'],
-  options: ['tema'],
+  fields: ['emri', 'regjistrimi', 'pelqimi', 'pergjegjesia'],
+  options: ['tema', 'logo'],
   build: (x, t, o) => {
     const th = themes[o.tema];
     const url = siteUrl('fushata/vullnetaret/');
@@ -22,7 +22,7 @@ export const signupA4: Design = {
       h('div', { flexDirection: 'column', gap: 10, padding: '22px 26px', background: th.bg, color: th.text, border: `4px solid ${c.ink}` },
         h('div', { justifyContent: 'space-between', alignItems: 'center' },
           eyebrow(14, th.text, `Plani27 · ${t.emri}`),
-          h('div', { padding: '6px 10px', background: c.white }, logo(logos.light, 30))),
+          h('div', { padding: '6px 10px', background: c.white }, brand(o, 30))),
         big(52, th.name, t.regjistrimi),
         h('div', { fontSize: 16, fontWeight: 600, lineHeight: 1.35 }, 'Shkruaj emrin dhe si mund të ndihmosh: derë më derë, stenda, rrjete, transport, ide. Të kontaktojmë ne.')),
       h('div', { flexDirection: 'column', border: `3px solid ${c.ink}`, borderBottom: 'none' },
@@ -33,7 +33,8 @@ export const signupA4: Design = {
         qr(url, mm(20)),
         h('div', { flexDirection: 'column', gap: 4, flexShrink: 1 },
           h('div', { fontFamily: display, fontSize: 22, fontWeight: 700 }, 'Ose regjistrohu vetë, në telefon'),
-          h('div', { fontSize: 14, fontWeight: 700, color: c.strong }, shortUrl(url)))),
+          h('div', { fontSize: 14, fontWeight: 700, color: c.strong }, shortUrl(url)),
+          imprint(t, 11, c.ink))),
     )];
   },
 };

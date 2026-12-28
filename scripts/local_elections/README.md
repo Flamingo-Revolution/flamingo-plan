@@ -41,8 +41,9 @@ local-elections countries
 | --- | --- |
 | `country.toml` | name, language, names of the levels (region / municipality / unit); **sides** (parties by name prefix, one catch-all); **swing** settings (election cycles, years compared, council year, major sides, events since); **reform** (merged municipalities); **osm**: how to read the OpenStreetMap extract (admin levels, name prefixes, alphabet) |
 | `pillars.toml` | the services measured (*pillars*): OpenStreetMap tag rules, walking distance, whether in the access index; what counts as a home; per pillar, `extract` (its own OSM layers, e.g. street lamps and lit roads, a line reached along its length) and `in_priorities = false` (measured and shown, but not among what a place lacks most) |
-| `programme.toml` | scoring **weights**; competences; cost bands with affordability by population; time fit; **groups**; **frameworks** and **principles** (the gates: every point names at least one of each); the **recommendations** catalogue |
+| `programme.toml` | scoring **weights**; competences; cost bands with affordability by population; time fit; **groups**; **frameworks** and **principles** (the gates: every point names at least one of each); the **recommendations** catalogue, or `catalogue`, the path of a CSV that holds it (Albania: `data/politikat.csv`, rows with `pikezohet = po`) |
 | `layers.toml` | the **data layers**: variable dictionary, sources, CSV tables to read, problem rules (see below) |
+| `directions.toml` | optional: one programme per political direction: files, method, sensitivity runs, the core on clean government |
 | `campaign.toml` | the **phases** of the plan, each step `ready` / `partial` / `missing`; the **materials** kit; the **text fields** materials are filled with (defaults may use `{name}`, `{lacks}`, `{proposals}`) |
 
 Albania is the first spec (`countries/albania/`): the site's pillars and catalogue are edited there, not in `src/`.
@@ -126,7 +127,15 @@ local-elections access <spec> <units> <services> <buildings> <dataset>
 local-elections import plani-flamingo <repo> <dataset>   # this site → the standard dataset
 local-elections analyze <spec> <dataset> <out>
 local-elections layers <spec> <dataset> <out> [--root <repo>] [--problems <csv>]
+local-elections directions [<repo>] [--out <folder>]   # one programme per municipality and direction; the method is at the top of directions.py
 ```
+
+Drafts, run as modules (`PYTHONPATH=scripts python3 -m …`): `local_elections.rules` says which policies apply where, and writes the
+matrices of the site; `local_elections.adapt` starts from it and gives each municipality its own programme: its problems, one policy
+for each, where to begin, a target, open grants and evidence. The method is at the top of `adapt.py`; `evidence.csv` ties studies
+and dossier cases to policies, by hand: whether the report asks for the policy or supports it (`si`), and why; no city means the whole
+country. `burimet.csv` gives each type of institution its points, and one report helps choose at most `LIFTS` policies of a programme. It writes
+`data/generated/adapt/programmes.json`, which the page of each city shows, and tables to check in `scripts/artifacts/<country>/adapt/`.
 
 `<spec>` is a built-in id (`albania`) or a folder.
 
@@ -141,7 +150,7 @@ local-elections analyze albania /tmp/al-data /tmp/al-out
 The data build reads the Geofabrik extract (`.cache/albania-latest.osm.pbf`, downloaded if missing, or
 `FLAMINGO_PBF=/path/x.osm.pbf`) and the reviewed service corrections in `data/editorial/sheets.json`. The importer
 reads what the site reads (`data/generated/`, `data/editorial/sheets.json`, `data/elections/*.csv`, the INSTAT CSV,
-the census in `src/data/population.ts`) and, if `node` is available, the local points written in
+the census in `src/data/bashkite/population.ts`) and, if `node` is available, the local points written in
 `src/editorial/cities/*.ts`.
 
 ### A new country: Germany, for example

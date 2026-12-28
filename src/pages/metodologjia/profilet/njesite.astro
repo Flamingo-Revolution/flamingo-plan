@@ -1,0 +1,172 @@
+---
+/**
+ * Profili i çdo njësie (Shtresat menu, Profilet): how each administrative unit is built. The city in cells of six types on a map,
+ * and per unit its mix and five figures. Tirana only so far (src/data/bashkite/morfologjia.ts). A unit opens by its address: #njesia-5.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/metodologjia.css';
+import LayerNav from '../../../components/LayerNav.astro';
+import { areaTypes, cell, cells, figuresOf, openSpace, units } from '../../../data/bashkite/morfologjia.ts';
+import { fmt, pct } from '../../../data/bashkite/cities.ts';
+
+const layers = [...areaTypes, openSpace];
+const squares = layers.map((_, i) => cells.filter((c) => c[2] === i).map(([x, y]) => `M${x * cell} ${-(y + 1) * cell}h${cell}v${cell}h-${cell}z`).join(''));
+const forScript = { cell, cells, labels: layers.map((l) => l.label), names: Object.fromEntries(units.map((u) => [u.slug, u.name])) };
+const spoken = (mix: (typeof units)[number]['mix']) => mix.filter((m) => m.share >= 1).map((m) => `${m.label} ${pct(m.share)}`).join(', ');
+---
+<Base title="Profili i çdo njësie · Plani27" description="Si është ndërtuar çdo njësi administrative e Tiranës: qendër e dendur, pallate, shtëpi, fshat apo magazina, në hartë dhe me shifra.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Profilet</p>
+    <h1><span>Si është ndërtuar</span> <span class="pink">çdo njësi</span></h1>
+    <p class="lead">Qyteti është ndarë në zona 200 me 200 metra. Çdo zonë me ndërtesa ka një nga gjashtë llojet, dhe njësia përshkruhet nga përzierja e tyre.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Për tani vetëm Tirana. Kufijtë mes llojeve i ka caktuar Plani27. <a href="#si-lexohet">Si caktohen</a></p>
+  </section>
+  <LayerNav family="profilet" />
+
+  <section class="section section--tight" id="harta">
+    <div class="form">
+      <div class="form__map card">
+        <svg data-map role="img" aria-label="Harta e llojeve të zonave në Tiranë">
+          {layers.map((l, i) => <path fill={l.color} d={squares[i]} />)}
+          <g data-outlines>{units.map((u) => <path class:list={['outline', { 'is-urban': u.urban }]} data-unit={u.slug} d={u.d} />)}</g>
+        </svg>
+        <div class="form__zoom"><button class="button" type="button" data-zoom="city">Qyteti</button><button class="button" type="button" data-zoom="all">E gjithë bashkia</button></div>
+        <p class="form__tip" data-tip hidden></p>
+        <ul class="key">{layers.map((l) => <li><i style={`background:${l.color}`}></i>{l.label}</li>)}</ul>
+      </div>
+      <div class="form__side card">
+        <label for="njesia">Njësia</label>
+        <select id="njesia" data-pick>{units.map((u) => <option value={u.slug}>{u.name}</option>)}</select>
+        {units.map((u, i) => <article data-profile={u.slug} hidden={i > 0}>
+          <h2>{u.name}</h2>
+          <p>{u.fjali}</p>
+          <div class="mix" role="img" aria-label={spoken(u.mix)}>{u.mix.map((m) => <span style={`flex:${m.share};background:${m.color}`}></span>)}</div>
+          <ul class="shares">{u.mix.filter((m) => m.share >= .5).sort((a, b) => b.share - a.share).map((m) => <li><span><i style={`background:${m.color}`}></i>{m.label}</span><b>{pct(m.share)}</b></li>)}</ul>
+          <table>
+            <thead><tr><th scope="col">Shifra</th><th scope="col">Këtu</th><th scope="col">Mediana e njësive {u.urban ? 'të qytetit' : 'rurale'}</th></tr></thead>
+            <tbody>{figuresOf(u).map((f) => <tr><th scope="row">{f.label}</th><td><b>{f.here}</b></td><td>{f.like}</td></tr>)}</tbody>
+          </table>
+          <p class="note">{fmt(u.ndertesa)} ndërtesa; {u.mungojne_ne_osm}% e tyre mungojnë në OpenStreetMap. <a href={u.href}>Shërbimet dhe programi i njësisë</a></p>
+        </article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section part" id="njesite">
+    <div class="section-heading"><h2>Njësitë krah për krah</h2><p>Sa për qind e tokës së banuar i përket çdo lloji.</p></div>
+    <div class="table-wrap table-card all" tabindex="0" role="region" aria-label="Përzierja e llojeve në çdo njësi">
+      <table>
+        <thead><tr><th scope="col">Njësia</th><th scope="col">Përzierja</th>{areaTypes.map((t) => <th scope="col">{t.label}</th>)}</tr></thead>
+        <tbody>{units.map((u) => <tr>
+          <th scope="row"><a href={`#${u.slug}`}>{u.name}</a></th>
+          <td><div class="mix" aria-hidden="true">{u.mix.map((m) => <span style={`flex:${m.share};background:${m.color}`}></span>)}</div></td>
+          {areaTypes.map((t) => <td>{pct(u.mix.find((m) => m.id === t.id)?.share ?? 0)}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section part" id="si-lexohet">
+    <div class="section-heading"><h2>Si caktohen llojet</h2></div>
+    <ul class="gaps">
+      {areaTypes.map((t) => <li><i class="swatch" style={`background:${t.color}`}></i><b>{t.label}:</b> {t.rule}.</li>)}
+      <li><i class="swatch" style={`background:${openSpace.color}`}></i><b>{openSpace.label}:</b> zonë pothuajse bosh mes zonave të ndërtuara, si park, shesh ose lumë. Nuk hyn në përzierje.</li>
+    </ul>
+    <h3>Çfarë duhet pasur parasysh</h3>
+    <ul class="gaps">
+      <li><b>Përqindjet matin tokën, jo banorët.</b> Në njësitë rurale shtëpitë e shpërndara zënë shumicën e tokës, por jo domosdo shumicën e ndërtesave.</li>
+      <li><b>Pallatet e reja mund të mungojnë.</b> Lartësitë janë matur në 2011–2013. Një pallat më i ri dallohet vetëm kur OpenStreetMap ka numrin e kateve ose e shënon si pallat.</li>
+      <li><b>“Fshat” përshkruan formën.</b> Edhe lagjet e rralla në skaj të qytetit mund të dalin kështu.</li>
+      <li><b>Ndërtesat që mungojnë në OpenStreetMap</b> janë marrë nga pamjet satelitore, ku mund të ketë edhe serra e depo.</li>
+      <li><b>Forma nuk tregon vetë një nevojë.</b> Programet nuk e përdorin.</li>
+    </ul>
+    <p class="note">Burimet: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (ODbL); <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noreferrer">Microsoft Global ML Building Footprints</a> (CDLA Permissive 2.0); <a href="https://geoservice.dlr.de/web/datasets/wsf_3d" target="_blank" rel="noreferrer">WSF3D, DLR</a> (CC BY 4.0).</p>
+  </section>
+  <script type="application/json" data-form set:html={JSON.stringify(forScript)}></script>
+</Base>
+
+<script>
+  const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
+  const data = JSON.parse($('[data-form]').textContent!) as { cell: number; cells: number[][]; labels: string[]; names: Record<string, string> };
+  const at = new Map(data.cells.map((c) => [`${c[0]},${c[1]}`, c]));
+  const svg = $<SVGSVGElement>('[data-map]'), pick = $<HTMLSelectElement>('[data-pick]'), tip = $<HTMLElement>('[data-tip]');
+  const outlines = [...document.querySelectorAll<SVGPathElement>('[data-unit]')];
+  const unitOf = (e: Event) => (e.target as SVGElement).dataset?.unit;
+
+  function fit(shapes: SVGPathElement[]) {
+    const b = shapes.map((s) => s.getBBox()), x = Math.min(...b.map((q) => q.x)), y = Math.min(...b.map((q) => q.y));
+    const w = Math.max(...b.map((q) => q.x + q.width)) - x, h = Math.max(...b.map((q) => q.y + q.height)) - y, m = Math.max(w, h) * .04;
+    svg.setAttribute('viewBox', `${x - m} ${y - m} ${w + 2 * m} ${h + 2 * m}`);
+  }
+  function show(slug: string, zoom = false) {
+    for (const o of outlines) o.classList.toggle('is-on', o.dataset.unit === slug);
+    const on = outlines.find((o) => o.dataset.unit === slug)!;
+    on.parentNode!.append(on); // above its neighbours
+    for (const p of document.querySelectorAll<HTMLElement>('[data-profile]')) p.hidden = p.dataset.profile !== slug;
+    pick.value = slug;
+    if (zoom) fit([on]);
+  }
+  const choose = (slug: string, zoom: boolean) => { show(slug, zoom); history.replaceState(null, '', `#${slug}`); };
+  const fromAddress = () => {
+    const slug = location.hash.slice(1);
+    if (!(slug in data.names)) return false;
+    show(slug, true);
+    $('#harta').scrollIntoView();
+    return true;
+  };
+  const city = () => fit(outlines.filter((o) => o.classList.contains('is-urban')));
+
+  pick.addEventListener('change', () => choose(pick.value, true));
+  svg.addEventListener('click', (e) => { const u = unitOf(e); if (u) choose(u, false); });
+  $('[data-zoom="city"]').addEventListener('click', city);
+  $('[data-zoom="all"]').addEventListener('click', () => fit(outlines));
+  addEventListener('hashchange', fromAddress);
+  svg.addEventListener('pointermove', (e) => {
+    const u = unitOf(e);
+    tip.hidden = !u;
+    if (!u) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    const c = at.get(`${Math.floor(p.x / data.cell)},${Math.floor(-p.y / data.cell)}`);
+    tip.innerHTML = `<b>${data.names[u]}</b><br>${c ? `${data.labels[c[2]]}<br>${c[3]} ndërtesa, zënë ${c[4]}% të zonës` : 'Pa ndërtesa'}`;
+    const r = svg.getBoundingClientRect(), keep = (v: number, max: number) => `${Math.max(4, Math.min(v + 14, max - 4))}px`;
+    tip.style.left = keep(e.clientX - r.left, r.width - tip.offsetWidth);
+    tip.style.top = keep(e.clientY - r.top, r.height - tip.offsetHeight);
+  });
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+  if (!fromAddress()) { show(pick.options[0].value); city(); }
+</script>
+
+<style>
+  .form { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr); gap: 1.25rem; align-items: start; }
+  .form__map { position: relative; padding: 0; overflow: hidden; }
+  .form__map svg { display: block; width: 100%; height: 36rem; background: #fff; } /* light in the dark theme too: the colours are chosen for it */
+  .outline { fill: transparent; stroke: #56554f; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .outline.is-on { stroke: #1c1c1c; stroke-width: 3; }
+  .form__zoom { position: absolute; top: .75rem; left: .75rem; display: flex; gap: .4rem; }
+  .form__tip { position: absolute; z-index: 1; margin: 0; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .85rem; line-height: 1.4; pointer-events: none; }
+  .form i, .swatch { display: inline-block; width: .8rem; height: .8rem; margin-right: .45rem; border-radius: 3px; vertical-align: -1px; }
+  .key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; padding: .9rem 1.1rem; border-top: 1px solid var(--line); font-size: .88rem; list-style: none; }
+  .form__side label { display: block; margin-bottom: .3rem; color: var(--muted); font-size: .88rem; }
+  .form__side select { width: 100%; padding: .55rem .7rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; }
+  .form__side h2 { margin: 1.2rem 0 .4rem; font-size: 1.4rem; }
+  .form__side p { margin: 0 0 .8rem; line-height: 1.5; }
+  .form__side .note { margin: 1rem 0 0; }
+  .mix { display: flex; gap: 2px; height: 1.2rem; border-radius: 4px; overflow: hidden; }
+  .mix span { min-width: 2px; }
+  .shares { margin: .7rem 0 1rem; padding: 0; list-style: none; }
+  .shares li { display: flex; justify-content: space-between; padding: .12rem 0; }
+  .form__side table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .form__side :is(th, td) { padding: .45rem .3rem; border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; vertical-align: bottom; }
+  .form__side td { white-space: nowrap; }
+  .form__side :is(th, td):first-child { padding-left: 0; text-align: left; }
+  .form__side thead th { color: var(--muted); font-size: .82rem; }
+  .all { overflow-x: auto; }
+  .all table { min-width: 56rem; font-variant-numeric: tabular-nums; }
+  .all :is(th, td) { padding: .5rem .7rem; vertical-align: middle; }
+  .all td { text-align: right; }
+  .all td:nth-child(2) { min-width: 13rem; }
+  .all th a { text-decoration: underline; text-underline-offset: 3px; }
+  .part h3 { margin: 2rem 0 .6rem; }
+  @media (max-width: 56rem) { .form { grid-template-columns: minmax(0, 1fr); } .form__map svg { height: 24rem; } }
+</style>

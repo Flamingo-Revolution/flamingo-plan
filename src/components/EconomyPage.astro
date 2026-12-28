@@ -1,0 +1,30 @@
+---
+/** The frame of the pages under /ekonomia/: title, the strip to the other pages, the country's figures, then the page's map and table. */
+import Base from '../layouts/Base.astro';
+import LayerNav from './LayerNav.astro';
+interface Props { title: string; description: string; /** The two halves of the heading. */ heading: [string, string]; lead: string; figures: { value: string; label: string }[] }
+const { title, description, heading, lead, figures } = Astro.props;
+---
+<Base title={`${title} · Plani27`} description={description}>
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Ekonomia</p>
+    <h1><span>{heading[0]}</span> <span class="pink">{heading[1]}</span></h1>
+    <p class="lead">{lead}</p>
+  </section>
+  <LayerNav family="ekonomia" />
+  <section class="section section--tight">
+    <div class="figures">{figures.map((f) => <article class="card"><strong>{f.value}</strong><span>{f.label}</span></article>)}</div>
+  </section>
+  <slot />
+</Base>
+
+<style>
+  .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .hero--compact h1 { margin-bottom: 0; }
+  .hero--compact .lead { margin-top: .8rem; }
+  .section--tight { padding-block: clamp(1.4rem, 3vw, 2.2rem); }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+  .figures .card { display: grid; align-content: start; gap: .45rem; }
+  .figures strong { font-size: 2rem; line-height: 1; }
+  .figures span { color: var(--muted); line-height: 1.4; }
+</style>

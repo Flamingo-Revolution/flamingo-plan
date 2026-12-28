@@ -1,0 +1,139 @@
+---
+/**
+ * Aksesi (Shtresat menu, Shërbimet): how many homes reach each service on foot, from OpenStreetMap, seen two ways:
+ * - per bashki (default): the 46 of the new map, coloured by the summary or by one service; a click opens its njësi here;
+ * - per njësi (?bashkia=<slug>): one bashki's njësi, gaps and services (AccessMap.astro), with the table of its njësi.
+ * The table under each view has the same figures. Without JavaScript the bashki view shows.
+ */
+import Base from '../layouts/Base.astro';
+import LayerNav from '../components/LayerNav.astro';
+import AccessMap from '../components/AccessMap.astro';
+import NationalMap from '../components/NationalMap.astro';
+import RankTable from '../components/RankTable.astro';
+import { cityData, cityHref, country, countryIndex, fetchedLabel, grade, newCounties, newMapCities, unitHref } from '../data/bashkite/cities.ts';
+import { indexPillars, mapPillars, pillars } from '../data/treguesit/pillars.ts';
+import { serviceEditsOf } from '../editorial/index.ts';
+
+const b = import.meta.env.BASE_URL;
+const here = (slug: string) => `${b}aksesi/?bashkia=${slug}`;
+const legend = [['--g1', '< 40%'], ['--g2', '40–70%'], ['--g3', '70–85%'], ['--g4', '85–95%'], ['--g5', '95%+']].map(([color, label]) => ({ color, label }));
+const modes = mapPillars.map((k) => ({
+  id: k, label: pillars[k].short, legend,
+  cities: Object.fromEntries(newMapCities.map((c) => [c.slug, {
+    color: `--g${grade(c.access[k])}`, href: here(c.slug),
+    tip: `${pillars[k].label}: <b>${Math.round(c.access[k])}%</b> e banesave brenda ${pillars[k].minutes} min`,
+  }])),
+}));
+// Ranked on the new map: a bashki the reform leaves alone keeps its rank among the 61 elsewhere.
+const ranked = [...newMapCities].sort((x, y) => y.index - x.index);
+const units = newMapCities.flatMap((c) => cityData(c.slug).units.map((u) => ({ city: c, u })));
+const edits = Object.fromEntries(newMapCities.map((c) => [c.slug, serviceEditsOf(c.slug)]).filter(([, e]) => e.length));
+const payload = JSON.stringify(edits).replace(/</g, '\\u003c');
+---
+<Base title="Aksesi · Plani27" description="Sa banesa e kanë kopshtin, shkollën, qendrën shëndetësore ose parkun në këmbë, sipas OpenStreetMap: për çdo bashki dhe për çdo njësi administrative.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Aksesi · OpenStreetMap</p>
+    <h1><span>Çfarë arrihet</span> <span class="pink">në këmbë</span></h1>
+    <p class="lead">Sa nga banesat e kanë afër çdo shërbim, sipas hartës së hapur OpenStreetMap ({fetchedLabel}). Një shërbim që mungon në hartë numërohet si mungesë: <a href={`${b}te-dhenat/openstreetmap/`}>shtoje në hartë</a>.</p>
+  </section>
+  <LayerNav family="sherbimet" />
+
+  <section class="section section--tight" id="harta" data-access-page>
+    <div class="view-bar">
+      <div class="switch" role="group" aria-label="Shiko aksesin" data-views hidden>
+        <button type="button" data-view="bashki" aria-pressed="true">Sipas bashkisë</button>
+        <button type="button" data-view="njesi" aria-pressed="false">Sipas njësisë</button>
+      </div>
+      <label class="pick" data-pick hidden><span>Bashkia</span>
+        <select class="button" data-city>
+          {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+        </select>
+      </label>
+    </div>
+
+    <div data-panel="bashki">
+      <p class="intro">Mbulimi është mesatarja e {indexPillars.length} shërbimeve, pa transportin. Kliko një bashki për njësitë e saj.</p>
+      <NationalMap modes={modes} indexFirst newMap indexHref="aksesi/?bashkia=" label="Harta e aksesit sipas 46 bashkive" />
+      <h2 class="table-title">Bashkitë, krah për krah</h2>
+      <RankTable
+        nameLabel="Bashkia"
+        limit={12}
+        rows={ranked.map((c, i) => ({ href: here(c.slug), name: c.name, sub: c.county.replace(/^Qarku i /, ''), homes: c.homes, index: c.index, access: c.access, rank: i + 1 }))}
+        total={{ label: 'Shqipëria', homes: country.homes, index: countryIndex, access: country.access }}
+      />
+    </div>
+
+    <div data-panel="njesi" hidden>
+      <p class="intro">Ngjyra e njësisë tregon sa nga banesat arrijnë shërbimin në këmbë. Katrorët rozë janë zona banimi 250 × 250 m ku mungojnë dy ose më shumë shërbime. Kliko një njësi për planin e saj. <a data-city-link href={cityHref('tirane')}>Faqja e bashkisë →</a></p>
+      <div data-map-slot><AccessMap name="bashkinë e zgjedhur" /></div>
+      <h2 class="table-title">Njësitë, krah për krah</h2>
+      <RankTable
+        nameLabel="Njësia"
+        rows={units.map(({ city, u }) => ({ href: unitHref(city.slug, u.slug), name: u.name, sub: u.kind === 'urban' ? 'qytet' : 'rurale', homes: u.homes, index: u.index, access: u.access, rank: u.rank }))}
+      />
+    </div>
+    <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit brenda distancës në vijë ajrore. <a href={`${b}metodologjia/#aksesi`}>Si llogaritet</a> · <a href={`${b}te-dhenat/katalogu/`}>Të dhënat</a></p>
+    <script type="application/json" data-access-edits is:inline set:html={payload}></script>
+  </section>
+</Base>
+
+<script>
+  import { settings } from '../settings.ts';
+  const page = document.querySelector<HTMLElement>('[data-access-page]')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => page.querySelector<T>(s)!;
+  const edits: Record<string, unknown[]> = JSON.parse($('[data-access-edits]').textContent!);
+  const select = $<HTMLSelectElement>('[data-city]'), slot = $('[data-map-slot]');
+  const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-views] [data-view]')];
+  // The map as rendered, empty: each bashki gets a fresh copy.
+  const blank = slot.querySelector<HTMLElement>('.access-map')!.cloneNode(true) as HTMLElement;
+  const rows = [...page.querySelectorAll<HTMLTableRowElement>('[data-panel="njesi"] tbody tr')];
+  const base = document.querySelector('meta[name="app-base"]')!.getAttribute('content')!;
+  const known = (slug?: string | null) => !!slug && [...select.options].some((o) => o.value === slug);
+  let drawn = '';
+
+  function show(view: string, keep = true) {
+    const units = view === 'njesi';
+    for (const p of page.querySelectorAll<HTMLElement>('[data-panel]')) p.hidden = p.dataset.panel !== view;
+    for (const x of buttons) x.setAttribute('aria-pressed', String(x.dataset.view === view));
+    $('[data-pick]').hidden = !units;
+    if (units && drawn !== select.value) {
+      drawn = select.value;
+      const map = blank.cloneNode(true) as HTMLElement;
+      map.dataset.city = drawn;
+      map.dataset.edits = JSON.stringify(edits[drawn] ?? []);
+      slot.replaceChildren(map);
+      document.dispatchEvent(new CustomEvent('access-map:add', { detail: map }));
+      for (const r of rows) r.hidden = !r.querySelector('a')!.getAttribute('href')!.startsWith(`${base}${drawn}/`);
+      $<HTMLAnchorElement>('[data-city-link]').href = `${base}${drawn}/`;
+    }
+    if (!keep) return;
+    const url = new URL(location.href);
+    if (units) url.searchParams.set('bashkia', select.value); else url.searchParams.delete('bashkia');
+    history.replaceState(null, '', url);
+  }
+
+  const asked = new URLSearchParams(location.search).get('bashkia'), own = settings().bashkia;
+  select.value = known(asked) ? asked! : known(own) ? own! : 'tirane';
+  $('[data-views]').hidden = false;
+  for (const x of buttons) x.addEventListener('click', () => show(x.dataset.view!));
+  select.addEventListener('change', () => show('njesi'));
+  if (known(asked)) show('njesi', false);
+</script>
+
+<style>
+  .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .hero--compact h1 { margin-bottom: 0; }
+  .hero--compact .lead { margin-top: .8rem; }
+  .lead a, .note a, .intro a { color: var(--secondary); font-weight: 600; }
+  .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); }
+  .view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1rem; }
+  .switch { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
+  .switch[hidden], .pick[hidden] { display: none; }
+  .switch button { padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+  .switch button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .pick { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; }
+  .pick select { appearance: auto; }
+  .intro { max-width: 70ch; margin: 0 0 1rem; color: var(--muted); line-height: 1.6; }
+  .table-title { margin: clamp(2rem, 4vw, 3rem) 0 1rem; font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+  .note { margin-top: 1rem; }
+</style>

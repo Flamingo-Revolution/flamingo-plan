@@ -1,0 +1,38 @@
+---
+/** Ekonomia (Shtresat menu): building permits per bashki 2023–2025, their value and the new buildings (INSTAT). Three years together, because one large project makes a year. */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { nation, permitYears } from '../../data/treguesit/ekonomia.ts';
+import { economies, permitMode, permitsPerResident } from '../../data/treguesit/ekonomia-harta.ts';
+
+const b = import.meta.env.BASE_URL;
+const values = (e: typeof nation) => [permitsPerResident(e), e.permits, ...e.permitsByYear, e.newBuildings, e.area / 1000];
+const top = [...economies].sort((x, y) => y.permits - x.permits).slice(0, 5);
+const topShare = (100 * top.reduce((t, e) => t + e.permits, 0)) / nation.permits;
+---
+<EconomyPage title="Lejet e ndërtimit sipas bashkisë" description="Vlera e lejeve të ndërtimit dhe numri i ndërtesave të reja në çdo bashki, 2023–2025, në hartë dhe në tabelë."
+  heading={['Ku', 'ndërtohet']} lead="Vlera e lejeve të ndërtimit dhe ndërtesat e reja me leje në çdo bashki, 2023–2025."
+  figures={[
+    { value: fmt(nation.permits / 1000), label: 'miliardë lekë leje në tre vjet' },
+    { value: fmt(nation.newBuildings), label: 'ndërtesa të reja me leje' },
+    { value: fmt(nation.area / 1e6, 1), label: 'milionë m² në këto ndërtesa' },
+    { value: `${fmt(topShare)}%`, label: `e vlerës në pesë bashki: ${top.map((e) => e.name).join(', ')}` },
+  ]}>
+  <section class="section" id="harta">
+    <NationalMap modes={[permitMode]} newMap noIndex label="Harta e vlerës së lejeve të ndërtimit për banor" />
+    <p class="note">Leja tregon çfarë u miratua, jo çfarë u ndërtua. Kliko një bashki për ekonominë e saj.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Bashki për bashki</h2><p>Vlerat janë në milionë lekë, përveç asaj për banor. Një projekt i madh mund ta ndryshojë krejt një vit. Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Lejet e ndërtimit sipas bashkisë" total={values(nation)} rows={economies.map((e) => ({ name: e.name, href: e.href, values: values(e) }))} columns={[
+      { label: 'Mijë lekë për banor', title: 'Vlera e lejeve 2023–2025 për banor, Censi 2023', show: (n) => fmt(n, 1) },
+      { label: 'Vlera 2023–2025', show: (n) => fmt(n) },
+      ...permitYears.map((y) => ({ label: y === 2025 ? '2025 (paraprak)' : String(y), show: (n: number) => fmt(n) })),
+      { label: 'Ndërtesa të reja', title: 'Ndërtesa të reja me leje, 2023–2025', show: (n) => fmt(n) },
+      { label: 'Mijë m² të reja', title: 'Sipërfaqja e ndërtesave të reja me leje, 2023–2025', show: (n) => fmt(n, 1) },
+    ]} />
+    <p class="note">Burimi: <a href="https://www.instat.gov.al/sq/temat/statistikat-e-pergjithshme-dhe-rajonale/tregues-sipas-bashkive/" target="_blank" rel="noreferrer">INSTAT, Tregues sipas Bashkive</a>. Vlera është e përafërt dhe përfshin ndërtesat dhe veprat inxhinierike. Dy tremujorët e fundit të 2025 janë paraprakë, sepse jo çdo bashki kishte raportuar. <a href={`${b}te-dhenat/katalogu/ndermarrjet/`}>Të dhënat</a></p>
+  </section>
+</EconomyPage>

@@ -15,10 +15,10 @@
  * ?osm=node/123 the detailed contribution on that service. /<city>/kontribuo/ redirects to #kontribuo-me-detaje.
  */
 import Base from '../../layouts/Base.astro';
-import { pillarKeys, pillars } from '../../data/pillars.ts';
-import { qualities, states } from '../../data/quality.ts';
-import { cities, cityData, cityHref, type CityData, allCities } from '../../data/cities.ts';
-import { reportCategories } from '../../data/reports.ts';
+import { pillarKeys, pillars } from '../../data/treguesit/pillars.ts';
+import { qualities, states } from '../../data/problemet/quality.ts';
+import { cities, cityData, cityHref, type CityData, allCities } from '../../data/bashkite/cities.ts';
+import { reportCategories } from '../../data/problemet/reports.ts';
 import { outcomeLabels, partyName, peopleOf, serviceEditsOf } from '../../editorial/index.ts';
 
 export function getStaticPaths() {
@@ -61,7 +61,7 @@ const former = people.filter((c) => c.side === 'former').sort((a, b) => a.name.l
 const outcomes = Object.entries(outcomeLabels).map(([k, label]) => ({ value: k.replace('-', ' '), label }));
 import { contactEmail, contactHref } from '../../contact.ts';
 ---
-<Base title={`Raporto · ${city.name} · Plani27`} description={`Trego çfarë duhet të ndryshojë në ${city.name}: një problem, një mungesë, një ide. Ose, si ekspert, kontrollo shërbimet dhe saktëso të dhënat.`} city={city} section="raporto">
+<Base title={`Raporto · ${city.name} · Plani27`} description={`Trego çfarë duhet të ndryshojë në ${city.name}: një problem, një mungesë, një ide. Ose, si ekspert, kontrollo shërbimet dhe saktëso të dhënat.`} city={city}>
   <section class="hero report-hero">
     <div class="report-hero__grid">
       <div class="report-hero__intro">
@@ -257,7 +257,7 @@ import { contactEmail, contactHref } from '../../contact.ts';
         <ol>
           <li><b>Një shërbim që nuk funksionon</b> nuk llogaritet më si akses; <b>një që nuk ekziston</b> hiqet nga harta; <b>një që mungon</b> shtohet.</li>
           <li><b>Cilësia</b> që vlerëson hyn te indeksi i cilësisë së bashkisë.</li>
-          <li><b>Skandalet, ngjarjet dhe mandatet</b> shfaqen te Situata, Kandidatët dhe Harta, me burimin.</li>
+          <li><b>Skandalet, ngjarjet dhe mandatet</b> shfaqen te faqja e bashkisë dhe te Harta, me burimin.</li>
           <li><b>Asgjë nuk aplikohet pa verifikim</b>: ekipi e kontrollon dhe mund të të kontaktojë. Emri dhe emaili nuk publikohen; burimi po.</li>
         </ol>
       </div>
@@ -409,7 +409,7 @@ import { contactEmail, contactHref } from '../../contact.ts';
       <ol>
         <li><b>E lexon ekipi</b> ynë në {city.name}, jo një algoritëm.</li>
         <li><b>Lidhet me njësinë</b> dhe me vendin në hartë, nëse e shënon.</li>
-        <li><b>Hyn në plan</b> si ndërhyrje, ose te Situata si problem i dokumentuar.</li>
+        <li><b>Hyn në plan</b> si ndërhyrje, ose te faqja e bashkisë si problem i dokumentuar.</li>
         <li><b>Publikohet në <a href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>Hartë</a></b>, pa emrin dhe kontaktin, që ta ndjekin të gjithë.</li>
       </ol>
       <p class="how__privacy"><span aria-hidden="true">🔒</span> Emri dhe kontakti nuk publikohen kurrë. Për t’i fshirë: <a href={contactHref}>{contactEmail}</a>.</p>
@@ -427,7 +427,7 @@ import { contactEmail, contactHref } from '../../contact.ts';
       <a class="button button--primary" href={osmEdit} target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
       <a class="button" href="#kontribuo-me-detaje">Kontrollo një shërbim (ekspertët) ↑</a>
       <a class="button button--ghost" href={`${import.meta.env.BASE_URL}harta/?bashkia=${city.slug}`}>{city.name} në hartë</a>
-      <a class="button button--ghost" href={cityHref(city.slug, 'programi')}>Shiko programin</a>
+      <a class="button button--ghost" href={cityHref(city.slug)}>Shiko politikat</a>
     </div>
   </section>
 </Base>

@@ -1,15 +1,15 @@
 ---
 /**
  * Flamingot (Motivimi menu): why people took to the streets, on one page. The 2026 Flamingo Revolution that Plani27
- * grew out of; its protests day by day, with the coverage of each (src/data/protests.ts, #protestat); its demands
+ * grew out of; its protests day by day, with the coverage of each (src/data/faqet/protests.ts, #protestat); its demands
  * (#kerkesat); every documented case in the 61 bashki, newest first, from the Skandalet tab (#skandalet), each linked
  * to the people involved on the bashki's Kandidatët page; and how it all leads to Plani27 (#plani27, /rreth/).
  * /protestat/ and /skandalet/ redirect to their section.
  */
 import Base from '../layouts/Base.astro';
 import Timeline from '../components/Timeline.astro';
-import { fr, protests } from '../data/protests.ts';
-import { cities, cityHref } from '../data/cities.ts';
+import { fr, protests } from '../data/faqet/protests.ts';
+import { cities, cityHref } from '../data/bashkite/cities.ts';
 import { scandalsOf, stageLabels, timelineOf } from '../editorial/index.ts';
 
 /** The protest's demands, copied from flamingo-revolution-site (src/data/site.ts hero.demands = v1, src/data/demands.ts demandsV2 = v2). Keep in step with that site. */
@@ -134,7 +134,7 @@ const stages = (Object.keys(stageLabels) as (keyof typeof stageLabels)[])
       <>
         <h3 class="sub">Ku ka më shumë raste</h3>
         <ul class="chip-list big">
-          {byCity.map((x) => <li><a href={`${cityHref(x.city.slug, 'kandidatet')}#skandalet`}>{x.city.name} <b>{x.n}</b></a></li>)}
+          {byCity.map((x) => <li><a href={`${cityHref(x.city.slug)}#skandalet`}>{x.city.name} <b>{x.n}</b></a></li>)}
         </ul>
       </>
     )}

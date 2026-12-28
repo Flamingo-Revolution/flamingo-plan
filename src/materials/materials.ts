@@ -10,7 +10,7 @@
  *      has been checked on paper; until then it shows as "Prova".
  * An entry without `design`, `text` or `cards` is listed as "Në përgatitje" (planned).
  */
-import { newCounties } from '../data/cities.ts';
+import { newCounties } from '../data/bashkite/cities.ts';
 import { formats, textFields, type Design, type Format, type TextDesign, type TextKey } from './kit.ts';
 import { factsOf } from './facts.ts';
 import { designs, textDesigns } from './designs/index.ts';
@@ -65,6 +65,8 @@ export const catalogue: MaterialDef[] = [
     how: 'Letër mat 150 g. Shtypshkronja e pret në 297 × 420 mm.', use: 'Mure, vitrina, hyrje pallatesh' },
   { id: 'fletepalosje-a5', group: 'printo', name: 'Fletëpalosje', design: designs['fletepalosje-a5'], paper: '130 g, dy anë',
     how: 'Dy faqe: faqja 1 para, faqja 2 prapa. Letër 130 g.', use: 'Derë më derë, stenda' },
+  { id: 'programi-a4', group: 'printo', name: 'Programi', size: 'Fletë A4, dy faqe · 210 × 297 mm', design: designs['programi-a4'], paper: '80–120 g, dy anë',
+    how: 'Dy faqe: printoji në dy anët e një flete, në 100%, letër 80–120 g. Politikat vijnë nga faqja e bashkisë, deri në dhjetë: ndryshoji te teksti.', use: 'Takime, stenda, derë më derë kur pyesin “çfarë propozoni?”' },
   { id: 'njoftim-a4', group: 'printo', name: 'Njoftim me shirita', size: 'A4 · 210 × 297 mm, 7 shirita', design: designs['njoftim-a4'], paper: '80 g',
     how: 'Letër 80 g, printohet edhe në shtëpi, në 100%. Prit vijat midis shiritave deri te vija e sipërme, që të shqyhen një nga një.', use: 'Tabela pallatesh, universitete, bare; çdo shirit ka QR për Raporto' },
   { id: 'vare-dere', group: 'printo', name: 'Varëse dere', design: designs['vare-dere'], paper: 'Karton 300 g, dy anë, prerje vrime',
@@ -86,6 +88,7 @@ export const catalogue: MaterialDef[] = [
   { id: 'story', group: 'ndaj', name: 'Story', design: designs.story, how: 'PNG, 9:16. Shto linkun e bashkisë me ngjitësen “Link” të Instagramit.', use: 'Instagram, Facebook, WhatsApp status' },
   { id: 'takim-story', group: 'ndaj', name: 'Story për takimin', design: designs['takim-story'],
     how: 'PNG, 9:16. Ka të njëjtat tekste si Ftesa për takim: ndrysho njërën, ndryshon edhe tjetra.', use: 'Instagram, WhatsApp status, grupi i lagjes' },
+  { id: 'politikat-post', group: 'ndaj', name: 'Problemi dhe politika', design: designs['politikat-post'], how: 'PNG, Instagram 4:5. Tri shifra, secila me politikën që i përgjigjet.', use: 'Instagram, Facebook, grupet e lagjes' },
   { id: 'katror', group: 'ndaj', name: 'Postim katror', design: designs.katror, how: 'PNG, 1:1. Vendos linkun e bashkisë në tekstin e postimit.', use: 'Facebook, grupe' },
   { id: 'kopertina', group: 'ndaj', name: 'Kopertina', design: designs.kopertina, how: 'PNG. Në telefon Facebook pret anët; teksti qëndron në mes.', use: 'Faqja ose grupi Facebook i bashkisë' },
   // Kartat ---------------------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-# Ported from the Plani Flamingo site (tirana27): src/data/reform.ts, parties.ts, swing.ts.
+# Ported from the Plani Flamingo site (tirana27): src/data/bashkite/reform.ts, parties.ts, swing.ts.
 # The country, its political sides, the swing index settings and the territorial reform.
 
 [country]

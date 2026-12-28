@@ -3,7 +3,7 @@
  * The national timeline: documented scandals and events (elections, resignations, dismissals, court rulings) of every
  * city, newest first, grouped by year, with filters by type. Shows the first `initial` entries and a button for the rest.
  */
-import { cities, cityHref } from '../data/cities.ts';
+import { cities, cityHref } from '../data/bashkite/cities.ts';
 import { eventLabels, stageLabels, type TimelineItem } from '../editorial/index.ts';
 
 interface Props { items: TimelineItem[]; initial?: number }
@@ -32,7 +32,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
             <li class={`timeline__item timeline__item--${i.type}`} data-kind={filterOf(i)}>
               <div class="timeline__meta">
                 <time datetime={i.date}>{day(i.date)}</time>
-                <a class="timeline__city" href={cityHref(i.city, i.type === 'skandal' ? 'kandidatet' : '') + (i.type === 'skandal' ? '#skandalet' : '')}>{name.get(i.city) ?? i.city}</a>
+                <a class="timeline__city" href={cityHref(i.city) + (i.type === 'skandal' ? '#skandalet' : '')}>{name.get(i.city) ?? i.city}</a>
                 <span class={`tag ${i.type === 'skandal' ? 'tag--scandal' : ''}`}>{i.type === 'skandal' ? `Skandal · ${stageLabels[i.stage]}` : eventLabels[i.kind]}</span>
                 {i.type === 'skandal' && i.amount && <b>{i.amount}</b>}
                 {i.status === 'draft' && <span class="tag tag--draft">Draft</span>}
@@ -40,7 +40,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
               <h4>{i.title}</h4>
               {i.summary && <p class="muted">{i.summary}</p>}
               <p class="timeline__foot">
-                {i.people.map((c) => <a class="timeline__person" href={`${cityHref(i.city, 'kandidatet')}#k-${c.id}`}>{c.name}</a>)}
+                {i.people.map((c) => <a class="timeline__person" href={`${cityHref(i.city)}#k-${c.id}`}>{c.name}</a>)}
                 {i.sources.filter((s) => s.url).map((s) => <a class="timeline__source" href={s.url} {...ext}>{s.label} ↗</a>)}
               </p>
             </li>
@@ -80,7 +80,7 @@ const ext = { target: '_blank', rel: 'noreferrer' };
 
 <style>
   .timeline { display: grid; gap: 1.5rem; }
-  .timeline__filters { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
+  .timeline__filters { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 1.4rem; background: var(--paper-cool); }
   .timeline__filters button { padding: .45rem 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .92rem; font-weight: 500; cursor: pointer; }
   .timeline__filters button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
   .timeline__year { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; }

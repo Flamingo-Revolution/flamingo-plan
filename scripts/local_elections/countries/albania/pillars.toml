@@ -1,4 +1,4 @@
-# Ported from the Plani Flamingo site (tirana27): src/data/pillars.ts and scripts/build-data.ts.
+# Ported from the Plani Flamingo site (tirana27): src/data/treguesit/pillars.ts and scripts/build-data.ts.
 # What is measured: the services (pillars), the OSM tags that count, walking distances, and what a home is.
 # A clause matches when every key has one of its values; '!x' means 'not x'. A pillar matches when any clause does
 # and no exclude clause does. Pillars are tried in this order.

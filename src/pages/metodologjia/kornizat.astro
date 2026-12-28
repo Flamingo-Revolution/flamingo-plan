@@ -8,10 +8,10 @@
 import Base from '../../layouts/Base.astro';
 import MethodNav from '../../components/MethodNav.astro';
 import '../../styles/metodologjia.css';
-import { cities } from '../../data/cities.ts';
+import { cities } from '../../data/bashkite/cities.ts';
 import { editorialOf } from '../../editorial/index.ts';
-import { competences, flamingoKeys, flamingoPrinciples, frameworks, principles, recommendations } from '../../data/recommendations.ts';
-import { addedPrinciples, cityDocs, coreFrameworks, contestedLaws, demandMap, frameworkUse, methodHref, nationalLaws, principleMap, references, refHref, refNo, repo } from '../../data/methodology.ts';
+import { competences, flamingoKeys, flamingoPrinciples, frameworks, principles, recommendations } from '../../data/politikat/recommendations.ts';
+import { addedPrinciples, cityDocs, coreFrameworks, contestedLaws, demandMap, frameworkUse, nationalLaws, principleMap, references, refHref, refNo, repo } from '../../data/faqet/methodology.ts';
 
 const base = import.meta.env.BASE_URL;
 const ref = (id: string) => refHref(id, true);
@@ -56,7 +56,7 @@ const parts = [
         <div class="method-block__body prose">
           <p>Ligji<sup><a href={ref('law139')}>[{refNo.law139}]</a></sup> ndan funksionet mes bashkisë dhe qeverisë qendrore. Për çdo pikë shënojmë njërën nga tri shkallët, dhe secila ka peshën e vet te realizueshmëria:</p>
           <ul>{Object.values(competences).map((c) => <li>{c.label}: <b>{c.score}</b></li>)}</ul>
-          <p>Kur kompetenca është e qeverisë, si porti i Durrësit, pika shkruhet si çfarë kërkon dhe mbikëqyr bashkia, jo si çfarë ndërton.</p>
+          <p>Kur kompetenca është e qeverisë, si porti i Durrësit, pika shkruhet si çfarë kërkon dhe mbikëqyr bashkia, jo si çfarë ndërton. Ndarja shërbim për shërbim: <a href={`${import.meta.env.BASE_URL}qendrore-lokale/`}>Kompetencat</a>.</p>
         </div>
       </details>
 

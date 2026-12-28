@@ -1,0 +1,50 @@
+---
+/**
+ * The tab Performanca of a city's page: AMVV's performance indicators (SMP 2024) by area, as in /performanca/, beside the middle of the
+ * bashki of its size. They exist for the old bashki only, so a merged one shows a column for each of its parts, beside the middle of all 61.
+ */
+import { cities, fmt, type City } from '../data/bashkite/cities.ts';
+import { areaLabels, bashki, comparison, sizeLabels, sources, type Indicator } from '../data/treguesit/smp.ts';
+interface Props { city: City }
+const { city } = Astro.props;
+const parts = (city.plus ?? [city.slug]).map((slug) => ({ slug, name: cities.find((c) => c.slug === slug)!.name }));
+const size = bashki.find((b) => b.slug === city.slug)?.size, same = bashki.filter((b) => b.size === size);
+/** Tirana is alone in its class. */
+const peers = !city.plus && size && same.length > 1 ? same : bashki;
+const peersLabel = peers === bashki ? '61 bashkive' : `bashkive me ${sizeLabels[size!]}`;
+const show = (i: Indicator, v: number | null | undefined) => (v === null || v === undefined ? '–' : `${fmt(v, i.digits)}${i.unit === '%' ? '%' : ''}`);
+const middle = (i: Indicator) => {
+  const v = peers.map((p) => i.values[p.slug]).filter((x): x is number => x !== null && x !== undefined).sort((a, b) => a - b), m = v.length >> 1;
+  return v.length ? show(i, v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) : '–';
+};
+const own = comparison.filter((i) => i.area !== 'transfertat');
+const areas = Object.entries(areaLabels).map(([key, label]) => ({ key, label, rows: own.filter((i) => i.area === key) })).filter((a) => a.rows.length);
+---
+<div class="perf">
+  <p class="muted">{own.length} treguesit që AMVV mat për 2024. Mesi është shifra që qëndron në mes të {peersLabel}. Vija (–) do të thotë zero ose e paraportuar.{city.plus && ' Matja është bërë para bashkimit, prandaj çdo bashki ka kolonën e vet.'}</p>
+  {areas.map((a) => (
+    <details class="fold">
+      <summary><span class="fold__t"><b>{a.label}</b><small>{a.rows.length} tregues</small></span></summary>
+      <div class="fold__in perf__scroll">
+        <table>
+          <thead><tr><th scope="col">Treguesi</th>{parts.map((p) => <th scope="col">{city.plus ? p.name : 'Këtu'}</th>)}<th scope="col">Mesi</th></tr></thead>
+          <tbody>{a.rows.map((i) => <tr><th scope="row">{i.name}{i.unit && i.unit !== '%' && <small>{i.unit}</small>}</th>{parts.map((p) => <td><b>{show(i, i.values[p.slug])}</b></td>)}<td>{middle(i)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  ))}
+  <p class="note">Burimi: <a href={sources.smp} target="_blank" rel="noreferrer">AMVV, SMP 2024</a>. Përveç financave dhe transparencës, shifrat i raporton vetë bashkia. <a href={`${import.meta.env.BASE_URL}performanca/`}>Krahaso me bashkitë e tjera →</a></p>
+</div>
+
+<style>
+  .perf { display: grid; gap: .65rem; }
+  .perf > .muted { max-width: 80ch; margin: 0 0 .5rem; line-height: 1.6; }
+  .perf__scroll { overflow-x: auto; }
+  .perf table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  .perf th, .perf td { padding: .5rem 0 .5rem .9rem; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+  .perf th:first-child { padding-left: 0; text-align: left; }
+  .perf thead th { color: var(--muted); font-size: .84rem; }
+  .perf tbody th { min-width: 11rem; font-weight: 500; }
+  .perf th small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .perf td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>

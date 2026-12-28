@@ -1,0 +1,80 @@
+---
+/**
+ * Profilet (Shtresat menu): where the method starts. A row per bashki, a column per profile; a bashki can have several
+ * (src/data/bashkite/matrica.ts). First the same on a map. A profile's header opens the policy matrix with its policies.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/metodologjia.css';
+import LayerNav from '../../components/LayerNav.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import { PART, PEOPLE, mapModes, profileList, rows } from '../../data/bashkite/matrica.ts';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { methodHref } from '../../data/faqet/methodology.ts';
+
+const b = import.meta.env.BASE_URL;
+---
+<Base title="Profilet e qyteteve · Plani27" description="Çfarë është çdo bashki: qytet, qytezë, zonë rurale, port, me lumë, industriale, kufitare, malore, turistike apo universitare. Një bashki mund të jetë disa njëherësh.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Profilet</p>
+    <h1><span>Një bashki,</span><span class="pink">disa profile</span></h1>
+    <p class="lead">Fieri është qytezë dhe ka fshatra, det, lumë e naftë. Gjej bashkinë tënde dhe shiko çfarë është. Kliko një profil në tabelë për politikat që i shkojnë.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Disa profile i ka caktuar Plani27, pa kontroll nga ekspertët. <a href="#si-lexohet">Si caktohen</a></p>
+  </section>
+  <LayerNav family="profilet" />
+
+  <section class="section section--tight" id="harta">
+    <NationalMap modes={mapModes} newMap noIndex label="Harta e profileve të bashkive" />
+    <p class="note">Ngjyra tregon vendbanimin më të madh që ka bashkia; shumica kanë edhe fshatra. Shkronjat tregojnë çfarë tjetër është: me det, lumë, industri, kufi, mal, turizëm apo universitet.</p>
+  </section>
+
+  <section class="section part" id="matrica">
+    <div class="section-heading"><h2>Çdo bashki me profilet e saj</h2></div>
+    <div class="table-wrap table-card mx" tabindex="0" role="region" aria-label="Bashkitë dhe profilet e tyre">
+      <table>
+        <thead><tr>
+          <th scope="col">Bashkia</th>
+          {profileList.map((p) => <th scope="col"><a href={`${b}metodologjia/matrica/politikat/?profili=${p.key}`}>{p.label}</a><small>{p.count}</small></th>)}
+        </tr></thead>
+        <tbody>
+          {rows.map((r) => <tr>
+            <th scope="row"><a href={`${b}${r.city.slug}/`}>{r.city.name}</a></th>
+            {profileList.map((p) => <td>{r.has.has(p.key) && <span class="dot" style={`background:${p.color}`} role="img" aria-label="Po"></span>}</td>)}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section part" id="si-lexohet">
+    <div class="section-heading"><h2>Si caktohen profilet</h2></div>
+    <ul class="gaps">
+      <li id="madhesia"><b>Qytet, qytezë, zona rurale.</b> Bashkia e ka profilin kur aty jeton të paktën {Math.round(PART * 100)}% e banorëve, ose të paktën {fmt(PEOPLE)} veta. Çfarë është qytet dhe çfarë fshat e thotë INSTAT-i, me <a href="https://www.instat.gov.al/en/themes/general-and-regional-statistics/cities-and-degree-of-urbanization/" target="_blank" rel="noreferrer">standardin evropian</a> dhe Censin 2011. Disa qendra të vogla, si Himara, aty numërohen si zonë rurale.</li>
+      <li><b>Metropol</b> është qyteti me mbi 500 mijë banorë.</li>
+      <li><b>Det, lumë, industri, kufi.</b> Deti kërkon vijë bregdetare, lumi të kalojë deri në 2 km nga qendra (është i vogël kur e mbledh ujin nga më pak se 100 km², si Lana; pellgjet e lumenjve të tjerë nuk i kemi kontrolluar të gjitha), kufiri një pikë kufitare ndërkombëtare. Industrinë e ka caktuar Plani27. <a href={`${b}te-dhenat/katalogu/profilet-bashkive/`}>Arsyeja për çdo bashki</a></li>
+      <li><b>Mal, turizëm, universitet.</b> Mal do të thotë se të paktën 45% e territorit është mbi 600 m. Universiteti kërkon selinë e një universiteti publik. Turizmin e ka caktuar Plani27, pa një masë zyrtare.</li>
+      <li><b>Draftet e programeve</b> ende e marrin çdo bashki me një madhësi të vetme, atë ku jeton shumica, nuk kërkojnë masa për malin, turizmin e universitetin, dhe numërojnë edhe bashkitë “të brendshme”, pa det, industri e kufi. <a href={methodHref('programi', 'rregullat')}>Rregullat</a></li>
+    </ul>
+    <details class="split"><summary>Ku jetojnë banorët, për çdo bashki</summary>
+      <div class="table-wrap table-card"><table>
+        <thead><tr><th scope="col">Bashkia</th><th scope="col">Qytet i dendur</th><th scope="col">Zonë e ndërmjetme</th><th scope="col">Zonë rurale</th></tr></thead>
+        <tbody>{rows.map((r) => <tr><th scope="row">{r.city.name}</th>{(['qytet', 'ndermjetem', 'rural'] as const).map((k) => <td>{Math.round(100 * r.shares[k])}%</td>)}</tr>)}</tbody>
+      </table></div>
+    </details>
+  </section>
+</Base>
+
+<style>
+  .mx { max-width: 64rem; max-height: 80vh; overflow: auto; }
+  .mx table { min-width: 46rem; border-collapse: separate; border-spacing: 0; }
+  .mx th, .mx td { padding: .45rem .5rem; text-align: center; vertical-align: middle; }
+  .mx th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; }
+  .mx thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-alt); }
+  .mx thead th:first-child { z-index: 3; background: var(--surface-alt); }
+  .mx th a:hover { text-decoration: underline; }
+  .mx th small { display: block; color: var(--muted); font-weight: 400; }
+  .mx tbody tr:hover > * { background: var(--primary-soft); }
+  .dot { display: inline-block; width: .85rem; height: .85rem; border: 1px solid rgb(0 0 0 / .25); border-radius: 999px; vertical-align: middle; }
+  .split summary { color: var(--secondary); font-weight: 600; cursor: pointer; }
+  .split { margin-top: 1rem; }
+  .split .table-card { max-width: 48rem; margin-top: .75rem; }
+</style>

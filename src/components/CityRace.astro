@@ -1,0 +1,312 @@
+---
+/**
+ * The tab Zgjedhjet of a city's page: who runs the city today and who is running in 2027 (profiles, careers, the record of their
+ * party), who governed it, its councils and past elections. Candidates and careers come from the team's Google Sheet
+ * (scripts/editorial.ts), the rest from src/editorial/cities/<slug>.ts; what is missing shows as in preparation. The documented
+ * scandals are in the tab Problematikat (CityCases.astro, #skandalet).
+ */
+import { cities, cityHref, fmt, type City } from '../data/bashkite/cities.ts';
+import {
+  candidatesOf, coreOf, electionsOf, formerOf, mandatesOf, partyName, partyRecordOf, peopleOf, runningLabels,
+  scandalsOf, stageLabels, type Candidate,
+} from '../editorial/index.ts';
+import { councilActivity, councilEvents, councilEventTypes, councilOfYear, councilRecords, councilYears, partySeats, type Side } from '../data/zgjedhjet/history.ts';
+import { parties, partyOf } from '../data/zgjedhjet/parties.ts';
+
+interface Props { city: City }
+const { city } = Astro.props;
+const candidates = candidatesOf(city.slug);
+const byId = new Map(peopleOf(city.slug).map((c) => [c.id, c]));
+const former = formerOf(city.slug);
+const mandates = mandatesOf(city.slug);
+const slugs = cities.map((c) => c.slug);
+const cityName = new Map(cities.map((c) => [c.slug, c.name]));
+const span = (m: (typeof mandates)[number]) => `${m.from.slice(0, 4)}–${m.to ? m.to.slice(0, 4) : 'sot'}`;
+// A merged bashki (Berat+) has no race of its own on file yet: it shows that of its core bashki (Berat).
+const core = city.plus ? cities.find((c) => c.slug === coreOf(city.slug)) : undefined;
+const elections = electionsOf(city.slug);
+const scandals = scandalsOf(city.slug);
+const winnerOf = (e: (typeof elections)[number]) => [...e.results].sort((a, b) => b.share - a.share)[0];
+const sideLabel: Record<Candidate['side'], string> = { ours: 'Kandidati i pavarur', incumbent: 'Në detyrë', other: 'Kandidat', former: 'Ish-kryetar' };
+const scandalsAbout = (id: string) => scandals.filter((s) => s.people?.includes(id)).length;
+const date = (iso: string) => (iso.length === 4 ? iso : new Date(iso).toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' }));
+const ext = { target: '_blank', rel: 'noreferrer' };
+// The municipal council after each election since 2015 (data/elections/keshillat*.csv). A merged bashki (Berat+) has none yet.
+const sideColor = Object.fromEntries(parties.map((p) => [p.id, p.color])) as Record<Side, string>;
+const sideShort: Record<Side, string> = { ps: 'PS', pd: 'PD', tjeter: 'Të tjera' };
+const councils = city.plus ? [] : councilYears.map((year) => {
+  const c = councilRecords[city.slug]?.[year];
+  const end = councilYears[councilYears.indexOf(year) + 1] ?? 2027;
+  const mayor = mandates.find((m) => Number(m.from.slice(0, 4)) >= year && Number(m.from.slice(0, 4)) < end);
+  const side = partyOf(mayor?.party)?.id as Side | undefined;
+  const list = partySeats[city.slug]?.[year] ?? [];
+  // The mayor's side and its seats; "other" lumps parties together, so it counts only with the party split
+  let own = !c || !side ? undefined : side !== 'tjeter' ? c[side]
+    : list.length && mayor?.party ? list.filter((p) => partyName(mayor.party).toLowerCase().startsWith(partyName(p.party).toLowerCase())).reduce((n, p) => n + p.seats, 0) || undefined : undefined;
+  // 2015: PS and LSI ran together in ASHE, so a PS or LSI mayor counts the whole coalition when the party split shows LSI
+  const lsi = year === 2015 ? list.filter((p) => p.party.startsWith('Lëvizja Socialiste për Integrim')).reduce((n, p) => n + p.seats, 0) : 0;
+  const coalition = lsi > 0 && c && own != null && (side === 'ps' || partyName(mayor?.party).startsWith('Lëvizja Socialiste')) ? c.ps + lsi : undefined;
+  if (coalition != null) own = coalition;
+  let majority = own != null && c ? own > c.total / 2 : undefined;
+  // 2015: PS ran in ASHE with LSI, whose seats are counted with the others; without the party split, PS alone short of half says nothing
+  const ashe = year === 2015 && side === 'ps' && !list.length && majority === false;
+  if (ashe) majority = undefined;
+  return {
+    year, c, mayor, side, own, majority, ashe, coalition,
+    parties: [...list].sort((a, b) => b.seats - a.seats),
+    events: councilEvents[city.slug]?.[year] ?? [],
+    activity: (councilActivity[city.slug] ?? []).filter((a) => councilOfYear(a.year) === year),
+  };
+}).filter((x) => x.c);
+---
+  <section class="race" id="kandidatet">
+    {core && <p class="core-note">Kandidatët e {city.name} merren nga <a href={`${cityHref(core.slug)}#zgjedhjet`}>{core.name}</a>, bashkia qendrore e bashkimit. Kryetari në detyrë drejton sot vetëm bashkinë {core.name}, me kufijtë e vjetër.</p>}
+    <div class="race__head">
+      <h3>Kush janë</h3>
+      <p>Kryetari në detyrë dhe të gjithë kandidatët për 2027: nga vijnë, çfarë detyrash kanë pasur, kush i mbështet.</p>
+    </div>
+    {candidates.length > 0 ? (
+      <div class="people">
+        {candidates.map((c) => (
+          <article class={`card person person--${c.side}`} id={`k-${c.id}`}>
+            <p class="person__top">
+              <span class="eyebrow">{sideLabel[c.side]}</span>
+              {c.running && <span class={`tag tag--${c.running}`}>{runningLabels[c.running]}</span>}
+              {c.status === 'draft' && <span class="tag tag--draft">Draft</span>}
+            </p>
+            <div class="person__head">
+              {c.photo && <img src={c.photo} alt="" width="80" height="80" loading="lazy" />}
+              <div>
+                <h4>{c.name}</h4>
+                <p class="person__role">{c.party ?? 'I pavarur'} · {c.role}</p>
+              </div>
+            </div>
+            {c.bio && <p class="muted">{c.bio}</p>}
+            {c.career?.length ? (
+              <ol class="career">
+                {c.career.map((r) => (
+                  <li><span>{r.years}</span><p>{r.role}{r.sources?.length ? <> {r.sources.map((s) => <a href={s.url} {...ext} title={s.label}>↗</a>)}</> : null}</p></li>
+                ))}
+              </ol>
+            ) : null}
+            {scandalsAbout(c.id) > 0 && <p><a class="person__flag" href="#skandalet">{scandalsAbout(c.id)} {scandalsAbout(c.id) === 1 ? 'rast i dokumentuar' : 'raste të dokumentuara'} →</a></p>}
+            {(() => {
+              const rec = partyRecordOf(city.slug, c, slugs);
+              if (!rec || (!rec.mandates.length && !rec.here.length && !rec.elsewhere.length)) return null;
+              return (
+                <details class="fold inherit">
+                  <summary><span class="fold__t">
+                    <b>Rekordi i partisë: {rec.party}</b>
+                    <small>{[
+                      rec.mandates.length && `${rec.mandates.length} ${rec.mandates.length === 1 ? 'mandat' : 'mandate'} në ${city.name}`,
+                      rec.here.length && `${rec.here.length} ${rec.here.length === 1 ? 'rast' : 'raste'} këtu`,
+                      rec.elsewhere.length && `${rec.elsewhere.length} në bashki të tjera`,
+                    ].filter(Boolean).join(' · ')}</small>
+                  </span></summary>
+                  <div class="fold__in">
+                  <p class="small muted">Atë që ka bërë partia e {c.name} kur ka qeverisur, dhe rastet e dokumentuara të kryetarëve e kandidatëve të saj. Nuk janë akuza ndaj {c.name}.</p>
+                  {rec.mandates.length > 0 && <p class="small"><b>Ka qeverisur {city.name}:</b> {rec.mandates.map((m) => `${span(m)}${m.name ? ` (${m.name})` : ''}`).join(', ')}</p>}
+                  {rec.here.length > 0 && (
+                    <ul class="inherit__list">{rec.here.map(({ scandal, who }) => <li><a href="#skandalet">{scandal.title}</a>{who && <> · {who}</>} <span class="tag">{stageLabels[scandal.stage]}</span></li>)}</ul>
+                  )}
+                  {rec.elsewhere.length > 0 && (
+                    <p class="small"><b>Në bashki të tjera:</b> {rec.elsewhere.slice(0, 8).map(({ city: x, scandal }, i) => <>{i > 0 && ', '}<a href={`${cityHref(x)}#skandalet`}>{cityName.get(x)}</a> <span class="muted">({stageLabels[scandal.stage].toLowerCase()})</span></>)}{rec.elsewhere.length > 8 && <> dhe {rec.elsewhere.length - 8} të tjera. <a href={`${import.meta.env.BASE_URL}flamingot/#skandalet`}>Të gjitha →</a></>}</p>
+                  )}
+                  </div>
+                </details>
+              );
+            })()}
+            {c.links?.length ? <ul class="sources">{c.links.map((l) => <li><a href={l.url} {...ext}>{l.label} ↗</a></li>)}</ul> : null}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="people">
+        {[['Kandidati i pavarur', 'Profili i kandidatit tonë për ' + city.name + '.'], ['Kryetari në detyrë', 'Mandati, detyrat e mëparshme, partia.'], ['Kandidatët e tjerë', 'Publikohen sapo të regjistrohen në KQZ.']].map(([b, p]) => (
+          <div class="empty"><b>{b}</b><p>{p} Në përgatitje.</p></div>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="race" id="historia">
+    <div class="race__head">
+      <h3>Kush e ka qeverisur {city.name}</h3>
+      <p>Kryetarët që nga reforma territoriale e 2015, me partinë, mënyrën si erdhën në detyrë dhe rastet e dokumentuara për secilin. Pastaj rezultatet e zgjedhjeve sipas KQZ.</p>
+    </div>
+    {mandates.length > 0 && (
+      <ol class="mandates">
+        {mandates.map((m, i) => {
+          const p = m.candidate ? byId.get(m.candidate) : undefined;
+          const first = mandates.findIndex((x) => x.candidate === m.candidate) === i;
+          const n = m.candidate && first ? scandalsAbout(m.candidate) : 0;
+          return (
+            <li id={p?.side === 'former' && first ? `k-${p.id}` : undefined}>
+              <b class="mandates__years">{span(m)}</b>
+              <div>
+                <p class="mandates__who">{m.name ? (p && p.side !== 'former' ? <a href={`#k-${p.id}`}>{m.name}</a> : m.name) : <span class="muted">Kryetari nuk jepet nga burimi</span>}{m.party && <small>{partyName(m.party)}</small>}</p>
+                {m.how && <p class="small muted">Pas {m.how}.{m.note && ` ${m.note}`}</p>}
+                {!m.how && m.note && <p class="small muted">{m.note}</p>}
+                {n > 0 && <a class="person__flag small" href="#skandalet">{n} {n === 1 ? 'rast i dokumentuar' : 'raste të dokumentuara'} →</a>}
+              </div>
+              <span class="mandates__src">{m.sources.map((x) => <a href={x.url} {...ext} title={x.label}>↗</a>)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    )}
+    {former.filter((f) => !mandates.some((m) => m.candidate === f.id)).map((f) => (
+      <p class="small former" id={`k-${f.id}`}><b>{f.name}</b> · {partyName(f.party) || 'parti e paidentifikuar'} · {f.role}{f.bio && `. ${f.bio}`}</p>
+    ))}
+    {councils.length > 0 && (
+      <div class="councils" id="keshilli">
+        <h4>Këshilli bashkiak</h4>
+        <p class="small muted">Kush u zgjodh në këshill pas çdo zgjedhjeje, kush e drejtoi, nëse kryetari i bashkisë kishte shumicë, dhe si funksionoi: bojkotet, shkarkimet, mbledhjet dhe vendimet. Burimi kryesor është KQZ; ku një e dhënë mungon, mungon edhe këtu.</p>
+        <div class="elections">
+          {councils.map(({ year, c, mayor, side, own, majority, ashe, coalition, parties: list, events, activity }) => (
+            <article class="card election council">
+              <header><h4>Këshilli {year}–{councilYears[councilYears.indexOf(year) + 1] ?? 2027}</h4><p class="muted">{c!.total} anëtarë</p></header>
+              <span class="party-bar" aria-hidden="true">
+                {list.length > 0
+                  ? list.map((p) => <i style={`flex:${p.seats};background:${sideColor[p.side]}`} title={`${p.party} ${p.seats}`}></i>)
+                  : (['ps', 'pd', 'tjeter'] as Side[]).map((s) => c![s] > 0 && <i style={`flex:${c![s]};background:${sideColor[s]}`}></i>)}
+                {c!.total - c!.ps - c!.pd - c!.tjeter > 0 && <i style={`flex:${c!.total - c!.ps - c!.pd - c!.tjeter};background:var(--line-strong)`}></i>}
+              </span>
+              {list.length > 0 ? (
+                <ul class="council__parties small">{list.map((p) => <li><span class="dot" style={`background:${sideColor[p.side]}`}></span>{p.party} <b>{p.seats}</b></li>)}</ul>
+              ) : (
+                <p class="small">{(['ps', 'pd', 'tjeter'] as Side[]).map((s) => `${sideShort[s]} ${c![s]}`).join(' · ')}{c!.total - c!.ps - c!.pd - c!.tjeter > 0 && ` · pa të dhëna ${c!.total - c!.ps - c!.pd - c!.tjeter}`} <span class="muted">(vendet sipas partive: në përgatitje nga KQZ)</span></p>
+              )}
+              <dl class="council__facts small">
+                <div><dt>Kryetari i këshillit</dt><dd>{c!.chair ? <>{c!.chair.name}{c!.chair.party && <span class="muted"> · {partyName(c!.chair.party)}</span>}{c!.chair.source && <a href={c!.chair.source.url} {...ext} title={c!.chair.source.label}> ↗</a>}</> : <span class="muted">Në përgatitje</span>}</dd></div>
+                <div><dt>Shumica</dt><dd>{majority == null
+                  ? <span class="muted">{ashe ? `PS vetë kishte ${own} nga ${c!.total} vende; me LSI-në (koalicioni ASHE) mund të kishte shumicë, por vendet e LSI-së nuk ndahen ende nga të tjerat` : !mayor ? 'Kryetari nuk jepet' : list.length ? `Burimi nuk e ndan partinë e kryetarit (${partyName(mayor.party)}) nga „partitë e tjera”` : 'Nuk mund të llogaritet pa vendet sipas partive'}</span>
+                  : <>{majority ? 'Po' : 'Jo'}: {side === 'tjeter' ? partyName(mayor!.party) : sideShort[side!]}, partia e kryetarit{mayor!.name && ` ${mayor!.name}`}, kishte {own} nga {c!.total} vende{coalition != null && ' bashkë me aleatët në koalicionin ASHE (PS dhe LSI)'}</>}</dd></div>
+                {activity.length > 0 && (
+                  <div><dt>Veprimtaria</dt><dd>{activity.map((a) => <span class="council__year">{a.year}: {a.sessions != null && `${a.sessions} mbledhje`}{a.sessions != null && a.decisions != null && ', '}{a.decisions != null && `${a.decisions} vendime`}{a.source && <a href={a.source.url} {...ext} title={a.source.label}> ↗</a>}</span>)}</dd></div>
+                )}
+              </dl>
+              {events.length > 0 && (
+                <ol class="council__events small">
+                  {events.map((e) => (
+                    <li><b>{date(e.date)}{e.until && ` – ${date(e.until)}`}</b> · {councilEventTypes[e.type]}: {e.text}{e.source && <a href={e.source.url} {...ext} title={e.source.label}> ↗</a>}</li>
+                  ))}
+                </ol>
+              )}
+              {c!.source && <ul class="sources"><li><a href={c!.source.url} {...ext}>{c!.source.label} ↗</a>{!c!.checked && <span class="muted"> · pa u krahasuar me KQZ</span>}</li></ul>}
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+    {elections.length > 0 ? (
+      <>
+        <ol class="mayors" aria-label="Kryetarët e zgjedhur">
+          {elections.map((e) => { const w = winnerOf(e); return <li><b>{e.year}</b><span>{w.name}</span><small>{w.party ?? 'I pavarur'}</small></li>; })}
+        </ol>
+        <div class="elections">
+          {elections.map((e) => {
+            const rows = [...e.results].sort((a, b) => b.share - a.share);
+            return (
+              <article class="card election">
+                <header><h4>Zgjedhjet {e.year}</h4>{e.turnout != null && <p class="muted">Pjesëmarrja {fmt(e.turnout, 1)}%</p>}</header>
+                <table class="results">
+                  <caption class="sr-only">Rezultatet e zgjedhjeve vendore {e.year} në {city.name}, në përqindje të votave</caption>
+                  <thead class="sr-only"><tr><th scope="col">Kandidati</th><th scope="col">Votat</th></tr></thead>
+                  <tbody>
+                    {rows.map((r, i) => (
+                      <tr class={`${i === 0 ? 'is-winner' : ''} ${r.candidate && byId.get(r.candidate)?.side === 'ours' ? 'is-ours' : ''}`} title={r.votes != null ? `${fmt(r.votes)} vota` : undefined}>
+                        <th scope="row">
+                          {r.candidate && byId.has(r.candidate) ? <a href={`#k-${r.candidate}`}>{r.name}</a> : r.name}
+                          <small>{r.party ?? 'I pavarur'}{i === 0 && ' · fitues'}</small>
+                        </th>
+                        <td><span class="bar"><i style={`width:${Math.max(r.share, 0.5)}%`}></i></span><b>{fmt(r.share, 1)}%</b></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {e.note && <p class="muted small">{e.note}</p>}
+                <ul class="sources">{e.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>
+              </article>
+            );
+          })}
+        </div>
+      </>
+    ) : (
+      <div class="empty narrow"><b>Rezultatet e plota të zgjedhjeve</b><p>Votat e secilit kandidat në 2015, 2019 dhe 2023 nga KQZ, dhe pjesëmarrja. Në përgatitje.</p></div>
+    )}
+  </section>
+
+<style>
+  .race + .race { margin-top: 2.5rem; }
+  .race__head { display: grid; gap: .4rem; max-width: 62ch; margin-bottom: 1.2rem; }
+  .race__head h3 { font-size: 1.15rem; }
+  .race__head p { margin: 0; color: var(--muted); line-height: 1.6; }
+  h4 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+  .core-note { max-width: 40rem; padding: .7rem .9rem; border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); font-size: .92rem; }
+  .core-note a { color: var(--secondary); font-weight: 600; }
+  .narrow { max-width: 62rem; }
+  .small { font-size: .9rem; line-height: 1.5; }
+
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+  .person { display: grid; gap: .7rem; align-content: start; }
+  .person--ours { background: var(--accent-soft); }
+  .person__top { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+  .person__top .eyebrow { margin: 0; }
+  .person__head { display: flex; align-items: center; gap: .9rem; }
+  .person__head img { flex: none; width: 5rem; height: 5rem; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
+  .person h4 { font-size: 1.6rem; }
+  .person__role { font-weight: 600; }
+  .person .muted { line-height: 1.55; }
+  .person__flag { color: var(--accent-strong); font-weight: 600; }
+  .tag--i-mundshëm, .tag--nuk-kandidon { background: var(--surface-alt); color: var(--muted); }
+  .career { display: grid; gap: .45rem; padding: .7rem 0 0; margin: 0; border-top: 1.5px solid var(--line); list-style: none; }
+  .career li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; font-size: .92rem; line-height: 1.45; }
+  .career span { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .career a { color: var(--secondary); }
+
+  .mandates { display: grid; gap: 0; max-width: 62rem; padding: 0; margin: 0 0 2rem; list-style: none; border-left: 2px solid var(--line-strong); }
+  .mandates li { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: .3rem 1rem; padding: .7rem 0 .7rem 1.1rem; border-bottom: 1px dashed var(--line); }
+  @media (max-width: 640px) { .mandates li { grid-template-columns: 1fr auto; } .mandates__years { grid-column: 1 / -1; } }
+  .mandates__years { color: var(--primary); font-family: var(--font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .mandates__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0; font-weight: 600; }
+  .mandates__who small { color: var(--muted); font-weight: 500; }
+  .mandates p.small { margin: .2rem 0 0; }
+  .mandates__src a { color: var(--secondary); }
+  .former { max-width: 62rem; margin: 0 0 .5rem; }
+  .inherit .fold__in { display: grid; gap: .6rem; }
+  .inherit p, .inherit__list { margin: 0; }
+  .inherit__list { display: grid; gap: .35rem; padding-left: 1.1rem; font-size: .9rem; }
+  .inherit a { color: var(--secondary); }
+  .mayors { display: flex; flex-wrap: wrap; gap: .8rem; padding: 0; margin: 0 0 1.5rem; list-style: none; }
+  .mayors li { display: grid; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .mayors b { color: var(--accent-strong); font-size: .85rem; }
+  .mayors span { font-weight: 600; }
+  .mayors small { color: var(--muted); }
+  .elections { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; }
+  .election { display: grid; gap: .8rem; align-content: start; }
+  .councils { display: grid; gap: .8rem; margin: 2rem 0; }
+  .councils > h4 { margin: 0; }
+  .council .party-bar { display: flex; gap: 2px; height: .9rem; overflow: hidden; border-radius: var(--radius); }
+  .council .party-bar i { min-width: 3px; }
+  .council__parties { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; padding: 0; list-style: none; }
+  .council__parties .dot { display: inline-block; width: .6rem; height: .6rem; margin-right: .35rem; border-radius: 50%; }
+  .council__facts { display: grid; gap: .5rem; margin: 0; }
+  .council__facts dt { color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .council__facts dd { margin: .1rem 0 0; }
+  .council__year { display: block; }
+  .council__events { display: grid; gap: .4rem; margin: 0; padding-left: 1.1rem; }
+  .election header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .results { width: 100%; border-collapse: collapse; }
+  .results th, .results td { padding: .4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .results th { width: 45%; padding-right: .8rem; font-weight: 600; }
+  .results th small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .results th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); }
+  .results td { display: flex; align-items: center; gap: .6rem; }
+  .results td b { min-width: 3.4rem; font-variant-numeric: tabular-nums; text-align: right; }
+  .bar { flex: 1; height: .75rem; }
+  .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--muted); opacity: .45; }
+  .is-winner .bar i { opacity: .85; }
+  .is-ours .bar i { background: var(--flamingo); opacity: 1; }
+
+</style>

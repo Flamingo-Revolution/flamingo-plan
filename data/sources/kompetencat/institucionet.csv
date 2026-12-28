@@ -1,0 +1,75 @@
+id,shkurtimi,emri,cfare_ben,ne_listen_zyrtare
+mie,Ministria e Infrastrukturës,Ministria e Infrastrukturës dhe Energjisë,"Drejton rrugët, transportin, energjinë dhe reformën e ujit.",po
+fshzh,FSHZH,Fondi Shqiptar i Zhvillimit,"Ndërton vetë rrugë vendore, sheshe dhe ujësjellës, me fonde shtetërore dhe kredi të huaja.",po
+arrsh,ARRSH,Autoriteti Rrugor Shqiptar,"Ndërton dhe mirëmban rrugët kombëtare, edhe kur kalojnë nëpër qytet.",po
+akep,AKEP,Autoriteti i Komunikimeve Elektronike dhe Postare,Rregullon tregun e internetit dhe të telefonisë.,po
+akuk,AKUK,Drejtoria e Përgjithshme e Ujësjellës Kanalizimeve dhe Infrastrukturës së Mbetjeve,Ndjek në nivel kombëtar investimet dhe reformën e ujit e të kanalizimeve.,po
+erru,ERRU,Enti Rregullator i Ujit,Licencon shoqëritë e ujit dhe rregullon tarifat.,po
+akem,AKEM,Agjencia Kombëtare e Ekonomisë së Mbetjeve sh.a.,Ndërton dhe administron rrjetin kombëtar të impianteve të mbetjeve.,jo
+ambu,AMBU,Agjencia e Menaxhimit të Burimeve Ujore,Administron burimet ujore dhe lejet për përdorimin e tyre.,po
+mjedisi,Ministria e Mjedisit,Ministria e Mjedisit,"Drejton politikat për mjedisin, mbetjet, pyjet dhe klimën.",po
+akm,AKM,Agjencia Kombëtare e Mjedisit,"Jep lejet mjedisore, mat ndotjen dhe inspekton.",po
+akzm,AKZM,Agjencia Kombëtare e Zonave të Mbrojtura,Administron parqet dhe zonat e mbrojtura kombëtare.,po
+akpyje,Agjencia e Pyjeve,Agjencia Kombëtare e Pyjeve,Ndjek pyjet dhe kullotat në nivel kombëtar.,po
+akbn,AKBN,Agjencia Kombëtare e Burimeve Natyrore,"Ndjek minierat, hidrokarburet dhe burimet energjetike.",po
+oshee,OSHEE,Operatori i Shpërndarjes së Energjisë Elektrike,Shpërndan energjinë elektrike.,po
+ere,ERE,Enti Rregullator i Energjisë,Licencon operatorët dhe vendos tarifat e energjisë.,po
+eficienca,Agjencia e Eficiencës,Agjencia për Eficiencën e Energjisë,Ndjek planin kombëtar për kursimin e energjisë.,po
+kktu,KKTU,Këshilli Kombëtar i Territorit dhe Ujit,"Miraton planet dhe jep lejet e mëdha, në bregdet dhe në pronat publike.",jo
+akpt,AKPT,Agjencia Kombëtare e Planifikimit të Territorit,Bashkërendon planifikimin dhe mban të dhënat për planet.,po
+azht,AZHT,Agjencia e Zhvillimit të Territorit,Është sekretariati teknik i KKTU-së dhe përgatit lejet e saj.,po
+ikmt,IKMT,Inspektorati Kombëtar për Mbrojtjen e Territorit,Kontrollon ndërtimet pa leje në nivel kombëtar.,po
+ashk,Kadastra,Agjencia Shtetërore e Kadastrës,Regjistron pronat dhe trajton legalizimet.,po
+akb,Agjencia e Bregdetit,Agjencia Kombëtare e Bregdetit,Administron bregdetin dhe stacionet e plazhit.,po
+ekb,EKB,Enti Kombëtar i Banesave,Ndërton dhe jep banesa në emër të shtetit.,po
+marsimit,Ministria e Arsimit,Ministria e Arsimit,"Drejton programin mësimor, mësuesit dhe zyrat arsimore.",po
+ascap,ASCAP,Agjencia e Sigurimit të Cilësisë së Arsimit Parauniversitar,Harton programin dhe ndjek cilësinë e mësimdhënies.,po
+akafp,AKAFP,"Agjencia Kombëtare e Arsimit, Formimit Profesional dhe Kualifikimeve",Drejton arsimin profesional dhe kualifikimet.,po
+mshms,Ministria e Shëndetësisë,Ministria e Shëndetësisë dhe Mirëqenies Sociale,"Drejton shëndetësinë, ndihmën dhe politikat sociale.",po
+oshksh,OSHKSH,Operatori i Shërbimeve të Kujdesit Shëndetësor,Administron spitalet dhe qendrat shëndetësore me stafin e tyre.,po
+fsdksh,FSDKSH,Fondi i Sigurimit të Detyrueshëm të Kujdesit Shëndetësor,Paguan shërbimet shëndetësore dhe barnat me rimbursim.,po
+urgjenca,Urgjenca 127,Qendra Kombëtare e Urgjencës Mjekësore,Drejton urgjencën dhe ambulancat.,po
+ishp,ISHP,Instituti i Shëndetit Publik,"Drejton vaksinimin, parandalimin dhe fushatat kombëtare.",po
+shssh,Shërbimi Social Shtetëror,Shërbimi Social Shtetëror,Administron ndihmën ekonomike dhe qendra sociale të shtetit.,po
+issh,ISSH,Instituti i Sigurimeve Shoqërore,Llogarit dhe paguan pensionet.,po
+ashmdf,ASHMDF,Agjencia Shtetërore për të Drejtat dhe Mbrojtjen e Fëmijës,Ndjek në nivel kombëtar mbrojtjen e fëmijëve.,po
+pakicat,Komiteti për Pakicat,Komiteti për Pakicat Kombëtare,Ndjek të drejtat e pakicave kombëtare.,po
+mbrendshme,Ministria e Brendshme,Ministria e Punëve të Brendshme,"Drejton rendin, gjendjen civile, dokumentet e identitetit dhe migracionin.",po
+policia,Policia e Shtetit,Drejtoria e Përgjithshme e Policisë së Shtetit,"Ruan rendin, heton dhe kontrollon trafikun.",po
+akmc,AKMC,Agjencia Kombëtare e Mbrojtjes Civile,Bashkërendon përgatitjen dhe ndërhyrjen në fatkeqësi.,po
+spak,SPAK,Prokuroria e Posaçme kundër Korrupsionit dhe Krimit të Organizuar,Heton korrupsionin dhe krimin e organizuar; është e pavarur nga qeveria.,po
+mbujqesise,Ministria e Bujqësisë,Ministria e Bujqësisë dhe Zhvillimit Rural,"Drejton politikat bujqësore, kullimin dhe këshillimin shtetëror për fermerët.",po
+azhbr,AZHBR,Agjencia për Zhvillimin Bujqësor dhe Rural,Paguan skemat kombëtare dhe IPARD për fermerët.,po
+aku,AKU,Autoriteti Kombëtar i Ushqimit,Kontrollon ushqimin dhe vendos gjoba.,po
+akvmb,AKVMB,Autoriteti i Veterinarisë dhe Mbrojtjes së Bimëve,Drejton shërbimin veterinar.,po
+meki,Ministria e Ekonomisë,Ministria e Ekonomisë dhe Inovacionit,"Drejton politikat për bizneset, industrinë dhe inovacionin.",po
+aida,AIDA,Agjencia Shqiptare e Zhvillimit të Investimeve,Ndihmon investitorët dhe jep fonde për bizneset.,po
+startup,Startup Albania,Agjencia Shtetërore për Mbështetjen dhe Zhvillimin e Start-up-eve,Jep grante për startup-et.,po
+akpa,AKPA,Agjencia Kombëtare e Punësimit dhe Aftësive,Drejton zyrat e punës dhe programet e punësimit.,po
+qkb,QKB,Qendra Kombëtare e Biznesit,Regjistron dhe licencon bizneset.,po
+ishpsh,Inspektorati i Punës,Inspektorati Shtetëror i Punës dhe Shërbimeve Shoqërore,Kontrollon kushtet dhe sigurinë në punë.,po
+mtks,Ministria e Turizmit dhe Kulturës,"Ministria e Turizmit, Kulturës dhe Sportit","Drejton politikat për turizmin, kulturën dhe sportin.",po
+akt,AKT,Agjencia Kombëtare e Turizmit,Promovon turizmin në nivel kombëtar.,po
+iktk,IKTK,Instituti Kombëtar i Trashëgimisë Kulturore,Mbron monumentet dhe trashëgiminë kulturore.,po
+ashs,Agjencia e Sportit,Agjencia e Shërbimeve të Sportit,Drejton shërbimet sportive të shtetit.,po
+akr,Agjencia e Rinisë,Agjencia Kombëtare e Rinisë,Zbaton programet kombëtare dhe jep grante për të rinjtë.,po
+akshi,AKSHI,Agjencia Kombëtare e Shoqërisë së Informacionit,Drejton e-Albania dhe sistemet digjitale të shtetit.,po
+financat,Ministria e Financave,Ministria e Financave,"Cakton transfertat, kufijtë e borxhit dhe rregullat e buxhetit.",po
+dptp,DPTP,Drejtoria e Përgjithshme e Taksës së Pasurisë,"Mban kadastrën fiskale, ku regjistrohen ndërtesat për taksën e bashkisë.",po
+dpt,Tatimet,Drejtoria e Përgjithshme e Tatimeve,Mbledh tatimet kombëtare.,po
+dogana,Doganat,Drejtoria e Përgjithshme e Doganave,Mbledh detyrimet doganore dhe akcizën.,po
+klsh,KLSH,Kontrolli i Lartë i Shtetit,Auditon përdorimin e parave publike; nuk varet nga qeveria.,po
+akd,Agjencia e Diasporës,Agjencia Kombëtare e Diasporës,Është organi shtetëror për marrëdhëniet me diasporën.,po
+kkd,Këshilli i Diasporës,Këshilli Koordinues i Diasporës,Përfaqëson diasporën dhe i propozon masa ministrit.,jo
+mepj,Ministria e Jashtme,Ministria për Evropën dhe Punët e Jashtme,Drejton politikat dhe shërbimet për shqiptarët jashtë vendit.,po
+prefekti,Prefekti,Prefekti i Qarkut,Kontrollon ligjshmërinë e vendimeve të bashkisë.,po
+amvv,AMVV,Agjencia për Mbështetjen e Vetëqeverisjes Vendore,Mbështet dhe ndjek bashkitë në emër të qeverisë.,po
+dialogu,Agjencia e Bashkëqeverisjes,Agjencia për Dialog dhe Bashkëqeverisje,Merr ankesat e qytetarëve për institucionet e shtetit.,po
+idp,Komisioneri,Komisioneri për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale,Shqyrton ankesat për informacionin publik; është i pavarur.,po
+app,APP,Agjencia e Prokurimit Publik,Drejton sistemin e prokurimit dhe udhëzon autoritetet.,po
+kpp,KPP,Komisioni i Prokurimit Publik,Shqyrton ankesat për tenderët.,po
+kmshc,Komisioneri i Shërbimit Civil,Komisioneri për Mbikëqyrjen e Shërbimit Civil,Mbikëqyr zbatimin e ligjit për nëpunësin civil.,po
+aspa,ASPA,Shkolla Shqiptare e Administratës Publike,Trajnon nëpunësit.,po
+ildkpki,ILDKPKI,Inspektorati i Lartë i Deklarimit dhe Kontrollit të Pasurive dhe Konfliktit të Interesave,Kontrollon pasuritë dhe konfliktin e interesit.,po
+dpshtrr,DPSHTRR,Drejtoria e Përgjithshme e Shërbimeve të Transportit Rrugor,"Lëshon lejet e drejtimit, regjistron mjetet dhe certifikon transportuesit.",po
+drejtesi,Ministria e Drejtësisë,Ministria e Drejtësisë,"Harton politikat e drejtësisë; mbikëqyr burgjet, ndihmën juridike dhe profesionet e lira ligjore.",po

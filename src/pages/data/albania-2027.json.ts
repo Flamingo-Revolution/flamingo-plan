@@ -9,8 +9,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { newMapCities } from '../../data/cities.ts';
-import { borders } from '../../data/borders.ts';
+import { newMapCities } from '../../data/bashkite/cities.ts';
+import { borders } from '../../data/bashkite/borders.ts';
 
 type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: any[] };
 interface Feature { slug: string; name: string; index: number; geometry: Geometry }

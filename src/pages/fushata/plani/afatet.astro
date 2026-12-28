@@ -1,0 +1,49 @@
+---
+/** Udhëzuesi · Afatet: the legal deadlines of the 9 May 2027 elections with the days left, from src/data/faqet/afatet.ts. */
+import GuidePage from '../../../components/GuidePage.astro';
+import { codeUrl, deadlines } from '../../../data/faqet/afatet.ts';
+---
+<GuidePage id="afatet">
+  <Fragment slot="lead">Të numëruara nga dita e zgjedhjeve, 9 maj 2027, sipas <a href={codeUrl} target="_blank" rel="noreferrer">Kodit Zgjedhor</a>. Kush humb një datë me vijë rozë, nuk kandidon dot.</Fragment>
+    <ol class="deadlines">
+      {deadlines.map((d) => (
+        <li class:list={['deadline', { 'deadline--key': d.key }]} data-deadline={d.iso}>
+          <p class="deadline__date"><time datetime={d.iso}>{d.label}</time><span class="deadline__left" data-left></span></p>
+          <div>
+            <h2>{d.title}</h2>
+            <p>{d.text}{d.article && <small> Neni {d.article}</small>}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+</GuidePage>
+
+<script>
+  // Days left, by the calendar in Albania; a date that has passed is dimmed and the next one is marked.
+  const today = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tirane', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+  let next = false;
+  document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((li) => {
+    const days = Math.round((Date.parse(li.dataset.deadline!) - today) / 86_400_000);
+    li.querySelector('[data-left]')!.textContent = days < 0 ? 'Kaloi' : days === 0 ? 'Sot' : days === 1 ? 'Nesër' : `Edhe ${days} ditë`;
+    if (days < 0) li.classList.add('is-past');
+    else if (!next) { next = true; li.classList.add('is-next'); }
+  });
+</script>
+
+<style>
+  /* Legal deadlines: one row per date; pink bar for those that end a candidacy when missed */
+  .deadlines { display: grid; max-width: 52rem; padding: 0; margin: 0; list-style: none; }
+  .deadline { display: grid; grid-template-columns: 9rem 1fr; gap: .4rem 1.5rem; padding: 1rem; border-top: 1px solid var(--line); border-left: 4px solid transparent; }
+  .deadline--key { border-left-color: var(--primary); }
+  .deadline p { margin: 0; }
+  .deadline h2 { margin: 0 0 .2rem; font-size: 1.1rem; }
+  .deadline div p { color: var(--muted); }
+  .deadline small { white-space: nowrap; }
+  .deadline__date { display: grid; align-content: start; gap: .15rem; }
+  .deadline__date time { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; }
+  .deadline__left { color: var(--muted); font-size: .88rem; }
+  .deadline:global(.is-next) { background: var(--surface); }
+  .deadline:global(.is-next) .deadline__left { color: var(--text); font-weight: 600; }
+  .deadline:global(.is-past) { opacity: .6; }
+  @media (max-width: 560px) { .deadline { grid-template-columns: 1fr; } .deadline__date { display: flex; align-items: baseline; gap: .75rem; } }
+</style>

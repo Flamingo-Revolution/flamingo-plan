@@ -1,0 +1,23 @@
+---
+/** Udhëzuesi · Fushatuesi: the campaigner's steps, from the door to election day. */
+import GuidePage from '../../../components/GuidePage.astro';
+import { dayBefore } from '../../../data/faqet/afatet.ts';
+
+const b = import.meta.env.BASE_URL;
+const by = (days: number) => `Deri më ${dayBefore(days).label}`;
+---
+<GuidePage id="fushatuesi">
+    <ol class="steps">
+      <li><b>Mëso fletën e bashkisë.</b><p>Nga faqja e bashkisë nxirr tre probleme, tre propozime dhe një histori vendore. Nëse nuk i thua dot në një minutë, shkurtoji.</p></li>
+      <li><b>Zgjidh ku shkon.</b><p>Së pari njësitë më larg shërbimeve. Ndaji rrugët me ekipin te <a href={`${b}planifikojme/`}>Harta</a>, që e njëjta derë të mos trokitet dy herë.</p></li>
+      <li><b>Trokit në dyshe dhe dëgjo më parë.</b><p>Prezantohu me emër dhe thuaj për kë flet. Pyet: “Çfarë do të ndryshoje i pari në këtë lagje?” Fol më pak se tjetri. Skripti i gatshëm është te Materialet, në grupin Tekste.</p></li>
+      <li><b>Përgjigju me një fakt dhe një propozim.</b><p>Lidhe atë që dëgjove me një pikë të programit. Kur nuk e di, thuaj “nuk e di, të kthej përgjigje” dhe ktheje.</p></li>
+      <li><b>Shëno bisedën.</b><p>Njësia, tema dhe a do kontakt tjetër: kaq. Emrin dhe telefonin vetëm me leje. Problemin e lagjes dërgoje te Raporto, pa emrin e banorit.</p></li>
+      <li><b>Regjistrohu si vëzhgues.</b> <span class="when when--key">{by(15)}</span><p>Vëzhgues caktojnë partitë, kandidatët e propozuar nga zgjedhësit dhe organizatat joqeveritare; kërkesa shkon në KQZ (neni 6). Vëzhguesi nuk bën propagandë dhe nuk mban shenja të asnjë kandidati (neni 7).</p></li>
+      <li><b>Dita e votimit.</b> <span class="when">{dayBefore(0).label}</span><p>Kujtoju njerëzve të votojnë, pa u thënë për kë: është heshtje zgjedhore. Parregullsitë shënohen me orë, vend dhe numër qendre, dhe paraqiten me shkrim në komision.</p></li>
+    </ol>
+    <div class="callout callout--pink callout--wide">
+      <b>Çfarë nuk premtohet kurrë</b>
+      <p>Punë, para, leje ndërtimi, ndihmë ose favor në këmbim të votës a të nënshkrimit: është vepër penale (neni 78). As gjëra që bashkia nuk i vendos, si pensionet ose pagat e shtetit.</p>
+    </div>
+</GuidePage>

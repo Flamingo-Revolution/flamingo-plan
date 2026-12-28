@@ -1,0 +1,90 @@
+---
+/**
+ * Arkitektura (Shtresat menu, Problematikat): the architecture projects of the Art Crime edition of Flamingo Dossier
+ * (src/data/problemet/arkitektura.ts) on a map and in a list with search and two filters. A working inventory, kept apart from the cases.
+ */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import { phases, projectMap, projects } from '../../data/problemet/arkitektura.ts';
+
+const cityOptions = [...new Map(projects.flatMap((p) => p.cities.map((c) => [c.slug, c.name] as const)))].sort((a, b) => a[1].localeCompare(b[1], 'sq'));
+const count = (f: (p: (typeof projects)[number]) => boolean) => projects.filter(f).length;
+---
+<Base title="Arkitektura · Problematikat · Plani27" description="Projektet e studiove të arkitekturës në Shqipëri: kush i vizaton, për kë, ku dhe në çfarë faze janë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Problematikat</p>
+    <h1><span>Kush po vizaton</span> <span class="pink">qytetet</span></h1>
+    <p class="lead">{projects.length} projekte arkitekture: studioja, klienti, vendi dhe faza. Nga edicioni <a href="https://flamingo-revolution.github.io/flamingo-dossier/art.html" target="_blank" rel="noreferrer">Art Crime ↗</a> i Dosjes Flamingo.</p>
+    <p class="note"><b>Listë pune, ende e paverifikuar.</b> Prania e një projekti këtu nuk provon krim, korrupsion apo shkelje nga askush.</p>
+  </section>
+  <LayerNav family="problemet" />
+
+  <section class="section section--tight">
+    <NationalMap modes={[projectMap]} newMap noIndex label="Harta e projekteve të arkitekturës sipas bashkive" />
+    <p class="muted small map-note">Kliko një bashki për projektet e saj. Vendi njihet vetëm deri në nivel bashkie.</p>
+
+    <form class="tools" id="lista" data-tools>
+      <input type="search" name="q" placeholder="Kërko një projekt, studio, klient…" aria-label="Kërko" />
+      <select name="bashkia" aria-label="Bashkia"><option value="">Të gjitha bashkitë</option>{cityOptions.map(([v, l]) => <option value={v}>{l} ({count((p) => p.cities.some((c) => c.slug === v))})</option>)}</select>
+      <select name="faza" aria-label="Faza"><option value="">Të gjitha fazat</option>{Object.entries(phases).filter(([v]) => v && count((p) => p.phase === v)).map(([v, f]) => <option value={v}>{f.label} ({count((p) => p.phase === v)})</option>)}</select>
+      <p class="muted small" aria-live="polite"><span data-shown>{projects.length}</span> nga {projects.length} projekte</p>
+    </form>
+    <div class="board" role="table" aria-label="Projektet e arkitekturës">
+      <div class="row row--head" role="row"><span role="columnheader">Projekti</span><span role="columnheader">Studioja</span><span role="columnheader">Klienti</span><span role="columnheader">Vendi</span><span role="columnheader">Faza</span></div>
+      {projects.map((p) => (
+        <div class="row" role="row" id={p.id} data-row data-bashkia={p.cities.map((c) => c.slug).join(' ')} data-faza={p.phase} data-text={`${p.name} ${p.studio} ${p.client} ${p.place} ${p.type}`.toLowerCase()}>
+          <div role="cell"><b>{p.name}</b><small>{[p.year, p.type, p.size, p.page && `f. ${p.page}`].filter(Boolean).join(' · ')}</small></div>
+          <div role="cell" data-label="Studioja">{p.studio}</div>
+          <div role="cell" data-label="Klienti">{p.client || '–'}</div>
+          <div role="cell" data-label="Vendi">{p.place}</div>
+          <div role="cell" data-label="Faza"><span class="phase" style={`--c:${phases[p.phase].color}`}>{phases[p.phase].label}</span></div>
+        </div>
+      ))}
+    </div>
+    <p class="note" data-none hidden>Asnjë projekt me këto kritere.</p>
+    <p class="muted small">“f.” është faqja e skedarit PDF të librit nga vijnë listat (AlbanianFilesTranscripted.pdf). Faza dhe klienti janë si në libër dhe mund të kenë ndryshuar. Dosja ka edhe projekte të tjera, që nuk shfaqen derisa të verifikohen. Të dhënat: Dosja Flamingo, Flamingo Revolution.</p>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-tools]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+  const apply = () => {
+    const q = field('q').value.trim().toLowerCase(), city = field('bashkia').value, phase = field('faza').value;
+    for (const r of rows) r.hidden = !r.dataset.text!.includes(q) || (!!city && !r.dataset.bashkia!.split(' ').includes(city)) || (!!phase && r.dataset.faza !== phase);
+    const n = rows.filter((r) => !r.hidden).length;
+    document.querySelector('[data-shown]')!.textContent = String(n);
+    document.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+  };
+  // ?bashkia= comes from the map.
+  const wanted = new URLSearchParams(location.search).get('bashkia'), select = field('bashkia') as HTMLSelectElement;
+  if (wanted && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  apply();
+</script>
+
+<style>
+  .hero .note { max-width: 60ch; margin-top: .9rem; }
+  .map-note { margin: .5rem 0 2rem; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.2rem; scroll-margin-top: 6rem; }
+  .tools input, .tools select { min-width: 0; max-width: 100%; padding: .45rem .8rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .92rem; }
+  .tools input { flex: 1 1 16rem; }
+  .tools p { margin: 0; }
+  .board { margin-bottom: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .row { display: grid; grid-template-columns: 1.5fr 1.2fr 1.3fr 1fr 8rem; gap: 1rem; padding: .7rem 1rem; font-size: .92rem; scroll-margin-top: 6rem; }
+  .row > * { min-width: 0; overflow-wrap: anywhere; }
+  .row[hidden] { display: none; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row--head { background: var(--surface-alt); color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .row small { display: block; color: var(--muted); }
+  .phase { display: inline-block; padding: .1rem .55rem; border: 1.5px solid var(--c); border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  [data-none][hidden] { display: none; }
+  @media (max-width: 800px) {
+    .row { grid-template-columns: 1fr; gap: .2rem; }
+    .row--head { display: none; }
+    [data-label]::before { content: attr(data-label) ': '; color: var(--muted); }
+  }
+</style>

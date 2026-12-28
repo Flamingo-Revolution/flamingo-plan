@@ -1,7 +1,7 @@
 ---
 /** Rreth Plani27: what the campaign is (a community campaign for the 2027 local elections), what it does, what happens to a citizen's report, its principles, how to help, FAQ. Where it came from is on /flamingot/. */
 import Base from '../layouts/Base.astro';
-import { country, fmt } from '../data/cities.ts';
+import { country, fmt } from '../data/bashkite/cities.ts';
 import { contactEmail, contactHref } from '../contact.ts';
 ---
 <Base title="Rreth Plani27" description="Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027.">
@@ -80,7 +80,7 @@ import { contactEmail, contactHref } from '../contact.ts';
       <p>Për rrugë të tjera:</p>
       <ul>
         <li><b>Një problem i lagjes:</b> <a href={`${import.meta.env.BASE_URL}raporto/`}>Raporto</a>, që e lexon ekipi i qytetit.</li>
-        <li><b>Një shërbim që mungon në hartë:</b> shtoje në <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>OpenStreetMap</a>.</li>
+        <li><b>Një shërbim që mungon në hartë:</b> shtoje në <a href={`${import.meta.env.BASE_URL}te-dhenat/openstreetmap/`}>OpenStreetMap</a>.</li>
         <li><b>Të bëhesh vullnetar/e:</b> <a href={`${import.meta.env.BASE_URL}fushata/vullnetaret/`}>Vullnetarët</a>.</li>
         <li><b>Rrezik i menjëhershëm:</b> telefono 112.</li>
       </ul>
@@ -94,10 +94,10 @@ import { contactEmail, contactHref } from '../contact.ts';
     </div>
     <div class="grid-3 about">
       <article class="card"><h3>Raporto</h3><p class="muted">Trego një problem, një mungesë ose një ide për lagjen tënde. Merr dy minuta.</p><a class="button button--primary" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto →</a></article>
-      <article class="card"><h3>Plotëso hartën</h3><p class="muted">Punon me të dhëna, harta ose kod? Shto në OpenStreetMap shërbimet që mungojnë dhe kontrollo llogaritjen.</p><a class="button" href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Kontribuo →</a></article>
+      <article class="card"><h3>Plotëso hartën</h3><p class="muted">Punon me të dhëna, harta ose kod? Shto në OpenStreetMap shërbimet që mungojnë dhe kontrollo llogaritjen.</p><a class="button" href={`${import.meta.env.BASE_URL}te-dhenat/openstreetmap/`}>Kontribuo →</a></article>
       <article class="card"><h3>Shpërndaje</h3><p class="muted">Dërgoja fqinjëve, grupit të lagjes, prindërve të shkollës. Sa më shumë zëra nga një njësi, aq më e fortë pyetja për kandidatët.</p><a class="button button--ghost" href={`${import.meta.env.BASE_URL}`}>Hap faqen kryesore →</a></article>
     </div>
-    <p class="experts-cta">Je mësues, mjek, urbanist, ekonomist apo jurist? <a href={`${import.meta.env.BASE_URL}ekspertet/`}>Bashkohu si ekspert në Programin e Plani27 →</a></p>
+    <p class="experts-cta">Je mësues, mjek, urbanist, ekonomist apo jurist? <a href={`${import.meta.env.BASE_URL}fushata/vullnetaret/#ekspertet`}>Bashkohu si ekspert në Programin e Plani27 →</a></p>
   </section>
 
   <section class="section section--cool">
@@ -106,7 +106,7 @@ import { contactEmail, contactHref } from '../contact.ts';
       <details><summary>Kush e bën Plani27?</summary><p>Një komunitet vullnetarësh, me ekipe për çdo qytet që lexojnë raportet dhe shkruajnë situatën dhe planin e qytetit. Analiza e të dhënave është e njëjtë për të 61 bashkitë.</p></details>
       <details><summary>A duhet të jap emrin për të raportuar?</summary><p>Jo. Kontakti është opsional dhe nuk publikohet kurrë. E jep vetëm nëse do që të të kontaktojmë për raportin.</p></details>
       <details><summary>Çfarë ndodh pas zgjedhjeve të 2027?</summary><p>Plani27 i çdo qyteti mbetet publik. Angazhimet janë të matshme, që banorët t'ia kërkojnë bashkisë së re për mandatin 2027–2031.</p></details>
-      <details><summary>Pse disa bashki rurale kanë indeks shumë të ulët?</summary><p>Pjesërisht sepse u mungojnë shërbimet, pjesërisht sepse harta e hapur atje është më e hollë. Prandaj kërkojmë raporte dhe ndihmë për ta plotësuar. Kufizimet janë te <a href={`${import.meta.env.BASE_URL}metodologjia/koncepti/#aksesi`}>Metodologjia</a>.</p></details>
+      <details><summary>Pse disa bashki rurale kanë indeks shumë të ulët?</summary><p>Pjesërisht sepse u mungojnë shërbimet, pjesërisht sepse harta e hapur atje është më e hollë. Prandaj kërkojmë raporte dhe ndihmë për ta plotësuar. Kufizimet janë te <a href={`${import.meta.env.BASE_URL}metodologjia/#aksesi`}>Metodologjia</a>.</p></details>
     </div>
   </section>
 </Base>

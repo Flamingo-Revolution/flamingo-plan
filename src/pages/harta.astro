@@ -13,14 +13,12 @@
  * ?bashkia=<slug> opens one bashki, #r-<id> one report inside it.
  */
 import Base from '../layouts/Base.astro';
-import { cities } from '../data/cities.ts';
-import { mapPillars, pillars } from '../data/pillars.ts';
-import { reportCategories, reportStatuses, reportStatusKeys } from '../data/reports.ts';
-import { reportsOf } from '../editorial/index.ts';
+import { cities } from '../data/bashkite/cities.ts';
+import { mapPillars, pillars } from '../data/treguesit/pillars.ts';
+import { reportCategories, reportStatuses, reportStatusKeys } from '../data/problemet/reports.ts';
+import { hasReports } from '../editorial/index.ts';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const reports = cities.flatMap((c) => reportsOf(c.slug));
-const examples = reports.some((r) => r.example);
 const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 const modes = [
   { id: 'raportimet', label: 'Asgjë' },
@@ -60,7 +58,7 @@ const modes = [
         <!-- What is shown: the status pills are the filter, the legend and the figures at once. -->
         <section class="hp-section">
           <h2 class="hp-h"><span data-total>0</span> raportime</h2>
-          {examples && <p class="rexample-note"><b>Shembuj të shpikur:</b> ende s'ka raportime të publikuara. <a href={`${import.meta.env.BASE_URL}raporto/`}>Bëhu i pari →</a></p>}
+          {!hasReports && <p class="rexample-note">Ende s'ka raportime të publikuara. <a href={`${import.meta.env.BASE_URL}raporto/`}>Bëhu i pari →</a></p>}
           <div class="rmap__status" role="group" aria-label="Filtro sipas statusit">
             {reportStatusKeys.map((k) => (
               <button type="button" aria-pressed="true" data-status={k}><i style={`background:${swatch(reportStatuses[k].color)}`}></i>{reportStatuses[k].plural} <span data-status-count={k}></span></button>
@@ -131,15 +129,15 @@ const modes = [
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import { pillars, mapPillars, type PillarKey } from '../data/pillars.ts';
-  import { parties } from '../data/parties.ts';
-  import { qualities, states } from '../data/quality.ts';
-  import { reportCategories, reportStatuses, reportStatusKeys, type ReportStatus } from '../data/reports.ts';
+  import { pillars, mapPillars, type PillarKey } from '../data/treguesit/pillars.ts';
+  import { parties } from '../data/zgjedhjet/parties.ts';
+  import { qualities, states } from '../data/problemet/quality.ts';
+  import { reportCategories, reportStatuses, reportStatusKeys, type ReportStatus } from '../data/problemet/reports.ts';
   import type { ServiceEdit } from '../editorial/types.ts';
 
   interface Report {
     id: string; city: string; status: ReportStatus; date: string; categories: string[]; unitName?: string; place?: string;
-    at?: [number, number]; text: string; link?: string; response?: string; updated?: string; example?: boolean;
+    at?: [number, number]; text: string; link?: string; response?: string; updated?: string;
   }
   interface Item { title: string; date: string; url?: string; source?: string }
   interface CityInfo {
@@ -513,7 +511,7 @@ const modes = [
     function reportPopup(r: Report) {
       const s = reportStatuses[r.status];
       const c = cityBy.get(r.city);
-      return `<div class="rpopup"><p class="rpopup__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span>${r.example ? ' <em class="rexample">Shembull</em>' : ''} <small>${day(r.date)}</small></p>`
+      return `<div class="rpopup"><p class="rpopup__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span> <small>${day(r.date)}</small></p>`
         + `<p class="rpopup__where">${[c ? esc(c.name) : '', where(r)].filter(Boolean).join(' · ')}</p><p>${esc(r.text)}</p>${cats(r) ? `<small>${esc(cats(r))}</small>` : ''}`
         + response(r)
         + `<p class="rpopup__actions">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer nofollow ugc">Burimi ↗</a>` : ''}`
@@ -526,7 +524,7 @@ const modes = [
       const s = reportStatuses[r.status];
       const w = where(r), k = cats(r);
       return `<article class="rcard rcard--${r.status}${r.id === active ? ' is-active' : ''}" id="dlg-r-${r.id}" style="--c:${color(s.color)}">
-        <p class="rcard__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span>${r.example ? '<em class="rexample">Shembull</em>' : ''}<span>${day(r.date)}</span></p>
+        <p class="rcard__meta"><span class="rstatus" style="--c:${color(s.color)}">${s.label}</span><span>${day(r.date)}</span></p>
         ${w ? `<p class="rcard__where">${w}</p>` : ''}
         <p class="rcard__text">${esc(r.text)}</p>
         ${k ? `<p class="rcard__cats">${esc(k)}</p>` : ''}
@@ -568,7 +566,7 @@ const modes = [
             <h2 id="rdlg-title">${esc(c.name)}</h2>
             <p class="rdlg__meta">${esc(c.county)}</p>
           </div>
-          <nav class="rdlg__links" aria-label="Faqet e ${esc(c.name)}"><a href="${baseUrl}/${c.slug}/">Situata</a><a href="${baseUrl}/${c.slug}/kandidatet/">Kandidatët</a><a href="${baseUrl}/${c.slug}/programi/">Programi</a></nav>
+          <nav class="rdlg__links" aria-label="Faqet e ${esc(c.name)}"><a href="${baseUrl}/${c.slug}/">Politikat</a><a href="${baseUrl}/${c.slug}/#te-dhenat">Të dhënat</a><a href="${baseUrl}/${c.slug}/#zgjedhjet">Kandidatët</a></nav>
         </div>
         <dl class="rcity__facts">
           <div><dt>Kryetari</dt><dd>${c.mayor ? `<i style="background:${c.mayor.color ?? '#999'}"></i>${esc(c.mayor.name)}${c.mayor.party ? `<small>${esc(c.mayor.party)}</small>` : ''}` : '<small>Pa të dhëna ende</small>'}</dd></div>
@@ -581,7 +579,7 @@ const modes = [
         <details class="hp-fold">
           <summary>Skandale e ngjarje <small>${items.length}</small></summary>
           ${timeline ? `<ol class="hp-timeline">${timeline}</ol>` : '<p class="hp-hint">Asgjë e dokumentuar ende.</p>'}
-          ${items.length > 6 ? `<p class="hp-hint">+${items.length - 6} të tjera te <a href="${baseUrl}/${c.slug}/kandidatet/">Kandidatët</a></p>` : ''}
+          ${items.length > 6 ? `<p class="hp-hint">+${items.length - 6} të tjera te <a href="${baseUrl}/${c.slug}/#problematikat">Problematikat</a></p>` : ''}
         </details>
         <details class="hp-fold">
           <summary>Aksesi në këmbë <small>${c.units} njësi · ${c.homes.toLocaleString('sq-AL')} banesa</small></summary>
@@ -754,6 +752,8 @@ const modes = [
       root.querySelectorAll('[data-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       paintOutlines(); drawCity();
     }));
+    // No report yet: the map opens on the access index instead of empty.
+    if (!data.reports.length) root.querySelector<HTMLButtonElement>('[data-mode="indeksi"]')!.click();
     root.querySelectorAll<HTMLInputElement>('[data-layer]').forEach((box) => box.addEventListener('change', async () => {
       map.closePopup();
       layers[box.dataset.layer as keyof typeof layers] = box.checked;
@@ -952,7 +952,6 @@ const modes = [
   /* Shared bits of popups and the dialog */
   .rstatus { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .02em; color: var(--text); }
   .rstatus::before { content: ''; width: .6rem; height: .6rem; border-radius: 999px; background: var(--c); }
-  .rexample { padding: .05rem .4rem; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--muted); font-size: .7rem; font-style: normal; font-weight: 600; }
   .rcard__response { padding: .55rem .7rem; border-left: 3px solid var(--secondary); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--secondary-soft); font-size: .86rem; }
   .rcard__response b { display: block; margin-bottom: .2rem; font-size: .76rem; }
   .rcard__response p { margin: 0; line-height: 1.5; white-space: pre-line; }

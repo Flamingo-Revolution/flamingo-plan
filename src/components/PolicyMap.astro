@@ -1,0 +1,266 @@
+---
+/**
+ * The content of /politikat/harta/: what candidates proposed in European local elections, on a map. A circle per area, sized by the
+ * proposals that pass the filters; the area itself is the one the race was for (a municipality, or a region such as Greater
+ * Manchester), from data/sources/politikat/zonat.geojson. ?qyteti=, ?krahu=, ?sherbimi=, ?viti= keep the view.
+ */
+import zones from '../../data/sources/politikat/zonat.geojson?raw';
+import { fields } from '../data/politikat/kompetencat.ts';
+import { camps, citiesOf, countries, europeCities, usedServices, years } from '../data/politikat/evropa.ts';
+
+const base = import.meta.env.BASE_URL;
+const usedFields = [...new Set(usedServices.map((s) => s.field))];
+const drawn = new Set((JSON.parse(zones) as { features: { properties: { qyteti: string } }[] }).features.map((f) => f.properties.qyteti));
+const missing = europeCities.filter((c) => !drawn.has(c));
+if (missing.length) console.warn(`politikat/harta: pa kufi në zonat.geojson (shih data/sources/politikat/zonat.py): ${missing.join(', ')}`);
+---
+  <div class="pmap" data-pmap>
+    <div class="pmap__panel">
+      <form class="pmap__filters" data-filters>
+        <label>Qyteti ose zona
+          <select name="qyteti"><option value="">Gjithë Evropa</option>
+            {countries.map((c) => <optgroup label={c}>{citiesOf(c).map((x) => <option value={x}>{x}</option>)}</optgroup>)}
+          </select>
+        </label>
+        <label>Shërbimi
+          <select name="sherbimi"><option value="">Të gjitha</option>
+            {usedFields.map((f) => <optgroup label={fields[f]}>{usedServices.filter((s) => s.field === f).map((s) => <option value={s.id}>{s.name}</option>)}</optgroup>)}
+          </select>
+        </label>
+        <label>Krahu
+          <select name="krahu"><option value="">Të gjithë</option>
+            {camps.map((c) => <option value={c.key}>{c.label}</option>)}
+          </select>
+        </label>
+        <label>Viti
+          <select name="viti"><option value="">Të gjitha</option>{years.map((y) => <option value={y}>{y}</option>)}</select>
+        </label>
+      </form>
+      <div class="pmap__results" data-results tabindex="-1">
+        <h3 data-title></h3>
+        <p class="pmap__muted" data-zone hidden></p>
+        <p class="pmap__muted" data-status aria-live="polite"></p>
+        <button type="button" class="pmap__back" data-back hidden>← Gjithë Evropa</button>
+        <div data-list></div>
+        <noscript><p>Kjo faqe ka nevojë për JavaScript. Të dhënat: <a href={`${base}te-dhenat/katalogu/`}>katalogu</a>.</p></noscript>
+        <p class="pmap__muted pmap__note">Janë propozime fushate, jo politika të zbatuara. Krahun e partisë dhe shërbimin i ka caktuar Plani27; presin kontroll. Krahasimi sipas krahut: <a href={`${base}politikat/partite/`}>tabela</a>.</p>
+      </div>
+    </div>
+    <div class="pmap__map" data-map role="region" aria-label="Harta e propozimeve"></div>
+  </div>
+
+<script>
+  import { LngLatBounds, Map as MapLibre, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+  import type { EuropeData, EuropeRow as Row } from '../data/politikat/evropa.ts';
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import zonesUrl from '../../data/sources/politikat/zonat.geojson?url';
+
+  type Zone = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, { qyteti: string; shteti: string; zona: string; qendra: [number, number] }>;
+  const { camps, services, rows } = JSON.parse(document.getElementById('evropa-data')!.textContent!) as EuropeData;
+  const root = document.querySelector<HTMLElement>('[data-pmap]')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const form = $<HTMLFormElement>('[data-filters]');
+  const names = ['qyteti', 'sherbimi', 'krahu', 'viti'] as const;
+  const field = (n: (typeof names)[number]) => form.elements.namedItem(n) as HTMLSelectElement;
+  const PINK = '#d6336c';
+  const EUROPE: [[number, number], [number, number]] = [[-10, 34], [34, 61]];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const proposals = (n: number) => `${n} ${n === 1 ? 'propozim' : 'propozime'}`;
+
+  const params = new URLSearchParams(location.search);
+  for (const n of names) if ([...field(n).options].some((o) => o.value === params.get(n))) field(n).value = params.get(n)!;
+
+  let zones: Zone[] = [], map: MapLibre | null = null, ready = false;
+  const zoneOf = (city: string) => zones.find((z) => z.properties.qyteti === city);
+
+  /** The rows that pass every filter except the area, so the map keeps showing the others. */
+  const passing = () => {
+    const s = services.findIndex(([id]) => id === field('sherbimi').value), c = camps.findIndex((x) => x.key === field('krahu').value), y = field('viti').value;
+    return rows.filter((r) => (s < 0 || r[5].includes(s)) && (c < 0 || r[4].includes(c)) && (!y || r[1] === y));
+  };
+
+  function item(r: Row) {
+    const li = el('li'), linked = /^https?:/.test(r[7]), a = el(linked ? 'a' : 'span', '', r[6]);
+    if (linked) { (a as HTMLAnchorElement).href = r[7]; (a as HTMLAnchorElement).target = '_blank'; (a as HTMLAnchorElement).rel = 'noopener'; }
+    a.lang = 'en';
+    li.append(a);
+    if (r[5].length) li.append(el('small', '', r[5].map((i) => services[i][1]).join(' · ')));
+    return li;
+  }
+
+  function panel(list: Row[]) {
+    const city = field('qyteti').value, here = city ? list.filter((r) => r[0] === city) : list, box = $('[data-list]');
+    const count = new Map<string, number>();
+    for (const r of list) count.set(r[0], (count.get(r[0]) ?? 0) + 1);
+    $('[data-title]').textContent = city || 'Gjithë Evropa';
+    const zone = city ? zoneOf(city)?.properties.zona ?? '' : '';
+    $('[data-zone]').textContent = zone && `Zgjedhje për: ${zone}.`;
+    $('[data-zone]').hidden = !zone;
+    $('[data-status]').textContent = here.length ? (city ? `${proposals(here.length)}.` : `${proposals(here.length)} në ${count.size} qytete e zona.`) : 'Asnjë propozim me këta filtra.';
+    $('[data-back]').hidden = !city;
+    if (!city) {
+      const ol = el('ol', 'pmap__cities');
+      ol.append(...[...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => {
+        const li = el('li'), b = el('button', '', name) as HTMLButtonElement;
+        b.type = 'button';
+        b.append(el('b', '', String(n)));
+        b.addEventListener('click', () => choose(name));
+        li.append(b);
+        return li;
+      }));
+      box.replaceChildren(ol);
+      return;
+    }
+    // one block per candidate, newest race first
+    const by = new Map<string, Row[]>();
+    for (const r of here) by.set(`${r[1]}|${r[2]}|${r[3]}`, [...(by.get(`${r[1]}|${r[2]}|${r[3]}`) ?? []), r]);
+    box.replaceChildren(...[...by.values()].sort((a, b) => b[0][1].localeCompare(a[0][1]) || b.length - a.length).map((own) => {
+      const [, year, candidate, party, sides] = own[0], art = el('article'), h = el('h4', '', candidate), ul = el('ul');
+      const meta = el('p', 'pmap__muted', `${year} · ${party}`);
+      for (const d of sides) {
+        const tag = el('span', 'pmap__side', camps[d].label);
+        tag.style.setProperty('--dir', camps[d].color);
+        meta.append(' ', tag);
+      }
+      ul.append(...own.map(item));
+      art.append(h, meta, ul);
+      return art;
+    }));
+  }
+
+  /** The main part of an area: Hamburg also has an island far out in the North Sea. */
+  const boundsOf = (z: Zone) => {
+    const parts = (z.geometry.type === 'Polygon' ? [z.geometry.coordinates] : z.geometry.coordinates).map((poly) => {
+      const b = new LngLatBounds();
+      for (const p of poly[0]) b.extend(p as [number, number]);
+      return b;
+    });
+    const size = (b: LngLatBounds) => (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+    const main = parts.reduce((x, y) => (size(y) > size(x) ? y : x)), c = main.getCenter(), w = main.getEast() - main.getWest(), h = main.getNorth() - main.getSouth();
+    const all = new LngLatBounds(main.getSouthWest(), main.getNorthEast());
+    for (const b of parts) if (Math.abs(b.getCenter().lng - c.lng) < w && Math.abs(b.getCenter().lat - c.lat) < h) all.extend(b);
+    return all;
+  };
+
+  function paint(move: boolean) {
+    const list = passing(), city = field('qyteti').value;
+    panel(list);
+    if (!map || !ready) return;
+    const count = new Map<string, number>();
+    for (const r of list) count.set(r[0], (count.get(r[0]) ?? 0) + 1);
+    const shown = zones.filter((z) => count.has(z.properties.qyteti) || z.properties.qyteti === city);
+    const props = (z: Zone) => ({ city: z.properties.qyteti, n: count.get(z.properties.qyteti) ?? 0, on: z.properties.qyteti === city });
+    (map.getSource('areas') as GeoJSONSource).setData({ type: 'FeatureCollection', features: shown.map((z) => ({ type: 'Feature', geometry: z.geometry, properties: props(z) })) });
+    (map.getSource('points') as GeoJSONSource).setData({ type: 'FeatureCollection', features: shown.map((z) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: z.properties.qendra }, properties: props(z) })) });
+    const color = camps.find((c) => c.key === field('krahu').value)?.color ?? PINK;
+    map.setPaintProperty('areas', 'fill-color', color);
+    map.setPaintProperty('areas-line', 'line-color', color);
+    map.setPaintProperty('points', 'circle-color', color);
+    if (!move) return;
+    const z = city ? zoneOf(city) : null;
+    map.fitBounds(z ? boundsOf(z) : EUROPE, { padding: z ? 50 : 10, maxZoom: 12, duration: calm ? 0 : 900 });
+  }
+
+  function update(move: boolean) {
+    const url = new URL(location.href);
+    for (const n of names) if (field(n).value) url.searchParams.set(n, field(n).value); else url.searchParams.delete(n);
+    history.replaceState(null, '', url);
+    paint(move);
+  }
+  function choose(city: string) {
+    field('qyteti').value = city;
+    update(true);
+    $('[data-results]').scrollTop = 0;
+    $('[data-results]').focus({ preventScroll: true }); // the button that was pressed is gone
+  }
+  form.addEventListener('change', (e) => update((e.target as HTMLSelectElement).name === 'qyteti'));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('[data-back]').addEventListener('click', () => choose(''));
+  paint(false);
+
+  // The list works without the map: no WebGL or no network leaves the panel as it is.
+  const start = () => { try {
+    setWorkerUrl(workerUrl);
+    const m = map = new MapLibre({
+      container: $('[data-map]'), bounds: EUROPE, maxZoom: 16, dragRotate: false, pitchWithRotate: false,
+      // Scrolling the page passes over the map instead of zooming it.
+      cooperativeGestures: true,
+      locale: { 'CooperativeGesturesHandler.WindowsHelpText': 'Mbaj Ctrl dhe rrotullo për të zmadhuar hartën', 'CooperativeGesturesHandler.MacHelpText': 'Mbaj ⌘ dhe rrotullo për të zmadhuar hartën', 'CooperativeGesturesHandler.MobileHelpText': 'Lëvize hartën me dy gishta' },
+      style: {
+        version: 8,
+        sources: {
+          osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+          areas: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          points: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+        },
+        layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': '#eceae4' } },
+          { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.85, 'raster-opacity': 0.75 } },
+          { id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': PINK, 'fill-opacity': ['case', ['get', 'on'], 0.28, 0.12] } },
+          { id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': PINK, 'line-width': ['case', ['get', 'on'], 3, 1.5] } },
+          // Circles give way to the areas once these are large enough to click.
+          { id: 'points', type: 'circle', source: 'points', maxzoom: 9, layout: { 'circle-sort-key': ['-', 0, ['get', 'n']] }, paint: {
+            'circle-color': PINK, 'circle-radius': ['+', 4, ['*', 2, ['sqrt', ['get', 'n']]]],
+            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.7, 9, 0], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 9, 0],
+            'circle-stroke-color': ['case', ['get', 'on'], '#111', '#fff'], 'circle-stroke-width': ['case', ['get', 'on'], 3, 1.5],
+          } },
+        ],
+      },
+    });
+    m.touchZoomRotate.disableRotation();
+    m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    const tip = new Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+    // Circles first; the smallest is drawn last, so it stays clickable over a larger one.
+    const at = (point: { x: number; y: number }) => (ready ? m.queryRenderedFeatures([point.x, point.y], { layers: ['points', 'areas'] })[0]?.properties as { city: string; n: number } | undefined : undefined);
+    m.on('mousemove', (e) => {
+      const p = at(e.point);
+      m.getCanvas().style.cursor = p ? 'pointer' : '';
+      if (p) tip.setLngLat(e.lngLat).setText(`${p.city}: ${proposals(p.n)}`).addTo(m); else tip.remove();
+    });
+    m.on('mouseout', () => tip.remove());
+    m.on('click', (e) => { const p = at(e.point); if (p) choose(p.city); });
+    Promise.all([fetch(zonesUrl).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }), new Promise((ok) => m.once('style.load', ok))])
+      .then(([z]) => { zones = z.features; ready = true; root.dataset.ready = '1'; paint(true); })
+      .catch(() => { $('[data-map]').append(el('p', 'pmap__fail', 'Zonat nuk u ngarkuan. Lista punon pa hartën; rifresko faqen për ta provuar sërish.')); });
+  } catch {
+    map = null;
+    $('[data-map]').replaceChildren(el('p', 'pmap__fail', 'Shfletuesi nuk e hap dot hartën. Lista punon pa të.'));
+  } };
+  new IntersectionObserver((seen, watch) => { if (seen.some((x) => x.isIntersecting)) { watch.disconnect(); start(); } }, { rootMargin: '600px' }).observe($('[data-map]'));
+</script>
+
+<style is:global>
+  .pmap { display: grid; grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr); height: min(46rem, 85dvh); min-height: 32rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .pmap__panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--surface); }
+  .pmap__muted { margin: .25rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+  .pmap__filters { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem .6rem; padding: .7rem 1.1rem .9rem; border-bottom: 1px solid var(--line); }
+  .pmap__filters label { display: grid; gap: .2rem; min-width: 0; font-size: .78rem; font-weight: 600; }
+  .pmap__filters select { width: 100%; min-width: 0; padding: .4rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; font-weight: 500; }
+  .pmap__results { flex: 1; min-height: 0; overflow: auto; padding: .9rem 1.1rem 1.2rem; }
+  .pmap__results:focus { outline: none; }
+  .pmap h3 { margin: 0; font-size: 1.15rem; }
+  .pmap__back { padding: .3rem .8rem; margin-top: .6rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+  .pmap__back[hidden] { display: none; }
+  .pmap__cities { padding: 0; margin: .6rem 0 0; list-style: none; }
+  .pmap__cities button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .45rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: .92rem; text-align: left; cursor: pointer; }
+  .pmap__cities button:hover { text-decoration: underline; }
+  .pmap__cities b { font-variant-numeric: tabular-nums; }
+  .pmap article { padding-top: .9rem; margin-top: .9rem; border-top: 1px solid var(--line); }
+  .pmap h4 { margin: 0; font-size: 1rem; }
+  .pmap__side { padding: .05rem .5rem; border: 1.5px solid var(--dir); border-radius: 999px; color: var(--text); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+  .pmap article ul { display: grid; gap: .5rem; padding: 0; margin: .5rem 0 0; list-style: none; font-size: .9rem; line-height: 1.4; }
+  .pmap article a { color: var(--text); }
+  .pmap article small { display: block; color: var(--muted); font-size: .76rem; }
+  .pmap__note { padding-top: .9rem; margin-top: 1.2rem; border-top: 1px solid var(--line); font-size: .78rem; }
+  .pmap__map { position: relative; min-height: 0; background: #eceae4; }
+  .pmap__fail { position: absolute; z-index: 2; inset: auto 1rem 2.5rem; padding: .6rem .8rem; margin: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: .88rem; }
+  .pmap .maplibregl-popup-content { padding: .35rem .6rem; color: #1c1c1c; font-family: var(--font-body); font-size: .82rem; font-weight: 600; }
+  html[data-theme='dark'] .pmap .maplibregl-canvas { filter: brightness(.8); }
+  @media (max-width: 760px) {
+    .pmap { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .pmap__map { order: -1; height: 48dvh; }
+    .pmap__panel { border-right: 0; }
+    .pmap__results { max-height: 60dvh; }
+  }
+</style>

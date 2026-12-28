@@ -17,6 +17,7 @@ import { pinnedPost } from './postimi-fiksuar.ts';
 import { mapA3, mapPost } from './harta.ts';
 import { signupA4 } from './regjistrimi.ts';
 import { rollup } from './rollup.ts';
+import { policiesPost, programmeA4 } from './programi.ts';
 import { doorScript, pressRelease, whatsapp } from './tekstet.ts';
 
 export const designs: Record<string, Design> = {
@@ -35,6 +36,8 @@ export const designs: Record<string, Design> = {
   'harta-post': mapPost,
   'regjistrimi-a4': signupA4,
   rollup,
+  'programi-a4': programmeA4,
+  'politikat-post': policiesPost,
 };
 export const textDesigns: Record<string, TextDesign> = {
   'postimi-fiksuar': pinnedPost,

@@ -1,12 +1,12 @@
 /**
  * The share cards of a city: its profile cut into 1080 × 1350 images that can be posted as they are (Instagram,
  * Facebook, WhatsApp…). Grouped in rows: the city at a glance, what is missing, who governs. Each card is shown on
- * the city's Situata page (src/components/CardGallery.astro) and built as /<city>/kartat/<id>.png
+ * the city's page (src/components/CardGallery.astro) and built as /<city>/kartat/<id>.png
  * (src/pages/[city]/kartat/[card].png.ts). A card appears only when there is data for it.
  */
-import { pillarKeys, pillars, type PillarKey } from '../data/pillars.ts';
-import { byWeakness, cities, cityData, cityHref, countryIndex, grade, pct, unitHref, weakest, type Access, allCities, plusCities } from '../data/cities.ts';
-import { partyOf } from '../data/parties.ts';
+import { pillarKeys, pillars, type PillarKey } from '../data/treguesit/pillars.ts';
+import { byWeakness, cities, cityData, cityHref, countryIndex, grade, pct, unitHref, weakest, type Access, allCities, plusCities } from '../data/bashkite/cities.ts';
+import { partyOf } from '../data/zgjedhjet/parties.ts';
 import { candidatesOf, editorialOf, governanceOf, incumbentOf, mandatesOf, partyName, scandalsOf, stageLabels } from '../editorial/index.ts';
 import { clip, h, img, type El } from './h.ts';
 import { readFileSync } from 'node:fs';
@@ -206,7 +206,7 @@ export function cardsOf(slug: string): Row[] {
     glance.push({
       id: 'krahasimi', title: `${city.name} në qark`,
       alt: `${city.name} ka treguesin e mbulimit të gjashtë shërbimeve ${Math.round(city.index)}, kundrejt ${Math.round(countryIndex)} në gjithë vendin dhe ${Math.round(countyAvg)} mesatarisht në ${city.county}.`,
-      links: [{ label: 'Të 61 bashkitë', href: `${import.meta.env.BASE_URL}#renditja` }],
+      links: [{ label: 'Të 61 bashkitë', href: `${import.meta.env.BASE_URL}aksesi/` }],
       el: frame(t, place, 'Krahasimi', [
         h('div', { gap: '1.5em' },
           [['Bashkia', city.index], ['Mesatarja e qarkut', countyAvg], ['Shqipëria', countryIndex]].map(([label, v], i) =>
@@ -232,7 +232,7 @@ export function cardsOf(slug: string): Row[] {
     missing.push({
       id: `mungon-${k}`, title: p.label,
       alt: `${share(k)}% e sipërfaqes së banimit në ${city.name} është jashtë distancës së ${p.minutes} minutash në këmbë nga ${p.label.toLowerCase()}. Përqindja llogaritet sipas sipërfaqes së kateve të banimit; distanca matet në vijë ajrore si përafrim i ecjes.${worst.length > 1 ? ` Në njësitë më të dobëta, kjo pjesë arrin shërbimin: ${worst.map((u) => `${u.name} ${pct(u.access[k])}`).join(', ')}.` : ''}`,
-      links: [{ label: 'Programi', href: cityHref(slug, 'programi') }, ...(units.length > 1 ? worst.map((u) => ({ label: u.name, href: unitHref(slug, u.slug) })) : [])],
+      links: [{ label: 'Programi', href: `${cityHref(slug)}#politikat` }, ...(units.length > 1 ? worst.map((u) => ({ label: u.name, href: unitHref(slug, u.slug) })) : [])],
       el: frame(t, place, 'Çfarë mungon', [
         h('div', { alignItems: 'center', gap: '.7em' }, dot(p.color, 1.6), h('div', { fontSize: '2em', fontWeight: 700 }, p.label)),
         big(16, t.accent, `${share(k)}%`),
@@ -300,7 +300,7 @@ export function cardsOf(slug: string): Row[] {
       alt: coreName
         ? `${city.name}: ${who ?? 'një kryetar i panjohur'}${party ? `, ${partyName(party)}` : ''}, kryetar në ${coreName}${current ? ` që nga ${when(current.from)}` : ''}, bashkia qendrore e bashkimit.${mixed ? ` Bashkitë e bashkuara drejtohen nga parti të ndryshme: ${mixed.map(partyName).join(', ')}.` : ''}`
         : `${city.name} drejtohet nga ${who ?? 'një kryetar i panjohur'}${party ? `, ${partyName(party)}` : ''}${current ? `, që nga ${when(current.from)}` : ''}.`,
-      links: [{ label: 'Kandidatët', href: cityHref(slug, 'kandidatet') }, ...(current?.sources.slice(0, 1).map((s) => ({ label: `${s.label} ↗`, href: s.url })) ?? [])],
+      links: [{ label: 'Kandidatët', href: `${cityHref(slug)}#zgjedhjet` }, ...(current?.sources.slice(0, 1).map((s) => ({ label: `${s.label} ↗`, href: s.url })) ?? [])],
       el: frame(t, place, 'Qeverisja', [
         h('div', { fontSize: '2em', fontWeight: 600, color: t.muted }, 'Në krye të bashkisë'),
         big(who && who.length > 16 ? 6.4 : 7.6, t.fg, who ?? 'Pa emër në burim', { lineHeight: 1 }),
@@ -322,7 +322,7 @@ export function cardsOf(slug: string): Row[] {
     gov.push({
       id: 'gara', title: 'Gara 2027', draft: race.some((c) => c.status === 'draft'),
       alt: `Gara për Bashkinë ${city.name} në 2027: ${race.map((c) => `${c.name} (${c.party ?? 'i pavarur'})`).join(', ')}.`,
-      links: [{ label: 'Krahasimi i plotë', href: cityHref(slug, 'kandidatet') }],
+      links: [{ label: 'Krahasimi i plotë', href: `${cityHref(slug)}#zgjedhjet` }],
       el: frame(t, place, 'Zgjedhjet vendore 2027', [
         big(6, t.fg, 'Kush kandidon'),
         h('div', { flexDirection: 'column', gap: '1em' }, race.slice(0, 6).map((c) => h('div', { alignItems: 'center', justifyContent: 'space-between', padding: '1.1em 1.4em', borderRadius: '1em', background: c.side === 'ours' ? '#ff69b8' : t.chip },
@@ -338,7 +338,7 @@ export function cardsOf(slug: string): Row[] {
     gov.push({
       id: 'skandalet', title: 'Skandalet', draft: scandals.some((s) => s.status === 'draft'),
       alt: `${scandals.length} ${scandals.length === 1 ? 'skandal i dokumentuar' : 'skandale të dokumentuara'} në ${city.name}: ${scandals.map((s) => s.title).join('; ')}.`,
-      links: [{ label: 'Të gjitha, me burimet', href: `${cityHref(slug, 'kandidatet')}#skandalet` }],
+      links: [{ label: 'Të gjitha, me burimet', href: `${cityHref(slug)}#skandalet` }],
       el: frame(t, place, 'Llogaridhënia', [
         h('div', { alignItems: 'flex-end', gap: '.4em' },
           big(16, t.accent, String(scandals.length)),

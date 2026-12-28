@@ -1,0 +1,21 @@
+---
+/** Politikat sipas krahut politik (Shtresat menu): which services each side speaks about in European local campaigns. */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import PolicyParties from '../../components/PolicyParties.astro';
+import { europeCities, europeJson } from '../../data/politikat/evropa.ts';
+import { policies } from '../../data/politikat/politikat.ts';
+---
+<Base title="Politikat sipas krahut politik · Plani27" description="Për cilat shërbime flasin më shumë të majtët, të gjelbrit, qendra me liberalët dhe të djathtët në fushatat vendore të Evropës.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Politikat</p>
+    <h1><span>Për çfarë flet</span> <span class="pink">secili krah</span></h1>
+    <p class="lead">Për cilat shërbime flasin më shumë të majtët, të gjelbrit, qendra me liberalët dhe të djathtët: {policies.length} propozime nga {europeCities.length} qytete e zona të Evropës.</p>
+  </section>
+  <LayerNav family="politikat" />
+
+  <script type="application/json" id="evropa-data" set:html={europeJson} />
+  <section class="section section--tight">
+    <PolicyParties />
+  </section>
+</Base>

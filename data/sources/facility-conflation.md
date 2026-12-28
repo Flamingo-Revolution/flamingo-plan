@@ -53,7 +53,7 @@ for each municipality yet.
 3. Assign the municipality and administrative unit with the same boundary snapshot used for the OSM run. Keep a
    facility near a boundary eligible to serve homes on either side; municipality membership is for reporting, not a
    cutoff on walking access.
-4. Map provider categories to the seven OSM analysis pillars in `src/data/pillars.ts`. Retain the source category as
+4. Map provider categories to the seven OSM analysis pillars in `src/data/treguesit/pillars.ts`. Retain the source category as
    well. Do not infer a service type from a name alone. Exclude public-office categories that do not represent a
    service in those pillars. A site may provide more than one service (for example, kindergarten and school);
    represent each evidenced service separately.
@@ -140,7 +140,7 @@ exist. Record any comparison as a coverage diagnostic, never as coordinates or a
 ## Calculate access and service quality
 
 For city `c`, pillar `p` and each residential building `b`, retain the existing building weight `w_b` and pillar
-distance `r_p` from `src/data/pillars.ts`. Set `reached(b,p)` to 1 if at least one active canonical service of that
+distance `r_p` from `src/data/treguesit/pillars.ts`. Set `reached(b,p)` to 1 if at least one active canonical service of that
 pillar is within the threshold, including a service just across a city boundary, and 0 otherwise:
 
 ```text

@@ -19,7 +19,8 @@
  */
 import { textDesigns } from '../materials/designs/index.ts';
 import { contactEmail } from '../contact.ts';
-import { colorMap, lines, defaultOptions, pickScheme, defaultScheme, defaultTexts, recolorText, schemeOf, schemes, webUrl, type CityFacts, type Options, type QrKey, type Scheme, type SchemeChoice, type SchemeKey, type TextKey, type Texts, type ThemeKey } from '../materials/kit.ts';
+import { settings as visitor } from '../settings.ts';
+import { colorMap, imprintOpen, isLogo, lines, defaultOptions, pickScheme, defaultScheme, defaultTexts, recolorText, schemeOf, schemes, webUrl, type CityFacts, type Options, type QrKey, type Scheme, type SchemeChoice, type SchemeKey, type TextKey, type Texts, type ThemeKey } from '../materials/kit.ts';
 import type { EditorData } from '../materials/materials.ts';
 import { unzipFile } from '../materials/zip.ts';
 
@@ -78,6 +79,11 @@ export function startEditor() {
   const prerje = $<HTMLInputElement>('[data-prerje]');
   const shenim = $<HTMLInputElement>('[data-shenim]');
   const shenimBox = $<HTMLElement>('[data-shenim-box]');
+  const logoBox = $<HTMLElement>('[data-logo-box]');
+  const logoIn = $<HTMLInputElement>('[data-logo-in]');
+  const logoImg = $<HTMLImageElement>('[data-logo-img]');
+  const logoRemove = $<HTMLButtonElement>('[data-logo-remove]');
+  const logoStatus = $<HTMLElement>('[data-logo-status]');
   const schemeSel = $<HTMLSelectElement>('[data-scheme]');
   const roleEls = [...root.querySelectorAll<HTMLInputElement>('[data-role]')];
   const themeSwatches = [...root.querySelectorAll<HTMLElement>('.theme span[data-bg]')];
@@ -97,7 +103,7 @@ export function startEditor() {
 
   // State -----------------------------------------------------------------------------------------------------------
   const params = new URLSearchParams(location.search);
-  let slug = data.facts[params.get('bashkia') ?? ''] ? params.get('bashkia')! : citySel.value;
+  let slug = [params.get('bashkia'), visitor().bashkia].find((s) => s && data.facts[s]) ?? citySel.value;
   let material: Material = data.materials.find((m) => m.id === params.get('material'))
     ?? data.materials.find((m) => m.kind === 'design')!;
   let view: View = params.get('pamja') === 'te-gjitha' ? 'te-gjitha' : 'nje';
@@ -218,10 +224,11 @@ export function startEditor() {
     if (typeof c.qrUrl === 'string') next.qrUrl = c.qrUrl;
     if (typeof c.prerje === 'boolean') next.prerje = c.prerje;
     if (typeof c.shenim === 'boolean') next.shenim = c.shenim;
+    if (isLogo(c.logo) && typeof c.logoRatio === 'number' && c.logoRatio > 0 && Number.isFinite(c.logoRatio)) { next.logo = c.logo; next.logoRatio = c.logoRatio; }
     const before = stored<Partial<Saved>>(target, {});
     const had = Object.keys(before.texts ?? {}).length + Object.keys(before.own ?? {}).length > 0;
     const when = typeof p.krijuar === 'string' ? new Date(p.krijuar).toLocaleString('sq') : '';
-    if (!confirm(`Paketa ${typeof p.kodi === 'string' ? p.kodi : ''} për ${name}${when ? `, e ${when}` : ''}.\n\nZëvendëson ngjyrat, QR-në dhe cilësimet${had ? `, dhe tekstet që ke ndryshuar për ${name}` : ''}. Vazhdo?`)) return;
+    if (!confirm(`Paketa ${typeof p.kodi === 'string' ? p.kodi : ''} për ${name}${when ? `, e ${when}` : ''}.\n\nZëvendëson ngjyrat, QR-në, logon dhe cilësimet${had ? `, dhe tekstet që ke ndryshuar për ${name}` : ''}. Vazhdo?`)) return;
     slug = target;
     saved = { texts: texts_, own };
     save();
@@ -311,12 +318,17 @@ export function startEditor() {
       const w = f.closest('label')!.querySelector<HTMLElement>('[data-warn]')!;
       w.hidden = !over.length;
       w.textContent = over.length ? `${n} rreshta: ${over.map((m) => `${m.name} mban ${(m.lines as Record<TextKey, number>)[k]}`).join(', ')}. Shiko parapamjen: rreshtat e tepërt ose dalin jashtë, ose nuk dalin fare.` : '';
+      if (k === 'pergjegjesia' && imprintOpen(t)) { w.hidden = false; w.textContent = 'Kllapat dalin edhe në material: shkruaj emrin e subjektit para se ta printosh.'; }
     }
     for (const m of gridMaterials) {
       const keys = (Object.entries(m.lines) as [TextKey, number][]).filter(([k, max]) => lines(t[k]).length > max).map(([k]) => labelOf(k));
       const w = cardEls.get(m.id)!.querySelector<HTMLElement>('[data-cardwarn]')!;
-      w.hidden = !keys.length;
-      w.textContent = keys.length ? `Tepër rreshta: ${keys.join(', ')}` : '';
+      const notes = [
+        ...(keys.length ? [`Tepër rreshta: ${keys.join(', ')}`] : []),
+        ...(m.fields.includes('pergjegjesia') && imprintOpen(t) ? ['Pa emrin e subjektit'] : []),
+      ];
+      w.hidden = !notes.length;
+      w.textContent = notes.join(' · ');
     }
   };
   const labelOf = (k: TextKey) => fieldEls.find((f) => f.dataset.field === k)!.closest('label')!.querySelector('span')!.textContent!;
@@ -403,6 +415,9 @@ export function startEditor() {
     qrUrlHint.textContent = bad ? 'Kjo nuk duket si lidhje: QR të çon te faqja e bashkisë.' : 'QR të çon te kjo lidhje; pa të, te faqja e bashkisë.';
     prerje.checked = o.prerje;
     shenim.checked = o.shenim;
+    logoImg.hidden = logoRemove.hidden = !o.logo;
+    if (o.logo) logoImg.src = o.logo; else logoImg.removeAttribute('src');
+    $<HTMLElement>('[data-logo-label]').textContent = o.logo ? 'Ndryshoje…' : 'Shto logon…';
   };
   const setOpt = <K extends keyof Options>(k: K, v: Options[K]) => {
     if (v === defaultOptions[k]) delete settings[k]; else settings[k] = v;
@@ -426,6 +441,7 @@ export function startEditor() {
       u.textContent = users.length === gridMaterials.length ? 'Në të gjitha materialet.' : `Në: ${users.map((m) => m.name).join(', ')}`;
     }
     shenimBox.hidden = !inView().some((m) => m.options.includes('shenim'));
+    logoBox.hidden = !inView().some((m) => m.options.includes('logo'));
     noFields.hidden = inView().some((m) => m.fields.length > 0);
     for (const el of root!.querySelectorAll<HTMLElement>('[data-info]')) el.textContent = String(material[el.dataset.info as keyof Material] ?? '');
     for (const el of root!.querySelectorAll<HTMLElement>('[data-cityname]')) el.textContent = facts().name;
@@ -530,6 +546,37 @@ export function startEditor() {
     setOpt('shenim', shenim.checked);
     schedule();
   });
+  // The own logo, optional: any picture the browser reads, kept as a PNG of at most 900 × 450 px.
+  const logoSays = (s: string) => { logoStatus.textContent = s; logoStatus.hidden = !s; };
+  async function readLogo(file: File) {
+    const url = URL.createObjectURL(file);
+    try {
+      const i = new Image();
+      i.src = url;
+      await i.decode();
+      const w = i.naturalWidth, ht = i.naturalHeight;
+      if (!w || !ht) throw new Error('no size');
+      // A vector drawing is enlarged to fill the frame; a photo is only made smaller.
+      const k = Math.min(900 / w, 450 / ht, file.type === 'image/svg+xml' ? Infinity : 1);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(ht * k));
+      canvas.getContext('2d')!.drawImage(i, 0, 0, canvas.width, canvas.height);
+      const png = canvas.toDataURL('image/png');
+      if (!isLogo(png)) throw new Error('too big');
+      return { png, ratio: canvas.width / canvas.height };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  logoIn.addEventListener('change', async () => {
+    const f = logoIn.files?.[0];
+    logoIn.value = '';
+    if (!f) return;
+    logoSays('');
+    try {
+      const { png, ratio } = await readLogo(f);
+      setOpt('logo', png); setOpt('logoRatio', ratio); schedule();
+    } catch (e) { console.error(e); logoSays('Logoja nuk u lexua dot. Provo një skedar PNG.'); }
+  });
+  logoRemove.addEventListener('click', () => { logoSays(''); setOpt('logo', ''); setOpt('logoRatio', defaultOptions.logoRatio); schedule(); });
   // Colours: show() redraws, so the grid is marked first.
   schemeSel.addEventListener('change', allDirty);
   schemeSel.addEventListener('change', () => {
@@ -644,6 +691,7 @@ export function startEditor() {
       if (m.ext === 'pdf') order.push([m.name, name, m.size, m.paper, '', '', m.status === 'prove' ? 'Prova: kontrollo një kopje para tirazhit' : ''].map(cell).join(','));
       readme.push(`${m.name} (${m.size}) — ${name}`, `  Si printohet: ${m.how}`, `  Ku përdoret: ${m.use}`, ...(m.status === 'prove' ? ['  Prova: kontrolloje në letër para se ta printosh shumë.'] : []), '');
     }
+    if (imprintOpen(texts()) && todo.some((it) => it.m?.fields.includes('pergjegjesia'))) readme.push('KUJDES: te “Përgjegjësia ligjore” mungon emri i subjektit zgjedhor. Plotësoje para printimit (Kodi Zgjedhor, neni 79).', '');
     readme.push(`Faqja e bashkisë: ${facts().url}`, `Raporto: ${facts().reportUrl}`, `Kontakt: ${contactEmail}`, '',
       `Përgjegjësia: kush i ndryshon, i printon ose i shpërndan këto materiale përgjigjet vetë për përmbajtjen dhe përdorimin e tyre. Kontribuesit e Plani27 nuk mbajnë përgjegjësi për materiale të ndryshuara, të keqpërdorura ose të përdorura për qëllime të tjera. Gabim? Shkruaj te ${contactEmail} dhe e rregullojmë.`);
     files.unshift(

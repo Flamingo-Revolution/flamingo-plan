@@ -5,10 +5,10 @@
  * behaviour: keeping the bar under the site's top bar, opening the block a link points to, and highlighting the part
  * being read.
  */
-interface Props { parts: { id: string; label: string }[] }
-const { parts } = Astro.props;
+interface Props { parts: { id: string; label: string }[]; label?: string }
+const { parts, label = 'Metodologjia' } = Astro.props;
 ---
-<nav class="part-nav" aria-label="Metodologjia">
+<nav class="part-nav" aria-label={label}>
   <div class="part-nav__links">
     {parts.map((p, i) => <a href={`#${p.id}`}><i>{i + 1}</i>{p.label}</a>)}
   </div>
@@ -25,8 +25,10 @@ const { parts } = Astro.props;
   // Open the block that holds a linked anchor.
   const openFor = (hash: string) => {
     const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    const block = el?.closest('details');
-    if (block && !block.open) { block.open = true; el!.scrollIntoView(); }
+    // a block may sit inside another
+    let opened = false;
+    for (let block = el?.closest('details'); block; block = block.parentElement?.closest('details')) if (!block.open) { block.open = true; opened = true; }
+    if (opened) el!.scrollIntoView();
   };
   openFor(location.hash);
   addEventListener('hashchange', () => openFor(location.hash));

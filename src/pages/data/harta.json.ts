@@ -4,9 +4,9 @@
  * and the published citizen reports. Outlines come from /data/albania.json, services and units from
  * /data/cities/<slug>.json.
  */
-import { cities, cityData, country, countryIndex } from '../../data/cities.ts';
-import { pillarKeys } from '../../data/pillars.ts';
-import { partyOf } from '../../data/parties.ts';
+import { cities, cityData, country, countryIndex } from '../../data/bashkite/cities.ts';
+import { pillarKeys } from '../../data/treguesit/pillars.ts';
+import { partyOf } from '../../data/zgjedhjet/parties.ts';
 import { eventLabels, eventsOf, incumbentOf, reportsOf, scandalsOf, serviceEditsOf, stageLabels } from '../../editorial/index.ts';
 import type { Source } from '../../editorial/types.ts';
 

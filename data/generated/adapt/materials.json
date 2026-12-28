@@ -1,0 +1,3921 @@
+{
+ "bulqize": {
+  "lacks": [
+   {
+    "value": "20,1",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "45%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "36%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Çdo rast dhune në familje merr shërbim"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "delvine": {
+  "lacks": [
+   {
+    "value": "44%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "45%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "19%",
+    "text": "e banesave nuk kanë ujësjellës brenda",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "infrastructure.piped_water_share",
+    "policy": "uji-24-ore"
+   }
+  ],
+  "proposals": [
+   "Çdo rast dhune në familje merr shërbim",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë"
+  ],
+  "policies": [
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "devoll": {
+  "lacks": [
+   {
+    "value": "43%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "82%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "36%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Çdo rast dhune në familje merr shërbim"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "biznes-i-vogel",
+    "title": "Mbështetje për bizneset e vogla dhe të rejat",
+    "body": "Grante të vogla me konkurs, lokale të bashkisë me qira të ulët dhe një zyrë për çdo leje."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "tregje-fermeret",
+    "title": "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",
+    "body": "Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës."
+   },
+   {
+    "id": "afatet-pergjigjes",
+    "title": "Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave",
+    "body": "Çdo kërkesë merr numër ndjekjeje."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "diber": {
+  "lacks": [
+   {
+    "value": "20,6",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "2.800",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "75%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-publike"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Bashkia ndërton dhe blen banesa sociale me qira"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "banesa-publike",
+    "title": "Bashkia ndërton dhe blen banesa sociale me qira",
+    "body": "Program katërvjeçar me numër, vende dhe listë pritjeje publike."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "dropull": {
+  "lacks": [
+   {
+    "value": "64%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "62%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "86%",
+    "text": "e pyjeve dhe kullotave nuk kanë plan mbarështimi",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:pyje_me_plan_mbareshtimi",
+    "policy": "plan-per-pyjet"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Plan mbarështimi për pyjet dhe kullotat e bashkisë"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "zyra-kthimit",
+    "title": "Zyra e kthimit dhe e diasporës",
+    "body": "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "qendra-komunitare",
+    "title": "Ish-godinat e komunave si qendra komunitare dhe biblioteka",
+    "body": "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "durres": {
+  "lacks": [
+   {
+    "value": "3.300",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "48%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "88%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-publike"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Kopshte modulare në lagjet pa kopsht",
+   "Bashkia ndërton dhe blen banesa sociale me qira"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "banesa-publike",
+    "title": "Bashkia ndërton dhe blen banesa sociale me qira",
+    "body": "Program katërvjeçar me numër, vende dhe listë pritjeje publike."
+   },
+   {
+    "id": "zona-kembesoresh",
+    "title": "Rrugë dhe sheshe pa makina në qendër dhe pranë shkollave",
+    "body": "Provohen me orare dhe me matje para e pas, dhe mbeten vetëm ku banorët dhe dyqanet i mbështesin."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ndricimi-rrugeve",
+    "title": "Ndriçim publik në rrugët dhe stacionet pa dritë",
+    "body": "Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "finiq": {
+  "lacks": [
+   {
+    "value": "40%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "59%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "29%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "gramsh": {
+  "lacks": [
+   {
+    "value": "77%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "24%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "83%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   }
+  ],
+  "proposals": [
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Grumbullim mbeturinash në çdo fshat"
+  ],
+  "policies": [
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "has": {
+  "lacks": [
+   {
+    "value": "17,3",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "25%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "88%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-publike"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Bashkia ndërton dhe blen banesa sociale me qira"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "banesa-publike",
+    "title": "Bashkia ndërton dhe blen banesa sociale me qira",
+    "body": "Program katërvjeçar me numër, vende dhe listë pritjeje publike."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "INSTAT, Censi 2023",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "himare": {
+  "lacks": [
+   {
+    "value": "43%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "76%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "100%",
+    "text": "e banimit nuk ka vend kulture a takimi brenda 15 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.kulture.access",
+    "policy": "qendra-komunitare"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Investimet e miratuara mbarojnë në afat",
+   "Ish-godinat e komunave si qendra komunitare dhe biblioteka"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "qendra-komunitare",
+    "title": "Ish-godinat e komunave si qendra komunitare dhe biblioteka",
+    "body": "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "bursa-kthimit",
+    "title": "Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës",
+    "body": "Bashkia hap çdo vit një konkurs publik për ekspertë shqiptarë që punojnë jashtë (planifikim, ujë, inxhinieri, IT, financa), për kontrata 12–24 mujore me pagë të krahasueshme me tregun, me detyra e objektiva të publikuara."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "kamez": {
+  "lacks": [
+   {
+    "value": "26,4",
+    "text": "nxënës për klasë në shkollat 9-vjeçare; në gjysmën e bashkive janë nën 14",
+    "source": "INSTAT, Vjetari 2024",
+    "indicator": "services.class_size",
+    "policy": "kapacitet-shkollor"
+   },
+   {
+    "value": "23,6",
+    "text": "fëmijë për çdo edukatore në kopshtet publike; në gjysmën e bashkive janë nën 12",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:femije_per_mesues_kopshte_publike",
+    "policy": "edukatore-shtese"
+   },
+   {
+    "value": "26%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Kapacitet shtesë ku klasat janë më të mbingarkuara",
+   "Më shumë edukatore në kopshtet publike",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kapacitet-shkollor",
+    "title": "Kapacitet shtesë ku klasat janë më të mbingarkuara",
+    "body": "Zgjerim ose godinë e re shkolle aty ku madhësia e klasës është ndër më të lartat në vend."
+   },
+   {
+    "id": "edukatore-shtese",
+    "title": "Më shumë edukatore në kopshtet publike",
+    "body": "Shtohen edukatore, me konkurs, aty ku ka më shumë fëmijë për secilën."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "kuota-ndertues",
+    "title": "Çdo pallat i ri i madh lë një pjesë me çmim të përballueshëm",
+    "body": "Përqindja shkruhet në rregulloren vendore dhe vlen njësoj për çdo ndërtues, pa përjashtime."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   }
+  ],
+  "sources": [
+   "INSTAT, Vjetari 2024",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "kolonje": {
+  "lacks": [
+   {
+    "value": "13%",
+    "text": "më pak biznese se në 2021",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.growth",
+    "policy": "taksa-biznese-reja"
+   },
+   {
+    "value": "25%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "77%",
+    "text": "e pyjeve dhe kullotave nuk kanë plan mbarështimi",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:pyje_me_plan_mbareshtimi",
+    "policy": "plan-per-pyjet"
+   }
+  ],
+  "proposals": [
+   "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Plan mbarështimi për pyjet dhe kullotat e bashkisë"
+  ],
+  "policies": [
+   {
+    "id": "taksa-biznese-reja",
+    "title": "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+    "body": "Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "INSTAT, Censi 2023",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "konispol": {
+  "lacks": [
+   {
+    "value": "24%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "85%",
+    "text": "e banimit nuk ka kënd lojërash a fushë sporti brenda 6 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.loje.access",
+    "policy": "shkolla-te-hapura"
+   },
+   {
+    "value": "94%",
+    "text": "e banimit nuk ka vend kulture a takimi brenda 15 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.kulture.access",
+    "policy": "qendra-komunitare"
+   }
+  ],
+  "proposals": [
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Oborret dhe palestrat e shkollave të hapura pasdite",
+   "Ish-godinat e komunave si qendra komunitare dhe biblioteka"
+  ],
+  "policies": [
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "qendra-komunitare",
+    "title": "Ish-godinat e komunave si qendra komunitare dhe biblioteka",
+    "body": "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+   },
+   {
+    "id": "zyra-kthimit",
+    "title": "Zyra e kthimit dhe e diasporës",
+    "body": "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "INSTAT, Censi 2023",
+   "OpenStreetMap"
+  ]
+ },
+ "kruje": {
+  "lacks": [
+   {
+    "value": "2.800",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "49%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "100%",
+    "text": "e banimit nuk ka çerdhe a kopsht brenda 8 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.kopshte.access",
+    "policy": "grupe-parashkollore"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Investimet e miratuara mbarojnë në afat",
+   "Grupe parashkollore në godinat e shkollave të fshatit"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "kuota-ndertues",
+    "title": "Çdo pallat i ri i madh lë një pjesë me çmim të përballueshëm",
+    "body": "Përqindja shkruhet në rregulloren vendore dhe vlen njësoj për çdo ndërtues, pa përjashtime."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "godina-kunder-termetit",
+    "title": "Përforcim ose rindërtim i godinave të rrezikuara nga tërmeti",
+    "body": "Bashkia kontrollon shkollat, kopshtet dhe pallatet më të rrezikuara."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "kucove": {
+  "lacks": [
+   {
+    "value": "46%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "2.400",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "77%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-bosh"
+   }
+  ],
+  "proposals": [
+   "Kopshte modulare në lagjet pa kopsht",
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Banesat dhe godinat bosh kthehen në shtëpi me qira"
+  ],
+  "policies": [
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "banesa-bosh",
+    "title": "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+    "body": "Bashkia i gjen, i riparon ose i merr me qira nga pronarët, me kontratë dhe garanci."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "kukes": {
+  "lacks": [
+   {
+    "value": "25,8",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "47%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "79%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Grumbullim mbeturinash në çdo fshat"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "dreke-shkolle",
+    "title": "Drekë falas në shkollat 9-vjeçare",
+    "body": "Fillohet nga shkollat me mësim gjithë ditën dhe nga familjet në nevojë, me ushqim nga fermerët vendorë."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "kurbin": {
+  "lacks": [
+   {
+    "value": "27%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "56%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "23%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "INSTAT, Censi 2023",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "lezhe": {
+  "lacks": [
+   {
+    "value": "77%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "20%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "85%",
+    "text": "e pyjeve dhe kullotave nuk kanë plan mbarështimi",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:pyje_me_plan_mbareshtimi",
+    "policy": "plan-per-pyjet"
+   }
+  ],
+  "proposals": [
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Plan mbarështimi për pyjet dhe kullotat e bashkisë"
+  ],
+  "policies": [
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "zona-kembesoresh",
+    "title": "Rrugë dhe sheshe pa makina në qendër dhe pranë shkollave",
+    "body": "Provohen me orare dhe me matje para e pas, dhe mbeten vetëm ku banorët dhe dyqanet i mbështesin."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "malesi-e-madhe": {
+  "lacks": [
+   {
+    "value": "24,5",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "72%",
+    "text": "e banesave nuk kanë ujësjellës brenda",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "infrastructure.piped_water_share",
+    "policy": "uji-24-ore"
+   },
+   {
+    "value": "93%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-bosh"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+   "Banesat dhe godinat bosh kthehen në shtëpi me qira"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "banesa-bosh",
+    "title": "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+    "body": "Bashkia i gjen, i riparon ose i merr me qira nga pronarët, me kontratë dhe garanci."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "INSTAT, Censi 2023",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "mallakaster": {
+  "lacks": [
+   {
+    "value": "41%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "46%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "100%",
+    "text": "e banimit nuk ka vend kulture a takimi brenda 15 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.kulture.access",
+    "policy": "qendra-komunitare"
+   }
+  ],
+  "proposals": [
+   "Investimet e miratuara mbarojnë në afat",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Ish-godinat e komunave si qendra komunitare dhe biblioteka"
+  ],
+  "policies": [
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "qendra-komunitare",
+    "title": "Ish-godinat e komunave si qendra komunitare dhe biblioteka",
+    "body": "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "mirdite": {
+  "lacks": [
+   {
+    "value": "76%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "82%",
+    "text": "e banimit nuk ka shërbim shëndetësor brenda 10 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.shendeti.access",
+    "policy": "pike-shendetesore"
+   }
+  ],
+  "proposals": [
+   "Grumbullim mbeturinash në çdo fshat",
+   "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut"
+  ],
+  "policies": [
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "biznes-i-vogel",
+    "title": "Mbështetje për bizneset e vogla dhe të rejat",
+    "body": "Grante të vogla me konkurs, lokale të bashkisë me qira të ulët dhe një zyrë për çdo leje."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "afatet-pergjigjes",
+    "title": "Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave",
+    "body": "Çdo kërkesë merr numër ndjekjeje."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "peqin": {
+  "lacks": [
+   {
+    "value": "23,6",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "46%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "23%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "pogradec": {
+  "lacks": [
+   {
+    "value": "2.500",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "66%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "81%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-publike"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Bashkia ndërton dhe blen banesa sociale me qira"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "banesa-publike",
+    "title": "Bashkia ndërton dhe blen banesa sociale me qira",
+    "body": "Program katërvjeçar me numër, vende dhe listë pritjeje publike."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "pustec": {
+  "lacks": [
+   {
+    "value": "9,2",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "agroturizem"
+   },
+   {
+    "value": "11%",
+    "text": "më pak biznese se në 2021",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.growth",
+    "policy": "taksa-biznese-reja"
+   },
+   {
+    "value": "50%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   }
+  ],
+  "proposals": [
+   "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+   "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+   "Çdo rast dhune në familje merr shërbim"
+  ],
+  "policies": [
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "taksa-biznese-reja",
+    "title": "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+    "body": "Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para."
+   },
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "roskovec": {
+  "lacks": [
+   {
+    "value": "77%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-publike"
+   },
+   {
+    "value": "26%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "79%",
+    "text": "e banimit nuk ka kënd lojërash a fushë sporti brenda 6 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.loje.access",
+    "policy": "shkolla-te-hapura"
+   }
+  ],
+  "proposals": [
+   "Bashkia ndërton dhe blen banesa sociale me qira",
+   "Investimet e miratuara mbarojnë në afat",
+   "Oborret dhe palestrat e shkollave të hapura pasdite"
+  ],
+  "policies": [
+   {
+    "id": "banesa-publike",
+    "title": "Bashkia ndërton dhe blen banesa sociale me qira",
+    "body": "Program katërvjeçar me numër, vende dhe listë pritjeje publike."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "afatet-pergjigjes",
+    "title": "Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave",
+    "body": "Çdo kërkesë merr numër ndjekjeje."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "sarande": {
+  "lacks": [
+   {
+    "value": "21,6",
+    "text": "nxënës për klasë në shkollat 9-vjeçare; në gjysmën e bashkive janë nën 14",
+    "source": "INSTAT, Vjetari 2024",
+    "indicator": "services.class_size",
+    "policy": "kapacitet-shkollor"
+   },
+   {
+    "value": "41%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Kapacitet shtesë ku klasat janë më të mbingarkuara",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kapacitet-shkollor",
+    "title": "Kapacitet shtesë ku klasat janë më të mbingarkuara",
+    "body": "Zgjerim ose godinë e re shkolle aty ku madhësia e klasës është ndër më të lartat në vend."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "bursa-kthimit",
+    "title": "Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës",
+    "body": "Bashkia hap çdo vit një konkurs publik për ekspertë shqiptarë që punojnë jashtë (planifikim, ujë, inxhinieri, IT, financa), për kontrata 12–24 mujore me pagë të krahasueshme me tregun, me detyra e objektiva të publikuara."
+   },
+   {
+    "id": "akses-ne-plazh",
+    "title": "Kalim i lirë për në plazh dhe plan për përdorimin e bregut",
+    "body": "Shtigje publike të shënuara dhe të hapura deri te uji."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "strehim-emergjent",
+    "title": "Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren",
+    "body": "Së pari një çati, pastaj ndihma për punë e shëndet, me numrin e rasteve të publikuar."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "INSTAT, Vjetari 2024",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "skrapar": {
+  "lacks": [
+   {
+    "value": "54%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "14%",
+    "text": "më pak biznese se në 2021",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.growth",
+    "policy": "taksa-biznese-reja"
+   },
+   {
+    "value": "83%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "taksa-biznese-reja",
+    "title": "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+    "body": "Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Regjistri i bizneseve 2025"
+  ]
+ },
+ "shijak": {
+  "lacks": [
+   {
+    "value": "46%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "25%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "50%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "lulishte-xhepi"
+   }
+  ],
+  "proposals": [
+   "Kopshte modulare në lagjet pa kopsht",
+   "Çdo rast dhune në familje merr shërbim",
+   "Lulishte xhepi në truallin bosh publik"
+  ],
+  "policies": [
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "kuota-ndertues",
+    "title": "Çdo pallat i ri i madh lë një pjesë me çmim të përballueshëm",
+    "body": "Përqindja shkruhet në rregulloren vendore dhe vlen njësoj për çdo ndërtues, pa përjashtime."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "shkoder": {
+  "lacks": [
+   {
+    "value": "59%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "2.600",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "40%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Kopshte modulare në lagjet pa kopsht",
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "zyra-kthimit",
+    "title": "Zyra e kthimit dhe e diasporës",
+    "body": "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën."
+   },
+   {
+    "id": "ndricimi-rrugeve",
+    "title": "Ndriçim publik në rrugët dhe stacionet pa dritë",
+    "body": "Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED."
+   },
+   {
+    "id": "bashki-dixhitale",
+    "title": "Të gjitha shërbimet e bashkisë në internet, me afat",
+    "body": "Çdo kërkesë merr numër dhe afat."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "tirane": {
+  "lacks": [
+   {
+    "value": "3.100",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "59%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "22,8",
+    "text": "nxënës për klasë në shkollat 9-vjeçare; në gjysmën e bashkive janë nën 14",
+    "source": "INSTAT, Vjetari 2024",
+    "indicator": "services.class_size",
+    "policy": "kapacitet-shkollor"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Kopshte modulare në lagjet pa kopsht",
+   "Kapacitet shtesë ku klasat janë më të mbingarkuara"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "kapacitet-shkollor",
+    "title": "Kapacitet shtesë ku klasat janë më të mbingarkuara",
+    "body": "Zgjerim ose godinë e re shkolle aty ku madhësia e klasës është ndër më të lartat në vend."
+   },
+   {
+    "id": "korsi-autobusi",
+    "title": "Korsi vetëm për autobusët në akset kryesore",
+    "body": "Korsi të ndara dhe përparësi në semafor, me kontroll, që autobusi të mos mbetet në trafik bashkë me makinat."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "orare-te-hapura",
+    "title": "Stacione të shënuara dhe orare të hapura (GTFS)",
+    "body": "Çdo stacion me tabelë dhe orar."
+   },
+   {
+    "id": "ndarja-mbetjeve",
+    "title": "Ndarje e mbetjeve me raportim publik të rezultateve",
+    "body": "Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Vjetari 2024"
+  ]
+ },
+ "tropoje": {
+  "lacks": [
+   {
+    "value": "23,4",
+    "text": "biznese për 1.000 banorë; në gjysmën e bashkive janë mbi 30",
+    "source": "INSTAT, Regjistri i bizneseve 2025",
+    "indicator": "economy.enterprises_per_1000",
+    "policy": "tregje-fermeret"
+   },
+   {
+    "value": "81%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-bosh"
+   },
+   {
+    "value": "49%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   }
+  ],
+  "proposals": [
+   "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",
+   "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+   "Grumbullim mbeturinash në çdo fshat"
+  ],
+  "policies": [
+   {
+    "id": "tregje-fermeret",
+    "title": "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",
+    "body": "Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës."
+   },
+   {
+    "id": "banesa-bosh",
+    "title": "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+    "body": "Bashkia i gjen, i riparon ose i merr me qira nga pronarët, me kontratë dhe garanci."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "dreke-shkolle",
+    "title": "Drekë falas në shkollat 9-vjeçare",
+    "body": "Fillohet nga shkollat me mësim gjithë ditën dhe nga familjet në nevojë, me ushqim nga fermerët vendorë."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "INSTAT, Regjistri i bizneseve 2025",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "vau-dejes": {
+  "lacks": [
+   {
+    "value": "62%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "84%",
+    "text": "e kërkesave për strehim social nuk u miratuan",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:strehimi_social_miratimi",
+    "policy": "banesa-bosh"
+   },
+   {
+    "value": "86%",
+    "text": "e banimit nuk ka kënd lojërash a fushë sporti brenda 6 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.loje.access",
+    "policy": "shkolla-te-hapura"
+   }
+  ],
+  "proposals": [
+   "Investimet e miratuara mbarojnë në afat",
+   "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+   "Oborret dhe palestrat e shkollave të hapura pasdite"
+  ],
+  "policies": [
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "banesa-bosh",
+    "title": "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+    "body": "Bashkia i gjen, i riparon ose i merr me qira nga pronarët, me kontratë dhe garanci."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "ndarja-mbetjeve",
+    "title": "Ndarje e mbetjeve me raportim publik të rezultateve",
+    "body": "Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "vore": {
+  "lacks": [
+   {
+    "value": "39%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "41%",
+    "text": "e banesave nuk kanë ujësjellës brenda",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "infrastructure.piped_water_share",
+    "policy": "uji-24-ore"
+   },
+   {
+    "value": "28%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Kopshte modulare në lagjet pa kopsht",
+   "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "kuota-ndertues",
+    "title": "Çdo pallat i ri i madh lë një pjesë me çmim të përballueshëm",
+    "body": "Përqindja shkruhet në rregulloren vendore dhe vlen njësoj për çdo ndërtues, pa përjashtime."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "qendra-komunitare",
+    "title": "Ish-godinat e komunave si qendra komunitare dhe biblioteka",
+    "body": "Godinat publike të pashfrytëzuara në njësitë administrative hapen si bibliotekë, sallë takimesh dhe hapësirë për të rinjtë."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "kavaje-plus": {
+  "lacks": [
+   {
+    "value": "26%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "25%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "56%",
+    "text": "e banimit nuk ka shkollë brenda 13 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.shkolla.access",
+    "policy": "transport-shkollor"
+   }
+  ],
+  "proposals": [
+   "Çdo rast dhune në familje merr shërbim",
+   "Investimet e miratuara mbarojnë në afat",
+   "Transport shkollor i garantuar nga fshatrat larg shkollës"
+  ],
+  "policies": [
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "puke-plus": {
+  "lacks": [
+   {
+    "value": "51%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "grupe-parashkollore"
+   },
+   {
+    "value": "75%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "85%",
+    "text": "e banimit nuk ka kënd lojërash a fushë sporti brenda 6 minutash në këmbë",
+    "source": "OpenStreetMap",
+    "indicator": "services.loje.access",
+    "policy": "shkolla-te-hapura"
+   }
+  ],
+  "proposals": [
+   "Grupe parashkollore në godinat e shkollave të fshatit",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Oborret dhe palestrat e shkollave të hapura pasdite"
+  ],
+  "policies": [
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "shkolla-te-hapura",
+    "title": "Oborret dhe palestrat e shkollave të hapura pasdite",
+    "body": "Me orar, roje dhe mirëmbajtje nga bashkia, falas për fëmijët e lagjes."
+   },
+   {
+    "id": "transport-shkollor",
+    "title": "Transport shkollor i garantuar nga fshatrat larg shkollës",
+    "body": "Linja shkollore me orar të publikuar dhe shoqërues, aty ku ndërtimi i shkollës nuk justifikohet."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "mat-plus": {
+  "lacks": [
+   {
+    "value": "36%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "21%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "40%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   }
+  ],
+  "proposals": [
+   "Çdo rast dhune në familje merr shërbim",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Grumbullim mbeturinash në çdo fshat"
+  ],
+  "policies": [
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "taksa-biznese-reja",
+    "title": "Taksa vendore më të ulëta për bizneset e reja në dy vitet e para",
+    "body": "Bizneset e reja në bashki, sidomos të të rinjve dhe të atyre që kthehen nga emigracioni, paguajnë taksat dhe tarifat vendore në nivelin më të ulët që lejon ligji për dy vitet e para."
+   },
+   {
+    "id": "dreke-shkolle",
+    "title": "Drekë falas në shkollat 9-vjeçare",
+    "body": "Fillohet nga shkollat me mësim gjithë ditën dhe nga familjet në nevojë, me ushqim nga fermerët vendorë."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "berat-plus": {
+  "lacks": [
+   {
+    "value": "45%",
+    "text": "e fëmijëve 3–6 vjeç nuk janë në kopsht publik",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:regjistrimi_kopshte_publike",
+    "policy": "kopsht-modular"
+   },
+   {
+    "value": "21%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "trotuare-pa-pengesa"
+   },
+   {
+    "value": "33%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   }
+  ],
+  "proposals": [
+   "Kopshte modulare në lagjet pa kopsht",
+   "Trotuare të kalueshme për karroca dhe karrige me rrota",
+   "Grumbullim mbeturinash në çdo fshat"
+  ],
+  "policies": [
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ndricimi-rrugeve",
+    "title": "Ndriçim publik në rrugët dhe stacionet pa dritë",
+    "body": "Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "elbasan-plus": {
+  "lacks": [
+   {
+    "value": "3.100",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "21%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "trotuare-pa-pengesa"
+   },
+   {
+    "value": "60%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "hije-ne-rruge"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Trotuare të kalueshme për karroca dhe karrige me rrota",
+   "Pemë dhe hije përgjatë rrugëve të ecjes"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "hije-ne-rruge",
+    "title": "Pemë dhe hije përgjatë rrugëve të ecjes",
+    "body": "Mbjellje pemësh dhe strehëza hijeje në rrugët drejt shkollave, stacioneve dhe shërbimeve, me plan ujitjeje e mirëmbajtjeje."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "ndarja-mbetjeve",
+    "title": "Ndarje e mbetjeve me raportim publik të rezultateve",
+    "body": "Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023",
+   "OpenStreetMap"
+  ]
+ },
+ "librazhd-plus": {
+  "lacks": [
+   {
+    "value": "23%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   },
+   {
+    "value": "57%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "24%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "praktika-me-page",
+    "title": "Praktika me pagesë për të rinjtë në bizneset vendore",
+    "body": "Bashkia paguan një pjesë të pagës për praktika 3–6 mujore të të rinjve në bizneset e bashkisë, me konkurs të hapur dhe listë të publikuar të përfituesve."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "agroturizem",
+    "title": "Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",
+    "body": "Bashkia shënjon dhe mirëmban shtigje, vendos tabela e harta, dhe ndihmon familjet të regjistrojnë bujtina e produkte vendore, me një faqe të përbashkët për vizitorët."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   }
+  ],
+  "sources": [
+   "INSTAT, Censi 2023",
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "fier-plus": {
+  "lacks": [
+   {
+    "value": "2.400",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "79%",
+    "text": "e kanaleve të ujitjes nuk punojnë",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:kanale_ujitje_funksionale",
+    "policy": "kanalet-me-plan"
+   },
+   {
+    "value": "32%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "kanalet-me-plan",
+    "title": "Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor",
+    "body": "Plani me kilometrat dhe datat publikohet para sezonit."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "banesa-bosh",
+    "title": "Banesat dhe godinat bosh kthehen në shtëpi me qira",
+    "body": "Bashkia i gjen, i riparon ose i merr me qira nga pronarët, me kontratë dhe garanci."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "lushnje-plus": {
+  "lacks": [
+   {
+    "value": "2.800",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "36%",
+    "text": "e banesave nuk kanë ujësjellës brenda",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "infrastructure.piped_water_share",
+    "policy": "uji-24-ore"
+   },
+   {
+    "value": "50%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "lulishte-xhepi"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+   "Lulishte xhepi në truallin bosh publik"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "uji-24-ore",
+    "title": "Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë",
+    "body": "Ujësjellësi publikon çdo javë orarin e furnizimit dhe analizat e cilësisë së ujit për çdo zonë, bashkë me një plan me afate për ujë 24 orë dhe për uljen e humbjeve në rrjet."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "kopsht-modular",
+    "title": "Kopshte modulare në lagjet pa kopsht",
+    "body": "Godina të parafabrikuara për 2–4 grupe, mbi truall publik, ku lagja nuk ka kopsht brenda 8 minutash."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "akses-ne-plazh",
+    "title": "Kalim i lirë për në plazh dhe plan për përdorimin e bregut",
+    "body": "Shtigje publike të shënuara dhe të hapura deri te uji."
+   },
+   {
+    "id": "tregje-fermeret",
+    "title": "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",
+    "body": "Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023",
+   "OpenStreetMap"
+  ]
+ },
+ "tepelene-plus": {
+  "lacks": [
+   {
+    "value": "58%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "60%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "20%",
+    "text": "e të moshuarve 65+ kanë vështirësi në jetën e përditshme",
+    "source": "INSTAT, Censi 2023",
+    "indicator": "social.difficulty_65_share",
+    "policy": "kujdes-shtepiak"
+   }
+  ],
+  "proposals": [
+   "Çdo rast dhune në familje merr shërbim",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm"
+  ],
+  "policies": [
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "pike-shendetesore",
+    "title": "Pikë shëndetësore me orar fiks dhe mjek sipas grafikut",
+    "body": "Në fshatrat pa ambulancë: një ambient i pajisur ku mjeku i familjes dhe infermieri vijnë në ditë të caktuara."
+   },
+   {
+    "id": "aksesueshmeria",
+    "title": "Auditim i aksesueshmërisë së godinave dhe shërbimeve publike",
+    "body": "Çdo godinë publike kontrollohet për hyrje pa shkallë, tualet të aksesueshëm dhe informacion të lexueshëm."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "rruge-te-sigurta-shkolle",
+    "title": "Rrugë të sigurta për në shkollë",
+    "body": "Kalime të ngritura, trotuare të lira dhe kufizim shpejtësie pranë shkollave, të përcaktuara bashkë me nxënësit dhe prindërit."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "grupe-parashkollore",
+    "title": "Grupe parashkollore në godinat e shkollave të fshatit",
+    "body": "Një klasë e lirë e shkollës ekzistuese kthehet në grup kopshti me edukator, pa ndërtim të ri."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "INSTAT, Censi 2023"
+  ]
+ },
+ "permet-plus": {
+  "lacks": [
+   {
+    "value": "68%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "26%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   }
+  ],
+  "proposals": [
+   "Grumbullim mbeturinash në çdo fshat",
+   "Investimet e miratuara mbarojnë në afat"
+  ],
+  "policies": [
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "tregje-fermeret",
+    "title": "Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",
+    "body": "Bashkia ngre ose rinovon tregje të mbuluara dhe pika grumbullimi me dhoma ftohjeje në njësitë rurale, me tarifa të ulëta e të publikuara, që fermerët të shesin pa ndërmjetës."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "ndarja-mbetjeve",
+    "title": "Ndarje e mbetjeve me raportim publik të rezultateve",
+    "body": "Pika të qarta për ndarjen e mbetjeve dhe publikim mujor të sasive të mbledhura, ricikluara e dërguara në landfill."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "zyra-kthimit",
+    "title": "Zyra e kthimit dhe e diasporës",
+    "body": "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024"
+  ]
+ },
+ "gjirokaster-plus": {
+  "lacks": [
+   {
+    "value": "26%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "31%",
+    "text": "e banorëve të fshatit nuk kanë grumbullim mbeturinash",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mbetje_mbulimi_rural",
+    "policy": "mbeturinat-ne-fshatra"
+   },
+   {
+    "value": "50%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "lulishte-xhepi"
+   }
+  ],
+  "proposals": [
+   "Investimet e miratuara mbarojnë në afat",
+   "Grumbullim mbeturinash në çdo fshat",
+   "Lulishte xhepi në truallin bosh publik"
+  ],
+  "policies": [
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "mbeturinat-ne-fshatra",
+    "title": "Grumbullim mbeturinash në çdo fshat",
+    "body": "Kosha dhe orar të publikuar edhe jashtë qytetit, me të njëjtën rregullsi gjatë gjithë vitit."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "trotuare-pa-pengesa",
+    "title": "Trotuare të kalueshme për karroca dhe karrige me rrota",
+    "body": "Bashkia heq pengesat nga trotuaret, ul bordurat te kalimet dhe publikon një plan vjetor me rrugët që do të bëhen të aksesueshme."
+   },
+   {
+    "id": "parkim-banoret",
+    "title": "Leje parkimi falas ose me çmim të ulët për banorët e lagjes",
+    "body": "Një makinë për familje pranë shtëpisë, me regjistër publik të vendeve që të mos shiten me miqësi."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "pagesa-ne-afat",
+    "title": "Bashkia i paguan bizneset në afat",
+    "body": "Faturat e pranuara paguhen brenda afatit ligjor."
+   },
+   {
+    "id": "korsi-bicikletash",
+    "title": "Rrjet i lidhur korsish të ndara për biçikleta",
+    "body": "Korsi të mbrojtura që lidhin lagjet, shkollat dhe universitetet, jo copa të shkëputura."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "vlore-plus": {
+  "lacks": [
+   {
+    "value": "25%",
+    "text": "e rasteve të referuara të dhunës në familje nuk morën shërbime sociale",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:mkr_raste_qe_perfitojne_sherbime",
+    "policy": "dhuna-ne-familje"
+   },
+   {
+    "value": "46%",
+    "text": "e buxhetit të planifikuar nuk u shpenzua në 2024",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:ekzekutimi_i_buxhetit",
+    "policy": "investime-ne-afat"
+   },
+   {
+    "value": "50%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "lulishte-xhepi"
+   }
+  ],
+  "proposals": [
+   "Çdo rast dhune në familje merr shërbim",
+   "Investimet e miratuara mbarojnë në afat",
+   "Lulishte xhepi në truallin bosh publik"
+  ],
+  "policies": [
+   {
+    "id": "dhuna-ne-familje",
+    "title": "Çdo rast dhune në familje merr shërbim",
+    "body": "Koordinator i dhunës, strehë dhe ndihmë ligjore e psikologjike për çdo rast të referuar."
+   },
+   {
+    "id": "investime-ne-afat",
+    "title": "Investimet e miratuara mbarojnë në afat",
+    "body": "Çdo projekt publikon afatin, pagesat dhe ecurinë."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "zyra-kthimit",
+    "title": "Zyra e kthimit dhe e diasporës",
+    "body": "Një sportel në bashki ndihmon ata që kthehen: dokumentet, regjistrimin e fëmijëve në shkollë e kopsht, hapjen e biznesit dhe pronën."
+   },
+   {
+    "id": "transport-falas-grupe",
+    "title": "Autobus falas për nxënës, studentë, pensionistë dhe të papunë",
+    "body": "Abone falas ose me zbritje për grupet që e kanë më të nevojshme, e verifikuar një herë në vit, pa letra çdo muaj."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "ajri-i-paster",
+    "title": "Plan për ajrin e pastër me kufi për mjetet më ndotëse",
+    "body": "Matje publike e ajrit në çdo njësi, pastaj kufizime graduale për naftën e vjetër."
+   },
+   {
+    "id": "plan-per-pyjet",
+    "title": "Plan mbarështimi për pyjet dhe kullotat e bashkisë",
+    "body": "Çdo sipërfaqe ka plan, hartë dhe përgjegjës."
+   },
+   {
+    "id": "bashki-dixhitale",
+    "title": "Të gjitha shërbimet e bashkisë në internet, me afat",
+    "body": "Çdo kërkesë merr numër dhe afat."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ },
+ "korce-plus": {
+  "lacks": [
+   {
+    "value": "2.100",
+    "text": "banorë për çdo zjarrfikës; ligji lejon deri në 2.000",
+    "source": "AMVV, Performanca e bashkive 2024",
+    "indicator": "smp:zjarrfikes_per_1500_banore",
+    "policy": "zjarrfikes-sipas-ligjit"
+   },
+   {
+    "value": "67%",
+    "text": "e njësive të qytetit kanë pak ose aspak banesa pranë një parku",
+    "source": "OpenStreetMap",
+    "indicator": "units.gjelberim_without",
+    "policy": "lulishte-xhepi"
+   },
+   {
+    "value": "87%",
+    "text": "e njësive kanë pak ose aspak banesa pranë një stacioni autobusi",
+    "source": "OpenStreetMap",
+    "indicator": "units.transport_without",
+    "policy": "linja-periferike"
+   }
+  ],
+  "proposals": [
+   "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+   "Lulishte xhepi në truallin bosh publik",
+   "Linja autobusi periferike me orar të publikuar"
+  ],
+  "policies": [
+   {
+    "id": "zjarrfikes-sipas-ligjit",
+    "title": "Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",
+    "body": "Shtohen zjarrfikës dhe mjete aty ku mungojnë më shumë."
+   },
+   {
+    "id": "lulishte-xhepi",
+    "title": "Lulishte xhepi në truallin bosh publik",
+    "body": "Parcela të vogla publike, oborre pallatesh dhe hapësira të zëna kthehen në gjelbërim me stola dhe hije."
+   },
+   {
+    "id": "linja-periferike",
+    "title": "Linja autobusi periferike me orar të publikuar",
+    "body": "Linja drejt fshatrave pa stacion, me orar fiks, të lidhura me biletën dhe abonimin e qytetit."
+   },
+   {
+    "id": "kujdes-shtepiak",
+    "title": "Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm",
+    "body": "Ekipet sociale bëjnë vizita të planifikuara për ndihmë bazë, orientim te shërbimet dhe kontroll të nevojave, me referim te institucionet përkatëse."
+   },
+   {
+    "id": "leje-ndertimi-hapur",
+    "title": "Hartë publike e lejeve të ndërtimit dhe konsultimeve",
+    "body": "Çdo leje paraqitet në hartë me vendndodhjen, subjektin, vendimin dhe dokumentet."
+   },
+   {
+    "id": "qender-pune-distance",
+    "title": "Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",
+    "body": "Një godinë e bashkisë kthehet në hapësirë pune të përbashkët me internet të shpejtë, me tarifë të ulët, për ekspertët që punojnë online për firma të huaja dhe duan të jetojnë në qytetin e tyre."
+   },
+   {
+    "id": "pa-ujera-te-zeza",
+    "title": "Asnjë ujë i zi në lumë dhe në det",
+    "body": "Hartë publike e lagjeve pa kanalizim dhe e çdo shkarkimi në lumë, në kanale ose në det."
+   },
+   {
+    "id": "plane-permbytjesh",
+    "title": "Plan lagje më lagje për parandalimin e përmbytjeve",
+    "body": "Kanalet dhe pusetat pastrohen sipas një kalendari publik, hartëzohen pikat që përmbyten dhe njoftohen banorët."
+   },
+   {
+    "id": "diell-ne-catite",
+    "title": "Panele diellore në shkolla dhe godina të bashkisë",
+    "body": "Fatura e kursyer publikohet dhe shkon te mirëmbajtja e së njëjtës godinë."
+   },
+   {
+    "id": "ndricimi-rrugeve",
+    "title": "Ndriçim publik në rrugët dhe stacionet pa dritë",
+    "body": "Rrugët e këmbësorëve, stacionet dhe hyrjet e shkollave pa ndriçim pajisen me drita LED."
+   }
+  ],
+  "sources": [
+   "AMVV, Performanca e bashkive 2024",
+   "OpenStreetMap"
+  ]
+ }
+}

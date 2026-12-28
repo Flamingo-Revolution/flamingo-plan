@@ -4,11 +4,10 @@
  * team's Google Sheet, downloaded to data/editorial/sheets.json by scripts/editorial.ts. The rest (summary, elections) is
  * still written in src/editorial/cities/<slug>.ts; for a field present in both, the sheet wins.
  */
-import { program as national } from '../data/program.ts';
-import { pillarKeys, type PillarKey } from '../data/pillars.ts';
+import { program as national } from '../data/politikat/program.ts';
+import { pillarKeys, type PillarKey } from '../data/treguesit/pillars.ts';
 import sheets from '../../data/editorial/sheets.json';
-import { exampleReports } from '../data/example-reports.ts';
-import { partsOf } from '../data/reform.ts';
+import { partsOf } from '../data/bashkite/reform.ts';
 import type { Assessment, Candidate, CitizenReport, CityEditorial, CityEvent, Commitment, Election, Intervention, Mandate, Pledge, Scandal, ServiceEdit, Source } from './types.ts';
 
 export type * from './types.ts';
@@ -44,11 +43,11 @@ export const assessmentsOf = (slug: string): Map<string, Assessment[]> => {
 /** The team's corrections and quality checks of the services on the map. */
 export const serviceEditsOf = (slug: string): ServiceEdit[] => ofParts(slug, (s) => editorialOf(s).services ?? []) ?? editorialOf(slug).services ?? [];
 
-/** No report published yet: the map shows the examples, each labelled as one, until the first real one. */
-const noRealReports = Object.values(fromSheets).every((e) => !e.reports?.length);
-/** Published citizen reports of a city, newest first; the examples while none is published anywhere. */
+/** Whether any report is published yet: until then the pages and map colours about reports stay out of the menu. */
+export const hasReports = Object.values(fromSheets).some((e) => e.reports?.length);
+/** Published citizen reports of a city, newest first. */
 export const reportsOf = (slug: string): CitizenReport[] =>
-  [...(ofParts(slug, (s) => (noRealReports ? exampleReports[s] : editorialOf(s).reports) ?? []) ?? (noRealReports ? exampleReports[slug] : editorialOf(slug).reports) ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  [...(ofParts(slug, (s) => editorialOf(s).reports ?? []) ?? editorialOf(slug).reports ?? [])].sort((a, b) => b.date.localeCompare(a.date));
 
 export const stageLabels: Record<Scandal['stage'], string> = {
   raportim: 'Raportuar në media', hetim: 'Në hetim', akuzë: 'Akuzë e ngritur', gjykim: 'Në gjykim', vendim: 'Vendim gjykate', mbyllur: 'Mbyllur',

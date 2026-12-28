@@ -48,8 +48,9 @@ export const display = 'Space Grotesk';
 
 /** Logos for light grounds (the dark one is for ink grounds); the wordmark's aspect ratio is 604.62 × 187.41. */
 export const logos = { light: '/images/plan-flamingo-wordmark-light.svg', dark: '/images/plan-flamingo-wordmark-dark.svg' };
-export const logo = (src: string, height: number) => img(src, { width: height * 3.226, height });
-export const qr = (url: string, size: number) => img(`qr:${url}`, { width: size, height: size });
+export const logo = (src: string, height: number) => img(src, { width: height * 3.226, height, flexShrink: 0 });
+/** Never squeezed by the text beside it: a QR code that is not square may not scan. */
+export const qr = (url: string, size: number) => img(`qr:${url}`, { width: size, height: size, flexShrink: 0 });
 /** The bashki's map of missing services, fitted to w × h layout px. */
 export const map = (slug: string, w: number, h: number) => img(`map:${slug}:${Math.round(w)}x${Math.round(h)}`, { width: Math.round(w), height: Math.round(h) });
 
@@ -76,11 +77,15 @@ export const nameSize = (name: string, sizes: [number, number, number]) => (name
 
 /** What the data says about a city: computed at build time (facts.ts), passed to the designs and to the browser. */
 export interface CityFacts {
-  slug: string; name: string; index: number; rank: number; rankOf: number;
-  /** The share of residential floor area beyond walking distance of a service, worst first, up to three. */
+  slug: string; name: string;
+  /** Up to three problems in figures: first what two sources confirm, last what rests on the map alone. */
   lacks: { value: string; text: string }[];
-  /** The city's own local points first, then the catalogue's top tier, up to three. */
+  /** The policy that answers each problem, in the same order. */
   proposals: string[];
+  /** Up to ten policies of the city's programme, those of the problems first. */
+  policies: { title: string; body: string }[];
+  /** Where the figures come from. */
+  sources: string[];
   /** The city's page, and its Raporto form, for QR codes. */
   url: string;
   reportUrl: string;
@@ -98,8 +103,11 @@ export const textFields = {
   emri: { label: 'Emri i bashkisë' },
   zgjedhjet: { label: 'Rreshti i sipërm' },
   slogani: { label: 'Slogani', rows: 2, lines: 2, hint: 'Një ose dy rreshta.' },
-  mungesat: { label: 'Çfarë mungon', rows: 3, lines: 4, hint: 'Një për rresht: shifra, pastaj teksti.' },
-  propozimet: { label: 'Çfarë propozojmë', rows: 3, lines: 4, hint: 'Një propozim për rresht.' },
+  mungesat: { label: 'Problemet', rows: 3, lines: 3, hint: 'Një për rresht: shifra, pastaj teksti.' },
+  propozimet: { label: 'Politikat që u përgjigjen', rows: 3, lines: 3, hint: 'Një për rresht, në të njëjtën radhë: rreshti i parë i përgjigjet problemit të parë.' },
+  programi: { label: 'Titulli i programit' },
+  politikat: { label: 'Politikat e programit', rows: 10, lines: 10, hint: 'Një për rresht: titulli, pastaj | dhe një shpjegim i shkurtër.' },
+  burimet: { label: 'Burimet e shifrave', rows: 2, hint: 'Ndryshoje bashkë me shifrat.' },
   bashkohu: { label: 'Bëhu pjesë', rows: 3, lines: 4, hint: 'Një për rresht: fjala e parë del e theksuar.' },
   skano: { label: 'Thirrja pranë QR' },
   raporto: { label: 'Rreshti nën thirrjen' },
@@ -116,6 +124,7 @@ export const textFields = {
   pershkrimi: { label: 'Për çfarë flasim', rows: 3 },
   harta: { label: 'Titulli i hartës', rows: 2, lines: 2 },
   regjistrimi: { label: 'Titulli i fletës së regjistrimit' },
+  pergjegjesia: { label: 'Përgjegjësia ligjore', rows: 2, hint: 'E detyrueshme për materialet e fushatës (Kodi Zgjedhor, neni 79). Zëvendëso kllapat me emrin e subjektit zgjedhor; lëre bosh vetëm kur materiali nuk është për fushatë.' },
   pelqimi: { label: 'Pëlqimi për të dhënat', rows: 3, hint: 'Del në fund të fletës së regjistrimit. Kontrolloje me ekipin para se ta printosh.' },
 } satisfies Record<string, TextField>;
 export type TextKey = keyof typeof textFields;
@@ -127,15 +136,18 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   slogani: 'Pushtet publik.\nPërgjegjësi politike.',
   mungesat: x.lacks.map((l) => `${l.value} ${l.text}`).join('\n'),
   propozimet: x.proposals.join('\n'),
-  bashkohu: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, park.\nVoto pikat e programit që i duhen më shumë bashkisë sate.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes.',
-  skano: 'Skano. Shiko çfarë i mungon lagjes tënde.',
-  raporto: 'Dhe raporto atë që harta nuk e sheh.',
+  programi: 'Politikat tona për bashkinë',
+  politikat: x.policies.map((p) => `${p.title} | ${p.body}`).join('\n'),
+  burimet: x.sources.join('; '),
+  bashkohu: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, ujë.\nLexo politikat për bashkinë tënde dhe na thuaj çfarë mungon.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes.',
+  skano: 'Skano. Lexo programin për bashkinë tënde.',
+  raporto: 'Dhe raporto atë që shifrat nuk e tregojnë.',
   pyetja: 'Çfarë i mungon lagjes sate?',
   njoftimi: 'Një kopsht që mungon, një rrugë pa ndriçim, një park i braktisur, një ide për lagjen. Na e trego: e lexon një njeri i ekipit të qytetit dhe hyn në planin e bashkisë.',
   shqyej: 'Shqyej një shirit dhe skano.',
   distinktivi: 'Pushtet publik.\nPërgjegjësi\npolitike.',
   voto: 'Votoj\npër\nlagjen',
-  thirrja: 'Shiko lagjen tënde',
+  thirrja: 'Lexo programin e plotë',
   takimi: 'Takim i hapur për lagjen',
   data: 'E shtunë, 16 janar 2027',
   ora: '18:00',
@@ -143,16 +155,57 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   pershkrimi: `Sill problemet e lagjes, idetë dhe fqinjët. Flasim për planin e bashkisë ${x.name} dhe për çfarë bëjmë bashkë deri në zgjedhje.`,
   harta: 'Ku nuk arrijnë\nshërbimet',
   regjistrimi: 'Bëhu pjesë e ekipit',
+  pergjegjesia: 'Prodhuar nën përgjegjësinë ligjore të [emri i subjektit zgjedhor]',
   pelqimi: `Duke shënuar kutinë, pranon që ekipi vullnetar i Plani27 në ${x.name} të të kontaktojë për fushatën. Të dhënat nuk u jepen të tjerëve dhe fshihen pas zgjedhjeve vendore të 2027. Për t’i fshirë më herët: ${contactEmail}.`,
 });
 
 /** The non-empty lines of a multi-line field. */
 export const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
+/** Whether the legal imprint still has its [placeholder], so it is not ready to print. */
+export const imprintOpen = (t: Texts) => /\[[^\]]*\]/.test(t.pergjegjesia);
+/** The legal imprint "Prodhuar nën përgjegjësinë ligjore të …" (Electoral Code, art. 79), small; nothing when the field is empty. */
+export const imprint = (t: Texts, size: number, color: string, style: Record<string, string | number> = {}) => {
+  const text = lines(t.pergjegjesia).join(' ');
+  return text ? h('div', { fontSize: size, fontWeight: 600, lineHeight: 1.2, color, ...style }, text) : null;
+};
+/** The same in the bottom margin of a page: `side` and `bottom` in layout px from the page's edges. */
+export const imprintBelow = (t: Texts, size: number, color: string, side: number, bottom: number) =>
+  imprint(t, size, color, { position: 'absolute', left: side, right: side, bottom, justifyContent: 'center', textAlign: 'center' });
 /** "25% e sipërfaqes…" → { value: '25%', text: 'e sipërfaqes…' }: the first word is the figure. */
 export const lacksOf = (t: Texts) => lines(t.mungesat).slice(0, 4).map((l) => {
   const i = l.indexOf(' ');
   return i > 0 ? { value: l.slice(0, i), text: l.slice(i + 1) } : { value: l, text: '' };
 });
+/** Each problem with the policy that answers it: line by line, up to three. Either side may be missing. */
+export const pairsOf = (t: Texts) => {
+  const lacks = lacksOf(t), policies = lines(t.propozimet);
+  return Array.from({ length: Math.min(3, Math.max(lacks.length, policies.length)) }, (_, i) => ({ value: '', text: '', ...lacks[i], policy: policies[i] ?? '' }));
+};
+/** "Titulli | shpjegimi" → { title, body }. */
+export const policiesOf = (t: Texts) => lines(t.politikat).slice(0, 10).map((l) => {
+  const i = l.indexOf('|');
+  return i < 0 ? { title: l, body: '' } : { title: l.slice(0, i).trim(), body: l.slice(i + 1).trim() };
+});
+/**
+ * The problems with their policies, the block most materials share: the figure, what it says, and our policy on a
+ * tinted strip below. `figure` and `text`: font sizes in layout px; `stacked`: the figure above its text, for narrow pages.
+ */
+export const pairList = (pairs: ReturnType<typeof pairsOf>, { figure, text, gap, accent = c.strong, stacked = false }: { figure: number; text: number; gap: number; accent?: string; stacked?: boolean }) =>
+  pairs.map((p) => h('div', { flexDirection: 'column', gap: Math.round(text * 0.4) },
+    p.value && h('div', { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: stacked ? Math.round(text * 0.2) : gap },
+      big(figure, accent, p.value, { flexShrink: 0, ...(stacked ? {} : { width: Math.round(figure * 2.45) }) }),
+      p.text && h('div', { fontSize: text, fontWeight: 600, lineHeight: 1.25, flexShrink: 1 }, p.text)),
+    p.policy && h('div', { background: c.soft, borderLeft: `${Math.max(3, Math.round(text / 5))}px solid ${accent}`, padding: `${Math.round(text * 0.35)}px ${Math.round(text * 0.6)}px`, fontFamily: display, fontSize: Math.round(text * 1.05), fontWeight: 700, lineHeight: 1.2 }, p.policy)));
+/** "Problemi / Politika jonë": what the two parts of a pair are, once above the list. */
+export const pairKey = (size: number, color: string = c.muted, accent: string = c.strong) => h('div', { gap: Math.round(size * 1.6) },
+  h('div', { fontSize: size, fontWeight: 700, color }, 'Shifra: problemi sot'),
+  h('div', { alignItems: 'center', gap: Math.round(size * 0.5), fontSize: size, fontWeight: 700, color },
+    h('div', { width: size, height: size, background: c.soft, borderLeft: `${Math.max(3, Math.round(size / 4))}px solid ${accent}` }), 'Politika jonë'));
+/** Where the figures come from, small; nothing when the field is empty. */
+export const sourceLine = (t: Texts, size: number, color: string = c.muted) => {
+  const text = lines(t.burimet).join(' ');
+  return text ? h('div', { fontSize: size, fontWeight: 500, lineHeight: 1.25, color }, `Burimet: ${text}`) : null;
+};
 /** "Raporto një problem…" → ['Raporto', 'një problem…']. */
 export const leadWord = (l: string): [string, string] => { const i = l.indexOf(' '); return i > 0 ? [l.slice(0, i), l.slice(i + 1)] : [l, '']; };
 
@@ -216,10 +269,28 @@ export type QrKey ='faqja' | 'raporto' | 'vullnetaret' | 'tjeter';
 export const qrTargets: Record<QrKey, string> = {
   faqja: 'Faqja e bashkisë', raporto: 'Raporto një problem', vullnetaret: 'Bëhu vullnetar', tjeter: 'Lidhje tjetër (p.sh. grupi në Facebook)',
 };
-/** `shenim`: the personal note "Mbështetur nga …" of whoever hands the material out, on the designs that list it; off by default. */
-export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean; shenim: boolean }
-export type OptionKey = 'tema' | 'qr' | 'shenim';
-export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false, shenim: false };
+/**
+ * `shenim`: the personal note "Mbështetur nga …" of whoever hands the material out, on the designs that list it; off by default.
+ * `logo`: the group's own logo, optional, as a PNG data URL (empty: none), and `logoRatio` its width over its height; drawn by `brand`.
+ */
+export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean; shenim: boolean; logo: string; logoRatio: number }
+export type OptionKey = 'tema' | 'qr' | 'shenim' | 'logo';
+export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false, shenim: false, logo: '', logoRatio: 1 };
+/** What the editor makes of an uploaded logo, and all it accepts from a package. */
+export const isLogo = (s: unknown): s is string => typeof s === 'string' && s.length < 1_500_000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s);
+/**
+ * The Flamingo logo and, when the group added one, its own beside it (`column`: under it). `boxed`: the own logo on a
+ * white ground, for places that are not white already.
+ */
+export const brand = (o: Options, height: number, { src = logos.light, column = false, boxed = false } = {}): El => {
+  const main = logo(src, height);
+  if (!o.logo) return main;
+  // About as tall as the wordmark (a square one a little taller), and never wider than it.
+  const high = Math.min(height * 1.3, (height * 3) / o.logoRatio);
+  const own = img(o.logo, { width: Math.round(high * o.logoRatio), height: Math.round(high), flexShrink: 0 });
+  return h('div', { flexDirection: column ? 'column' : 'row', alignItems: 'center', gap: Math.round(height * 0.35), flexShrink: 0 },
+    main, boxed ? h('div', { padding: Math.round(height * 0.12), background: c.white }, own) : own);
+};
 /**
  * The personal note, two lines: "Mbështetur nga" and an empty underline that whoever hands the material out signs by
  * pen or pencil (nothing printed on it). Nothing when the note is off. `size`: the label's font size.

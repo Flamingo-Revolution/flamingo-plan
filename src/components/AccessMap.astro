@@ -4,14 +4,17 @@
  * services of the chosen pillar. Loads public/data/cities/<city>.json. With `focus` it opens on one unit and keeps
  * the others faded. The services are those of OpenStreetMap with the team's corrections and quality checks from the
  * Shërbimet tab applied (data/editorial/sheets.json), so the map follows the sheet at every build.
+ *
+ * Without `city` it stays empty: a page copies it, sets `data-city` and `data-edits`, and sends the copy in an
+ * `access-map:add` event on the document (/aksesi/, where the reader picks the bashki).
  */
-import { mapPillars, pillars } from '../data/pillars.ts';
+import { mapPillars, pillars } from '../data/treguesit/pillars.ts';
 import { serviceEditsOf } from '../editorial/index.ts';
-interface Props { city: string; name: string; focus?: string; initial?: string }
+interface Props { city?: string; name: string; focus?: string; initial?: string }
 const { city, name, focus, initial = 'index' } = Astro.props;
-const edits = JSON.stringify(serviceEditsOf(city));
+const edits = JSON.stringify(city ? serviceEditsOf(city) : []);
 ---
-<div class="access-map" data-city={city} data-focus={focus ?? ''} data-initial={initial} data-edits={edits}>
+<div class="access-map" data-city={city ?? ''} data-focus={focus ?? ''} data-initial={initial} data-edits={edits}>
   <div class="access-map__controls" role="group" aria-label="Çfarë tregon harta">
     <button type="button" data-metric="index" class="button">Mbulimi (6)</button>
     {mapPillars.map((k) => <button type="button" data-metric={k} class="button"><i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</button>)}
@@ -37,8 +40,8 @@ const edits = JSON.stringify(serviceEditsOf(city));
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  import { pillars, type PillarKey } from '../data/pillars.ts';
-  import { qualities, states } from '../data/quality.ts';
+  import { pillars, type PillarKey } from '../data/treguesit/pillars.ts';
+  import { qualities, states } from '../data/problemet/quality.ts';
   import type { ServiceEdit } from '../editorial/types.ts';
 
   interface MapData {
@@ -85,7 +88,12 @@ const edits = JSON.stringify(serviceEditsOf(city));
   // Same projection as scripts/build-data.ts, so the 250 m cells line up.
   const KX = 111320 * Math.cos((41.15 * Math.PI) / 180), KY = 110574;
 
-  for (const root of document.querySelectorAll<HTMLElement>('.access-map')) init(root);
+  // Each map is drawn when it is first seen: Leaflet cannot measure one inside a closed pop-up (the city page).
+  const seen = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); init(e.target as HTMLElement); }
+  }, { rootMargin: '300px' });
+  for (const root of document.querySelectorAll<HTMLElement>('.access-map')) if (root.dataset.city) seen.observe(root);
+  document.addEventListener('access-map:add', (e) => seen.observe((e as CustomEvent<HTMLElement>).detail));
 
   async function init(root: HTMLElement) {
     const city = root.dataset.city!, focus = root.dataset.focus;

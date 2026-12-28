@@ -6,7 +6,7 @@ Reads what the site itself reads, without changing anything there:
     data/editorial/sheets.json                                    candidates, mandates, scandals, events, local points
     data/elections/kryetaret.csv, keshillat.csv                  mayors before 2015, councils after
     data/sources/instat/education-municipal-2023-2024.csv        class size (a metric of the catalogue)
-    src/data/population.ts                                        2023 census population
+    src/data/bashkite/population.ts                                        2023 census population
     src/editorial/cities/*.ts                                     local points written in code (needs `node`, optional)
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ def _csv(path: Path) -> list[dict[str, str]]:
 
 
 def _census(repo: Path) -> dict[str, int]:
-    p = repo / "src/data/population.ts"
+    p = repo / "src/data/bashkite/population.ts"
     if not p.exists():
         return {}
     return {k.strip("'\""): int(v) for k, v in re.findall(r"('[\w-]+'|[\w]+):\s*(\d+)", p.read_text(encoding="utf-8"))}
@@ -67,7 +67,7 @@ def _local_from_code(repo: Path, warn) -> dict[str, list[dict]]:
         return {}
 
 
-#: The sheet's quality marks of a service, as scores 0–1 (src/data/quality.ts).
+#: The sheet's quality marks of a service, as scores 0–1 (src/data/problemet/quality.ts).
 QUALITY = {"e-mire": 1.0, "mesatare": 0.6, "e-dobet": 0.3}
 
 

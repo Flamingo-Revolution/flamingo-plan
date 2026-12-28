@@ -93,7 +93,7 @@ var DATA_TABS = {
   ],
   "Pikat vendore": [
     {"h":"qyteti","list":["belsh","berat","bulqize","cerrik","delvine","devoll","diber","dimal","divjake","dropull","durres","elbasan","fier","finiq","fushe-arrez","gjirokaster","gramsh","has","himare","kamez","kavaje","kelcyre","klos","kolonje","konispol","korce","kruje","kucove","kukes","kurbin","lezhe","libohove","librazhd","lushnje","malesi-e-madhe","maliq","mallakaster","mat","memaliaj","mirdite","patos","peqin","permet","pogradec","polican","prrenjas","puke","pustec","roskovec","rrogozhine","sarande","selenice","shijak","shkoder","skrapar","tepelene","tirane","tropoje","vau-dejes","vlore","vore"],"w":16},
-    {"h":"id","note":"Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/programi/#<id> dhe votohet te /rekomandimet/.","w":20},
+    {"h":"id","note":"Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/#<id> dhe votohet te /politikat/.","w":20},
     {"h":"statusi","list":["draft","final"],"w":9},
     {"h":"titulli","note":"Pika e programit, si premtim: çfarë do të bëjmë.","w":38},
     {"h":"përshkrimi","note":"Si: hapat, kush, me çfarë fondesh.","w":70},
@@ -250,7 +250,7 @@ function append(row) {
 
 // ---------------------------------------------------------------------------------------------------- votes
 
-/** How well a proposal fits a city, voted on /<city>/programi/: one row per vote, totals served by GET ?votes=1. */
+/** How well a proposal fits a city, voted on /<city>/: one row per vote, totals served by GET ?votes=1. */
 var VOTES = 'Votat';
 function votesSheet() {
   var book = reportsBook();

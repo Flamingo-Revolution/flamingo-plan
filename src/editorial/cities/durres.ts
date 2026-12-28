@@ -5,7 +5,7 @@
  *
  * Rules for this file (as for every city file):
  * - The situation says only what the sources say, and who says it; figures from different sources are kept apart.
- * - Every point needs a source URL, at least one EU framework and at least one Flamingo principle (src/data/catalogue.ts).
+ * - Every point needs a source URL, at least one EU framework and at least one Flamingo principle (src/data/politikat/catalogue.ts).
  * - Keep `status: 'draft'` until the team and the expert panel have reviewed it.
  */
 import type { CityEditorial } from '../types.ts';

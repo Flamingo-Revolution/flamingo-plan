@@ -5,7 +5,7 @@
  *    every tab. Programi, Ndërhyrjet, Njësitë, Kandidatët, Karriera, Skandalet, Ngjarjet, Mandatet, Premtimet,
  *    Problemet, Shërbimet: the team's own corrections to the services OpenStreetMap has (closed, wrong, rated,
  *    missing; OSM is not copied into it: a row is needed only where something differs), and Vlerësimet: the expert
- *    panel's scores of the recommendations of src/data/catalogue.ts for each city, and
+ *    panel's scores of the recommendations of src/data/politikat/catalogue.ts for each city, and
  *    Pikat vendore: the points of the programme only one city has (Durrës: the floods, the port), each with its sources,
  *    its EU frameworks and the Flamingo principles it serves. Vlerësimet and Pikat vendore are optional while the live
  *    sheet does not have them yet (setup() in the Apps Script adds them): missing, they are read as empty, with a warning.
@@ -37,12 +37,12 @@
  * ignored.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { pillarKeys, pillars, type PillarKey } from '../src/data/pillars.ts';
-import { program as national } from '../src/data/program.ts';
+import { pillarKeys, pillars, type PillarKey } from '../src/data/treguesit/pillars.ts';
+import { program as national } from '../src/data/politikat/program.ts';
 import { events as seedEvents, formers, mandates as seedMandates, mayors, scandals as seedScandals, serviceExamples } from './editorial-seed.ts';
-import { qualities, states, type Quality, type ServiceState } from '../src/data/quality.ts';
-import { reportCategories, reportStatuses, unpublishedSheet, type ReportStatus } from '../src/data/reports.ts';
-import { costLabels, expertiseAreas, expertiseKeys, flamingoKeys, flamingoPrinciples, frameworkKeys, frameworks, mapless, recommendationIds, recommendations, type Competence, type CostBand } from '../src/data/catalogue.ts';
+import { qualities, states, type Quality, type ServiceState } from '../src/data/problemet/quality.ts';
+import { reportCategories, reportStatuses, unpublishedSheet, type ReportStatus } from '../src/data/problemet/reports.ts';
+import { costLabels, expertiseAreas, expertiseKeys, flamingoKeys, flamingoPrinciples, frameworkKeys, frameworks, mapless, recommendationIds, recommendations, type Competence, type CostBand } from '../src/data/politikat/catalogue.ts';
 import { readdir } from 'node:fs/promises';
 import type { Assessment, CitizenReport, Candidate, CityEditorial, CityEvent, Commitment, LocalPoint, Mandate, Intervention, Pledge, Problem, Scandal, ServiceEdit, Source, Status } from '../src/editorial/types.ts';
 
@@ -231,7 +231,7 @@ const sheets = {
   ],
   'Pikat vendore': [
     { header: 'qyteti', width: 16, list: 'qytetet' },
-    { header: 'id', width: 20, note: 'Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/programi/#<id> dhe votohet te /rekomandimet/.' },
+    { header: 'id', width: 20, note: 'Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/#<id> dhe votohet te /politikat/.' },
     { header: 'statusi', width: 9, list: 'statuset' },
     { header: 'titulli', width: 38, wrap: true, note: 'Pika e programit, si premtim: çfarë do të bëjmë.' },
     { header: 'përshkrimi', width: 70, wrap: true, note: 'Si: hapat, kush, me çfarë fondesh.' },

@@ -1,8 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import AccessMap from '../../../components/AccessMap.astro';
-import { pillarKeys, pillars } from '../../../data/pillars.ts';
-import { cities, cityData, cityHref, densityLabel, fmt, grade, gradeLabels, pct, prioritiesOf, unitHref, type City, type Unit, allCities } from '../../../data/cities.ts';
+import { pillarKeys, pillars } from '../../../data/treguesit/pillars.ts';
+import { cities, cityData, cityHref, densityLabel, fmt, grade, gradeLabels, pct, prioritiesOf, unitHref, type City, type Unit, allCities } from '../../../data/bashkite/cities.ts';
 import { interventionsOf, programOf } from '../../../editorial/index.ts';
 
 export function getStaticPaths() {
@@ -20,11 +20,11 @@ const strengths = pillarKeys.filter((k) => unit.access[k] >= 95);
 const kindLabel = unit.kind === 'urban' ? `Njësi urbane · Bashkia ${city.name}` : `Njësi administrative · Bashkia ${city.name}`;
 const title = `${unit.name} · Programi për ${city.name}`;
 ---
-<Base title={title} description={`${unit.name}, ${city.name}: ndërhyrjet e programit dhe mbulimi i gjashtë shërbimeve. Treguesi ${Math.round(unit.index)}, vendi ${unit.rank} nga ${units.length}; afërsia me stacion autobusi raportohet veçmas.`} city={city} section="plani">
+<Base title={title} description={`${unit.name}, ${city.name}: ndërhyrjet e programit dhe mbulimi i gjashtë shërbimeve. Treguesi ${Math.round(unit.index)}, vendi ${unit.rank} nga ${units.length}; afërsia me stacion autobusi raportohet veçmas.`} city={city}>
   <section class="hero">
     <div class="hero__grid">
       <div>
-        <a class="back" href={`${cityHref(city.slug, 'programi')}#njesite`}>← Programi për {city.name}</a>
+        <a class="back" href={`${cityHref(city.slug)}#renditja`}>← {city.name}</a>
         <p class="eyebrow eyebrow--display">{kindLabel}</p>
         <h1><span>{unit.name}</span></h1>
         {unit.places.length > 0 && (
@@ -145,7 +145,7 @@ const title = `${unit.name} · Programi për ${city.name}`;
     <p class="note">
       Burimet: kufiri i njësisë <a href={`https://www.openstreetmap.org/relation/${unit.id}`} target="_blank" rel="noreferrer">në OpenStreetMap</a>
       {unit.wikidata && <> · <a href={`https://www.wikidata.org/wiki/${unit.wikidata}`} target="_blank" rel="noreferrer">Wikidata</a></>}.
-      Mungon një kopsht, park apo stacion? <a href={`${import.meta.env.BASE_URL}te-dhenat/#openstreetmap`}>Shtoje në hartë</a>.
+      Mungon një kopsht, park apo stacion? <a href={`${import.meta.env.BASE_URL}te-dhenat/openstreetmap/`}>Shtoje në hartë</a>.
     </p>
   </section>}
 </Base>

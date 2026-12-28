@@ -1,0 +1,50 @@
+---
+/**
+ * Studimet (Shtresat menu): the studies, plans, audits and reports on the bashki. A map of how many name each one (a click filters the
+ * table, as #tirane does), then all of them in one table by institution, field or kind (src/components/StudyTable.astro). Laid out as /grantet/.
+ */
+import Base from '../layouts/Base.astro';
+import NationalMap from '../components/NationalMap.astro';
+import StudyTable from '../components/StudyTable.astro';
+import { studies, studiesMaps } from '../data/politikat/studimet.ts';
+
+const base = import.meta.env.BASE_URL;
+const national = studies.filter((s) => !s.cities.length).length, unread = studies.filter((s) => s.read === 'jo').length;
+---
+<Base title="Studime dhe raporte për bashkitë · Plani27" description="Studimet, planet, auditimet dhe raportet për bashkitë e Shqipërisë: çfarë gjejnë dhe cilat politika mbështesin.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Për kandidatët · Zgjedhjet vendore 2027</p>
+    <h1><span>Studime</span> <span class="pink">dhe raporte</span></h1>
+    <p class="lead">Çfarë kanë gjetur agjencitë, organizatat ndërkombëtare dhe institucionet shqiptare për bashkitë, në {studies.length} dokumente.</p>
+  </section>
+
+  <section class="section section--tight" id="harta">
+    <div class="section-heading"><h2>Cilat bashki janë studiuar</h2>
+      <p>Sa dokumente e përmendin çdo bashki. Kliko një bashki për t’i parë në tabelën më poshtë.</p>
+    </div>
+    <NationalMap modes={studiesMaps} newMap noIndex label="Harta e studimeve dhe raporteve sipas bashkisë" />
+    <p class="muted small">Numri tregon sa kemi gjetur, jo sa ka. {national} dokumente flasin për gjithë vendin dhe nuk numërohen në hartë.</p>
+  </section>
+
+  <section class="section section--tight" id="lista">
+    <div class="section-heading"><h2>Çfarë gjejnë</h2>
+      <p>Hap një institucion për dokumentet e tij, ose zgjidh bashkinë, fushën a politikën që të intereson.</p>
+    </div>
+    <StudyTable />
+    <p class="muted small sources"><span class="tag tag--draft">Provizor</span> Përmbledhjet dhe lidhjet me politikat i ka shkruar Plani27, shpesh nga përmbledhja dhe tabelat kryesore të dokumentit. {unread} dokumente nuk i kemi lexuar ende. Lista nuk është e plotë; shkarkohet te <a href={`${base}te-dhenat/katalogu/studimet-donatoreve/`}>Katalogu</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .small { font-size: .9rem; }
+  .sources { margin-top: 1.5rem; }
+  .small a { color: var(--secondary); text-decoration: underline; }
+</style>
+
+<style is:global>
+  /* The tight top of the other Shtresat pages (LayerNav.astro): this one has no strip, being alone in its family. */
+  main:has(> #harta + #lista) > .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  main:has(> #harta + #lista) > .hero--compact h1 { margin-bottom: 0; }
+  main:has(> #harta + #lista) > .hero--compact .lead { margin-top: .8rem; }
+  main:has(> #harta + #lista) > .section--tight { padding-top: clamp(1.4rem, 3vw, 2.2rem); }
+</style>

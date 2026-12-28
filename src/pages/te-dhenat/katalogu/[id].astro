@@ -6,9 +6,9 @@
  * filtered view can be downloaded as it is. A per-city dataset loads the files of the chosen bashki only.
  */
 import Base from '../../../layouts/Base.astro';
-import { bytesLabel, catalogueHref, cityGroups, datasets, documentsHref, documentsOf, formatLabel, levels, placeNames, sizeOf, themes, type Dataset } from '../../../data/datasets.ts';
-import { pillars } from '../../../data/pillars.ts';
-import { fmt } from '../../../data/cities.ts';
+import { bytesLabel, catalogueHref, cityGroups, datasets, documentsHref, documentsOf, formatLabel, levels, placeNames, sizeOf, themes, type Dataset } from '../../../data/treguesit/datasets.ts';
+import { pillars } from '../../../data/treguesit/pillars.ts';
+import { fmt } from '../../../data/bashkite/cities.ts';
 
 export function getStaticPaths() {
   return datasets.map((d) => ({ params: { id: d.id }, props: { d } }));
@@ -89,7 +89,7 @@ const config = {
               <ul class="used">{docs.map((doc) => <li><a href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a> <span class="muted small">PDF · {doc.publisher} · {docPlace(doc)}</span></li>)}</ul>
             ) : (
               <>
-                <p class="muted">{docs.length} PDF nga {publishers} {publishers === 1 ? 'burim' : 'burime'}. <a class="more" href={`${documentsHref()}?te=${d.id}`} data-docs-href>Kërko mes tyre sipas bashkisë →</a></p>
+                <p class="muted">{docs.length} PDF nga {publishers} {publishers === 1 ? 'burim' : 'burime'}. <a class="more" href={documentsHref(d.id)} data-docs-href>Kërko mes tyre sipas bashkisë →</a></p>
                 <details class="all-files">
                   <summary>Të gjitha dokumentet</summary>
                   <ul class="used">{docs.map((doc) => <li><a href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a> <span class="muted small">{docPlace(doc)}</span></li>)}</ul>

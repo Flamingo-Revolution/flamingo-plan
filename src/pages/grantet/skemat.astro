@@ -1,0 +1,23 @@
+---
+/** Skemat e granteve (Shtresat menu, Grantet): the schemes a bashki can apply to and their rules, open ones first. */
+import Base from '../../layouts/Base.astro';
+import GrantSchemes from '../../components/GrantSchemes.astro';
+import LayerNav from '../../components/LayerNav.astro';
+---
+<Base title="Ku mund të aplikojë një bashki · Plani27" description="Skemat e granteve ku mund të aplikojë një bashki: sa para jep secila dhe me cilat kushte.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Grantet · Për kandidatët</p>
+    <h1><span>Ku mund</span> <span class="pink">të aplikohet</span></h1>
+    <p class="lead">Kliko një skemë për kushtet e saj. Kontrolluar më 27 dhjetor 2026; vlen gjithmonë teksti i thirrjes. Lista nuk është e plotë: AMVV i mban <a href="https://qeverisjavendore.gov.al/en/projektet/thirrje-te-hapura-per-aplikime/" target="_blank" rel="noreferrer">thirrjet e hapura për bashkitë</a>.</p>
+  </section>
+  <LayerNav family="grantet" />
+
+  <section class="section section--tight" id="skemat">
+    <GrantSchemes />
+    <p class="muted small">Interreg Europe dhe ADRION nuk planifikojnë thirrje të tjera në programin 2021–2027.</p>
+  </section>
+</Base>
+
+<style>
+  .small { font-size: .9rem; }
+</style>

@@ -1,0 +1,168 @@
+---
+/**
+ * The studies and reports as one table, grouped by institution, field or kind, or not at all (?grupo=asnje). Filters: a search, institution, bashki, field, kind, who
+ * wrote it and our policy (?kerko=, ?institucioni=, ?bashkia=, ?fusha=, ?lloji=, ?burimi=, ?politika=, ?grupo=); they look as those of GrantTable.astro.
+ * Each group is a row that opens to its documents, closed at first; a filter that leaves one group opens it. A bashki can also be
+ * chosen by its hash (#tirane, the map's links). Without JavaScript the whole list shows. For /studimet/.
+ */
+import { newMapCities } from '../data/bashkite/cities.ts';
+import { fields, origins, studies, type Study } from '../data/politikat/studimet.ts';
+
+const b = import.meta.env.BASE_URL;
+const nameOf = new Map(newMapCities.map((c) => [c.slug, c.name]));
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+const alphabetic = (x: Option, y: Option) => x.label.localeCompare(y.label, 'sq');
+interface Option { id: string; label: string; n: number }
+/** Every value the documents have, with how many have it. */
+const options = (of: (s: Study) => string[], label: (id: string) => string): Option[] =>
+  [...new Set(studies.flatMap(of))].map((id) => ({ id, label: label(id), n: studies.filter((s) => of(s).includes(id)).length })).sort(alphabetic);
+const policyTitles = new Map(studies.flatMap((s) => s.policies.map((p) => [p.id, p.title] as const)));
+const filters: { key: string; label: string; all: string; options: Option[] }[] = [
+  { key: 'institucioni', label: 'Institucioni', all: 'Të gjitha', options: options((s) => s.institutions, (id) => id).sort((x, y) => y.n - x.n || alphabetic(x, y)) },
+  { key: 'bashkia', label: 'Bashkia', all: 'Të gjitha', options: [{ id: '-', label: 'Gjithë vendi', n: studies.filter((s) => !s.cities.length).length }, ...options((s) => s.cities, (id) => nameOf.get(id)!)] },
+  { key: 'fusha', label: 'Fusha', all: 'Të gjitha', options: options((s) => s.fields, (id) => fields[id]) },
+  { key: 'lloji', label: 'Lloji i dokumentit', all: 'Të gjitha', options: options((s) => [s.kind], upper) },
+  { key: 'burimi', label: 'Kush e shkroi', all: 'Të gjithë', options: Object.entries(origins).map(([id, label]) => ({ id, label, n: studies.filter((s) => s.origin === id).length })) },
+  { key: 'politika', label: 'Politika jonë', all: 'Të gjitha', options: options((s) => s.policies.map((p) => p.id), (id) => policyTitles.get(id)!) },
+];
+const join = (ids: string[]) => ids.join('|') || '-';
+const states = ['draft', 'i skaduar', 'për konsultim'];
+const shown = 4;
+---
+<form class="tools" data-tools hidden>
+  <label class="tools__find">Kërko dokument <input type="search" name="kerko" placeholder="p.sh. përmbytje, çerdhe, tendera" autocomplete="off" /></label>
+  {filters.map((f) => <label>{f.label} <select data-by={f.key}><option value="">{f.all}</option>{f.options.map((o) => <option value={o.id} data-name={o.label}>{o.label} ({o.n})</option>)}</select></label>)}
+  <label>Grupo sipas <select data-by="grupo"><option value="">Institucionit</option><option value="fusha">Fushës</option><option value="lloji">Llojit</option><option value="asnje">Pa grupim</option></select></label>
+</form>
+<p class="status" data-status-line hidden><span aria-live="polite" data-status></span> <button type="button" data-clear hidden>Pastro filtrat</button></p>
+
+<table class="studies">
+  <thead><tr><th scope="col">Dokumenti dhe çfarë gjen</th><th scope="col">Institucioni</th><th scope="col">Bashkia</th><th scope="col">Fusha</th><th scope="col">Politika jonë</th><th scope="col">Viti</th></tr></thead>
+  <tbody data-rows>
+    {studies.map((s) => (
+      <tr data-institucioni={join(s.institutions)} data-bashkia={join(s.cities)} data-fusha={join(s.fields)} data-lloji={s.kind} data-burimi={s.origin} data-politika={join(s.policies.map((p) => p.id))}>
+        <th scope="row"><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a><small>{[upper(s.kind), states.includes(s.state) && s.state].filter(Boolean).join(' · ')}</small>{s.says ? <p>{s.says}</p> : s.read === 'jo' && <p class="muted">Nuk e kemi lexuar ende.</p>}</th>
+        <td>{s.institutions.join(', ')}{s.by && <small>{s.by}</small>}</td>
+        <td>{s.cities.length ? s.cities.slice(0, shown).map((c) => nameOf.get(c)).join(', ') : 'Gjithë vendi'}{s.cities.length > shown && <small title={s.cities.map((c) => nameOf.get(c)).join(', ')}>dhe {s.cities.length - shown} të tjera</small>}</td>
+        <td>{s.fields.map((f) => fields[f]).join(' · ')}</td>
+        <td class="policy">{s.policies.length ? s.policies.map((p) => <>{p.listed ? <a href={`${b}politikat/#${p.id}`}>{p.title}</a> : <span>{p.title}</span>}<small>{p.why.join('. ')}</small></>) : <span class="muted">–</span>}</td>
+        <td class="year">{s.year || <span class="muted">–</span>}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#lista')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const body = $('[data-rows]'), rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+  const selects = [...root.querySelectorAll<HTMLSelectElement>('select[data-by]')], pick = (key: string) => selects.find((s) => s.dataset.by === key)!;
+  const city = pick('bashkia'), group = pick('grupo'), narrowing = selects.filter((s) => s !== group), find = $<HTMLInputElement>('[name=kerko]');
+  /** Lower case, without ë and ç, so that "uje" finds "ujë". */
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const texts = new Map(rows.map((r) => [r, plain(r.textContent!)]));
+  const own = (r: HTMLElement, key: string) => r.dataset[key]!.split('|');
+  const count = (n: number) => `${n} ${n === 1 ? 'dokument' : 'dokumente'}`;
+  const matches = (words: string[], skip?: HTMLSelectElement) => rows.filter((r) => narrowing.every((s) => s === skip || !s.value || own(r, s.dataset.by!).includes(s.value)) && words.every((w) => texts.get(r)!.includes(w)));
+
+  const apply = () => {
+    const words = plain(find.value).split(/\s+/).filter(Boolean), match = matches(words);
+    // A document of several institutions or fields stands under its first one, or under the one chosen.
+    const flat = group.value === 'asnje', source = pick(flat ? 'institucioni' : group.value || 'institucioni'), key = source.dataset.by!, keyOf = (r: HTMLElement) => source.value || own(r, key)[0];
+    const keys = [...source.options].filter((o) => o.value).map((o) => ({ key: o.value, name: o.dataset.name! })).concat({ key: '-', name: 'Pa fushë të caktuar' });
+    const groups = keys.map((k) => ({ ...k, own: match.filter((r) => keyOf(r) === k.key) })).filter((g) => g.own.length).sort((a, b) => b.own.length - a.own.length);
+    const out: HTMLElement[] = [];
+    for (const g of groups) {
+      const head = document.createElement('tr'), cell = document.createElement('th'), toggle = document.createElement('button'), name = document.createElement('b'), sum = document.createElement('small');
+      head.className = 'group';
+      cell.colSpan = 6; cell.scope = 'colgroup';
+      name.textContent = g.name;
+      sum.textContent = count(g.own.length);
+      toggle.type = 'button';
+      toggle.append(name, ' ', sum);
+      const show = (open: boolean) => { toggle.setAttribute('aria-expanded', String(open)); for (const r of g.own) r.hidden = !open; };
+      toggle.addEventListener('click', () => show(toggle.getAttribute('aria-expanded') !== 'true'));
+      show(groups.length === 1);
+      cell.append(toggle);
+      head.append(cell);
+      out.push(head, ...g.own);
+    }
+    if (flat) for (const r of match) r.hidden = false;
+    body.replaceChildren(...(flat ? match : out));
+    const national = city.value && city.value !== '-' ? matches(words, city).filter((r) => r.dataset.bashkia === '-').length : 0;
+    $('[data-status]').textContent = (match.length ? count(match.length) : 'Asnjë dokument i gjetur me këto zgjedhje') + (city.value && city.value !== '-' ? ` për bashkinë ${city.selectedOptions[0].dataset.name}` : '') + (national ? ` · edhe ${national} për gjithë vendin` : '');
+    $('[data-clear]').hidden = !find.value.trim() && narrowing.every((s) => !s.value);
+  };
+  const change = () => {
+    const url = new URL(location.href);
+    if (url.hash.slice(1) === city.value) url.hash = '';
+    for (const s of selects) if (s.value) url.searchParams.set(s.dataset.by!, s.value); else url.searchParams.delete(s.dataset.by!);
+    if (find.value.trim()) url.searchParams.set('kerko', find.value.trim()); else url.searchParams.delete('kerko');
+    history.replaceState(null, '', url);
+    apply();
+  };
+  const params = new URLSearchParams(location.search);
+  for (const s of selects) {
+    const asked = params.get(s.dataset.by!);
+    if (asked && [...s.options].some((o) => o.value === asked)) s.value = asked;
+    s.addEventListener('change', change);
+  }
+  find.value = params.get('kerko') ?? '';
+  find.addEventListener('input', change);
+  $('[data-clear]').addEventListener('click', () => { find.value = ''; for (const s of narrowing) s.value = ''; change(); find.focus(); });
+  $('[data-tools]').addEventListener('submit', (e) => e.preventDefault());
+  const fromHash = () => {
+    const slug = location.hash.slice(1);
+    if (!slug || ![...city.options].some((o) => o.value === slug)) return;
+    find.value = ''; for (const s of narrowing) s.value = '';
+    city.value = slug;
+    change();
+    $('[data-tools]').scrollIntoView({ block: 'start' });
+  };
+  addEventListener('hashchange', fromHash);
+  $('[data-tools]').hidden = $('[data-status-line]').hidden = false;
+  apply();
+  fromHash();
+</script>
+
+<style>
+  .tools { scroll-margin-top: 6rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem .8rem; }
+  .tools[hidden], .status[hidden], .status button[hidden], .studies tbody tr[hidden] { display: none; }
+  .tools label { display: grid; gap: .2rem; min-width: 0; color: var(--muted); font-size: .82rem; }
+  .tools :is(input, select) { width: 100%; min-width: 0; padding: .45rem .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .92rem; }
+  .status { min-height: 1.6rem; margin: .7rem 0; font-size: .92rem; font-weight: 600; }
+  .status button { margin-left: .6rem; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
+  .studies { width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 1.45; }
+  .studies :global(:is(th, td)) { padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .studies thead th { border-color: var(--line-strong); color: var(--muted); font-size: .85rem; }
+  .studies thead th:first-child { width: 40%; } .studies thead th:nth-child(5) { width: 18%; } .studies thead th:last-child { width: 5rem; }
+  .studies tbody th { font-weight: 400; }
+  .studies tbody td { font-size: .9rem; }
+  .studies p { margin: .35rem 0 0; font-size: .92rem; }
+  .studies :global(small) { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .studies a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .studies .policy :is(a, span) { display: block; font-weight: 500; }
+  .studies .policy small + :is(a, span) { margin-top: .45rem; }
+  .studies :global(:is(th, td):last-child) { padding-right: 0; }
+  .studies thead th:last-child, .studies .year { text-align: right; }
+  .studies :global(.group th) { padding: 0; }
+  .studies :global(.group button) { display: grid; grid-template-columns: minmax(0, 1fr) auto 1.25rem; gap: .75rem; align-items: center; width: 100%; padding: .7rem 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .studies :global(.group b) { font-weight: 600; }
+  .studies :global(.group button:hover b) { color: var(--primary); }
+  .studies :global(.group small) { font-size: .88rem; text-align: right; }
+  .studies :global(.group button::after) { content: '▾'; text-align: center; transition: transform 160ms ease; }
+  .studies :global(.group [aria-expanded=true]::after) { transform: rotate(180deg); }
+  @media (max-width: 900px) { .tools { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 700px) {
+    .tools__find { grid-column: 1 / -1; }
+    .studies, .studies tbody { display: block; }
+    .studies thead { display: none; }
+    .studies tbody tr { display: flex; flex-wrap: wrap; gap: .1rem .9rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+    .studies :global(tbody :is(th, td)) { padding: 0; border: 0; }
+    .studies tbody th, .studies .policy { flex: 1 0 100%; }
+    .studies .policy { order: 1; }
+    .studies .policy:has(> .muted) { display: none; }
+    .studies tbody td:not(.policy) { color: var(--muted); font-size: .88rem; }
+    .studies td:not(.policy) small { display: none; }
+    .studies :global(tbody .group), .studies :global(.group th) { display: block; width: 100%; padding: 0; }
+  }
+</style>

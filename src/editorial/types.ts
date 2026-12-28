@@ -4,11 +4,11 @@
  *
  * Status `draft` shows a "Draft" tag on the site. Set `final` once the team has agreed the text.
  */
-import type { PillarKey } from '../data/pillars.ts';
-import type { Quality, ServiceState } from '../data/quality.ts';
-import type { ReportStatus } from '../data/reports.ts';
-import type { Competence, CostBand, ExpertiseKey, FlamingoKey, FrameworkKey } from '../data/catalogue.ts';
-import type { GroupKey } from '../data/groups.ts';
+import type { PillarKey } from '../data/treguesit/pillars.ts';
+import type { Quality, ServiceState } from '../data/problemet/quality.ts';
+import type { ReportStatus } from '../data/problemet/reports.ts';
+import type { Competence, CostBand, ExpertiseKey, FlamingoKey, FrameworkKey } from '../data/politikat/catalogue.ts';
+import type { GroupKey } from '../data/politikat/groups.ts';
 
 export type Status = 'draft' | 'final';
 
@@ -142,7 +142,7 @@ export interface Intervention {
 }
 
 /**
- * One expert's judgement of one recommendation of the catalogue (src/data/catalogue.ts) for one city, from the
+ * One expert's judgement of one recommendation of the catalogue (src/data/politikat/catalogue.ts) for one city, from the
  * Vlerësimet tab. Scores are 1–5. Only `final` rows count in the scores; `draft` rows are under review by the team.
  */
 export interface Assessment {
@@ -196,7 +196,7 @@ export interface CitizenReport {
   status: ReportStatus;
   /** When it was sent, YYYY-MM-DD. */
   date: string;
-  /** Values of reportCategories (src/data/reports.ts). */
+  /** Values of reportCategories (src/data/problemet/reports.ts). */
   categories: string[];
   /** Unit slug, if known. */
   unit?: string;
@@ -211,20 +211,18 @@ export interface CitizenReport {
   response?: string;
   /** When the status or response last changed, YYYY-MM-DD. */
   updated?: string;
-  /** An invented report from src/data/example-reports.ts, shown only while no real report is published. */
-  example?: boolean;
 }
 
 /**
  * A point of the programme that only this city has (Durrës: the floods, the port), from the Pikat vendore tab. Shown on
- * the city's Programi page, where residents vote how well it fits; published only with a source URL, an EU framework and a
+ * the city's page, where residents vote how well it fits; published only with a source URL, an EU framework and a
  * Flamingo principle.
  */
 export interface LocalPoint {
-  /** Unique in the city; /<city>/programi/#<id> opens it, and it is voted on as <city>:<id>. */
+  /** Unique in the city; /<city>/#<id> opens it, and it is voted on as <city>:<id>. */
   id: string;
   status: Status;
-  /** The basic of the Flamingo plan it belongs to (src/data/groups.ts). */
+  /** The basic of the Flamingo plan it belongs to (src/data/politikat/groups.ts). */
   group: GroupKey;
   title: string;
   /** What we commit to do. */
@@ -241,15 +239,15 @@ export interface LocalPoint {
   /** At least one of each: the EU and Flamingo gates. */
   frameworks: [FrameworkKey, ...FrameworkKey[]];
   flamingo: [FlamingoKey, ...FlamingoKey[]];
-  /** The expertise needed to judge it (expertiseAreas in src/data/catalogue.ts), most needed first. */
+  /** The expertise needed to judge it (expertiseAreas in src/data/politikat/catalogue.ts), most needed first. */
   expertise?: ExpertiseKey[];
   sources: [Source, ...Source[]];
 }
 
 export interface CityEditorial {
-  /** One or two sentences that frame the city's situation, shown on Situata. */
+  /** One or two sentences that frame the city's situation, shown on the city's page. */
   summary?: string;
-  /** Everyone in the race and the mayor in office, shown on Kandidatët. */
+  /** Everyone in the race and the mayor in office, shown in the tab Zgjedhjet. */
   candidates?: Candidate[];
   /** Past local elections, newest first. */
   elections?: Election[];
@@ -264,7 +262,7 @@ export interface CityEditorial {
   /** Replaces the national commitment for a pillar in this city. */
   program?: Partial<Record<PillarKey, Commitment>>;
   /** Commitments beyond the seven pillars (water, waste, roads…). */
-  extra?: (Commitment & { id: string; label: string; /** F1–F3, the section of the city's Programi it is listed in. */ group: GroupKey })[];
+  extra?: (Commitment & { id: string; label: string; /** F1–F3, the basic of the plan it belongs to. */ group: GroupKey })[];
   /** Corrections and quality checks of the services on the map. */
   services?: ServiceEdit[];
   /** Published citizen reports. */

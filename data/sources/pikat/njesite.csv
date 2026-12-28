@@ -1,0 +1,386 @@
+njesia,emri,bashkia,lloji,ekonomi,tregti,ushqim-pije,zyra-sherbime,automjete,akomodim,prodhim,magazinim,nxjerrje,arsim,shendet,institucione,kulture-sport
+belsh/kajan,Kajan,Belsh,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+belsh/fierze,Fierzë,Belsh,rural,1,1,0,0,0,0,0,0,0,0,0,1,0
+belsh/grekan,Grekan,Belsh,rural,2,1,1,0,0,0,0,0,0,0,0,0,1
+belsh/belsh,Belsh,Belsh,urban,23,9,10,1,0,3,0,0,0,1,1,3,3
+belsh/rrase,Rrasë,Belsh,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+berat/sinje,Sinjë,Berat,rural,8,2,5,0,0,0,0,0,1,2,0,0,4
+berat/roshnik,Roshnik,Berat,rural,8,1,1,0,0,3,1,0,2,0,0,0,1
+berat/velabisht,Velabisht,Berat,rural,21,5,4,6,1,5,0,0,0,2,0,4,4
+berat/otllak,Otllak,Berat,rural,18,10,1,0,2,4,1,0,0,0,0,2,3
+berat/berat,Berat,Berat,urban,415,139,127,48,10,90,1,0,0,15,11,7,28
+bulqize/ostren,Ostren,Bulqizë,rural,3,1,1,0,0,0,1,0,0,1,0,0,1
+bulqize/martanesh,Martanesh,Bulqizë,rural,9,0,0,0,0,0,0,0,9,1,0,1,5
+bulqize/zerqan,Zerqan,Bulqizë,rural,23,8,4,5,1,1,2,0,2,0,1,1,3
+bulqize/fushe-bulqize,Fushë-Bulqizë,Bulqizë,rural,6,4,1,0,0,1,0,0,0,0,0,0,3
+bulqize/shupenze,Shupenzë,Bulqizë,rural,10,5,3,0,1,1,0,0,0,1,0,2,6
+bulqize/bulqize,Bulqizë,Bulqizë,urban,20,8,6,1,0,1,0,0,4,3,1,2,1
+bulqize/trebisht,Trebisht,Bulqizë,rural,1,0,1,0,0,0,0,0,0,0,0,0,2
+bulqize/gjorice,Gjoricë,Bulqizë,rural,4,2,1,0,0,1,0,0,0,0,0,1,3
+cerrik/gostime,Gostimë,Cërrik,rural,8,5,1,0,0,1,1,0,0,0,0,2,5
+cerrik/mollas,Mollas,Cërrik,rural,0,0,0,0,0,0,0,0,0,0,0,0,4
+cerrik/cerrik,Cërrik,Cërrik,urban,8,5,2,0,1,0,0,0,0,3,0,2,4
+cerrik/klos,Klos,Cërrik,rural,2,0,1,0,0,0,1,0,0,0,0,0,2
+cerrik/shales,Shalës,Cërrik,rural,0,0,0,0,0,0,0,0,0,0,0,0,2
+delvine/vergo,Vergo,Delvinë,rural,4,2,2,0,0,0,0,0,0,2,0,0,6
+delvine/delvine,Delvinë,Delvinë,urban,37,17,8,4,4,0,2,0,2,4,0,4,16
+devoll/bilisht,Bilisht,Devoll,urban,144,53,31,54,1,5,0,0,0,2,8,3,6
+devoll/hocisht,Hoçisht,Devoll,rural,2,1,1,0,0,0,0,0,0,1,0,0,9
+devoll/qender-bilisht,Qendër Bilisht,Devoll,rural,33,10,9,4,3,3,3,0,1,1,0,3,3
+devoll/miras,Miras,Devoll,rural,10,4,5,1,0,0,0,0,0,4,2,3,13
+devoll/proger,Progër,Devoll,rural,2,0,1,0,0,1,0,0,0,0,0,0,5
+diber/fushe-cidhen,Fushë Çidhën,Dibër,rural,0,0,0,0,0,0,0,0,0,0,0,0,3
+diber/kala-e-dodes,Kala e Dodës,Dibër,rural,9,1,2,0,0,6,0,0,0,1,0,1,5
+diber/arras,Arras,Dibër,rural,5,0,2,0,0,2,1,0,0,1,0,0,2
+diber/tomin,Tomin,Dibër,rural,32,17,5,1,0,6,3,0,0,7,1,3,10
+diber/zall-rec,Zall-Reç,Dibër,rural,4,1,0,0,0,2,1,0,0,0,0,0,2
+diber/maqellare,Maqellarë,Dibër,rural,24,9,7,1,1,5,1,0,0,0,0,0,8
+diber/kastriot,Kastriot,Dibër,rural,3,0,2,0,0,1,0,0,0,0,0,0,7
+diber/peshkopi,Peshkopi,Dibër,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+diber/melan,Melan,Dibër,rural,11,3,1,0,0,7,0,0,0,2,1,0,7
+diber/muhurr,Muhurr,Dibër,rural,2,1,1,0,0,0,0,0,0,1,0,0,1
+diber/luzni,Luzni,Dibër,rural,2,0,2,0,0,0,0,0,0,0,0,0,2
+diber/selishte,Selishtë,Dibër,rural,7,0,3,0,0,1,1,0,2,0,0,0,0
+diber/sllove,Sllovë,Dibër,rural,6,1,4,0,0,1,0,0,0,1,0,0,3
+diber/zall-dardhe,Zall-Dardhë,Dibër,rural,1,0,1,0,0,0,0,0,0,0,0,1,0
+diber/lure,Lurë,Dibër,rural,6,1,3,0,0,2,0,0,0,0,0,1,3
+dimal/cukalat,Cukalat,Dimal,rural,0,0,0,0,0,0,0,0,0,3,0,0,0
+dimal/ura-vajgurore,Ura Vajgurore,Dimal,urban,35,14,5,0,1,1,3,0,11,4,2,2,2
+dimal/poshnje,Poshnjë,Dimal,rural,15,10,3,0,1,0,0,0,1,0,0,0,1
+dimal/kutalli,Kutalli,Dimal,rural,8,3,2,0,1,1,1,0,0,0,0,0,0
+divjake/divjake,Divjakë,Divjakë,urban,125,63,29,15,5,8,5,0,0,2,5,4,5
+divjake/gradishte,Gradishtë,Divjakë,rural,2,1,1,0,0,0,0,0,0,0,0,0,6
+divjake/terbuf,Tërbuf,Divjakë,rural,19,11,7,0,0,1,0,0,0,2,0,0,3
+divjake/grabian,Grabian,Divjakë,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+divjake/remas,Remas,Divjakë,rural,4,1,3,0,0,0,0,0,0,0,0,0,2
+dropull/pogon,Pogon,Dropull,rural,3,0,2,0,0,0,0,0,1,0,0,0,11
+dropull/dropull-i-siperm,Dropull i Sipërm,Dropull,rural,8,2,3,1,0,1,0,0,1,0,0,2,25
+dropull/dropull-i-poshtem,Dropull i Poshtëm,Dropull,rural,27,10,10,1,1,4,0,0,1,0,0,1,22
+durres/ishem,Ishëm,Durrës,rural,65,14,31,2,2,15,1,0,0,0,1,1,10
+durres/katundi-i-ri,Katundi i Ri,Durrës,rural,32,9,18,1,1,2,0,1,0,0,0,0,11
+durres/sukth,Sukth,Durrës,rural,49,21,8,1,6,10,2,1,0,3,1,0,7
+durres/manez,Manëz,Durrës,rural,15,11,1,0,2,1,0,0,0,1,0,0,1
+durres/rashbull,Rashbull,Durrës,rural,142,55,29,3,7,45,3,0,0,0,3,0,6
+durres/durres,Durrës,Durrës,urban,1375,614,442,163,61,92,2,0,1,35,32,15,28
+elbasan/labinot-mal,Labinot Mal,Elbasan,rural,2,0,1,0,0,1,0,0,0,1,0,0,2
+elbasan/labinot-fushe,Labinot Fushë,Elbasan,rural,27,10,13,0,0,4,0,0,0,0,0,0,3
+elbasan/shushice,Shushicë,Elbasan,rural,5,0,2,0,0,0,0,0,3,0,0,0,1
+elbasan/gjergjan,Gjergjan,Elbasan,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+elbasan/shirgjan,Shirgjan,Elbasan,rural,14,4,6,1,2,1,0,0,0,0,0,0,2
+elbasan/zavaline,Zavalinë,Elbasan,rural,0,0,0,0,0,0,0,0,0,0,0,0,3
+elbasan/gjinar,Gjinar,Elbasan,rural,10,5,3,0,0,2,0,0,0,1,0,0,7
+elbasan/elbasan,Elbasan,Elbasan,urban,681,341,195,94,26,22,3,0,0,47,29,31,35
+elbasan/paper,Papër,Elbasan,rural,13,8,4,0,1,0,0,0,0,1,0,0,2
+elbasan/tregan,Tregan,Elbasan,rural,27,3,5,1,0,17,0,0,1,0,0,1,3
+elbasan/funar,Funar,Elbasan,rural,4,0,4,0,0,0,0,0,0,0,0,0,3
+elbasan/gracen,Gracen,Elbasan,rural,3,0,3,0,0,0,0,0,0,0,1,0,1
+elbasan/bradashesh,Bradashesh,Elbasan,rural,32,13,11,0,3,3,2,0,0,2,0,1,5
+fier/mbrostar-ura,Mbrostar Ura,Fier,rural,137,10,7,0,2,1,0,0,117,1,0,1,2
+fier/fier,Fier,Fier,urban,1377,778,199,361,28,7,3,1,0,33,40,17,23
+fier/cakran,Cakran,Fier,rural,5,1,4,0,0,0,0,0,0,0,0,0,3
+fier/qender,Qendër,Fier,rural,16,7,5,0,0,3,1,0,0,1,1,1,0
+fier/levan,Levan,Fier,rural,17,6,7,0,3,0,1,0,0,1,0,0,2
+fier/portez,Portëz,Fier,rural,15,7,2,1,5,0,0,0,0,0,0,0,0
+fier/dermenas,Dërmenas,Fier,rural,19,5,7,1,0,2,4,0,0,2,0,0,10
+fier/frakull,Frakull,Fier,rural,0,0,0,0,0,0,0,0,0,0,0,0,2
+fier/libofshe,Libofshë,Fier,rural,7,2,4,0,0,0,1,0,0,1,0,0,11
+fier/topoje,Topojë,Fier,rural,6,1,1,0,0,0,4,0,0,0,0,0,1
+finiq/mesopotam,Mesopotam,Finiq,rural,28,4,16,1,1,2,3,0,1,0,0,0,25
+finiq/livadhja,Livadhja,Finiq,rural,3,0,0,0,0,0,0,0,3,1,0,1,13
+finiq/aliko,Aliko,Finiq,rural,6,1,3,0,2,0,0,0,0,0,0,0,11
+finiq/finiq,Finiq,Finiq,urban,7,3,2,0,2,0,0,0,0,1,0,0,8
+finiq/dhiver,Dhivër,Finiq,rural,1,0,1,0,0,0,0,0,0,0,0,0,22
+fushe-arrez/fushe-arrez,Fushë-Arrëz,Fushë-Arrëz,urban,10,5,4,0,0,1,0,0,0,1,0,0,3
+fushe-arrez/blerim,Blerim,Fushë-Arrëz,rural,5,0,1,0,0,3,0,0,1,0,0,0,1
+fushe-arrez/qafe-mali,Qafë-Mali,Fushë-Arrëz,rural,6,2,0,0,0,2,0,0,2,1,0,0,6
+fushe-arrez/fierze,Fierzë,Fushë-Arrëz,rural,3,0,0,0,0,2,1,0,0,2,0,0,2
+fushe-arrez/iballe,Iballe,Fushë-Arrëz,rural,10,2,2,0,0,6,0,0,0,1,0,0,4
+gjirokaster/odrie,Odrie,Gjirokastër,rural,2,0,2,0,0,0,0,0,0,0,0,0,4
+gjirokaster/cepo,Cepo,Gjirokastër,rural,15,11,2,0,1,1,0,0,0,1,0,1,4
+gjirokaster/antigone,Antigonë,Gjirokastër,rural,6,1,1,0,0,3,1,0,0,1,2,0,3
+gjirokaster/lazarat,Lazarat,Gjirokastër,rural,15,8,3,0,2,1,0,0,1,2,0,0,4
+gjirokaster/picar,Picar,Gjirokastër,rural,4,3,0,0,1,0,0,0,0,1,0,0,1
+gjirokaster/lunxheri,Lunxhëri,Gjirokastër,rural,6,0,2,0,0,4,0,0,0,1,0,0,10
+gjirokaster/gjirokaster,Gjirokastër,Gjirokastër,urban,467,173,119,83,9,81,1,1,0,13,17,20,37
+gramsh/tunje,Tunjë,Gramsh,rural,1,0,1,0,0,0,0,0,0,0,0,1,0
+gramsh/kukur,Kukur,Gramsh,rural,1,0,1,0,0,0,0,0,0,1,0,0,0
+gramsh/lenie,Lënie,Gramsh,rural,4,0,2,0,0,1,1,0,0,0,0,0,3
+gramsh/skenderbegas,Skënderbegas,Gramsh,rural,1,0,1,0,0,0,0,0,0,1,0,0,1
+gramsh/pishaj,Pishaj,Gramsh,rural,38,16,13,6,0,2,1,0,0,5,1,5,11
+gramsh/gramsh,Gramsh,Gramsh,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+gramsh/sult,Sult,Gramsh,rural,0,0,0,0,0,0,0,0,0,1,0,0,0
+gramsh/kushove,Kushovë,Gramsh,rural,0,0,0,0,0,0,0,0,0,1,0,0,0
+gramsh/kodovjat,Kodovjat,Gramsh,rural,6,0,6,0,0,0,0,0,0,1,0,0,1
+gramsh/porocan,Poroçan,Gramsh,rural,3,0,2,0,0,0,1,0,0,2,0,0,1
+has/gjinaj,Gjinaj,Has,rural,6,0,2,0,0,0,0,0,4,0,0,0,0
+has/golaj,Golaj,Has,rural,32,7,11,0,0,2,0,0,12,3,2,3,3
+has/fajze,Fajzë,Has,rural,3,2,1,0,0,0,0,0,0,2,0,0,2
+has/krume,Krumë,Has,urban,38,18,11,3,2,4,0,0,0,2,2,12,5
+himare/hore-vranisht,Horë-Vranisht,Himarë,rural,15,3,8,0,0,4,0,0,0,3,0,0,0
+himare/lukove,Lukovë,Himarë,rural,104,20,46,0,1,31,4,0,2,0,0,4,13
+himare/himare,Himarë,Himarë,urban,431,67,177,21,1,161,1,1,2,4,3,6,49
+kamez/njesia-2,Njësia 2,Kamëz,urban,71,27,15,11,12,3,3,0,0,13,6,3,7
+kamez/njesia-1,Njësia 1,Kamëz,urban,41,19,9,4,2,2,1,2,2,7,3,3,5
+kamez/bathore,Bathore,Kamëz,urban,64,35,10,1,8,3,7,0,0,9,10,3,5
+kamez/paskuqan,Paskuqan,Kamëz,urban,128,71,30,7,17,1,1,0,1,12,12,3,6
+kavaje/kavaje,Kavajë,Kavajë,urban,257,119,62,57,13,4,2,0,0,8,12,9,16
+kavaje/golem,Golem,Kavajë,rural,308,75,119,20,3,90,1,0,0,0,3,1,14
+kavaje/synej,Synej,Kavajë,rural,13,6,5,2,0,0,0,0,0,1,1,1,2
+kavaje/helmas,Helmas,Kavajë,rural,6,4,1,0,1,0,0,0,0,0,0,0,4
+kavaje/luz-i-vogel,Luz i Vogël,Kavajë,rural,11,9,0,0,2,0,0,0,0,0,0,0,2
+kelcyre/suke,Sukë,Këlcyrë,rural,1,0,0,0,0,1,0,0,0,0,0,0,1
+kelcyre/ballaban,Ballaban,Këlcyrë,rural,5,2,2,0,0,1,0,0,0,2,0,2,1
+kelcyre/dishnice,Dishnicë,Këlcyrë,rural,1,0,0,0,0,0,0,0,1,0,0,0,1
+kelcyre/kelcyre,Këlcyrë,Këlcyrë,urban,33,15,11,2,0,5,0,0,0,2,1,1,8
+klos/xiber,Xibër,Klos,rural,7,1,5,0,0,1,0,0,0,1,0,0,2
+klos/klos,Klos,Klos,urban,17,8,6,0,0,0,1,0,2,5,0,1,3
+klos/gurre,Gurrë,Klos,rural,2,0,0,0,0,2,0,0,0,4,0,0,2
+klos/suc,Suç,Klos,rural,8,1,2,0,0,1,0,0,4,0,0,0,3
+kolonje/novosele,Novoselë,Kolonjë,rural,0,0,0,0,0,0,0,0,0,0,0,1,0
+kolonje/clirim,Çlirim,Kolonjë,rural,2,0,1,0,0,0,1,0,0,0,0,0,0
+kolonje/barmash,Barmash,Kolonjë,rural,2,0,0,0,0,1,1,0,0,0,0,0,6
+kolonje/qender-erseke,Qendër Ersekë,Kolonjë,rural,59,20,18,10,2,9,0,0,0,8,5,6,28
+kolonje/leskovik,Leskovik,Kolonjë,urban,30,14,10,2,1,3,0,0,0,1,1,1,3
+kolonje/qender-leskovik,Qendër Leskovik,Kolonjë,rural,10,1,1,0,0,5,1,0,2,0,0,0,10
+kolonje/erseke,Ersekë,Kolonjë,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+kolonje/mollas,Mollas,Kolonjë,rural,6,2,2,0,0,1,0,0,1,1,0,1,7
+konispol/xarre,Xarrë,Konispol,rural,17,3,10,1,0,2,1,0,0,0,0,0,10
+konispol/markat,Markat,Konispol,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+konispol/konispol,Konispol,Konispol,urban,1,1,0,0,0,0,0,0,0,1,0,1,2
+korce/drenove,Drenovë,Korçë,rural,33,2,16,3,0,10,2,0,0,2,0,3,24
+korce/qender-bulgarec,Qendër Bulgarec,Korçë,rural,53,17,17,5,3,10,1,0,0,0,1,1,14
+korce/vithkuq,Vithkuq,Korçë,rural,8,1,3,0,0,2,2,0,0,2,0,2,9
+korce/korce,Korçë,Korçë,urban,1207,570,252,272,17,78,11,7,0,41,74,38,57
+korce/lekas,Lekas,Korçë,rural,1,0,0,0,0,1,0,0,0,1,0,0,1
+korce/voskop,Voskop,Korçë,rural,6,3,3,0,0,0,0,0,0,0,0,0,6
+korce/mollaj,Mollaj,Korçë,rural,17,4,4,0,1,3,0,1,4,2,0,1,6
+korce/voskopoje,Voskopojë,Korçë,rural,40,4,13,0,0,22,0,0,1,1,0,2,17
+kruje/nikel,Nikël,Krujë,rural,114,34,29,5,31,12,1,0,2,1,0,0,5
+kruje/fushe-kruje,Fushë-Krujë,Krujë,urban,88,48,15,7,8,4,4,0,2,4,3,3,8
+kruje/thumane,Thumanë,Krujë,rural,24,12,4,0,4,2,0,0,2,2,0,0,7
+kruje/bubq,Bubq,Krujë,rural,16,6,7,0,0,2,1,0,0,1,1,0,5
+kruje/kruje,Krujë,Krujë,urban,92,28,27,3,3,17,7,0,7,4,4,5,9
+kruje/cudhi,Cudhi,Krujë,rural,13,3,3,0,0,4,1,0,2,2,0,0,1
+kucove/perondi,Perondi,Kuçovë,rural,35,10,3,0,1,2,0,0,19,8,1,1,9
+kucove/kozare,Kozare,Kuçovë,rural,21,0,2,0,0,1,1,0,17,0,0,0,1
+kucove/kucove,Kuçovë,Kuçovë,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+kucove/lumas,Lumas,Kuçovë,rural,3,1,1,0,0,1,0,0,0,0,0,0,0
+kukes/bicaj,Bicaj,Kukës,rural,21,9,3,0,0,1,6,0,2,0,0,1,7
+kukes/kukes,Kukës,Kukës,urban,91,32,33,14,2,9,0,0,1,6,2,8,8
+kukes/surroj,Surroj,Kukës,rural,8,0,0,0,0,0,0,0,8,0,0,0,1
+kukes/ujmisht,Ujmisht,Kukës,rural,4,1,0,0,0,2,1,0,0,0,0,0,1
+kukes/kolsh,Kolsh,Kukës,rural,6,2,1,0,1,0,0,0,2,0,0,0,2
+kukes/kalis,Kalis,Kukës,rural,0,0,0,0,0,0,0,0,0,1,0,1,1
+kukes/terthore,Tërthorë,Kukës,rural,16,8,6,0,0,1,0,0,1,1,0,1,4
+kukes/zapod,Zapod,Kukës,rural,0,0,0,0,0,0,0,0,0,0,0,0,0
+kukes/shishtavec,Shishtavec,Kukës,rural,6,0,1,0,0,3,2,0,0,5,0,1,6
+kukes/topojan,Topojan,Kukës,rural,2,1,0,0,0,0,1,0,0,1,0,0,2
+kukes/gryke-caje,Grykë-Çaje,Kukës,rural,7,1,3,0,0,3,0,0,0,1,0,0,4
+kukes/shtiqen,Shtiqën,Kukës,rural,5,2,0,0,0,2,1,0,0,1,0,1,3
+kukes/arren,Arrën,Kukës,rural,0,0,0,0,0,0,0,0,0,0,0,0,0
+kukes/bushtrice,Bushtricë,Kukës,rural,5,1,2,0,0,2,0,0,0,1,0,0,3
+kukes/malzi,Malzi,Kukës,rural,4,1,0,1,0,0,0,0,2,0,0,0,4
+kurbin/fushe-kuqe,Fushë-Kuqe,Kurbin,rural,14,1,9,0,0,1,0,0,3,6,0,0,2
+kurbin/mamurras,Mamurras,Kurbin,urban,71,36,16,2,8,5,1,0,3,3,0,2,7
+kurbin/lac,Laç,Kurbin,urban,19,11,5,0,2,0,1,0,0,7,1,2,6
+kurbin/milot,Milot,Kurbin,urban,32,9,6,0,3,8,2,0,4,3,0,0,10
+lezhe/shengjin,Shëngjin,Lezhë,urban,164,24,60,3,6,69,1,0,1,2,0,2,7
+lezhe/blinisht,Blinisht,Lezhë,rural,15,4,6,0,3,2,0,0,0,1,1,0,11
+lezhe/balldren,Balldren,Lezhë,rural,11,2,2,0,0,1,1,0,5,0,0,0,6
+lezhe/dajc,Dajç,Lezhë,rural,7,3,1,1,0,0,1,0,1,1,0,2,4
+lezhe/lezhe,Lezhë,Lezhë,urban,59,30,17,8,0,4,0,0,0,8,3,13,8
+lezhe/ungrej,Ungrej,Lezhë,rural,1,0,0,0,0,0,0,0,1,0,0,0,4
+lezhe/kallmet,Kallmet,Lezhë,rural,3,0,2,0,0,0,1,0,0,1,0,0,5
+lezhe/zejmen,Zejmen,Lezhë,rural,4,2,2,0,0,0,0,0,0,1,1,1,8
+lezhe/kolsh,Kolsh,Lezhë,rural,14,6,3,0,3,1,1,0,0,1,0,1,4
+lezhe/shenkoll,Shënkoll,Lezhë,rural,36,11,12,0,2,6,3,0,2,0,0,1,4
+libohove/libohove,Libohovë,Libohovë,urban,4,1,3,0,0,0,0,0,0,1,0,0,2
+libohove/zagorie,Zagorie,Libohovë,rural,4,0,0,0,0,4,0,0,0,0,0,0,10
+libohove/qender-libohove,Qendër Libohovë,Libohovë,rural,5,1,2,0,0,1,1,0,0,1,0,0,6
+librazhd/lunik,Lunik,Librazhd,rural,2,1,0,0,0,0,1,0,0,0,0,0,2
+librazhd/stebleve,Stëblevë,Librazhd,rural,10,0,7,0,0,3,0,0,0,0,0,0,3
+librazhd/polis,Polis,Librazhd,rural,7,1,2,0,0,2,0,0,2,0,0,0,1
+librazhd/orenje,Orenjë,Librazhd,rural,0,0,0,0,0,0,0,0,0,1,0,0,6
+librazhd/hotolisht,Hotolisht,Librazhd,rural,11,4,4,0,1,2,0,0,0,1,0,1,2
+librazhd/librazhd-qender,Librazhd Qendër,Librazhd,rural,51,16,20,4,2,6,3,0,0,6,1,4,9
+librazhd/librazhd,Librazhd,Librazhd,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+lushnje/lushnje,Lushnjë,Lushnjë,urban,331,174,67,81,3,5,1,0,0,9,18,6,11
+lushnje/bubullime,Bubullimë,Lushnjë,rural,1,1,0,0,0,0,0,0,0,0,0,0,1
+lushnje/krutje,Krutje,Lushnjë,rural,3,1,2,0,0,0,0,0,0,2,1,0,10
+lushnje/golem,Golem,Lushnjë,rural,8,4,1,0,2,0,1,0,0,0,0,0,3
+lushnje/fier-shegan,Fier Shegan,Lushnjë,rural,5,2,2,0,0,1,0,0,0,0,0,0,1
+lushnje/kolonje,Kolonjë,Lushnjë,rural,18,6,3,1,5,2,1,0,0,0,0,0,3
+lushnje/allkaj,Allkaj,Lushnjë,rural,0,0,0,0,0,0,0,0,0,0,0,0,2
+lushnje/dushk,Dushk,Lushnjë,rural,8,5,2,0,0,1,0,0,0,1,0,0,3
+lushnje/karbunare,Karbunarë,Lushnjë,rural,3,1,2,0,0,0,0,0,0,0,0,0,1
+lushnje/hysgjokaj,Hysgjokaj,Lushnjë,rural,0,0,0,0,0,0,0,0,0,1,0,0,0
+lushnje/ballagat,Ballagat,Lushnjë,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+malesi-e-madhe/kastrat,Kastrat,Malësi e Madhe,rural,30,11,12,3,1,1,0,0,2,2,0,1,8
+malesi-e-madhe/kelmend,Kelmend,Malësi e Madhe,rural,49,4,18,0,0,26,1,0,0,6,1,0,10
+malesi-e-madhe/qender,Qendër,Malësi e Madhe,rural,21,10,5,0,2,3,1,0,0,1,0,0,4
+malesi-e-madhe/shkrel,Shkrel,Malësi e Madhe,rural,23,3,13,0,0,7,0,0,0,3,0,2,9
+malesi-e-madhe/koplik,Koplik,Malësi e Madhe,urban,31,10,6,4,1,4,1,0,5,2,0,2,4
+malesi-e-madhe/gruemire,Gruemirë,Malësi e Madhe,rural,44,15,17,2,2,6,1,0,1,0,1,1,15
+maliq/gore,Gorë,Maliq,rural,8,2,3,0,0,1,2,0,0,0,0,0,0
+maliq/moglice,Moglicë,Maliq,rural,7,1,3,0,0,0,1,0,2,0,0,0,1
+maliq/vreshtas,Vreshtas,Maliq,rural,1,0,1,0,0,0,0,0,0,3,0,0,1
+maliq/libonik,Libonik,Maliq,rural,12,8,2,0,2,0,0,0,0,1,0,0,2
+maliq/pojan,Pojan,Maliq,rural,14,6,4,0,0,1,1,0,2,1,0,1,10
+maliq/pirg,Pirg,Maliq,rural,13,7,4,0,2,0,0,0,0,1,0,0,9
+maliq/maliq,Maliq,Maliq,urban,12,6,2,1,2,1,0,0,0,2,1,2,5
+mallakaster/kute,Kutë,Mallakastër,rural,3,0,1,0,0,2,0,0,0,0,0,0,3
+mallakaster/hekal,Hekal,Mallakastër,rural,11,3,6,1,0,1,0,0,0,0,0,0,0
+mallakaster/ngracan,Ngraçan,Mallakastër,rural,0,0,0,0,0,0,0,0,0,0,0,0,0
+mallakaster/ballsh,Ballsh,Mallakastër,urban,55,21,23,2,9,0,0,0,0,5,2,5,3
+mallakaster/greshice,Greshicë,Mallakastër,rural,2,1,1,0,0,0,0,0,0,1,0,0,1
+mallakaster/aranitas,Aranitas,Mallakastër,rural,4,1,1,0,0,1,1,0,0,4,1,0,0
+mallakaster/qender-dukas,Qendër Dukas,Mallakastër,rural,19,6,3,0,8,0,2,0,0,0,0,0,1
+mallakaster/selite,Selitë,Mallakastër,rural,0,0,0,0,0,0,0,0,0,0,0,0,0
+mallakaster/fratar,Fratar,Mallakastër,rural,10,3,5,0,0,0,1,0,1,2,0,0,0
+mat/ulez,Ulëz,Mat,rural,9,1,6,0,0,1,1,0,0,0,0,0,4
+mat/rukaj,Rukaj,Mat,rural,4,2,1,0,0,0,1,0,0,1,0,0,2
+mat/baz,Baz,Mat,rural,1,1,0,0,0,0,0,0,0,0,0,0,3
+mat/komsi,Komsi,Mat,rural,172,82,57,23,2,5,3,0,0,10,5,5,11
+mat/derjan,Derjan,Mat,rural,1,0,0,0,0,1,0,0,0,3,0,0,0
+mat/burrel,Burrel,Mat,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+mat/lis,Lis,Mat,rural,9,4,3,0,0,0,0,0,2,0,0,0,1
+mat/macukull,Macukull,Mat,rural,2,0,1,0,0,0,0,0,1,2,0,0,0
+memaliaj/memaliaj-fshat,Memaliaj Fshat,Memaliaj,rural,12,3,5,0,1,2,0,0,1,1,0,1,5
+memaliaj/qesarat,Qesarat,Memaliaj,rural,6,0,5,0,0,0,0,0,1,1,0,1,2
+memaliaj/krahes,Krahës,Memaliaj,rural,8,3,3,0,0,0,0,0,2,0,0,0,1
+memaliaj/luftinje,Luftinjë,Memaliaj,rural,2,0,0,0,0,0,0,0,2,0,0,0,0
+memaliaj/memaliaj,Memaliaj,Memaliaj,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+memaliaj/buz,Buz,Memaliaj,rural,2,0,0,0,0,2,0,0,0,1,0,0,2
+mirdite/kacinar,Kaçinar,Mirditë,rural,1,0,0,0,0,0,1,0,0,0,0,0,2
+mirdite/selite,Selitë,Mirditë,rural,4,0,1,0,0,0,0,0,3,1,0,0,2
+mirdite/orosh,Orosh,Mirditë,rural,15,4,6,0,3,1,0,0,1,1,0,1,6
+mirdite/rreshen,Rrëshen,Mirditë,urban,32,11,9,2,2,7,1,0,0,4,1,2,11
+mirdite/rubik,Rubik,Mirditë,urban,34,13,10,0,2,5,2,0,2,1,0,0,8
+mirdite/kthelle,Kthellë,Mirditë,rural,1,0,0,0,0,1,0,0,0,0,0,0,3
+mirdite/fan,Fan,Mirditë,rural,5,2,1,0,1,1,0,0,0,2,0,0,2
+patos/ruzhdie,Ruzhdie,Patos,rural,0,0,0,0,0,0,0,0,0,0,0,0,0
+patos/zharrez,Zharrëz,Patos,rural,63,4,1,0,0,0,0,0,58,0,0,0,3
+patos/patos,Patos,Patos,urban,21,7,8,2,1,2,1,0,0,5,1,4,7
+peqin/gjocaj,Gjoçaj,Peqin,rural,14,8,2,0,3,1,0,0,0,0,0,0,2
+peqin/pajove,Pajovë,Peqin,rural,10,7,3,0,0,0,0,0,0,1,0,0,1
+peqin/peqin,Peqin,Peqin,urban,15,8,3,3,0,1,0,0,0,2,1,1,3
+peqin/karine,Karinë,Peqin,rural,0,0,0,0,0,0,0,0,0,1,1,0,2
+peqin/perparim,Përparim,Peqin,rural,7,5,2,0,0,0,0,0,0,0,0,2,0
+peqin/sheze,Shezë,Peqin,rural,6,4,2,0,0,0,0,0,0,0,0,0,0
+permet/carcove,Çarçovë,Përmet,rural,7,2,5,0,0,0,0,0,0,0,0,2,10
+permet/petran,Petran,Përmet,rural,229,94,57,39,7,30,0,0,2,5,4,4,29
+permet/qender-piskove,Qendër Piskovë,Përmet,rural,10,2,2,0,0,6,0,0,0,1,0,0,9
+permet/frasher,Frashër,Përmet,rural,2,0,0,0,0,2,0,0,0,1,0,0,5
+permet/permet,Përmet,Përmet,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+pogradec/pogradec,Pogradec,Pogradec,urban,237,114,69,29,7,16,1,0,1,9,8,6,12
+pogradec/trebinje,Trebinjë,Pogradec,rural,2,1,1,0,0,0,0,0,0,0,0,0,6
+pogradec/dardhas,Dardhas,Pogradec,rural,2,1,0,0,0,1,0,0,0,0,0,0,1
+pogradec/proptisht,Proptisht,Pogradec,rural,5,0,0,0,0,0,2,0,3,0,0,0,0
+pogradec/bucimas,Buçimas,Pogradec,rural,83,13,41,0,4,23,0,0,2,1,0,0,6
+pogradec/cerrave,Çërravë,Pogradec,rural,10,8,0,1,0,1,0,0,0,0,0,0,7
+pogradec/velcan,Velçan,Pogradec,rural,3,0,2,0,0,0,1,0,0,4,1,0,2
+pogradec/udenisht,Udenisht,Pogradec,rural,75,23,19,2,0,24,0,0,7,1,0,1,10
+polican/vertop,Vërtop,Poliçan,rural,15,7,6,0,0,0,1,0,1,1,0,0,0
+polican/terpan,Tërpan,Poliçan,rural,2,0,0,0,0,1,1,0,0,0,0,0,0
+polican/polican,Poliçan,Poliçan,urban,9,6,2,0,0,0,1,0,0,2,1,2,2
+prrenjas/qukes,Qukës,Prrenjas,rural,7,4,1,0,0,0,0,0,2,1,0,0,1
+prrenjas/perrenjas,Përrenjas,Prrenjas,urban,45,24,10,7,1,1,0,0,2,3,3,4,4
+prrenjas/rrajce,Rrajcë,Prrenjas,rural,19,5,8,0,1,1,0,0,4,1,0,0,5
+prrenjas/stravaj,Stravaj,Prrenjas,rural,1,0,0,0,0,1,0,0,0,0,0,0,0
+puke/gjegjan,Gjegjan,Pukë,rural,7,0,1,0,0,1,3,0,2,0,0,0,5
+puke/qerret,Qerret,Pukë,rural,5,0,2,0,0,2,0,0,1,1,0,0,10
+puke/rrape,Rrapë,Pukë,rural,3,1,0,0,0,1,0,0,1,0,0,0,2
+puke/qelez,Qelëz,Pukë,rural,0,0,0,0,0,0,0,0,0,2,0,0,4
+puke/puke,Pukë,Pukë,urban,89,46,30,7,1,5,0,0,0,2,1,2,6
+pustec/pustec,Pustec,Pustec,urban,9,1,5,0,0,3,0,0,0,1,0,0,15
+roskovec/roskovec,Roskovec,Roskovec,urban,56,8,9,1,0,0,0,0,38,2,2,2,4
+roskovec/kurjan,Kurjan,Roskovec,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+roskovec/kuman,Kuman,Roskovec,rural,39,2,0,0,0,0,0,0,37,0,0,1,1
+roskovec/strum,Strum,Roskovec,rural,10,4,4,1,1,0,0,0,0,0,0,0,2
+rrogozhine/kryevidh,Kryevidh,Rrogozhinë,rural,19,2,12,0,1,4,0,0,0,1,0,0,4
+rrogozhine/gose,Gosë,Rrogozhinë,rural,10,7,3,0,0,0,0,0,0,0,0,0,3
+rrogozhine/sinaballaj,Sinaballaj,Rrogozhinë,rural,6,3,1,0,1,1,0,0,0,0,0,0,0
+rrogozhine/rrogozhine,Rrogozhinë,Rrogozhinë,urban,3,1,2,0,0,0,0,0,0,2,1,3,4
+rrogozhine/lekaj,Lekaj,Rrogozhinë,rural,8,5,2,0,1,0,0,0,0,0,0,0,2
+sarande/ksamil,Ksamil,Sarandë,rural,301,27,120,8,4,141,0,0,1,1,2,3,4
+sarande/sarande,Sarandë,Sarandë,urban,671,221,205,83,29,130,1,1,1,8,10,9,20
+selenice/armen,Armen,Selenicë,rural,1,0,0,0,0,0,0,0,1,3,1,2,3
+selenice/kote,Kotë,Selenicë,rural,11,3,4,0,0,0,1,0,3,0,0,0,0
+selenice/brataj,Brataj,Selenicë,rural,3,0,1,0,0,1,1,0,0,0,0,0,2
+selenice/sevaster,Sevaster,Selenicë,rural,0,0,0,0,0,0,0,0,0,0,0,0,2
+selenice/vllahine,Vllahinë,Selenicë,rural,55,0,0,0,0,0,0,0,55,0,0,0,0
+selenice/selenice,Selenicë,Selenicë,urban,0,0,0,0,0,0,0,0,0,0,0,0,0
+shijak/gjepalaj,Gjepalaj,Shijak,rural,4,2,1,0,0,0,1,0,0,0,0,0,1
+shijak/xhafzotaj,Xhafzotaj,Shijak,rural,45,28,9,4,0,4,0,0,0,0,1,0,3
+shijak/shijak,Shijak,Shijak,urban,35,23,2,8,1,1,0,0,0,3,3,3,3
+shijak/maminas,Maminas,Shijak,rural,24,9,6,1,5,2,1,0,0,0,0,1,0
+shkoder/dajc,Dajç,Shkodër,rural,12,4,5,1,1,0,0,0,1,7,0,1,8
+shkoder/shosh,Shosh,Shkodër,rural,19,0,9,0,0,10,0,0,0,0,0,1,1
+shkoder/berdice,Bërdicë,Shkodër,rural,64,32,17,4,8,0,1,1,1,3,0,1,6
+shkoder/ana-e-malit,Ana e Malit,Shkodër,rural,69,23,19,12,4,11,0,0,0,11,1,1,7
+shkoder/shale,Shalë,Shkodër,rural,185,6,35,1,0,142,1,0,0,2,1,1,5
+shkoder/postribe,Postribë,Shkodër,rural,10,2,6,0,0,0,0,0,2,2,1,0,11
+shkoder/guri-i-zi,Guri i Zi,Shkodër,rural,64,21,32,1,5,3,0,0,2,4,6,1,15
+shkoder/pult,Pult,Shkodër,rural,5,0,5,0,0,0,0,0,0,1,0,0,6
+shkoder/rrethinat,Rrethinat,Shkodër,rural,120,51,28,7,14,12,6,0,2,3,1,4,13
+shkoder/velipoje,Velipojë,Shkodër,rural,411,84,173,20,7,123,1,0,3,2,8,4,25
+shkoder/shkoder,Shkodër,Shkodër,urban,3021,1385,711,576,123,116,88,17,5,99,89,45,128
+skrapar/leshnje,Leshnjë,Skrapar,rural,0,0,0,0,0,0,0,0,0,1,0,0,0
+skrapar/corovode,Çorovodë,Skrapar,urban,61,29,21,4,0,6,0,0,1,4,3,3,4
+skrapar/potom,Potom,Skrapar,rural,3,1,2,0,0,0,0,0,0,2,0,0,2
+skrapar/zhepe,Zhepë,Skrapar,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+skrapar/bogove,Bogovë,Skrapar,rural,21,2,5,0,0,1,0,0,13,0,0,0,1
+skrapar/vendreshe,Vëndreshë,Skrapar,rural,0,0,0,0,0,0,0,0,0,1,0,0,1
+skrapar/qender-skrapar,Qendër Skrapar,Skrapar,rural,10,0,3,0,0,2,0,0,5,0,0,0,1
+skrapar/cepan,Çepan,Skrapar,rural,3,0,2,0,0,1,0,0,0,0,0,0,1
+skrapar/gjerbes,Gjerbës,Skrapar,rural,7,0,1,0,0,1,0,0,5,0,0,0,2
+tepelene/tepelene,Tepelenë,Tepelenë,urban,41,22,15,2,1,1,0,0,0,3,1,3,8
+tepelene/kurvelesh,Kurvelesh,Tepelenë,rural,14,3,3,0,0,8,0,0,0,3,0,0,1
+tepelene/qender-tepelene,Qendër Tepelenë,Tepelenë,rural,22,4,11,0,0,5,0,0,2,1,0,1,7
+tepelene/lopes,Lopës,Tepelenë,rural,0,0,0,0,0,0,0,0,0,0,0,0,1
+tirane/berzhite,Bërzhitë,Tiranë,rural,39,8,17,1,1,10,0,0,2,0,0,0,9
+tirane/kashar,Kashar,Tiranë,rural,758,379,130,94,69,36,28,22,0,24,17,17,25
+tirane/zall-herr,Zall-Herr,Tiranë,rural,15,2,7,0,0,1,1,0,4,0,0,0,4
+tirane/dajt,Dajt,Tiranë,rural,215,87,61,18,19,17,6,0,7,12,4,5,13
+tirane/zall-bastar,Zall-Bastar,Tiranë,rural,11,3,7,0,0,1,0,0,0,6,0,0,7
+tirane/njesia-10,Njësia 10,Tiranë,urban,542,253,157,92,4,36,0,0,0,13,7,53,25
+tirane/njesia-7,Njësia 7,Tiranë,urban,915,477,201,167,34,34,2,0,0,31,28,56,16
+tirane/njesia-6,Njësia 6,Tiranë,urban,231,107,28,15,26,6,49,0,0,18,6,11,12
+tirane/njesia-5,Njësia 5,Tiranë,urban,960,415,282,195,20,45,2,1,0,37,19,63,29
+tirane/njesia-2,Njësia 2,Tiranë,urban,1236,494,402,215,38,84,3,0,0,63,37,96,60
+tirane/njesia-1,Njësia 1,Tiranë,urban,277,160,51,36,16,10,4,0,0,17,9,9,7
+tirane/njesia-3,Njësia 3,Tiranë,urban,349,196,72,53,17,8,3,0,0,18,44,8,3
+tirane/njesia-4,Njësia 4,Tiranë,urban,300,166,75,34,15,7,3,0,0,27,14,31,16
+tirane/njesia-8,Njësia 8,Tiranë,urban,372,214,75,39,19,18,7,0,0,20,11,12,5
+tirane/njesia-9,Njësia 9,Tiranë,urban,640,250,175,121,26,63,4,1,0,24,16,28,26
+tirane/njesia-11,Njësia 11,Tiranë,urban,299,152,62,44,20,12,7,2,0,29,15,12,16
+tirane/petrele,Petrelë,Tiranë,rural,56,14,23,2,4,11,0,0,2,4,1,0,8
+tirane/farke,Farkë,Tiranë,rural,279,113,80,39,20,25,2,0,0,23,6,13,17
+tirane/peze,Pezë,Tiranë,rural,28,12,8,3,2,2,0,0,1,3,0,0,3
+tirane/shengjergj,Shëngjergj,Tiranë,rural,12,2,10,0,0,0,0,0,0,3,0,2,3
+tirane/baldushk,Baldushk,Tiranë,rural,42,12,27,3,0,0,0,0,0,5,2,2,2
+tirane/ndroq,Ndroq,Tiranë,rural,14,6,7,0,0,1,0,0,0,0,0,0,2
+tirane/vaqarr,Vaqarr,Tiranë,rural,134,34,26,11,23,13,24,1,2,2,1,4,8
+tirane/krrabe,Krrabë,Tiranë,rural,21,4,12,1,2,1,1,0,0,2,0,1,2
+tropoje/fierze,Fierzë,Tropojë,rural,14,4,5,0,0,4,0,0,1,1,0,1,6
+tropoje/bajram-curri,Bajram Curri,Tropojë,urban,252,112,59,57,8,16,0,0,0,4,6,8,11
+tropoje/llugaj,Llugaj,Tropojë,rural,3,0,2,0,0,0,0,0,1,0,0,0,2
+tropoje/bujan,Bujan,Tropojë,rural,6,0,3,0,0,2,0,0,1,0,0,0,1
+tropoje/bytyc,Bytyç,Tropojë,rural,32,0,1,0,0,0,0,0,31,2,0,0,1
+tropoje/lekbibaj,Lekbibaj,Tropojë,rural,14,2,2,0,0,9,1,0,0,2,1,0,2
+tropoje/margegaj,Margegaj,Tropojë,rural,119,3,27,0,0,88,1,0,0,2,1,0,3
+tropoje/tropoje,Tropojë,Tropojë,urban,32,4,14,0,0,14,0,0,0,8,0,1,5
+vau-dejes/hajmel,Hajmel,Vau-Dejës,rural,1,1,0,0,0,0,0,0,0,0,0,0,7
+vau-dejes/vau-dejes,Vau-Dejës,Vau-Dejës,urban,69,23,21,12,3,8,2,0,0,1,3,2,10
+vau-dejes/temal,Temal,Vau-Dejës,rural,22,3,9,1,0,8,1,0,0,1,0,0,4
+vau-dejes/bushat,Bushat,Vau-Dejës,rural,42,20,10,0,1,4,4,0,3,5,0,0,23
+vau-dejes/shllak,Shllak,Vau-Dejës,rural,1,0,1,0,0,0,0,0,0,0,0,0,2
+vau-dejes/vig-mnele,Vig-Mnelë,Vau-Dejës,rural,1,0,0,0,0,0,0,0,1,0,0,0,1
+vlore/qender-vlore,Qendër Vlorë,Vlorë,rural,74,13,38,2,3,13,1,0,4,0,1,1,13
+vlore/shushice,Shushicë,Vlorë,rural,0,0,0,0,0,0,0,0,0,0,0,0,4
+vlore/vlore,Vlorë,Vlorë,urban,934,416,280,101,50,87,0,0,0,37,21,22,21
+vlore/orikum,Orikum,Vlorë,urban,151,16,50,6,2,74,1,0,2,3,3,2,7
+vlore/novosele,Novoselë,Vlorë,rural,17,7,5,2,1,1,1,0,0,1,0,1,8
+vore/berxulle,Bërxullë,Vorë,rural,11,7,1,0,2,1,0,0,0,5,0,0,2
+vore/preze,Prezë,Vorë,rural,31,16,6,0,4,5,0,0,0,2,0,3,3
+vore/vore,Vorë,Vorë,urban,97,41,23,9,6,8,10,0,0,2,7,2,8

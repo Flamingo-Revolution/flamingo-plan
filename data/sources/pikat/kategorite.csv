@@ -1,0 +1,32 @@
+grupi,emri,nenlloji,klasa_ibc,ekonomi,etiketat_osm,numri
+tregti,Tregti,ushqimore,M (Mercantile),po,shop=alcohol|bakery|beverages|butcher|cheese|coffee|confectionery|convenience|dairy|deli|farm|food|frozen_food|greengrocer|health_food|kiosk|nuts|pastry|seafood|spices|supermarket|tea|water|wine,4494
+tregti,Tregti,te-tjera,M (Mercantile),po,shop=* (të tjerat),2288
+tregti,Tregti,veshje,M (Mercantile),po,shop=baby_goods|bag|boutique|clothes|cosmetics|fabric|fashion|fashion_accessories|jewelry|leather|perfumery|second_hand|shoes|watches|wedding,1465
+tregti,Tregti,karburant,M (Mercantile),po,amenity=fuel,1039
+tregti,Tregti,shtepi-ndertim,M (Mercantile),po,shop=agrarian|appliance|bathroom_furnishing|bed|building_materials|carpet|curtain|doityourself|doors|electrical|flooring|furniture|garden_centre|glaziery|hardware|houseware|interior_decoration|kitchen|lighting|paint|tiles|trade|window_blind,919
+tregti,Tregti,farmaci,M (Mercantile),po,amenity=pharmacy; healthcare=pharmacy,813
+tregti,Tregti,treg,M (Mercantile),po,amenity=marketplace,143
+tregti,Tregti,qender-tregtare,M (Mercantile),po,shop=department_store|mall,44
+ushqim-pije,Bare dhe restorante,bare-kafene,A-2 (Assembly: food and drink),po,amenity=bar|cafe|ice_cream|nightclub|pub,3935
+ushqim-pije,Bare dhe restorante,restorante,A-2 (Assembly: food and drink),po,amenity=biergarten|fast_food|food_court|restaurant,3423
+zyra-sherbime,Zyra dhe shërbime,sherbime,B (Business),po,amenity=coworking_space|driving_school|events_venue|internet_cafe|studio|veterinary; shop=beauty|bookmaker|copyshop|dry_cleaning|estate_agent|funeral_directors|hairdresser|laundry|lottery|massage|money_lender|pawnbroker|pet_grooming|photo|photo_studio|repair|tailor|tattoo; craft=cleaning|clockmaker|dressmaker|electrician|electronics_repair|gardener|hvac|key_cutter|locksmith|painter|photo_studio|photographer|photographic_laboratory|plumber|shoemaker|tailor|watchmaker,1830
+zyra-sherbime,Zyra dhe shërbime,financa,B (Business),po,amenity=bank|bureau_de_change|money_transfer; office=accountant|financial|insurance|tax_advisor,852
+zyra-sherbime,Zyra dhe shërbime,zyra,B (Business),po,office=* (të tjerat),677
+zyra-sherbime,Zyra dhe shërbime,agjenci-udhetimi,B (Business),po,shop=ticket|travel_agency; office=guide|travel_agency|travel_agent,289
+automjete,Shërbime për automjete,automjete,S-1 / B (Repair garage),po,amenity=car_rental|car_wash|vehicle_inspection; shop=car_repair|motorcycle_repair|tyres,1103
+akomodim,Hotele dhe akomodim,akomodim,R-1 (Residential: transient),po,tourism=alpine_hut|apartment|camp_site|caravan_site|chalet|guest_house|hostel|hotel|motel; leisure=resort,2873
+prodhim,"Prodhim, zejtari dhe energji",fabrika,F (Factory and Industrial),po,industrial=* (të tjerat); man_made=olive_oil_mill|works,222
+prodhim,"Prodhim, zejtari dhe energji",zejtari,F (Factory and Industrial),po,craft=* (të tjerat),145
+prodhim,"Prodhim, zejtari dhe energji",energji,F (Factory and Industrial),po,power=plant,87
+magazinim,Magazina dhe logjistikë,magazinim,S (Storage),po,shop=storage_rental; industrial=depot|distributor|logistics|port|warehouse; office=courier|logistics,61
+nxjerrje,"Miniera, gurore dhe puse nafte",puse-nafte,jashtë klasifikimit (terren),po,man_made=derrick|petroleum_well,343
+nxjerrje,"Miniera, gurore dhe puse nafte",gurore,jashtë klasifikimit (terren),po,landuse=quarry,294
+nxjerrje,"Miniera, gurore dhe puse nafte",miniera,jashtë klasifikimit (terren),po,industrial=mine|oil; man_made=adit|mineshaft,12
+arsim,Arsim,arsim,E (Educational),jo,amenity=childcare|college|kindergarten|language_school|music_school|school|university; office=educational_institution,1202
+shendet,Shëndet dhe kujdes,shendet,I / B (Institutional),jo,amenity=clinic|dentist|doctors|hospital|nursing_home|social_facility; healthcare=* (të tjerat),778
+institucione,Institucione publike,institucione,B / I-3 (publike),jo,amenity=courthouse|fire_station|police|post_office|prison|townhall; office=administrative|diplomatic|government|water_utility,926
+kulture-sport,"Kulturë, sport, besim dhe shoqëri civile",besim,"A-1, A-3, A-4, A-5 (Assembly)",jo,amenity=monastery|place_of_worship,1658
+kulture-sport,"Kulturë, sport, besim dhe shoqëri civile",kulture,"A-1, A-3, A-4, A-5 (Assembly)",jo,amenity=arts_centre|cinema|community_centre|library|theatre; tourism=gallery|museum|theme_park|zoo,293
+kulture-sport,"Kulturë, sport, besim dhe shoqëri civile",sport,"A-1, A-3, A-4, A-5 (Assembly)",jo,leisure=fitness_centre|sports_centre|sports_hall|stadium,209
+kulture-sport,"Kulturë, sport, besim dhe shoqëri civile",shoqeri-civile,"A-1, A-3, A-4, A-5 (Assembly)",jo,office=association|charity|foundation|gongo|ngo|political_party|religion,101
+kulture-sport,"Kulturë, sport, besim dhe shoqëri civile",argetim,"A-1, A-3, A-4, A-5 (Assembly)",jo,amenity=casino|gambling; leisure=adult_gaming_centre|amusement_arcade|beach_resort|marina|water_park,80

@@ -1,0 +1,24 @@
+treguesi,si,teksti,burimi
+smp:regjistrimi_kopshte_publike,mungon,e fëmijëve 3–6 vjeç nuk janë në kopsht publik,"AMVV, Performanca e bashkive 2024"
+smp:femije_per_mesues_kopshte_publike,sa,fëmijë për çdo edukatore në kopshtet publike; në gjysmën e bashkive janë nën {mesi},"AMVV, Performanca e bashkive 2024"
+services.class_size,sa,nxënës për klasë në shkollat 9-vjeçare; në gjysmën e bashkive janë nën {mesi},"INSTAT, Vjetari 2024"
+smp:zjarrfikes_per_1500_banore,per-1500,banorë për çdo zjarrfikës; ligji lejon deri në 2.000,"AMVV, Performanca e bashkive 2024"
+smp:ekzekutimi_i_buxhetit,mungon,e buxhetit të planifikuar nuk u shpenzua në 2024,"AMVV, Performanca e bashkive 2024"
+smp:mbetje_mbulimi_rural,mungon,e banorëve të fshatit nuk kanë grumbullim mbeturinash,"AMVV, Performanca e bashkive 2024"
+smp:mkr_raste_qe_perfitojne_sherbime,mungon,e rasteve të referuara të dhunës në familje nuk morën shërbime sociale,"AMVV, Performanca e bashkive 2024"
+smp:strehimi_social_miratimi,mungon,e kërkesave për strehim social nuk u miratuan,"AMVV, Performanca e bashkive 2024"
+smp:kanale_ujitje_funksionale,mungon,e kanaleve të ujitjes nuk punojnë,"AMVV, Performanca e bashkive 2024"
+smp:kanale_kullimi_funksionale,mungon,e kanaleve të kullimit nuk punojnë,"AMVV, Performanca e bashkive 2024"
+smp:pyje_me_plan_mbareshtimi,mungon,e pyjeve dhe kullotave nuk kanë plan mbarështimi,"AMVV, Performanca e bashkive 2024"
+infrastructure.piped_water_share,mungon,e banesave nuk kanë ujësjellës brenda,"INSTAT, Censi 2023"
+infrastructure.flush_toilet_share,mungon,e banesave nuk kanë tualet brenda,"INSTAT, Censi 2023"
+social.difficulty_65_share,sa,e të moshuarve 65+ kanë vështirësi në jetën e përditshme,"INSTAT, Censi 2023"
+economy.enterprises_per_1000,sa,biznese për 1.000 banorë; në gjysmën e bashkive janë mbi {mesi},"INSTAT, Regjistri i bizneseve 2025"
+economy.growth,renie,më pak biznese se në 2021,"INSTAT, Regjistri i bizneseve 2025"
+services.kopshte.access,mungon,e banimit nuk ka çerdhe a kopsht brenda 8 minutash në këmbë,OpenStreetMap
+services.shkolla.access,mungon,e banimit nuk ka shkollë brenda 13 minutash në këmbë,OpenStreetMap
+services.shendeti.access,mungon,e banimit nuk ka shërbim shëndetësor brenda 10 minutash në këmbë,OpenStreetMap
+services.loje.access,mungon,e banimit nuk ka kënd lojërash a fushë sporti brenda 6 minutash në këmbë,OpenStreetMap
+services.kulture.access,mungon,e banimit nuk ka vend kulture a takimi brenda 15 minutash në këmbë,OpenStreetMap
+units.gjelberim_without,sa,e njësive të qytetit kanë pak ose aspak banesa pranë një parku,OpenStreetMap
+units.transport_without,sa,e njësive kanë pak ose aspak banesa pranë një stacioni autobusi,OpenStreetMap

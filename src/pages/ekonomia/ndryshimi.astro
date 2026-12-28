@@ -1,0 +1,51 @@
+---
+/** Ekonomia (Shtresat menu): what changed since 2021, enterprises and permits (INSTAT; src/data/treguesit/ndryshimi.ts). */
+import EconomyPage from '../../components/EconomyPage.astro';
+import NationalMap from '../../components/NationalMap.astro';
+import SortTable from '../../components/SortTable.astro';
+import { fmt } from '../../data/bashkite/cities.ts';
+import { changeModes, economies, signed } from '../../data/treguesit/ekonomia-harta.ts';
+import { nationChange, nationYears } from '../../data/treguesit/ndryshimi.ts';
+
+const b = import.meta.env.BASE_URL;
+const values = (c: typeof nationChange) => [c.all, c.companies, c.women, c.ten];
+const count = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`;
+const tone = (n: number) => (n <= -5 ? -1 : n >= 40 ? 2 : n >= 5 ? 1 : 0);
+const key = [['rgba(217, 121, 59, .22)', 'ulje mbi 5%'], ['var(--surface)', 'pak ndryshim'], ['rgba(74, 134, 192, .22)', '+5–40%'], ['rgba(74, 134, 192, .5)', '+40% e më shumë']];
+const whole = (n: number) => fmt(n);
+---
+<EconomyPage title="Si po ndryshon ekonomia sipas bashkisë" description="Si kanë ndryshuar që nga 2021 ndërmarrjet, shoqëritë, bizneset e drejtuara nga gra dhe lejet e ndërtimit në çdo bashki."
+  heading={['Çfarë', 'po ndryshon']} lead="Ku shtohen e ku pakësohen shoqëritë, bizneset e drejtuara nga gra dhe ndërmarrjet më të mëdha, nga fundi i 2021 në fund të 2025."
+  figures={[
+    { value: signed(nationChange.companies!), label: 'shoqëri (persona juridikë) në gjithë vendin' },
+    { value: signed(nationChange.women!), label: 'ndërmarrje të drejtuara nga gra' },
+    { value: count(nationChange.ten!), label: 'ndërmarrje me 10 ose më shumë të punësuar' },
+  ]}>
+  <section class="section" id="harta">
+    <NationalMap modes={changeModes} newMap noIndex label="Harta e ndryshimit të ndërmarrjeve që nga 2021" />
+    <p class="note">Shoqëritë janë persona juridikë, zakonisht më të mëdha se personat fizikë. Në bashkitë e vogla disa biznese e ndryshojnë shumë përqindjen.</p>
+  </section>
+  <section class="section" id="tabela">
+    <div class="section-heading"><h2>Bashki për bashki</h2><p>Ndryshimi nga fundi i 2021 në fund të 2025. Kliko një kolonë për ta renditur.</p></div>
+    <SortTable label="Ndryshimi sipas bashkisë" total={values(nationChange)} rows={economies.map((e) => ({ name: e.name, href: e.href, values: values(e.change) }))} columns={[
+      { label: 'Ndërmarrje', show: signed, tone }, { label: 'Shoqëri', title: 'Persona juridikë', show: signed, tone }, { label: 'Drejtuar nga gra', show: signed, tone },
+      { label: 'Me 10+ të punësuar', title: 'Sa më shumë ose më pak, numër', show: count },
+    ]}>
+      <ul class="key" slot="key">{key.map(([color, label]) => <li><i style={`background:${color}`}></i>{label}</li>)}</ul>
+    </SortTable>
+  </section>
+  <section class="section" id="vitet">
+    <div class="section-heading"><h2>Shqipëria, vit pas viti</h2></div>
+    <SortTable label="Shqipëria sipas viteve" nameLabel="Viti" rows={nationYears.map((y) => ({ name: String(y.year), values: y.values }))} columns={[
+      { label: 'Ndërmarrje', show: whole }, { label: 'Shoqëri', show: whole }, { label: 'Drejtuar nga gra', show: whole }, { label: 'Me 10+ të punësuar', show: whole },
+      { label: 'Ndërtesa të reja me leje', show: whole }, { label: 'Mijë m² me leje', show: (n) => fmt(n / 1000) }, { label: 'Vlera e lejeve, mln lekë', show: whole },
+    ]} />
+    <p class="note">Burimi: <a href="https://www.instat.gov.al/sq/temat/statistikat-e-pergjithshme-dhe-rajonale/tregues-sipas-bashkive/" target="_blank" rel="noreferrer">INSTAT, Tregues sipas Bashkive</a>, pa fermerët. “–”: INSTAT nuk e jep shifrën. Lejet e fundit të 2025 janë paraprake, prandaj ulja e atij viti mund të zvogëlohet. <a href={`${b}te-dhenat/katalogu/ndermarrjet-vite/`}>Të dhënat</a></p>
+  </section>
+</EconomyPage>
+
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .9rem; padding: 0; list-style: none; font-size: .9rem; }
+  .key li { display: inline-flex; align-items: center; gap: .4rem; }
+  .key i { width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-radius: 3px; }
+</style>

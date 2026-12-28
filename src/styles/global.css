@@ -152,14 +152,12 @@ h1, h2, h3, p, blockquote { margin: 0; }
 .brand__mark { display: block; line-height: 0; }
 /* The Revolucioni Flamingo wordmark, unchanged, followed by "Plan" after a divider */
 .brand__logo { display: block; width: clamp(6.5rem, 10vw, 8.5rem); height: auto; }
-.brand--small .brand__logo { width: clamp(5.5rem, 8vw, 6.75rem); }
 .brand__logo--dark { display: none; }
 html[data-theme='dark'] .brand__logo--light { display: none; }
 html[data-theme='dark'] .brand__logo--dark { display: block; }
 /* Poppins Bold is the face of the wordmark's "Flamingo"; the size keeps "Plan" as tall as its letters */
 .brand__sub { padding: .15rem 0 .15rem .85rem; border-left: 1px solid var(--line-strong); color: #4a4a4a; font-family: 'Poppins', var(--font-display); font-size: clamp(1.25rem, 1.95vw, 1.65rem); font-weight: 700; line-height: 1; letter-spacing: -.01em; }
 html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
-.brand--small .brand__sub { font-size: clamp(1.05rem, 1.55vw, 1.3rem); }
 .topbar__start { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; min-width: 0; }
 .site-menu { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
 .site-menu a {
@@ -181,11 +179,20 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
 }
 .theme-toggle:hover { background: var(--paper-cool); }
 .theme-toggle svg { width: 1.1rem; height: 1.1rem; }
+/* Settings and theme, side by side; the settings link takes the look of the button. */
+.site-menu__tools { display: flex; align-items: center; gap: .15rem; }
+.site-menu a.theme-toggle { padding: 0; border-radius: 999px; }
+/* The simple view (Cilësimet) leaves these out, unless the address points at them; the note says so. */
+html[data-detaje='thjeshte'] [data-detaj]:not(:target, :has(:target)) { display: none !important; }
+.simple-note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; padding: 1.25rem var(--gutter); border-top: 1px solid var(--line); background: var(--surface); }
+.simple-note[hidden] { display: none; }
+.simple-note p { margin: 0; }
+.simple-note a { color: var(--secondary); text-decoration: underline; }
 /* Map tooltips wrap on narrow screens instead of running off the side of the map. */
 @media (max-width: 640px) { .leaflet-tooltip { max-width: min(16rem, 70vw); white-space: normal; } }
 .mobile-menu-toggle { display: none; }
 .site-menu__links { display: flex; align-items: center; gap: .25rem; }
-/* Info: a small dropdown in the landing bar for the pages about the project */
+/* The dropdowns of the landing bar: Shtresat, Fushata, Info */
 .nav-drop { position: relative; }
 .nav-drop summary {
   display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .85rem; border-radius: var(--radius); color: var(--text);
@@ -205,9 +212,29 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
 .nav-drop__group { display: grid; gap: .1rem; }
 .nav-drop__group + .nav-drop__group { margin-top: .25rem; padding-top: .4rem; border-top: 1px solid var(--line); }
 .nav-drop__title {
-  margin: 0; padding: .3rem .85rem .15rem; color: var(--muted); font-size: .72rem; font-weight: 600;
+  margin: 0; padding: .3rem .85rem .15rem; color: var(--primary); font-size: .74rem; font-weight: 700;
   letter-spacing: .06em; text-transform: uppercase;
 }
+/* Shtresat: its sections flow in columns, in a panel that hangs from the bar, so it fits whatever is to the right of it. */
+.nav-drop--wide .nav-drop__group { break-inside: avoid; }
+@media (min-width: 861px) {
+  .nav-drop--wide { position: static; }
+  .nav-drop--wide .nav-drop__panel {
+    display: block; columns: 4; column-gap: .75rem; top: calc(100% + .25rem); right: var(--gutter); width: min(62rem, calc(100vw - 2 * var(--gutter)));
+    max-height: calc(100dvh - 6rem); padding: .9rem; overflow-y: auto;
+  }
+  .nav-drop--wide .nav-drop__group, .nav-drop--wide .nav-drop__group + .nav-drop__group { margin: 0; padding: 0 0 .9rem; border-top: 0; }
+  .site-menu .nav-drop--wide .nav-drop__panel a { padding-block: .3rem; white-space: normal; line-height: 1.3; }
+}
+/* Info: its sections in two columns. */
+.nav-drop--two .nav-drop__group { break-inside: avoid; }
+@media (min-width: 861px) {
+  .nav-drop--two .nav-drop__panel { display: block; columns: 2; column-gap: .5rem; width: 27rem; max-height: calc(100dvh - 6rem); padding: .9rem; overflow-y: auto; }
+  .nav-drop--two .nav-drop__group, .nav-drop--two .nav-drop__group + .nav-drop__group { margin: 0; padding: 0 0 .9rem; border-top: 0; }
+  .site-menu .nav-drop--two .nav-drop__panel a { padding-block: .3rem; white-space: normal; line-height: 1.3; }
+}
+/* Between the phone menu and a full bar: tighter items, so the bar stays on one line. */
+@media (min-width: 861px) and (max-width: 1020px) { .site-menu, .site-menu__links { gap: 0; } .site-menu a:not(.theme-toggle), .nav-drop summary, .nav-drop__title { padding-inline: .55rem; } }
 /* Phones and small tablets: keep the header compact and reveal all navigation from one menu button. */
 @media (max-width: 860px) {
   .topbar {
@@ -241,6 +268,8 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
   /* Info opens in place as an indented list, not a second box inside the menu. */
   .nav-drop__panel { position: static; min-width: 0; margin: 0 0 .4rem .75rem; padding: 0 0 0 .5rem; border: 0; border-left: 2px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
   .site-menu .nav-drop__panel a { padding: .45rem .75rem; }
+  .nav-drop--wide .nav-drop__panel { display: block; columns: 2; column-gap: .5rem; }
+  .site-menu .nav-drop--wide .nav-drop__panel a { white-space: normal; line-height: 1.3; }
   .nav-drop__title { padding-inline: .75rem; }
   .theme-toggle { align-self: flex-start; margin: .15rem 0 0; }
   .brand { gap: .55rem; }
@@ -248,8 +277,8 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
 }
 @media (max-width: 400px) {
   .brand { gap: .35rem; }
-  .brand__logo, .brand--small .brand__logo { width: clamp(4.5rem, 22vw, 5rem); }
-  .brand__sub, .brand--small .brand__sub { padding-left: .4rem; font-size: 1.05rem; }
+  .brand__logo { width: clamp(4.5rem, 22vw, 5rem); }
+  .brand__sub { padding-left: .4rem; font-size: 1.05rem; }
 }
 
 /* Type */
@@ -385,7 +414,16 @@ html[data-theme='dark'] .footer { --footer-bg: #0a0a0a; }
 @media (max-width: 640px) {
   .prose table { font-size: .88rem; }
   .prose th, .prose td { padding: .55rem .5rem; }
-  .prose table code { overflow-wrap: anywhere; }
+  .prose code { overflow-wrap: anywhere; }
+  /* A table too wide for the phone scrolls inside its own box instead of being cut at the edge. */
+  .prose table:not(.table-wrap > table) { display: block; overflow-x: auto; }
+}
+/* Touch screens: iOS zooms the page when a field under 16px gets the focus, and small controls are hard to hit.
+   The padding of a table-head button is cancelled by its margin, so the table keeps its look. */
+@media (max-width: 860px) and (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { font-size: 16px !important; }
+  input[type='range'] { min-height: 1.75rem; }
+  thead th button { padding-block: .6rem !important; margin-block: -.6rem !important; }
 }
 
 /* Empty states: editorial content not written yet */

@@ -23,11 +23,11 @@
  * scandals; over the njësi of the open bashki, who won each old unit in 2011, 2007 or 2003, before the 2015 merger.
  */
 import Base from '../layouts/Base.astro';
-import { cities, newCounties, newMapCities } from '../data/cities.ts';
-import { mapPillars, pillars } from '../data/pillars.ts';
-import { parties, partyOf } from '../data/parties.ts';
-import { councilRecords, unitRecords, type Side } from '../data/history.ts';
-import { swing } from '../data/swing.ts';
+import { cities, newCounties, newMapCities } from '../data/bashkite/cities.ts';
+import { mapPillars, pillars } from '../data/treguesit/pillars.ts';
+import { parties, partyOf } from '../data/zgjedhjet/parties.ts';
+import { councilRecords, unitRecords, type Side } from '../data/zgjedhjet/history.ts';
+import { swing } from '../data/zgjedhjet/swing.ts';
 import { governanceOf, scandalsOf } from '../editorial/index.ts';
 
 const first = 'tirane';
@@ -272,6 +272,8 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
     .board { height: calc(100dvh - var(--rws-top, 4rem)); }
     .board__panel { top: .5rem; left: .5rem; width: min(17.5rem, calc(100% - 4rem)); max-height: calc(100% - 5rem); }
     .board__open { top: .5rem; left: .5rem; }
+    .board__swatch { width: 1.6rem; height: 1.6rem; }
+    .board__fold > summary { padding-block: .35rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .board__panel { transition: none; }
@@ -288,7 +290,8 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
     TerraDrawPolygonMode, TerraDrawRectangleMode, TerraDrawSelectMode, type GeoJSONStoreFeatures,
   } from 'terra-draw';
   import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
-  import { mapPillars, pillars, type PillarKey } from '../data/pillars.ts';
+  import { mapPillars, pillars, type PillarKey } from '../data/treguesit/pillars.ts';
+  import { settings } from '../settings.ts';
 
   type Point = [number, number];
   type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: any[] };
@@ -660,7 +663,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
     draw.on('change', (_ids, type) => { if (type === 'delete') { refreshNotes(); describe(selected); } });
     draw.on('select', (id) => { selected = id; describe(id); });
     draw.on('deselect', () => { selected = null; describe(null); });
-    open(new URLSearchParams(location.search).get('bashkia') ?? section.dataset.first!);
+    open(new URLSearchParams(location.search).get('bashkia') ?? settings().bashkia ?? section.dataset.first!);
   });
 
   const toolButtons = [...section.querySelectorAll<HTMLButtonElement>('[data-tool]')];

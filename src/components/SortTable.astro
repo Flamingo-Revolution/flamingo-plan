@@ -1,0 +1,67 @@
+---
+/** A row per bashki and a column per figure; a click on a header sorts by it. A null value prints as a dash and stays last. `texts` are columns of words before
+ * the figures (who governs): each cell has one or more lines, sorted by the first. */
+export interface Column { label: string; title?: string; /** How a value is printed. */ show: (n: number) => string; /** Colours the cell: −2 and −1 orange (below), 0 none, 1 and 2 blue (above). The page explains the scale in the `key` slot. */ tone?: (n: number) => number }
+export interface Line { text: string; sub?: string; color?: string }
+interface Props { label: string; columns: Column[]; /** Headings of the text columns. */ texts?: string[]; rows: { name: string; href?: string; texts?: Line[][]; values: (number | null)[]; note?: string }[]; /** The country, as the last row. */ total?: (number | null)[]; /** Heading of the `note` column. */ noteLabel?: string; /** Heading of the first column. */ nameLabel?: string }
+const { label, columns, texts = [], rows, total, noteLabel, nameLabel = 'Bashkia' } = Astro.props;
+const cell = (v: number | null, i: number) => (v === null ? '–' : columns[i].show(v));
+---
+<slot name="key" />
+<div class="sort-table" tabindex="0" role="region" aria-label={label}>
+  <table data-sort-table>
+    <thead><tr>
+      <th scope="col" aria-sort="ascending"><button type="button">{nameLabel}</button></th>
+      {texts.map((t) => <th scope="col" class="sort-table__text" data-words><button type="button">{t}</button></th>)}
+      {columns.map((c) => <th scope="col" title={c.title}><button type="button">{c.label}</button></th>)}
+      {noteLabel && <th scope="col" class="sort-table__note">{noteLabel}</th>}
+    </tr></thead>
+    <tbody>
+      {rows.map((r) => <tr>
+        <th scope="row" data-v={r.name}>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</th>
+        {r.texts?.map((lines) => <td class="sort-table__text" data-v={lines[0]?.text ?? ''}>{lines.length ? lines.map((l) => <span>{l.color && <i style={`background:${l.color}`} aria-hidden="true"></i>}{l.text}{l.sub && <small> · {l.sub}</small>}</span>) : '–'}</td>)}
+        {r.values.map((v, i) => <td data-v={v ?? ''} data-tone={(v !== null && columns[i].tone?.(v)) || undefined}>{cell(v, i)}</td>)}
+        {noteLabel && <td class="sort-table__note">{r.note || '–'}</td>}
+      </tr>)}
+    </tbody>
+    {total && <tfoot><tr><th scope="row">Shqipëria</th>{texts.map(() => <td></td>)}{total.map((v, i) => <td>{cell(v, i)}</td>)}{noteLabel && <td></td>}</tr></tfoot>}
+  </table>
+</div>
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('[data-sort-table]')) {
+    const heads = [...table.tHead!.rows[0].cells], body = table.tBodies[0];
+    heads.forEach((th, i) => th.querySelector('button')?.addEventListener('click', () => {
+      const now = th.getAttribute('aria-sort'), words = i === 0 || 'words' in th.dataset, asc = now ? now === 'descending' : words;
+      for (const o of heads) o.removeAttribute('aria-sort');
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      const v = (r: HTMLTableRowElement) => r.cells[i].dataset.v!;
+      body.append(...[...body.rows].sort((a, b) => {
+        const x = v(a), y = v(b);
+        if (!x || !y) return Number(!x) - Number(!y);
+        return (asc ? 1 : -1) * (words ? x.localeCompare(y, 'sq') : Number(x) - Number(y));
+      }));
+    }));
+  }
+</script>
+
+<style>
+  .sort-table { max-height: 75vh; overflow: auto; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .sort-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .sort-table th, .sort-table td { padding: .6rem .9rem; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+  .sort-table tr > :first-child, .sort-table .sort-table__note, .sort-table .sort-table__text { text-align: left; }
+  .sort-table__text span { display: block; white-space: nowrap; }
+  .sort-table__text i { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border-radius: 999px; }
+  .sort-table__text small { color: var(--muted); }
+  .sort-table .sort-table__note { min-width: 14rem; }
+  .sort-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-alt); font-size: .85rem; vertical-align: bottom; }
+  .sort-table thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: inherit; cursor: pointer; }
+  .sort-table thead button:hover { text-decoration: underline; }
+  .sort-table th[aria-sort='ascending'] button::after { content: ' ↑'; }
+  .sort-table th[aria-sort='descending'] button::after { content: ' ↓'; }
+  .sort-table [data-tone='-2'] { background: rgba(217, 121, 59, .5); }
+  .sort-table [data-tone='-1'] { background: rgba(217, 121, 59, .22); }
+  .sort-table [data-tone='1'] { background: rgba(74, 134, 192, .22); }
+  .sort-table [data-tone='2'] { background: rgba(74, 134, 192, .5); }
+  .sort-table tfoot > tr > * { border-top: 2px solid var(--line-strong); border-bottom: 0; font-weight: 600; }
+</style>

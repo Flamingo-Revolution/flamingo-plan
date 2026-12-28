@@ -1,0 +1,192 @@
+---
+/**
+ * The one frame of both matrices on /metodologjia/matrica/. Columns are the indicators, under the name of their
+ * group; rows are the bashki or the policies, with their profiles as badges under the name. The page gives the rows and what is in a cell; the filters, the
+ * legend, the sorting and the line that says a cell in words are the same for both.
+ * Filters are kept in the address (?tema=&burimi=&lloji=&profili=&rreshti=&kerko=). A click on an indicator sorts the rows by it.
+ */
+import { profileBadges as profiles, type Indicator } from '../data/politikat/rregullat.ts';
+
+export interface Row { id: string; name: string; href: string; profiles: string[]; /** Heading in the row filter. */ group?: string }
+/** `says` stands between "row · indicator:" and the indicator's source. `order`: a click on the indicator puts the largest first. */
+export interface Cell { says: string; order: number; text?: string; need?: number; /** Where a figure that shows no need stands in its own column, 0 to 1. */ tone?: number; regional?: boolean; mark?: 'nevoje' | 'kusht' | 'sqaron' }
+interface Props {
+  groups: { key: string; label: string; rows: Indicator[] }[];
+  rows: Row[];
+  /** What a row is: "Bashkia", "bashki", "Të gjitha bashkitë". */
+  words: { one: string; many: string; all: string };
+  cell: (indicator: Indicator, row: Row) => Cell | undefined;
+  /** What an empty cell means; left out, it says nothing. */
+  empty?: string;
+}
+const { groups, rows, words, cell, empty } = Astro.props;
+const indicators = groups.flatMap((g) => g.rows);
+const kindOf = (i: Indicator) => (i.role === 'kusht' ? 'kusht' : i.need ? 'nevoje' : 'pershkrues');
+const kinds = { nevoje: 'Tregojnë nevojë', kusht: 'Kushte', pershkrues: 'Vetëm përshkruajnë' };
+const sourcesOf = (i: Indicator) => i.source.split(', ').filter((s) => s && !/^(INSTAT|dhjetor 2026)$/.test(s));
+const sources = [...new Set(indicators.flatMap(sourcesOf))].sort((a, b) => a.localeCompare(b, 'sq'));
+const count = (n: number) => ` (${n})`;
+const rowGroups = [...new Set(rows.map((r) => r.group ?? ''))];
+const badges = (r: Row) => profiles.filter((p) => r.profiles.includes(p.key));
+const usedProfiles = profiles.filter((p) => rows.some((r) => r.profiles.includes(p.key)));
+const anywhere = rows.filter((r) => !r.profiles.length).length;
+---
+<div class="matrix" data-matrix>
+  <form class="matrix__filters" data-filters>
+    <label class="matrix__find">Kërko tregues <input type="search" name="kerko" placeholder="p.sh. hotele, ujë, buxheti" autocomplete="off" /></label>
+    <label>Tema <select name="tema"><option value="">Të gjitha</option>{groups.map((g) => <option value={g.key}>{g.label}{count(g.rows.length)}</option>)}</select></label>
+    <label>Burimi <select name="burimi"><option value="">Të gjitha</option>{sources.map((s) => <option value={s}>{s}{count(indicators.filter((r) => sourcesOf(r).includes(s)).length)}</option>)}</select></label>
+    <label>Treguesit <select name="lloji"><option value="">Të gjithë</option>{Object.entries(kinds).map(([k, l]) => <option value={k}>{l}{count(indicators.filter((r) => kindOf(r) === k).length)}</option>)}</select></label>
+    <label>Profili <select name="profili"><option value="">Të gjithë</option>{usedProfiles.map((p) => <option value={p.key}>{p.label}{count(rows.filter((c) => c.profiles.includes(p.key)).length)}</option>)}{anywhere > 0 && <option value="-">Pa profil të veçantë{count(anywhere)}</option>}</select></label>
+    <label>{words.one} <select name="rreshti"><option value="">{words.all}</option>{rowGroups.map((g) => {
+      const own = rows.filter((c) => (c.group ?? '') === g).map((c) => <option value={c.id}>{c.name}</option>);
+      return g ? <optgroup label={g}>{own}</optgroup> : own;
+    })}</select></label>
+  </form>
+  <p class="matrix__count"><span aria-live="polite" data-count data-many={words.many}></span> <button type="reset" data-clear hidden>Pastro filtrat</button></p>
+  <p class="matrix__legend"><slot name="legend" /></p>
+  <p class="matrix__legend"><b>Profili:</b>{usedProfiles.map((p) => <span><i class="badge" style={`--c:${p.color}`}>{p.letter}</i> {p.label}</span>)}</p>
+  <p class="matrix__says" data-says-here>Kalo mbi një kuti, ose prekë, për ta lexuar me fjalë. Kliko një tregues për të renditur rreshtat.</p>
+  <div class="table-wrap table-card matrix__box" tabindex="0" role="region" aria-label={`Treguesit sipas: ${words.many}`}>
+    <table>
+      <thead>
+        <tr class="matrix__groups"><th scope="col" rowspan="2">{words.one}<small>dhe profili</small></th>
+          {groups.map((g) => <th scope="colgroup" colspan={g.rows.length} data-group={g.key}><span>{g.label}</span></th>)}</tr>
+        <tr>{groups.flatMap((g) => g.rows.map((i) => <th scope="col" data-theme-of={g.key} data-name={i.name} data-kind={kindOf(i)} data-sources={sourcesOf(i).join('|')} data-text={`${i.short} ${i.name} ${i.need} ${i.source}`}
+          data-tail={`Burimi: ${i.source}${i.regional ? ', shifër e qarkut' : ''}.`} data-says={`${i.name} (${i.unit}). ${i.need ? `Tregon: ${i.need}. ` : ''}Burimi: ${i.source}.${i.note ? ` ${i.note}.` : ''}`}><button type="button" data-sort>{i.short}</button><small>{i.unit}</small></th>))}</tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => <tr data-id={r.id} data-name={r.name} data-profiles={r.profiles.join(' ')}>
+          <th scope="row" data-says={`${r.name}. Profili: ${badges(r).map((p) => p.label).join(', ') || 'çdo bashki'}.`}><a href={r.href}>{r.name}</a><span class="matrix__badges">{badges(r).map((p) => <i class="badge" style={`--c:${p.color}`}>{p.letter}</i>)}</span></th>
+          {indicators.map((i) => {
+            const x = cell(i, r);
+            if (!x) return <td class="no" data-says={empty}>{empty && '·'}</td>;
+            return <td class:list={{ need: x.need !== undefined, tone: x.tone }} style={(x.need ?? x.tone) !== undefined && `--d:${x.need ?? x.tone}`} data-v={x.order} data-says={x.says}>
+              {x.mark ? <i class={`mark mark--${x.mark}`}></i> : x.regional ? <em>{x.text}</em> : x.text}</td>;
+          })}
+        </tr>)}
+      </tbody>
+    </table>
+    <p class="matrix__none" data-none hidden>Asnjë tregues nuk i plotëson këta filtra.</p>
+  </div>
+</div>
+
+<script>
+  /** Lower case, without ë and ç, so that "uje" finds "ujë". */
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  for (const root of document.querySelectorAll<HTMLElement>('[data-matrix]')) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const table = $<HTMLTableElement>('table'), box = $('.matrix__box'), says = $('[data-says-here]'), form = $<HTMLFormElement>('[data-filters]');
+    const clear = $<HTMLButtonElement>('[data-clear]'), counter = $('[data-count]'), none = $('[data-none]'), hint = says.textContent!;
+    const groups = [...table.querySelectorAll<HTMLTableCellElement>('[data-group]')], heads = [...table.tHead!.rows[1].cells], body = table.tBodies[0];
+    // The rows in the order of the page, whatever they are sorted by now; `cells[row][indicator]`.
+    const rows = [...body.rows], cells = rows.map((r) => [...r.cells].slice(1)), texts = heads.map((h) => plain(h.dataset.text!));
+    const fields = [...form.elements] as (HTMLInputElement | HTMLSelectElement)[];
+
+    const apply = () => {
+      const f = Object.fromEntries(fields.map((x) => [x.name, x.value.trim()])), words = plain(f.kerko).split(/\s+/).filter(Boolean);
+      const wanted = heads.map((h, n) => (!f.tema || h.dataset.themeOf === f.tema) && (!f.burimi || h.dataset.sources!.split('|').includes(f.burimi))
+        && (!f.lloji || h.dataset.kind === f.lloji) && words.every((w) => texts[n].includes(w)));
+      const picked = rows.map((r) => (!f.rreshti || r.dataset.id === f.rreshti) && (!f.profili || (f.profili === '-' ? !r.dataset.profiles : r.dataset.profiles!.split(' ').includes(f.profili))));
+      const filtered = fields.some((x) => x.value.trim());
+      // With a filter on, a row or a column left with nothing in it only takes space.
+      const filled = (r: number, c: number) => cells[r][c].dataset.v !== undefined;
+      const showCol = wanted.map((w, c) => w && (!filtered || picked.some((p, r) => p && filled(r, c))));
+      const showRow = picked.map((p, r) => p && (!filtered || showCol.some((s, c) => s && filled(r, c))));
+      rows.forEach((r, n) => { r.hidden = !showRow[n]; });
+      let group = '';
+      heads.forEach((h, c) => {
+        const first = showCol[c] && h.dataset.themeOf !== group;
+        if (first) group = h.dataset.themeOf!;
+        for (const x of [h, ...cells.map((row) => row[c])]) { x.hidden = !showCol[c]; x.classList.toggle('is-first', first); }
+      });
+      // A group's name spans the indicators of it that are left.
+      for (const g of groups) { const left = heads.filter((h, c) => showCol[c] && h.dataset.themeOf === g.dataset.group).length; g.hidden = !left; g.colSpan = left || 1; }
+      const n = showCol.filter(Boolean).length, m = showRow.filter(Boolean).length;
+      counter.textContent = `${n} nga ${heads.length} tregues · ${m} nga ${rows.length} ${counter.dataset.many}`;
+      none.hidden = n > 0 && m > 0; table.hidden = !none.hidden; clear.hidden = !filtered;
+      const url = new URL(location.href);
+      for (const x of fields) if (x.value.trim()) url.searchParams.set(x.name, x.value.trim()); else url.searchParams.delete(x.name);
+      history.replaceState(null, '', url);
+    };
+    for (const x of fields) {
+      const from = new URLSearchParams(location.search).get(x.name) ?? '';
+      if (x instanceof HTMLInputElement || [...x.options].some((o) => o.value === from)) x.value = from;
+    }
+    form.addEventListener('input', () => { apply(); box.scrollTo({ left: 0, top: 0 }); });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    clear.addEventListener('click', () => { for (const x of fields) x.value = ''; apply(); });
+
+    // First click: the largest need (or figure, or the linked policies) first. Second click: the order of the page.
+    table.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest('[data-sort]');
+      if (!button) return;
+      const th = button.closest('th')!, n = heads.indexOf(th), on = th.hasAttribute('data-sorted');
+      heads.forEach((h) => h.removeAttribute('data-sorted'));
+      const order = rows.map((_, r) => r), v = (r: number) => Number(cells[r][n].dataset.v ?? -Infinity);
+      if (!on) { th.setAttribute('data-sorted', ''); order.sort((a, b) => (v(a) === v(b) ? a - b : v(b) - v(a))); }
+      body.append(...order.map((r) => rows[r]));
+      box.scrollTo({ top: 0, left: box.scrollLeft });
+    });
+
+    let kept = '';
+    const say = (e: Event) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-says]');
+      if (!(el instanceof HTMLTableCellElement) || el.tagName !== 'TD') return el?.dataset.says;
+      const col = heads[el.cellIndex - 1];
+      return `${el.closest('tr')!.dataset.name} · ${col.dataset.name}: ${el.dataset.says} ${col.dataset.tail}`;
+    };
+    box.addEventListener('mouseover', (e) => { says.textContent = say(e) ?? (kept || hint); });
+    box.addEventListener('mouseleave', () => { says.textContent = kept || hint; });
+    box.addEventListener('click', (e) => { const s = say(e); if (s) says.textContent = kept = s; });
+    apply();
+  }
+</script>
+
+<style is:global>
+  .matrix { display: grid; gap: .7rem; min-width: 0; }
+  .matrix p { margin: 0; }
+  .matrix [hidden] { display: none; }
+  .matrix__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem .8rem; }
+  .matrix__filters label { display: grid; gap: .2rem; min-width: 0; color: var(--muted); font-size: .82rem; }
+  .matrix__filters input, .matrix__filters select { width: 100%; min-width: 0; padding: .45rem .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .92rem; }
+  .matrix__count { min-height: 1.6rem; font-size: .92rem; font-weight: 600; }
+  .matrix__count button { margin-left: .6rem; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
+  .matrix__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; font-size: .85rem; }
+  .matrix__says { min-height: 4.1em; padding: .5rem .8rem; border-left: 3px solid var(--primary); background: var(--surface-alt); font-size: .92rem; line-height: 1.5; }
+  .matrix__none { padding: 1.5rem; }
+  .matrix .matrix__box { max-width: none; max-height: 80vh; overflow: auto; }
+  .matrix table { width: max-content; min-width: 0; border-collapse: separate; border-spacing: 0; font-size: .82rem; }
+  .matrix th, .matrix td { padding: .3rem .35rem; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; }
+  .matrix .is-first { border-left: 2px solid var(--line-strong); }
+  .matrix th small { display: block; margin-top: .1rem; color: var(--muted); font-size: .74rem; font-weight: 400; }
+  .matrix th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  .matrix th button:hover, .matrix th a:hover { text-decoration: underline; }
+  .matrix thead th { position: sticky; top: 2.3rem; z-index: 2; width: 6.6rem; min-width: 6.6rem; max-width: 6.6rem; background: var(--surface-alt); font-weight: 600; line-height: 1.25; vertical-align: bottom; overflow-wrap: break-word; }
+  .matrix .matrix__groups th { top: 0; height: 2.3rem; width: auto; max-width: none; padding-block: 0; font-family: var(--font-display); font-size: .92rem; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .matrix .matrix__groups [data-group] { border-left: 2px solid var(--line-strong); }
+  .matrix__groups span { position: sticky; left: calc(var(--names) + .5rem); }
+  .matrix { --names: 17rem; }
+  .matrix tbody th, .matrix .matrix__groups th:first-child { position: sticky; left: 0; width: var(--names); min-width: var(--names); max-width: var(--names); text-align: left; }
+  .matrix tbody th { z-index: 1; background: var(--surface); font-weight: 600; line-height: 1.3; }
+  .matrix .matrix__groups th:first-child { z-index: 4; padding-block: .3rem; vertical-align: bottom; white-space: normal; }
+  .matrix [data-sorted] button { color: var(--primary); }
+  .matrix [data-sorted] button::after { content: ' ↓'; }
+  .matrix__badges { display: flex; flex-wrap: wrap; gap: 2px; margin-top: .25rem; }
+  .matrix__badges:empty { display: none; }
+  .badge { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 3px; background: var(--c); color: #fff; font-size: .62rem; font-style: normal; font-weight: 700; line-height: 1; vertical-align: middle; }
+  .matrix tbody tr:hover > th { background: var(--primary-soft); }
+  .matrix tbody tr:hover > td { box-shadow: inset 0 0 0 99px rgb(127 127 127 / .08); }
+  .matrix .need, .matrix__legend .scale { background: color-mix(in srgb, var(--primary) calc(var(--d) * 48%), var(--surface)); }
+  .matrix .tone, .matrix__legend .scale--tone { background: color-mix(in srgb, #257de0 calc(var(--d) * 42%), var(--surface)); }
+  .matrix__legend .scale { display: inline-block; width: 1.2rem; height: .9rem; border: 1px solid var(--line-strong); vertical-align: -2px; }
+  .matrix .no { color: var(--muted); }
+  .mark { display: inline-block; width: .85rem; height: .85rem; border: 2px solid var(--primary); border-radius: 999px; background: var(--primary); vertical-align: -1px; }
+  .mark--kusht { border-color: var(--text); background: none; }
+  .mark--sqaron { width: .6rem; height: .6rem; border-color: var(--muted); border-radius: 1px; background: var(--muted); vertical-align: 0; }
+  @media (max-width: 700px) {
+    .matrix__filters { grid-template-columns: 1fr 1fr; }
+    .matrix__find { grid-column: 1 / -1; }
+    .matrix { --names: 9.5rem; }
+  }
+</style>

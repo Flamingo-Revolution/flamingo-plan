@@ -1,0 +1,45 @@
+---
+/**
+ * Grantet (Shtresat menu, Profilet): the money a bashki can ask for beyond its budget. A map of where the
+ * money went (a click filters the table to that bashki, as #tirane does), what has been funded, as one table by bashki, field or our policy (src/components/GrantTable.astro). By policy: /grantet/politikat/; by need: /grantet/treguesit/. The schemes and their rules are on /grantet/skemat/.
+ */
+import Base from '../layouts/Base.astro';
+import GrantTable from '../components/GrantTable.astro';
+import LayerNav from '../components/LayerNav.astro';
+import NationalMap from '../components/NationalMap.astro';
+import { fundedProjects, mapModes } from '../data/politikat/grantet.ts';
+
+const base = import.meta.env.BASE_URL;
+const linked = fundedProjects.filter((p) => p.policies.length).length;
+---
+<Base title="Grantet për bashkitë · Plani27" description="Ku shkuan paratë e donatorëve dhe projektet evropiane, për çdo bashki të Shqipërisë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Për kandidatët · Zgjedhjet vendore 2027</p>
+    <h1><span>Grantet</span> <span class="pink">për bashkitë</span></h1>
+    <p class="lead">Ku shkuan paratë përveç buxhetit të bashkisë, dhe çfarë është financuar deri tani.</p>
+  </section>
+  <LayerNav family="grantet" />
+
+  <section class="section section--tight" id="harta">
+    <div class="section-heading"><h2>Ku shkojnë paratë</h2>
+      <p>Projektet me donatorë që bashkitë zbatuan vetë në 2021–2023 dhe projektet evropiane. Kliko një bashki për projektet e saj në tabelën më poshtë.</p>
+    </div>
+    <NationalMap modes={mapModes} newMap noIndex label="Harta e parave të donatorëve dhe projekteve evropiane sipas bashkisë" />
+    <p class="muted small">Paratë i kanë raportuar vetë bashkitë te <a href={`${base}te-dhenat/katalogu/grantet-donatoret/`}>AMVV</a>; huatë dhe ndihma që e zbaton vetë donatori nuk janë brenda. Studimet e agjencive janë te <a href={`${base}studimet/`}>Studimet</a>.</p>
+  </section>
+
+  <section class="section section--tight" id="fushat">
+    <div class="section-heading"><h2>Çfarë është financuar</h2>
+      <p>Projektet evropiane dhe ato me donatorë të tjerë që gjetëm për çdo bashki. Shuma është pjesa që kaloi nga bashkia, kur burimi e jep. Të financohesh nuk do të thotë që projekti dha rezultat: këtë burimet nuk e matin.</p>
+      <p>{linked} nga {fundedProjects.length} rreshtat kanë të njëjtën temë me një <a href={`${base}grantet/politikat/`}>politikë tonën</a>. Nën politikën janë treguesit që tregojnë nevojën për të. <span class="tag tag--draft">Provizor</span> Lidhjet i ka vendosur Plani27 sipas titujve.</p>
+    </div>
+    <GrantTable />
+    <p class="muted small sources">Burimet: <a href={`${base}te-dhenat/katalogu/grantet-projektet/`}>keep.eu</a> dhe <a href={`${base}te-dhenat/katalogu/grantet-donatoret/`}>raporti i AMVV-së për 2021–2023</a>. Projekti që del te të dyja është një herë. Kur disa bashki kanë të njëjtin projekt, secila ka rreshtin e vet. Fushat i ka grupuar Plani27. EU4Municipalities e ReLOaD3 janë nga Delegacioni i BE-së. Mungojnë grantet e qeverisë dhe të FSHZH-së, për të cilat nuk gjetëm listë të hapur sipas bashkive.</p>
+  </section>
+</Base>
+
+<style>
+  .small { font-size: .9rem; }
+  .sources { margin-top: 1.5rem; }
+  .small a, .section-heading a { color: var(--secondary); text-decoration: underline; }
+</style>

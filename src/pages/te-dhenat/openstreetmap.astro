@@ -1,0 +1,71 @@
+---
+/** Përmirëso hartën (Info menu, Të dhënat e hapura): how to add what is missing to OpenStreetMap, which tags the analysis reads, and where the map is thin. */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import { pillarKeys, pillars } from '../../data/treguesit/pillars.ts';
+import { cities, cityHref } from '../../data/bashkite/cities.ts';
+
+/** Municipalities where two or more kinds of service are missing from the map altogether, or the index is very low. */
+const thin = cities.filter((c) => pillarKeys.filter((k) => c.counts[k] === 0).length >= 2 || c.index < 15).sort((a, b) => a.index - b.index);
+---
+<Base title="Përmirëso hartën · Plani27" description="Si ta shtosh në OpenStreetMap një kopsht, park ose stacion që mungon, dhe në cilat bashki harta është e hollë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Të dhënat e hapura · OpenStreetMap</p>
+    <h1><span>Mungon kopshti i lagjes?</span> <span class="pink">Ndoshta vetëm në hartë</span></h1>
+    <p class="lead">Treguesi i mbulimit llogaritet nga shërbimet dhe banesat e OpenStreetMap: është mesatarja e gjashtë kategorive të mbulimit, pa transportin. Një shërbim që nuk është në hartë numërohet si mungesë. Treguesit e INSTAT paraqiten veçmas, sepse nuk përmbajnë pika institucionesh.</p>
+  </section>
+  <LayerNav family="te-dhenat" />
+
+  <section class="section section--tight" id="openstreetmap">
+    <div class="actions">
+      <a class="button button--primary" href="https://www.openstreetmap.org/edit#map=8/41.15/20.05" target="_blank" rel="noreferrer">Hap redaktorin e OSM ↗</a>
+      <a class="button button--ghost" href="https://streetcomplete.app" target="_blank" rel="noreferrer">StreetComplete në telefon ↗</a>
+    </div>
+    <h2 class="steps-title">Në tri hapa</h2>
+    <div class="grid-3">
+      <article class="card"><h3>1. Krijo llogari</h3><p class="muted">Në <a href="https://www.openstreetmap.org/user/new" target="_blank" rel="noreferrer">openstreetmap.org</a>, falas. Redaktori iD hapet në shfletues, pa instaluar asgjë.</p></article>
+      <article class="card" style="background:var(--accent-soft)"><h3>2. Shto atë që sheh</h3><p class="muted">Kërko vendin, kliko "Pikë" dhe zgjidh llojin: "Kindergarten", "Playground", "Bus Stop"… Jepi emrin. Mos kopjo nga Google Maps: vetëm atë që njeh vetë.</p></article>
+      <article class="card" style="background:var(--secondary-soft)"><h3>3. Ruaj me koment</h3><p class="muted">P.sh. "Shtova kopshtin publik nr. 12 në Kashar". Ndryshimi duket në OSM brenda minutash, në Plani27 pas rifreskimit të radhës.</p></article>
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="section-heading">
+      <p class="eyebrow">Çfarë të shtosh</p>
+      <h2>Etiketat që lexon analiza</h2>
+    </div>
+    <div class="grid-4">
+      {pillarKeys.map((k) => (
+        <article class="card">
+          <p class="pillar-top"><i style={`background:${pillars[k].color}`}></i>{pillars[k].label}</p>
+          <p class="muted">{pillars[k].hint}</p>
+        </article>
+      ))}
+      <article class="card ink-card">
+        <h3>Edhe banesat</h3>
+        <p>Shto ndërtesat që mungojnë dhe numrin e kateve (<code>building:levels</code>). Kjo e bën peshën e çdo lagjeje më të saktë.</p>
+      </article>
+    </div>
+  </section>
+
+  {thin.length > 0 && (
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">Ku nevojitet më shumë</p>
+        <h2>Bashkitë me hartë të hollë</h2>
+        <p>Në këto bashki mungojnë në hartë lloje të tëra shërbimesh, ose mbulimi është shumë i ulët. Disa mungojnë vërtet; të tjerat presin dikë që i njeh.</p>
+      </div>
+      <ul class="chip-list big">{thin.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}</ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .actions { margin-top: 0; }
+  .steps-title { margin: 2.5rem 0 1rem; }
+  .grid-3 p, .grid-4 p { margin-top: .6rem; line-height: 1.55; }
+  .grid-3 a { color: var(--secondary); font-weight: 500; }
+  .big li { padding: .5rem .8rem; font-size: 1.05rem; box-shadow: var(--shadow-sm); }
+  .ink-card { color: var(--primary-ink); background: var(--primary); border-color: transparent; box-shadow: var(--shadow-md); }
+  code { padding: .05rem .3rem; border: 1px solid currentColor; font-size: .9em; }
+</style>

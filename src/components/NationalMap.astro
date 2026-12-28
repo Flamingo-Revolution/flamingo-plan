@@ -3,35 +3,41 @@
  * The 61 bashki on one map; a click opens the city. Loads public/data/albania.json. Always has the access index; pass
  * `modes` for more ways to colour it (who governs, scandals…), shown as buttons above the map, the first one selected.
  * Colours are CSS values or custom property names (`--g1`), resolved in the browser so they follow the theme.
- * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its Situata.
+ * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its own.
  * `newMap` draws the 46 bashki of the 2026 reform (data/albania-2027.json, Berat+ as one shape) instead of the 61 of today.
  * `protectedAreas` adds checkboxes that lay extra layers over the bashki: the protected areas (data/zonat-e-mbrojtura.geojson,
  * from OSM) and the bashki that declared Mountain Package zones (data/paketa-e-maleve.geojson; whole bashki, the zones
  * themselves are not mapped yet).
+ * `indexFirst` opens on the access index and puts its button first; `indexHref` is where a click goes while it shows, before
+ * the slug (`aksesi/?bashkia=`).
+ * `noIndex` leaves the access index out. A city of a mode may have `badges`, small lettered dots drawn on it (/metodologjia/profilet/).
  * `external` hands the colours to another component: no buttons or legend here; it sends a `national-map:set` event to the
  * `.national-map` element with `detail: { cities }` (same shape as a mode's cities, plus `faded` to dim one) whenever its
  * choice changes. The last one is also kept on the element, so a map that starts late picks it up. A
+ * click sends a `national-map:click` event with `detail: { slug }`: cancel it to act on the page instead of opening a link. A
  * `national-map:focus` event with `detail: { slug }` (or `slug: null`) outlines one bashki, e.g. while its table row is hovered.
  */
 export interface MapMode {
   id: string;
   label: string;
-  legend: { color: string; label: string }[];
-  /** Per city slug: its colour, the tooltip under its name (HTML), and where a click goes (default: its Situata). On the new
+  /** With `letter`, the entry is a badge. */
+  legend: { color: string; label: string; letter?: string }[];
+  /** Per city slug: its colour, the tooltip under its name (HTML), and where a click goes (default: its page). On the new
    * map a merged bashki (Berat+) is coloured as one unless the mode also gives its old bashki (berat, dimal…): then each
    * keeps its own colour and tooltip line. */
-  cities: Record<string, { color: string; tip: string; href?: string }>;
+  cities: Record<string, { color: string; tip: string; href?: string; tapLabel?: string; badges?: { color: string; letter: string }[] }>;
 }
-interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean; protectedAreas?: boolean; external?: boolean }
-const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false, protectedAreas = false, external = false } = Astro.props;
+interface Props { modes?: MapMode[]; label?: string; page?: string; newMap?: boolean; protectedAreas?: boolean; external?: boolean; indexFirst?: boolean; indexHref?: string; noIndex?: boolean }
+const { modes = [], label = 'Harta e 61 bashkive', page = '', newMap = false, protectedAreas = false, external = false, indexFirst = false, indexHref = '', noIndex = false } = Astro.props;
 const index = {
   id: 'indeksi', label: 'Mbulimi (6 shërbime)',
   legend: [['--g1', '< 40'], ['--g2', '40–70'], ['--g3', '70–85'], ['--g4', '85–95'], ['--g5', '95+']].map(([color, label]) => ({ color, label })),
 };
-const all = external ? [] : [...modes.map(({ id, label, legend }) => ({ id, label, legend })), index];
+const own = modes.map(({ id, label, legend }) => ({ id, label, legend }));
+const all = external ? [] : noIndex ? own : indexFirst ? [index, ...own] : [...own, index];
 const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 ---
-<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page} data-src={newMap ? 'albania-2027.json' : 'albania.json'} data-external={external ? '' : undefined}>
+<div class="national-map" data-modes={JSON.stringify(modes)} data-page={page} data-src={newMap ? 'albania-2027.json' : 'albania.json'} data-external={external ? '' : undefined} data-start={all[0]?.id} data-index-href={indexHref || undefined}>
   {all.length > 1 && (
     <div class="national-map__modes" role="group" aria-label="Çfarë tregon harta">
       {all.map((m, i) => <button type="button" aria-pressed={String(i === 0)} data-mode={m.id}>{m.label}</button>)}
@@ -47,7 +53,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   {all.map((m, i) => (
     <div class="national-map__legend" data-legend={m.id} hidden={i > 0} aria-hidden="true">
       <span>{m.id === 'indeksi' ? 'Mbulimi mesatar i 6 shërbimeve' : m.label}</span>
-      <ol>{m.legend.map((l) => <li><i style={`background:${swatch(l.color)}`}></i>{l.label}</li>)}</ol>
+      <ol>{m.legend.map((l) => <li>{l.letter ? <b class="map-badge" style={`background:${l.color}`}>{l.letter}</b> : <i style={`background:${swatch(l.color)}`}></i>}{l.label}</li>)}</ol>
     </div>
   ))}
 </div>
@@ -56,7 +62,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
-  type Entry = { color: string; tip: string; href?: string; faded?: boolean };
+  type Entry = { color: string; tip: string; href?: string; tapLabel?: string; faded?: boolean; badges?: { color: string; letter: string }[] };
   type MapMode = { id: string; cities: Record<string, Entry> };
   type Lines = { type: 'MultiLineString'; coordinates: [number, number][][] };
 
@@ -77,7 +83,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     const modes: MapMode[] = JSON.parse(root.dataset.modes || '[]');
     const external = root.dataset.external != null;
     let ext: Record<string, Entry> = (root as any).nationalMapCities ?? {};
-    let mode = external ? 'ext' : modes[0]?.id ?? 'indeksi';
+    let mode = external ? 'ext' : root.dataset.start ?? 'indeksi';
     const page = root.dataset.page ? `${root.dataset.page}/` : '';
     // A merged bashki of the new map has, instead of one geometry, the `parts` it is made of and its `outer` and `inner`
     // border lines (data/albania-2027.json).
@@ -117,7 +123,20 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
         areas.set(p.slug, [...(areas.get(p.slug) ?? []), l as L.Path]);
         // An old bashki coloured on its own is named in the tooltip: "Berat+ · Dimal".
         l.bindTooltip(() => `<b>${p.name}</b>${p.part && current(p.part.slug) ? ` · ${p.part.name}` : ''}<br>${entry(p)?.tip ?? (mode === 'indeksi' ? `Mbulimi mesatar i 6 shërbimeve: <b>${Math.round(p.index)}</b>` : 'Pa të dhëna')}`, { sticky: true });
-        l.on('click', () => (location.href = current(p.slug)?.href ?? `${baseUrl}/${p.slug}/${page}`));
+        l.on('click', (e: any) => {
+          if (external && !root.dispatchEvent(new CustomEvent('national-map:click', { cancelable: true, detail: { slug: p.slug } }))) {
+            if (matchMedia('(hover: none)').matches) l.closeTooltip();
+            return;
+          }
+          // Without a mouse there is no tooltip: where the tip is worth reading, a tap shows it with a link to the page.
+          const own = current(p.slug);
+          if (own?.tapLabel && own.href && matchMedia('(hover: none)').matches) {
+            l.closeTooltip();
+            L.popup({ maxWidth: 240, maxHeight: 300 }).setLatLng(e.latlng).setContent(`<b>${p.name}</b><br>${own.tip}<br><a href="${own.href}"><b>${own.tapLabel} →</b></a>`).openOn(map);
+            return;
+          }
+          location.href = current(p.slug)?.href ?? (mode === 'indeksi' && root.dataset.indexHref ? `${baseUrl}/${root.dataset.indexHref}${p.slug}` : `${baseUrl}/${p.slug}/${page}`);
+        });
         // A merged bashki lights up as a whole.
         l.on('mouseover', () => {
           for (const a of areas.get(p.slug)!) a.setStyle(merged(p) ? { fillOpacity: 0.85 } : { weight: 3.5, fillOpacity: 0.85 });
@@ -131,7 +150,30 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       outers.set(c.slug, L.geoJSON(c.outer as any, { interactive: false }).addTo(map));
       inners.push(L.geoJSON(c.inner as any, { interactive: false }).addTo(map));
     }
+    // Badges sit in the middle of the largest polygon of a bashki.
+    const badges = L.layerGroup().addTo(map);
+    const middle = (slug: string) => {
+      const size = (b: L.LatLngBounds) => (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+      const rings = (areas.get(slug) ?? []).flatMap((a) => (a as L.Polygon).getLatLngs() as any[]).map((r) => (Array.isArray(r[0]) ? r[0] : r) as L.LatLng[]);
+      const largest = rings.sort((a, b) => size(L.latLngBounds(b)) - size(L.latLngBounds(a)))[0];
+      return largest && L.polygon(largest).addTo(badges).getCenter();
+    };
+    let badgesOf = '';
+    /** The bashki outlined by `national-map:focus`, until the event names another or none. */
+    let focused: string | null = null;
+    function paintBadges() {
+      if (badgesOf === mode) return;
+      badgesOf = mode;
+      badges.clearLayers();
+      const wanted = d.cities.flatMap((c) => (current(c.slug)?.badges?.length ? [{ at: middle(c.slug), list: current(c.slug)!.badges! }] : []));
+      badges.clearLayers();
+      for (const { at, list } of wanted) if (at) {
+        const html = list.map((x) => `<b class="map-badge" style="background:${x.color}">${x.letter}</b>`).join('');
+        L.marker(at, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'map-badges', html, iconSize: list.length > 4 ? [54, 36] : [36, list.length > 2 ? 36 : 18] }) }).addTo(badges);
+      }
+    }
     function paint() {
+      paintBadges();
       layer.eachLayer((l: any) => {
         const p: Props = l.feature.properties;
         const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(entry(p)?.color ?? '--surface-alt');
@@ -140,6 +182,11 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       outers.forEach((o) => o.setStyle({ color: css('--ink'), weight: 1.2 }));
       // The borders between the old bashki of a merged one: yellow dots, apart from the solid ink of the real borders.
       inners.forEach((o) => o.setStyle({ color: '#f5c400', weight: 2, opacity: 1, dashArray: '1 5', lineCap: 'round' }));
+      if (!focused) return;
+      const plus = outers.get(focused);
+      for (const a of areas.get(focused) ?? []) { a.setStyle(plus ? { fillOpacity: 0.95 } : { weight: 3.5, fillOpacity: 0.95 }); a.bringToFront(); }
+      plus?.setStyle({ weight: 3.5 }).bringToFront();
+      inners.forEach((o) => o.bringToFront());
     }
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
       mode = b.dataset.mode!;
@@ -180,13 +227,12 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
       }
       if (box.checked) drawn.get(id)!.addTo(map);
     }));
-    root.addEventListener('national-map:set', (e) => { ext = (e as CustomEvent).detail.cities; paint(); });
+    root.addEventListener('national-map:set', (e) => { ext = (e as CustomEvent).detail.cities; badgesOf = ''; paint(); });
+    // A choice made while the shapes were loading.
+    if (external) ext = (root as any).nationalMapCities ?? ext;
     root.addEventListener('national-map:focus', (e) => {
-      const slug: string | null = (e as CustomEvent).detail.slug;
+      focused = (e as CustomEvent).detail.slug;
       paint();
-      if (!slug) return;
-      for (const a of areas.get(slug) ?? []) { a.setStyle({ weight: 3.5, fillOpacity: 0.95 }); a.bringToFront(); }
-      outers.get(slug)?.setStyle({ weight: 3.5 });
     });
     map.fitBounds(layer.getBounds(), { padding: [8, 8] });
     paint();
@@ -196,7 +242,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 
 <style>
   .national-map { display: grid; gap: .8rem; }
-  .national-map__modes { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--paper-cool); }
+  .national-map__modes { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border-radius: 1.5rem; background: var(--paper-cool); }
   .national-map__modes button { padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
   .national-map__modes button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
   .national-map__overlays { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .92rem; font-weight: 600; }
@@ -209,6 +255,11 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
   :global(html[data-theme='dark']) .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) brightness(.75) contrast(1.1); }
   .national-map__canvas :global(.leaflet-tooltip) { border: 2px solid #050505; border-radius: 0; box-shadow: 3px 3px 0 #050505; font-family: var(--font-body); }
+  /* Long tips, such as the titles of the cases, wrap instead of running off the map. */
+  .national-map__canvas :global(.leaflet-tooltip) { width: max-content; max-width: min(20rem, 70vw); white-space: normal; }
+  .national-map :global(.map-badges) { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .national-map :global(.map-badge) { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid #fff; border-radius: 999px; color: #fff; font: 700 10px/1 var(--font-body); }
+  .national-map__legend .map-badge { margin-right: .3rem; }
   .national-map__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; font-size: .88rem; font-weight: 600; }
   .national-map__legend[hidden] { display: none; }
   .national-map__legend ol { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }

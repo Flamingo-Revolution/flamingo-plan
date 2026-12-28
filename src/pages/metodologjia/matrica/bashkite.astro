@@ -1,0 +1,55 @@
+---
+/**
+ * Bashkitë dhe treguesit (Shtresat menu, Treguesit): a row per bashki with its profiles, a column per indicator we have. The number is
+ * the figure, the pink how far it shows a need (src/data/politikat/rregullat.ts). A figure that only describes is blue by its place in its own column: the share
+ * of bashki below it, so that one very large bashki does not wash out the rest. Years and yes/no have no colour.
+ */
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/metodologjia.css';
+import LayerNav from '../../../components/LayerNav.astro';
+import Matrix, { type Cell, type Row } from '../../../components/Matrix.astro';
+import { fmt } from '../../../data/bashkite/cities.ts';
+import { bashkite, figures, groupsOf, type Indicator } from '../../../data/politikat/rregullat.ts';
+
+const b = import.meta.env.BASE_URL;
+const groups = groupsOf(() => true), total = groups.reduce((n, g) => n + g.rows.length, 0);
+const rows: Row[] = bashkite.map((r) => ({ id: r.city.slug, name: r.city.name, href: `${b}${r.city.slug}/`, profiles: r.profile }));
+/** No thousands separator in a year. */
+const show = (v: number, unit: string) => (unit === 'viti' ? String(v) : fmt(v, Math.abs(v) >= 100 || Number.isInteger(v) ? 0 : 1));
+const unitOf = (u: string) => (u === 'viti' ? '' : u.startsWith('%') ? '%' : ` ${u}`);
+/** Bashki with a lower figure and bashki with a figure; none for a year, a yes/no, or a column where all are equal. */
+const placeOf = (i: Indicator, v: number) => {
+  const all = [...figures.get(i.id)!.values()].map((f) => f.value);
+  if (i.need || i.unit === 'viti' || i.unit.startsWith('1 po') || new Set(all).size < 2) return;
+  return { below: all.filter((x) => x < v).length, of: all.length };
+};
+const cell = (i: Indicator, r: Row): Cell | undefined => {
+  const f = figures.get(i.id)!.get(r.id);
+  if (!f) return;
+  const d = f.degree, words = d === null ? (i.role === 'kusht' ? 'Kusht, jo nevojë.' : 'Përshkruan, nuk mat nevojë.')
+    : `${i.need}: ${d >= .67 ? 'nevojë e fortë' : d >= .1 ? 'nevojë e pjesshme' : 'nevoja nuk duket'} (${fmt(d * 100)} nga 100).`;
+  const place = placeOf(i, f.value);
+  const yes = i.unit.startsWith('1 po') ? (f.value === 1 ? 'po' : f.value === 0 ? 'jo' : '') : '';
+  return {
+    // Large numbers are shortened in the table and whole in words. Equal needs are ordered by the figure's own size.
+    text: yes || (Math.abs(f.value) >= 1e5 ? `${fmt(f.value / 1000)} mijë` : show(f.value, i.unit)), regional: i.regional, need: d ?? undefined, tone: place && Number((place.below / (place.of - 1)).toFixed(2)), order: d ?? f.value,
+    says: `${yes || show(f.value, i.unit) + unitOf(i.unit)}${f.detail ? ` (${f.detail})` : ''}. ${words}${place ? ` ${place.below ? `Më e lartë se në ${place.below} nga ${place.of - 1} bashkitë e tjera` : 'Ndër më të ulëtat'}.` : ''}`,
+  };
+};
+---
+<Base title="Bashkitë dhe treguesit · Plani27" description="Çdo tregues që kemi përballë çdo bashkie dhe profilit të saj: sa është shifra dhe sa fort tregon një nevojë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Treguesit</p>
+    <h1><span>Çfarë i mungon</span> <span class="pink">çdo bashkie</span></h1>
+    <p class="lead">{total} tregues për {rows.length} bashki. Numri është shifra e bashkisë. Sa më rozë kutia, aq më fort tregon një nevojë; blutë vetëm përshkruajnë: sa më e errët, aq më e lartë është shifra në kolonën e vet.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Ku nis nevoja e ka caktuar Plani27, pa kontroll nga ekspertët. Nga këto shifra zgjidhen politikat te faqja e çdo bashkie.</p>
+  </section>
+  <LayerNav family="treguesit" />
+
+  <section class="section section--tight">
+    <Matrix groups={groups} rows={rows} cell={cell} empty="pa shifër." words={{ one: 'Bashkia', many: 'bashki', all: 'Të gjitha' }}>
+      <Fragment slot="legend"><b>Nevoja:</b><span><i class="scale" style="--d:0"></i> nuk duket</span><span><i class="scale" style="--d:.5"></i> e pjesshme</span><span><i class="scale" style="--d:1"></i> e fortë</span><b>Përshkruan:</b><span><i class="scale scale--tone" style="--d:0"></i> më e ulëta në kolonë</span><span><i class="scale scale--tone" style="--d:.5"></i> në mes</span><span><i class="scale scale--tone" style="--d:1"></i> më e larta</span><span><em>1,2</em> shifër e qarkut</span><span>· pa shifër</span></Fragment>
+    </Matrix>
+    <p class="muted small">Cilat politika hap çdo tregues: <a href={`${b}metodologjia/matrica/politikat/`}>Politikat dhe treguesit</a>. Çfarë është çdo profil: <a href={`${b}metodologjia/profilet/`}>Profilet</a>. Shifrat e hartës varen nga sa e plotë është OpenStreetMap në çdo bashki: krahaso pjesët, jo numrat. Shpenzimet sipas shërbimit i kemi vetëm për bashkitë me buxhet të lexuar.</p>
+  </section>
+</Base>

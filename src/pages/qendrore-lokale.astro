@@ -1,0 +1,497 @@
+---
+/**
+ * Kompetencat: which services a bashki runs, shares or only asks for, and how the split moved since 2001. The same for
+ * every bashki; what differs from one to the next (its problems) is on /problemet/harta/.
+ * One treemap (setup of flamingo-status): a group per field, a block per competence, coloured by who is responsible.
+ * A block holds the concrete services people can ask for (Tirana's register and the lists of national bodies): the more
+ * services, the larger the block; the drawer lists them. Choosing who asks (businesses, pensioners…) keeps their services and lays the map out again.
+ * It sits in one canvas: search and filters on top (kept in the URL), then the years, then the map. The year buttons
+ * recolour it; filters take the rest off the map and what stays grows into the room; details open in a drawer.
+ * What changed since 2001 is on historiku/; the full lists are in the data catalogue.
+ */
+import Base from '../layouts/Base.astro';
+import LayerNav from '../components/LayerNav.astro';
+import OldAnchors from '../components/OldAnchors.astro';
+import { RECENT, audiences, changes, changesOf, fields, institutions, levelIn, levelKeys, levels, offered, offeredUnder, publicServices, timeline, years } from '../data/politikat/kompetencat.ts';
+import type { PastLevel } from '../data/politikat/kompetencat.ts';
+import { measures } from '../data/problemet/gara.ts';
+import { directionKeys, directions, listsOn, listTotals } from '../data/politikat/politikat.ts';
+import { layout, place } from '../treemap.ts';
+
+const base = import.meta.env.BASE_URL;
+const of = (k: string) => publicServices.filter((s) => s.level === k);
+const byLevel = [...publicServices].sort((a, b) => levelKeys.indexOf(a.level) - levelKeys.indexOf(b.level));
+const today = years.at(-1)!;
+const short = (l: PastLevel) => (l === 'mungon' ? 'Jo në ligj' : levels[l].short);
+
+const asks = new Map(publicServices.map((s) => [s.id, offeredUnder(s).sort((a, b) => Number(b.municipal) - Number(a.municipal))]));
+const who = (o: (typeof offered)[number]) => [...o.audiences, o.group].filter(Boolean);
+const size = (items: typeof publicServices) => items.reduce((sum, s) => sum + asks.get(s.id)!.length, 0);
+const groups = Object.entries(fields)
+  .map(([key, label]) => ({ key, label, items: byLevel.filter((s) => s.field === key) }))
+  .filter((g) => g.items.length > 0)
+  .sort((a, b) => size(b.items) - size(a.items));
+// Drawn for a wide screen in percent; the script lays it out again for the real width.
+const W = 1200, laid = layout(groups.map((g) => g.items.map((s) => asks.get(s.id)!.length)), W), H = Math.round(laid.height);
+const css = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';');
+const map = groups.map((g, i) => {
+  const { box, tiles } = laid.groups[i], { w, h } = laid.inner(box);
+  return { ...g, style: css(place(box, W, H)), tiles: g.items.map((s, j) => ({ s, style: css(place(tiles[j], w, h)) })) };
+});
+
+const lost = new Set(changes.filter((c) => c.toCentre && c.year >= RECENT).map((c) => c.service.id));
+
+const context: Record<number, string> = {
+  2015: 'Ligji i ri 139/2015 hyn bashkë me reformën territoriale: 61 bashki në vend të 373 njësive.',
+  2022: 'Sipas KLSH-së, nga 1 maji 95% e shërbimeve publike jepen vetëm online, në e-Albania.',
+  2026: 'Reforma e 9 tetorit 2026 i ul bashkitë nga 61 në 46; kjo ndryshon kufijtë, jo kompetencat.',
+};
+/** Every national body with a service on the map, for the filter. */
+const bodies = institutions
+  .map((i) => ({ ...i, total: publicServices.filter((s) => s.institutions.some((x) => x.id === i.id)).length }))
+  .filter((i) => i.total > 0)
+  .sort((a, b) => a.name.localeCompare(b.name, 'sq'));
+const searchText = (s: (typeof publicServices)[number]) =>
+  [s.name, fields[s.field], s.municipality, s.state, ...s.institutions.flatMap((i) => [i.name, i.short])].join(' ');
+const peopleGroups = [...new Set(offered.map((o) => o.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sq'));
+const names = (list: { names: string }[]) => list.map((x) => x.names).join(', ');
+const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) => m.services.includes(s));
+---
+<Base title="Kompetencat · Plani27" description="Cilat shërbime varen nga bashkia, cilat ndahen me qeverinë dhe cilat i vendos qeveria, dhe si ka ndryshuar ndarja që nga 2001.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Për kandidatët · Zgjedhjet vendore 2027</p>
+    <h1><span class="pink">Kompetencat</span></h1>
+    <p class="lead">Kush vendos për çfarë, njësoj në çdo bashki. Nga {publicServices.length} shërbime, {of('vendore').length} varen nga bashkia dhe {of('e-ndarë').length} ndahen me qeverinë. Për problemet e një bashkie, shiko <a href={`${base}problemet/harta/`}>hartën e problemeve</a>.</p>
+  </section>
+  <OldAnchors to={{ sherbimet: 'te-dhenat/katalogu/kompetencat-sherbimet/#', historiku: 'qendrore-lokale/historiku/', institucionet: 'te-dhenat/katalogu/kompetencat-institucionet/#', referencat: 'te-dhenat/katalogu/kompetencat-referencat/#', problemet: 'problemet/harta/#', 'ne-harte': 'problemet/harta/#' }} />
+  <LayerNav family="kompetencat" />
+
+  <section class="section section--tight" id="harta">
+    <div class="section-heading"><h2>Çfarë varet nga kryetari</h2>
+      <p>Ngjyra tregon kush vendos. Premto atë që është e bashkisë; për pjesën tjetër thuaj çfarë do të kërkosh dhe nga kush.</p>
+    </div>
+    <ul class="levels">
+      {levelKeys.map((k) => (
+        <li data-level={k}><h2>{levels[k].label} · <span data-total={k}>{of(k).length}</span></h2><p>{levels[k].hint}</p></li>
+      ))}
+    </ul>
+
+    <div class="canvas" data-canvas>
+    <form class="finder" role="search" aria-label="Kërko dhe filtro shërbimet" data-bar hidden>
+      <div class="finder__row">
+        <label class="field field--grow"><span>Kërko</span><input type="search" data-q placeholder="p.sh. ujë, kopshte, AKSHI…" autocomplete="off" /></label>
+        <label class="field"><span>Fusha</span>
+          <select data-field><option value="">Të gjitha</option>{groups.map((g) => <option value={g.key}>{g.label} ({g.items.length})</option>)}</select>
+        </label>
+        <label class="field"><span>Institucioni</span>
+          <select data-body><option value="">Të gjitha</option>{bodies.map((i) => <option value={i.id}>{i.name} ({i.total})</option>)}</select>
+        </label>
+        <label class="field"><span>Për kë</span>
+          <select data-party><option value="">Të gjithë</option>
+            {Object.entries(audiences).filter(([k]) => k !== 'grupe').map(([k, label]) => <option value={k}>{label} ({offered.filter((o) => o.audiences.includes(k)).length})</option>)}
+            <optgroup label="Grupet">{peopleGroups.map((g) => <option value={g}>{g[0].toUpperCase() + g.slice(1)} ({offered.filter((o) => o.group === g).length})</option>)}</optgroup>
+          </select>
+        </label>
+      </div>
+      <div class="finder__row">
+        <div class="switch" role="group" aria-label="Kush e drejton" data-switch>
+          <button type="button" data-focus="" aria-pressed="true">Të gjitha</button>
+          {levelKeys.map((k) => <button type="button" data-focus={k} aria-pressed="false"><i data-level={k}></i>{levels[k].label}</button>)}
+        </div>
+        <div class="switch"><button type="button" data-lost-only aria-pressed="false">Drejt qendrës nga {RECENT}</button></div>
+        <button type="button" class="link" data-clear hidden>Pastro filtrat</button>
+      </div>
+      <p class="result" data-result hidden><span aria-live="polite" data-result-count></span></p>
+    </form>
+
+    <div class="years" style={`--n:${years.length}`} role="group" aria-label="Viti i hartës" data-years hidden>
+      {timeline.map((t) => (
+        <button type="button" data-year={t.year} aria-pressed={String(t.year === today)}>
+          <b>{t.year === today ? 'Sot' : t.year}</b>
+          <small>{t.plus > 0 && <span>+{t.plus}</span>} {t.minus > 0 && <span class="minus">−{t.minus}</span>}</small>
+        </button>
+      ))}
+    </div>
+    <div class="year-note" aria-live="polite">
+      {timeline.map((t) => (
+        <p data-note={t.year} hidden={t.year !== today}>
+          <strong>{t.year}.</strong>{' '}
+          {t.given.length > 0 && <>Drejt bashkisë: {names(t.given)}. </>}
+          {t.taken.length > 0 && <>Drejt qendrës: {names(t.taken)}. </>}
+          {context[t.year]}
+        </p>
+      ))}
+    </div>
+
+    <div class="tools">
+      <p class="muted small" data-hint>Sa më shumë shërbime mund të kërkojnë njerëzit, aq më e madhe kutia; numri tregon sa janë. Madhësia nuk tregon buxhet. Korniza e zezë shënon çfarë ndryshoi atë vit. Kliko për listën e shërbimeve.</p>
+      <div class="switch" role="group" aria-label="Pamja e hartës" data-view hidden>
+        <button type="button" data-compact="" aria-pressed="true">Me emra</button>
+        <button type="button" data-compact="1" aria-pressed="false">Vetëm kutitë</button>
+      </div>
+    </div>
+
+    <div class="treemap" data-treemap style={`--ratio:${W} / ${H}`}>
+      {map.map((g) => (
+        <section class="group" style={g.style}>
+          <h3>{g.label} <small><span data-own>{g.items.filter((s) => s.level === 'vendore').length}/{g.items.length}</span> të bashkisë</small></h3>
+          <div class="tiles">
+            {g.tiles.map(({ s, style }) => {
+              const now = changesOf(s).find((c) => c.year === today);
+              return (
+                <button type="button" class:list={['tile', { 'is-changed': now }]} style={style} data-level={s.level} data-open={s.id} aria-haspopup="dialog"
+                  data-in={s.field} data-bodies={s.institutions.map((i) => i.id).join(' ')} data-text={[searchText(s), ...asks.get(s.id)!.map((o) => o.name)].join(' ')}
+                  data-asks={JSON.stringify(asks.get(s.id)!.map(who))}
+                  data-history={changesOf(s).length ? JSON.stringify(years.map((y) => [levelIn(s, y), changesOf(s).find((c) => c.year === y)?.toCentre ?? null])) : undefined}
+                  data-lost={lost.has(s.id) ? '' : undefined}><span class="tile__head"><b>{s.name}</b>{asks.get(s.id)!.length > 0 && <span class="n" data-n>{asks.get(s.id)!.length}</span>}</span>
+                  <span class="tile__more">{s.candidate}</span>
+                  <small data-who>{now && (now.toCentre ? '→ qendra · ' : '→ bashkia · ')}{short(s.level)}</small></button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+    <p class="muted small">Për vitet e kaluara ndryshojnë vetëm shërbimet ku gjetëm një ndryshim në ligj; të tjerat mbajnë ngjyrën e sotme. Kutitë pa numër kanë punë që bëhen pa aplikim, ose shërbime që nuk i gjetëm në një listë. Shërbimet e bashkisë vijnë nga regjistri i Tiranës, prandaj bashkitë e tjera mund të kenë më pak; lista e qeverisë nuk është e plotë. Me * janë ato pa u kontrolluar. Të plota: <a href={`${base}te-dhenat/katalogu/kompetencat/`}>kompetencat</a>, <a href={`${base}te-dhenat/katalogu/kompetencat-sherbimet/`}>shërbimet</a>, <a href={`${base}te-dhenat/katalogu/kompetencat-institucionet/`}>institucionet</a>, <a href={`${base}te-dhenat/katalogu/kompetencat-referencat/`}>ligjet</a>.</p>
+    </div>
+
+    <dialog class="pop" data-pop aria-labelledby="pop-title">
+      <button type="button" class="pop__close" data-close aria-label="Mbyll">×</button>
+      <div data-pop-body></div>
+    </dialog>
+    {publicServices.map((s) => (
+      <template data-detail={s.id}>
+        <p class="badge" data-level={s.level}>{levels[s.level].label}</p>
+        <h2 id="pop-title">{s.name}</h2>
+        <dl>
+          {s.municipality && <div class="side" data-level="vendore"><dt>Bashkia</dt><dd>{s.municipality}</dd></div>}
+          {s.state && <div class="side" data-level="qendrore"><dt>{s.level === 'qendrore' ? 'Qeveria ose institucioni kombëtar' : 'Qeveria'}</dt><dd>{s.state}</dd></div>}
+          {s.institutions.length > 0 && <div class="bodies"><dt>{s.level === 'qendrore' ? 'Institucionet përgjegjëse' : 'Kush tjetër vepron në këtë fushë'} <span>{s.institutions.length}</span></dt>
+            <dd><ul>{s.institutions.map((i) => <li><b>{i.name}{/^[A-ZË]+$/.test(i.short) && <abbr>{i.short}</abbr>}</b><p>{i.does}</p></li>)}</ul></dd></div>}
+          <dt>Çfarë mund të premtosh</dt><dd>{s.candidate}</dd>
+          {s.funding && <><dt>Nga vijnë paratë</dt><dd>{s.funding}</dd></>}
+        </dl>
+        {measuresOf(s).length > 0 && <p class="small"><a href={`${base}problemet/harta/`}>Gjendja sipas bashkive: {measuresOf(s).map((m) => m.label.toLowerCase()).join(', ')}</a></p>}
+        {directionKeys.some((k) => listsOn(s)[k] > 0) && (
+          <><h3 class="pop__h">Kush flet për këtë në Evropë</h3>
+          <ul class="asks">{directionKeys.map((k) => <li>{directions[k].lists.replace(/^./, (c) => c.toUpperCase())}: {listsOn(s)[k]} nga {listTotals[k]} lista</li>)}</ul>
+          <p class="small"><a href={`${base}politikat/partite/?sherbimi=${s.id}`}>Shiko çfarë propozuan</a></p></>
+        )}
+        {offeredUnder(s).length > 0 && (
+          <><h3 class="pop__h">Shërbimet <span class="muted" data-pop-count>{asks.get(s.id)!.length}</span></h3>
+          <ul class="asks">
+            {asks.get(s.id)!.map((o) => <li data-for={who(o).join('|')}>{o.name}{!o.checked && ' *'} <span class="muted">({[o.provider, o.group].filter(Boolean).join('; ')})</span></li>)}
+          </ul></>
+        )}
+        {changesOf(s).length > 0 && (
+          <><h3 class="pop__h">Si ka ndryshuar</h3>
+          <ol class="past">
+            {changesOf(s).map((c) => (
+              <li><b>{c.year} · {c.toCentre ? 'drejt qendrës' : 'drejt bashkisë'}</b> {c.what} <span class="muted">({short(c.before)} → {short(c.after)})</span></li>
+            ))}
+          </ol></>
+        )}
+        <p class="pop__src">{s.basis}{s.references.filter((r) => r.url).map((r) => <> · <a href={r.url} target="_blank" rel="noreferrer">{r.title.split(' “')[0]}{r.article && `, ${r.article}`}</a></>)}{!s.checked && <> · <em>Referenca ligjore ende pa u kontrolluar.</em></>}</p>
+      </template>
+    ))}
+  </section>
+</Base>
+
+<script>
+  import { layout, place } from '../treemap.ts';
+
+  // The problems used to be here; an old link to one bashki's goes on to their map.
+  if (!location.hash && new URLSearchParams(location.search).has('bashkia')) {
+    location.replace(`${document.querySelector<HTMLMetaElement>('meta[name="app-base"]')!.content}problemet/harta/`);
+  }
+
+  const pop = document.querySelector<HTMLDialogElement>('[data-pop]')!;
+  const body = pop.querySelector('[data-pop-body]')!;
+  const open = (id: string) => {
+    const t = [...document.querySelectorAll<HTMLTemplateElement>('template[data-detail]')].find((x) => x.dataset.detail === id);
+    if (!t) return;
+    body.replaceChildren(t.content.cloneNode(true));
+    // With a party chosen, the drawer lists the services the block counts.
+    const party = document.querySelector<HTMLSelectElement>('[data-party]')!;
+    const listed = [...body.querySelectorAll<HTMLElement>('[data-for]')];
+    if (party.value && listed.length) {
+      for (const li of listed) li.hidden = !li.dataset.for!.split('|').includes(party.value);
+      const n = listed.filter((li) => !li.hidden).length;
+      body.querySelector('[data-pop-count]')!.textContent = `${n} nga ${listed.length} · ${party.selectedOptions[0].textContent!.replace(/ \(\d+\)$/, '')}`;
+    }
+    if (!pop.open) pop.showModal();
+    history.replaceState(null, '', `#${id}`);
+  };
+  document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open!)));
+  pop.querySelector('[data-close]')!.addEventListener('click', () => pop.close());
+  pop.addEventListener('click', (e) => { if (e.target === pop) pop.close(); });
+  pop.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+  const canvas = document.querySelector<HTMLElement>('[data-canvas]')!;
+  const bar = canvas.querySelector<HTMLFormElement>('[data-bar]')!;
+  const yearBar = canvas.querySelector<HTMLElement>('[data-years]')!;
+  bar.hidden = yearBar.hidden = false;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-focus]')];
+  const yearButtons = [...yearBar.querySelectorAll<HTMLButtonElement>('[data-year]')];
+  const tiles = [...canvas.querySelectorAll<HTMLElement>('.tile')];
+  const mapGroups = [...canvas.querySelectorAll<HTMLElement>('.group')];
+  const short: Record<string, string> = { vendore: 'Bashkia', 'e-ndarë': 'E ndarë', qendrore: 'Qeveria', mungon: 'Jo në ligj' };
+
+  // Search and filters: a service must pass all of them. Search words match the start of a word, without accents.
+  const q = bar.querySelector<HTMLInputElement>('[data-q]')!;
+  const field = bar.querySelector<HTMLSelectElement>('[data-field]')!;
+  const institution = bar.querySelector<HTMLSelectElement>('[data-body]')!;
+  const party = bar.querySelector<HTMLSelectElement>('[data-party]')!;
+  const lostOnly = bar.querySelector<HTMLButtonElement>('[data-lost-only]')!;
+  const clear = bar.querySelector<HTMLButtonElement>('[data-clear]')!;
+  const result = bar.querySelector<HTMLElement>('[data-result]')!;
+  const resultCount = result.querySelector<HTMLElement>('[data-result-count]')!;
+  const words = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  const textOf = new Map(tiles.map((t) => [t, words(t.dataset.text!)]));
+  const asksOf = new Map(tiles.map((t) => [t, JSON.parse(t.dataset.asks!) as string[][]]));
+  const amount = new Map(tiles.map((t) => [t, asksOf.get(t)!.length]));
+  let focus = '', lost = false, matches = tiles;
+
+  // Only the blocks that pass the filters, sized by their services for the chosen party; the fewer they are, the larger.
+  const canvasMap = canvas.querySelector<HTMLElement>('[data-treemap]')!;
+  const draw = () => {
+    const width = canvasMap.clientWidth, kept = new Set(matches);
+    const shown = mapGroups.map((g) => {
+      const own = [...g.querySelectorAll<HTMLElement>('.tile')];
+      for (const t of own) t.classList.toggle('is-out', !kept.has(t));
+      return { g, own: own.filter((t) => kept.has(t)) };
+    }).filter(({ g, own }) => {
+      g.classList.toggle('is-out', own.length === 0);
+      g.querySelector('[data-own]')!.textContent = `${own.filter((t) => t.dataset.level === 'vendore').length}/${own.length}`;
+      return own.length > 0;
+    });
+    canvasMap.hidden = shown.length === 0;
+    if (!shown.length || !width) return;
+    const laid = layout(shown.map((x) => x.own.map((t) => amount.get(t)!)), width, Math.max(420, innerHeight * .75));
+    canvasMap.classList.add('is-laid');
+    canvasMap.style.setProperty('--ratio', `${width} / ${laid.height}`);
+    shown.forEach(({ g, own }, i) => {
+      const { box, tiles: boxes } = laid.groups[i], { w, h } = laid.inner(box);
+      Object.assign(g.style, place(box, width, laid.height));
+      own.forEach((t, j) => Object.assign(t.style, place(boxes[j], w, h)));
+    });
+  };
+
+  const apply = () => {
+    for (const t of tiles) {
+      const n = asksOf.get(t)!.filter((who) => !party.value || who.includes(party.value)).length;
+      amount.set(t, n);
+      const label = t.querySelector('[data-n]');
+      if (label) label.textContent = String(n);
+    }
+    const wanted = words(q.value);
+    const on = !!(q.value.trim() || field.value || institution.value || party.value || focus || lost);
+    matches = tiles.filter((t) =>
+      (!party.value || amount.get(t)! > 0) &&
+      (!focus || t.dataset.level === focus) &&
+      (!lost || t.dataset.lost !== undefined) &&
+      (!field.value || t.dataset.in === field.value) &&
+      (!institution.value || t.dataset.bodies!.split(' ').includes(institution.value)) &&
+      wanted.every((w) => textOf.get(t)!.some((x) => x.startsWith(w))));
+    draw();
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.focus === focus));
+    lostOnly.setAttribute('aria-pressed', String(lost));
+
+    const asked = matches.reduce((sum, t) => sum + amount.get(t)!, 0);
+    clear.hidden = result.hidden = !on;
+    resultCount.textContent = matches.length ? `${matches.length} nga ${tiles.length} kuti, me ${asked} ${asked === 1 ? 'shërbim' : 'shërbime'}. Të tjerat u hoqën nga harta.` : 'Asnjë kuti nuk përputhet. Provo një fjalë tjetër ose hiq një filtër.';
+
+    const url = new URL(location.href);
+    for (const [k, v] of Object.entries({ q: q.value.trim(), fusha: field.value, institucioni: institution.value, per: party.value, kush: focus, humbur: lost ? '1' : '' })) {
+      if (v) url.searchParams.set(k, v); else url.searchParams.delete(k);
+    }
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  };
+
+  const params = new URLSearchParams(location.search);
+  q.value = params.get('q') ?? '';
+  const pick = (select: HTMLSelectElement, v: string | null) => { if (v && [...select.options].some((o) => o.value === v)) select.value = v; };
+  pick(field, params.get('fusha'));
+  pick(institution, params.get('institucioni'));
+  pick(party, params.get('per'));
+  focus = buttons.find((b) => b.dataset.focus === params.get('kush'))?.dataset.focus ?? '';
+  lost = params.get('humbur') === '1';
+
+  apply();
+  // /qendrore-lokale/#uji opens that service.
+  if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+
+  q.addEventListener('input', apply);
+  field.addEventListener('change', apply);
+  institution.addEventListener('change', apply);
+  party.addEventListener('change', apply);
+  let lastWidth = canvasMap.clientWidth;
+  new ResizeObserver(() => { const w = canvasMap.clientWidth; if (w && w !== lastWidth) { lastWidth = w; draw(); } }).observe(canvas);
+  for (const b of buttons) b.addEventListener('click', () => { focus = b.dataset.focus!; apply(); });
+  lostOnly.addEventListener('click', () => { lost = !lost; apply(); });
+  function reset() {
+    q.value = field.value = institution.value = party.value = focus = '';
+    lost = false;
+  }
+  clear.addEventListener('click', () => {
+    reset();
+    apply();
+    q.focus();
+  });
+  // Enter opens the service when only one is left.
+  bar.addEventListener('submit', (e) => { e.preventDefault(); if (matches.length === 1) open(matches[0].dataset.open!); });
+
+  // Boxes only: the whole map fits on one screen, and the line above it names the box under the pointer or focus.
+  const treemap = document.querySelector<HTMLElement>('[data-treemap]')!;
+  const hint = document.querySelector<HTMLElement>('[data-hint]')!;
+  const hintText = hint.textContent;
+  const view = document.querySelector<HTMLElement>('[data-view]')!;
+  view.hidden = false;
+  const viewButtons = [...view.querySelectorAll<HTMLButtonElement>('[data-compact]')];
+  for (const b of viewButtons) b.addEventListener('click', () => {
+    for (const x of viewButtons) x.setAttribute('aria-pressed', String(x === b));
+    treemap.classList.toggle('is-compact', !!b.dataset.compact);
+    hint.textContent = hintText;
+    draw();
+    if (b.dataset.compact) (matchMedia('(max-width: 700px)').matches ? view : canvas).scrollIntoView({ block: 'start' });
+  });
+  const nameBox = (e: Event) => {
+    const t = (e.target as HTMLElement).closest('.tile');
+    if (!treemap.classList.contains('is-compact')) return;
+    hint.textContent = t ? `${t.querySelector('b')!.textContent} · ${t.querySelector('[data-who]')!.textContent}` : hintText;
+  };
+  treemap.addEventListener('pointerover', nameBox);
+  treemap.addEventListener('focusin', nameBox);
+  for (const type of ['pointerleave', 'focusout']) treemap.addEventListener(type, () => { hint.textContent = hintText; });
+
+  yearButtons.forEach((b, i) => b.addEventListener('click', () => {
+    for (const x of yearButtons) x.setAttribute('aria-pressed', String(x === b));
+    document.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => { n.hidden = n.dataset.note !== b.dataset.year; });
+    for (const t of tiles) {
+      if (!t.dataset.history) continue;
+      const [level, toCentre] = JSON.parse(t.dataset.history)[i] as [string, boolean | null];
+      t.dataset.level = level;
+      t.classList.toggle('is-changed', toCentre !== null);
+      t.querySelector('[data-who]')!.textContent = (toCentre === null ? '' : toCentre ? '→ qendra · ' : '→ bashkia · ') + short[level];
+    }
+    document.querySelectorAll<HTMLElement>('[data-total]').forEach((n) => { n.textContent = String(tiles.filter((t) => t.dataset.level === n.dataset.total).length); });
+    apply();
+  }));
+</script>
+
+<style>
+  :global([data-level='vendore']) { --lv: #c22c5e; --lv-ink: #fff; }
+  :global([data-level='e-ndarë']) { --lv: #f5dc74; --lv-ink: #1c1c1c; }
+  :global([data-level='qendrore']) { --lv: #d9d8d2; --lv-ink: #1c1c1c; }
+  :global([data-level='mungon']) { --lv: var(--surface); --lv-ink: #55534d; }
+  .small { font-size: .9rem; }
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+  .levels li { padding-top: .8rem; border-top: 6px solid var(--lv); }
+  .levels h2 { font-size: 1.25rem; letter-spacing: 0; }
+  .levels p { margin-top: .35rem; color: var(--muted); line-height: 1.55; }
+  /* The canvas: one frame around the search, the filters, the years and the map. The search stays in view on wide screens. */
+  .canvas { padding: 0 1rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .finder { display: grid; gap: .75rem; margin: 0 -1rem 1rem; padding: 1rem; border-bottom: 1px solid var(--line-strong); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface); }
+  .finder__row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .field { display: grid; flex: 1 1 9rem; gap: .25rem; min-width: 0; font-size: .85rem; font-weight: 600; }
+  .field--grow { flex: 2 1 14rem; }
+  .field :is(input, select) { width: 100%; min-width: 0; height: 2.75rem; padding: 0 .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font: inherit; font-size: 1rem; font-weight: 400; }
+  .result { line-height: 1.9; }
+  @media (min-width: 1000px) and (min-height: 700px) { .finder { position: sticky; top: 5.1rem; z-index: 5; } }
+  @media (max-width: 700px) {
+    .canvas { padding: 0 .6rem .6rem; }
+    .finder { margin-inline: -.6rem; padding: .75rem .6rem; }
+    .field { flex: 1 1 8rem; }
+    .field--grow { flex: 1 1 100%; }
+  }
+  .tools { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: .75rem; }
+  .tools .switch { flex: none; }
+  @media (max-width: 700px) { .tools { flex-direction: column; align-items: flex-start; } }
+  .switch { display: inline-flex; flex-wrap: wrap; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  .switch button { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1rem; border: 0; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+  .switch i { width: .8rem; height: .8rem; border-radius: 3px; background: var(--lv); }
+  .switch button[aria-pressed='true'] { background: var(--ink); color: var(--ink-reverse); }
+  .switch button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+
+  .canvas, [data-view] { scroll-margin-top: 5.75rem; }
+  .years { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+  .years button { padding: .5rem .3rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+  .years b, .years small { display: block; }
+  .years small { min-height: 1.2em; font-size: .8rem; }
+  .years .minus { color: #b3224f; font-weight: 700; }
+  .years button[aria-pressed='true'] { background: var(--ink); color: var(--ink-reverse); }
+  .years button[aria-pressed='true'] .minus { color: inherit; }
+  .years button:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+  .year-note { min-height: 4.8em; margin: .75rem 0; line-height: 1.6; }
+
+  .treemap { position: relative; aspect-ratio: var(--ratio); margin: .75rem 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .group { position: absolute; display: flex; flex-direction: column; padding: 0 6px 6px; border: 1px solid var(--line-strong); }
+  .group h3 { display: flex; flex: 0 0 33px; align-items: center; justify-content: space-between; gap: .6rem; margin: 0; overflow: hidden; font-size: .95rem; letter-spacing: 0; line-height: 1.1; }
+  .group h3 small { color: var(--muted); font-family: var(--font-body); font-size: .76rem; font-weight: 400; white-space: nowrap; }
+  .tiles { position: relative; flex: 1; }
+  .tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; gap: .15rem; padding: .3rem .42rem; border: 1.5px solid var(--surface); border-radius: 4px; background: var(--lv); color: var(--lv-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color .25s, color .25s; }
+  .tile b { font-size: .82rem; font-weight: 600; line-height: 1.22; overflow-wrap: break-word; }
+  .tile__head { display: flex; justify-content: space-between; gap: .4rem; }
+  .tile__head b { min-width: 0; }
+  .n { font-size: .82rem; font-weight: 700; line-height: 1.22; font-variant-numeric: tabular-nums; }
+  .is-out { display: none !important; }
+  .tile small { font-size: .74rem; line-height: 1.2; }
+  .tile[data-level='mungon'] { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .tile.is-changed { box-shadow: inset 0 0 0 3px var(--ink); }
+  .tile.is-changed small { font-weight: 700; }
+  /* A block with room to spare also says what a candidate can promise. */
+  .tile__more { display: none; }
+  .is-laid:not(.is-compact) .tile { container-type: size; overflow: hidden; }
+  @container (min-width: 13rem) and (min-height: 8.5rem) {
+    .tile__head b { font-size: 1.05rem; }
+    .tile__more { display: block; margin-bottom: auto; font-size: .92rem; line-height: 1.4; }
+  }
+  .tile:hover, .tile:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  @media (max-width: 1320px) {
+    .treemap:not(.is-laid) { aspect-ratio: auto; }
+    .treemap:not(.is-laid) .group { position: static; width: auto !important; height: auto !important; }
+    .treemap:not(.is-laid) .group h3 { flex: none; min-height: 33px; padding: .4rem 0; }
+    .treemap:not(.is-laid) .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); }
+    .treemap:not(.is-laid) .tile { position: static; width: auto !important; height: auto !important; min-height: 5.4rem; }
+    .years { grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); }
+  }
+  /* Boxes only: equal small squares, grouped by field, at every width. */
+  .is-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); aspect-ratio: auto; }
+  .is-compact .group { position: static; width: auto !important; height: auto !important; padding: 0 6px 8px; }
+  .is-compact .group h3 { display: block; flex: none; min-height: 0; padding: .4rem .1rem; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+  .is-compact .group h3 small { display: none; }
+  .is-compact .tiles { display: grid; grid-template-columns: repeat(auto-fill, 1.6rem); align-content: start; }
+  .is-compact .tile { position: relative; inset: auto !important; width: 1.6rem !important; height: 1.6rem !important; min-height: 0; padding: 0; }
+  .is-compact .tile > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+
+  .canvas > .small a, .pop .small a, .hero .lead a { color: var(--secondary); text-decoration: underline; }
+  .asks { margin: 0; padding-left: 1.1rem; line-height: 1.5; }
+  .asks li + li { margin-top: .3rem; }
+  @media (max-width: 700px) { .levels { grid-template-columns: 1fr; gap: 1rem; } }
+
+  .pop { width: min(27rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 1.75rem; overflow: auto; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+  .pop::backdrop { background: rgba(20, 20, 20, .5); }
+  .pop__close { float: right; width: 2.5rem; height: 2.5rem; margin: -.6rem -.6rem 0 0; border: 0; background: none; color: var(--text); font-size: 1.6rem; cursor: pointer; }
+  .badge { display: inline-block; padding: .2rem .65rem; border-radius: 4px; background: var(--lv); color: var(--lv-ink); font-size: .82rem; font-weight: 600; }
+  .pop h2 { margin: .7rem 0 0; font-size: 1.6rem; }
+  .pop dt { margin-top: 1rem; font-weight: 600; }
+  .pop dd { margin: .2rem 0 0; line-height: 1.6; }
+  .side { margin-top: 1rem; padding-left: .9rem; border-left: 5px solid var(--lv); }
+  .side dt { margin-top: 0; }
+  /* The other institutions: a tinted band across the drawer, one card each. */
+  .bodies { margin: 1.4rem -1.75rem; padding: 1.1rem 1.75rem 1.25rem; border-block: 1px solid var(--line-strong); background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
+  .bodies dt { display: flex; align-items: center; justify-content: space-between; margin-top: 0; }
+  .bodies dt span { min-width: 1.7rem; padding: .1rem .5rem; border-radius: 1rem; background: var(--ink); color: var(--ink-reverse); font-size: .82rem; text-align: center; }
+  .bodies ul { display: grid; gap: .5rem; margin: .7rem 0 0; padding: 0; list-style: none; }
+  .bodies li { padding: .7rem .85rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+  .bodies b { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; font-weight: 600; line-height: 1.35; }
+  .bodies abbr { flex: none; padding: .1rem .45rem; border: 1px solid var(--ink); border-radius: 4px; font-size: .74rem; letter-spacing: .03em; }
+  .bodies p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .link { padding: 0; border: 0; background: none; color: var(--secondary); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+  .pop__h { margin: 1.4rem 0 .4rem; font-size: 1.1rem; }
+  .past { margin: 0; padding: 0; list-style: none; line-height: 1.55; }
+  .past li + li { margin-top: .6rem; }
+  .past b { display: block; }
+  .pop__src { margin-top: 1.25rem; padding-top: .9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; line-height: 1.6; }
+  .pop__src a { color: var(--secondary); text-decoration: underline; }
+</style>

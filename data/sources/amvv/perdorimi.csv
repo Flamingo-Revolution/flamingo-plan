@@ -1,0 +1,48 @@
+tregues,roli,kahu,pse
+te_ardhurat_e_veta_per_fryme,kontekst,,"Tregon pasurinë e bashkisë, jo një mungesë; në disa bashki del më e madhe se buxheti për banor"
+autonomia_vendore,kontekst,,"E njëjta gjë si të ardhurat e veta për frymë, e matur ndaj transfertave"
+te_ardhurat_e_veta_ndaj_buxhetit,kontekst,,E njëjta gjë si autonomia; kalon 100% në disa bashki
+perdorimi_i_te_ardhurave,kontekst,,Mbi 100% mund të jetë mirë ose keq (përdorim i tepricave)
+taksa_e_pasurise_ndaj_te_ardhurave_vendore,kontekst,,Pa drejtim: pjesa ulet edhe kur rriten të ardhurat e tjera; taksat i zgjedh drejtimi politik
+buxheti_per_fryme,kapacitet,lart,Sa ka bashkia për të shpenzuar për çdo banor
+ekzekutimi_i_buxhetit,nevoje,lart,Paratë e miratuara që nuk u kthyen në punë
+investime_per_fryme,kapacitet,lart,Sa investohet sot për çdo banor
+pesha_e_investimeve,kontekst,,"E njëjta gjë si investimet për frymë, e matur ndaj buxhetit"
+pesha_e_personelit,kontekst,,Pa drejtim: bashkitë e vogla kanë detyrimisht peshë më të lartë
+pesha_e_shpenzimeve_operative,kontekst,,Pa drejtim: mund të jetë shërbim më i mirë ose shpenzim i kotë
+pesha_e_detyrimeve_te_papaguara,nevoje,poshte,Bizneset që presin pagesën nga bashkia
+regjistrimi_cerdhe_publike,nevoje,lart,Fëmijë 0–3 vjeç që kanë vend në çerdhe publike
+regjistrimi_kopshte_publike,nevoje,lart,Fëmijë 3–6 vjeç që kanë vend në kopsht publik
+regjistrimi_kopshte_private,kontekst,,Zgjedhje e familjes ose mungesë vendesh publike; nuk dihet cila
+regjistrimi_kopshte_gjithsej,kontekst,,"Përfshin kopshtet publike, që numërohen më vete"
+femije_per_mesues_kopshte_publike,nevoje,poshte,Sa fëmijë ka çdo edukatore në kopshtet publike
+femije_per_mesues_kopshte_private,kontekst,,Nuk e vendos bashkia
+kanale_ujitje_funksionale,nevoje,lart,Kanale ujitjeje që punojnë
+kanale_kullimi_funksionale,kontekst,,E njëjta mungesë si kanalet e ujitjes; nuk numërohet dy herë
+toke_bujqesore_me_kanale,kontekst,,Varet nga terreni dhe nga investime të shtetit
+pyje_me_plan_mbareshtimi,nevoje,lart,Pyje dhe kullota me plan
+punonjes_pyjesh_per_1000_ha,kontekst,,"Norma ligjore ndryshon sipas llojit të pyllit, që këtu nuk dihet"
+zjarrfikes_per_1500_banore,nevoje,lart,Ka normë ligjore: 1 për 1.500–2.000 banorë (ligji 152/2015)
+automjete_zjarrfikese_per_10000_banore,kontekst,,E njëjta mungesë si zjarrfikësit; nuk numërohet dy herë
+mbetje_mbulimi_urban,kontekst,,100% pothuajse kudo: nuk dallon bashkitë
+mbetje_mbulimi_rural,nevoje,lart,Banorë të fshatit me grumbullim mbeturinash
+mbetje_kg_per_banor,kontekst,,Pa drejtim: më shumë mbeturina ose më shumë grumbullim
+mbetje_kosto_e_mbuluar_nga_tarifa,kontekst,,Sa duhet ta mbulojë tarifa është zgjedhje politike
+mbetje_kosto_per_ton,kontekst,,Varet nga distanca dhe terreni
+ndihma_ekonomike_perfitues_ndaj_aplikuesve,kontekst,,Pa drejtim: sipas AMVV mund të tregojë edhe filtra të dobët
+ndihma_ekonomike_perfitues_per_1000_njef,kontekst,,"Tregon varfërinë, jo punën e bashkisë"
+strehimi_social_miratimi,nevoje,lart,Kërkesa për banesë sociale që marrin përgjigje pozitive
+qendra_sociale_per_10000_banore,nevoje,lart,"Qendra publike me qëndrim 24 orë: streha, shtëpi për fëmijë dhe të moshuar"
+mkr_raste_qe_perfitojne_sherbime,nevoje,lart,Raste dhune në familje që marrin shërbim
+pak_me_mbeshtetje_sociale,nevoje,lart,Persona me aftësi të kufizuar që marrin mbështetje
+rotacioni_i_punonjesve,berthame,poshte,Punonjës që ndërrohen brenda vitit
+stafi_i_trajnuar,kontekst,,Asnjë masë e jona nuk e lëviz drejtpërdrejt
+punonjes_per_1000_banore,kontekst,,"Pa drejtim, dhe bie ndesh me burime të tjera"
+gra_ne_poste_te_zgjedhura,kontekst,,"E vendosin listat dhe votuesit, jo programi"
+gra_ne_poste_drejtuese,kontekst,,Asnjë masë e jona nuk e lëviz drejtpërdrejt
+marreveshje_nderbashkiake,kontekst,,Numri nuk tregon çfarë sjellin marrëveshjet
+projekte_be_fituar_ndaj_aplikuar,kontekst,,Përqindja nuk tregon sa projekte janë; një fitore nga një aplikim jep 100%
+publikimi_vendimeve_kb,kontekst,,100% pothuajse kudo: nuk dallon bashkitë
+publikimi_pba,berthame,lart,Buxheti afatmesëm i publikuar
+publikimi_paketes_fiskale,berthame,lart,Taksat dhe tarifat e publikuara
+konsultimi_publik_i_akteve,berthame,lart,Akte që kalojnë në konsultim publik

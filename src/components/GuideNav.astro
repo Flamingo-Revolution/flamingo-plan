@@ -1,0 +1,23 @@
+---
+/** The bar of the campaign guide: its start page, then its pages (src/data/faqet/udhezuesi.ts), with the open one marked. */
+import '../styles/metodologjia.css';
+import { guideHref, guidePages, type GuideId } from '../data/faqet/udhezuesi.ts';
+interface Props { id?: GuideId }
+const { id } = Astro.props;
+---
+<nav class="part-nav guide-nav" aria-label="Udhëzuesi i fushatës">
+  <div class="part-nav__links">
+    <a href={guideHref()} aria-current={id ? undefined : 'true'}>Fillimi</a>
+    {guidePages.map((p, i) => <a href={guideHref(p.id)} aria-current={p.id === id ? 'true' : undefined}><i>{i + 1}</i>{p.label}</a>)}
+  </div>
+</nav>
+
+<script>
+  // On a phone the bar scrolls sideways: start with the open page in view.
+  const links = document.querySelector<HTMLElement>('.guide-nav .part-nav__links')!, open = links.querySelector<HTMLElement>('[aria-current]');
+  if (open) links.scrollLeft = open.offsetLeft - links.offsetLeft - 16;
+</script>
+
+<style>
+  .guide-nav { position: static; }
+</style>

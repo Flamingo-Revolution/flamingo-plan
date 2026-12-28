@@ -1,0 +1,11 @@
+---
+/** The pseudocode of one step of /metodologjia/, folded under its explanation (src/data/faqet/pseudokod.ts). */
+import { pseudo } from '../data/faqet/pseudokod.ts';
+interface Props { step: string }
+const s = pseudo[Astro.props.step] ?? (() => { throw new Error(`pseudokod: hapi "${Astro.props.step}" mungon`); })();
+---
+<details class="pseudo-fold" id={s.id}>
+  <summary>Si e bën kodi <small><code>{s.file}</code></small></summary>
+  <pre class="pseudo"><code>{s.code}</code></pre>
+  {s.note && <p class="why">{s.note}</p>}
+</details>

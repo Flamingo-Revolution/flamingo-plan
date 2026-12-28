@@ -1,0 +1,308 @@
+---
+/**
+ * Metodologjia · Programi: how the draft programme of a municipality is built, shown on the real drafts. The reader picks a
+ * municipality and a direction and follows its needs through the fixed limits into the measures; then the order of the
+ * rules, the four directions side by side, and how the two agendas are covered. `?bashkia=` and `?drejtimi=` keep the choice.
+ * The rules themselves are in scripts/local_elections/countries/albania/directions.toml: change them there and here together.
+ */
+import Base from '../../layouts/Base.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import '../../styles/metodologjia.css';
+import { drafts } from '../../data/politikat/directions.ts';
+import { methodHref } from '../../data/faqet/methodology.ts';
+import { csvRows } from '../../data/csv.ts';
+import { comparison } from '../../data/treguesit/smp.ts';
+import rolesCsv from '../../../data/sources/amvv/perdorimi.csv?raw';
+
+const parts = [
+  { id: 'rrjedha', label: 'Nga nevoja te masa' },
+  { id: 'rregullat', label: 'Rendi i rregullave' },
+  { id: 'treguesit', label: 'Cilët tregues' },
+  { id: 'krahasimi', label: 'Katër drejtimet' },
+  { id: 'agjendat', label: 'Dy agjendat' },
+  { id: 'kufijte', label: 'Kufijtë' },
+];
+/** The role of each of the 47 SMP indicators, and why (data/sources/amvv/perdorimi.csv). */
+const roles = { nevoje: ['Tregon një mungesë', 'një masë i përgjigjet'], berthame: ['Matet te bërthama', 'pika që i ka çdo program'], kapacitet: ['Tregon mundësitë', 'sa mund të përballojë bashkia'], kontekst: ['Nuk përdoret', 'me arsyen pse'] };
+const smpRows = csvRows(rolesCsv, 'perdorimi.csv').map((r) => ({ ...r, name: comparison.find((x) => x.id === r.tregues)!.name }));
+const names = { djathtas: 'Djathtas', gjelber: 'I gjelbër', majtas: 'Majtas', qender: 'Në qendër' };
+const count = Object.keys(drafts.cities).length;
+---
+<Base title="Si ndërtohet programi · Metodologjia · Plani27" description={`Si ndërtohet drafti i programit për ${count} bashki dhe katër drejtime politike: nga nevojat e matura, te kufijtë, parimet Flamingo, standardet evropiane dhe masat.`}>
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Metodologjia · Programi</p>
+    <h1><span>Si ndërtohet</span><span class="pink">programi</span></h1>
+    <p class="lead">Të dhënat tregojnë çfarë mungon. Drejtimi politik tregon si zgjidhet. Profili i qytetit, parimet Flamingo dhe standardet evropiane vlejnë në çdo drejtim.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Këto janë drafte të Plani27, jo programe të partive. <a href="#kufijte">Çfarë duhet ditur</a></p>
+    <div class="pb-pick">
+      <label for="pb-city">Bashkia</label>
+      <select id="pb-city">{Object.entries(drafts.cities).map(([id, c]) => <option value={id} selected={id === 'durres'}>{c.name}</option>)}</select>
+      <div class="pb-dirs" id="pb-dirs" role="group" aria-label="Drejtimi politik">
+        {Object.entries(names).map(([k, label]) => <button type="button" data-k={k} aria-pressed="false" style={`--c:var(--${k})`}>{label}</button>)}
+      </div>
+    </div>
+  </section>
+
+  <MethodNav parts={parts} />
+
+  <section class="section part" id="rrjedha">
+    <div class="section-heading"><h2>Nga nevoja te masa</h2></div>
+    <div class="pb-flow" id="pb-flow"></div>
+    <p class="note" id="pb-note"></p>
+    <noscript><p>Kjo pjesë ka nevojë për JavaScript.</p></noscript>
+  </section>
+
+  <section class="section part" id="rregullat">
+    <div class="section-heading"><h2>Rregulli i sipërm fiton gjithmonë</h2><p>Drejtimi zgjedh i fundit, brenda asaj që lejojnë rregullat mbi të.</p></div>
+    <ol class="pb-rules">
+      <li style="--w:100%"><h3>Vijat e kuqe</h3><p>Asnjë ndërtim mbi hapësira të gjelbra publike ose zona të mbrojtura, asnjë kontratë pa garë, asnjë kamerë pa rregulla të publikuara.</p></li>
+      <li style="--w:94%;--c:var(--primary)"><h3>Bërthama e përbashkët</h3><p>Buxhet, kontrata dhe prona të hapura, punësim me konkurs, konsultim dhe mbrojtje e gjelbërimit. Ku ka raste të dokumentuara, shtohen dy pika kundër korrupsionit.</p></li>
+      <li style="--w:88%;--c:var(--primary)"><h3>Dy agjendat</h3><p>Çdo program prek 6 <a href={methodHref('kornizat', 'flamingo')}>parimet Flamingo</a> dhe 4 <a href={methodHref('kornizat', 'be')}>fushat evropiane</a>. Përndryshe nuk del.</p></li>
+      <li style="--w:82%;--c:var(--secondary)"><h3>Profili i qytetit</h3><p>Hyjnë vetëm masa që i shkojnë madhësisë së bashkisë, dhe të paktën një për çdo <a href={methodHref('profilet')}>lloj qyteti</a> që ajo është: bregdetar, me lumë, me lumë të vogël, industrial, kufitar, i brendshëm ose rural. Çdo qytet me lumë të madh ka edhe planin kundër përmbytjeve; te lumi i vogël, si Lana, plani hyn vetëm kur zgjidhet si masat e tjera.</p></li>
+      <li style="--w:76%"><h3>Nevojat e qytetit</h3><p>Mbulohet të paktën 90% e nevojës që mbulojnë 6 masat më të dobishme, e matur sikur profili të mos zinte vend. Vendet e tjera, deri në 10, i mbeten drejtimit.</p></li>
+      <li style="--w:70%;--c:var(--dir)"><h3>Drejtimi politik</h3><p>Zgjedh masat që listat e tij në Evropë propozojnë më shpesh se të tjerat.</p></li>
+    </ol>
+  </section>
+
+  <section class="section part" id="treguesit">
+    <div class="section-heading"><h2>Nga {smpRows.length} tregues të SMP, {smpRows.filter((r) => r.roli === 'nevoje').length} tregojnë një mungesë</h2><p>Një tregues hyn vetëm kur dihet cila anë është më e mira, kur bashkia ka çfarë të bëjë dhe kur nuk përsërit një tjetër. Shërbimet afër shtëpisë vijnë nga OpenStreetMap, klasat dhe uji nga INSTAT.</p></div>
+    {Object.entries(roles).map(([k, [title, what]]) => {
+      const some = smpRows.filter((r) => r.roli === k);
+      return <details class="pb-roles" open={k === 'nevoje'}><summary><b>{title}: {some.length}</b> · {what}</summary><dl>{some.map((r) => <div><dt>{r.name}</dt><dd>{r.pse}</dd></div>)}</dl></details>;
+    })}
+  </section>
+
+  <section class="section part" id="krahasimi">
+    <div class="section-heading"><h2 id="pb-compare-title">Katër përgjigje</h2></div>
+    <div class="pb-key"><span><i class="pb-dot is-own"></i> masë që e dallon drejtimin</span><span><i class="pb-dot"></i> e zgjedhur vetëm sepse duhet</span></div>
+    <table class="pb-table" id="pb-compare"></table>
+  </section>
+
+  <section class="section part" id="agjendat" data-detaj>
+    <div class="section-heading"><h2 id="pb-agenda-title">Dy agjendat</h2><p>Çdo katror është një pikë e programit.</p></div>
+    <div class="pb-two"><div><h3>Parimet Flamingo</h3><div id="pb-flamingo"></div></div><div><h3>Fushat evropiane</h3><div id="pb-europe"></div></div></div>
+    <p class="note">Lidhja e masave me parimet dhe standardet është bërë nga Plani27 dhe pret kontroll nga ekspertë. Për cilësinë e jetës nuk ka një tekst detyrues, prandaj përdoret anketa e Komisionit Evropian për qytetet.</p>
+  </section>
+
+  <section class="section part" id="kufijte">
+    <div class="section-heading"><h2>Çfarë duhet ditur para se ta besosh</h2></div>
+    <div class="pb-two">
+      <p><b>Drejtimi nuk është parti.</b> “Majtas” ose “djathtas” do të thotë se masën e propozojnë më shpesh listat e asaj familjeje në Evropë, 2004–2026. Familjet e partive nuk janë kontrolluar ende.</p>
+      <p><b>Një vlerë 0% mund të jetë boshllëk në hartë.</b> Afërsia matet me OpenStreetMap, ku disa bashki janë hartuar pak. Shifrat e tjera vijnë nga SMP 2024 dhe INSTAT.</p>
+      <p><b>Kostot janë vlerësime të përafërta</b> dhe ende nuk kufizojnë programin. Raportet e banorëve do të hyjnë kur të vijnë të parat.</p>
+      <p id="pb-unknown"></p>
+    </div>
+  </section>
+  <script type="application/json" id="pb-data" set:html={JSON.stringify(drafts).replace(/</g, '\\u003c')} />
+</Base>
+
+<script>
+  import { settings } from '../../settings.ts';
+  import type { Drafts } from '../../data/politikat/directions.ts';
+  type Dir = 'djathtas' | 'gjelber' | 'majtas' | 'qender';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(`pb-${id}`) as T;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const X = JSON.parse($('data').textContent!) as Drafts;
+
+  const dirs: Record<Dir, string> = { djathtas: 'Djathtas', gjelber: 'I gjelbër', majtas: 'Majtas', qender: 'Në qendër' };
+  const dirKeys = Object.keys(dirs) as Dir[];
+  const levels: Record<string, string> = { vendore: 'Bashkia', 'e-ndarë': 'Me shtetin', qendrore: 'Shteti' };
+  const costs: Record<string, string> = { 1: 'nën 200 mijë €', 2: 'deri në 2 mln €', 3: 'mbi 2 mln €' };
+  const flamingo: Record<string, string> = {
+    mjedisi: 'Natyra dhe hapësira publike', transparenca: 'Transparencë', llogaridhenia: 'Llogaridhënie',
+    barazia: 'Të barabartë para ligjit', pjesemarrja: 'Qytetarët vendosin', sherbimet: 'Shërbimet që mungojnë',
+  };
+  const europe: [name: string, what: string, keys: string[]][] = [
+    ['Qeverisje e mirë', '12 parimet e KiE, Karta Evropiane, SIGMA', ['coe12', 'charter', 'sigma']],
+    ['Integritet dhe prokurim', 'Prokurimi i BE-së, integriteti OECD', ['procurement', 'oecd']],
+    ['Mjedis', 'Natura 2000, Aarhus, VNM, përmbytjet', ['nature', 'eia', 'floods', 'bern', 'aarhus']],
+    ['Cilësi jete', 'Anketa e BE-së për qytetet', ['qol']],
+  ];
+
+  const query = new URLSearchParams(location.search);
+  const own = settings();
+  let city = query.get('bashkia') ?? own.bashkia ?? '', dir = (query.get('drejtimi') ?? own.drejtimi ?? '') as Dir;
+  if (!Object.hasOwn(X.cities, city)) city = 'durres';
+  if (!dirKeys.includes(dir)) dir = 'djathtas';
+
+  /** Lines of the diagram: from a need or a source, through the gate, to a measure. */
+  let links: [from: string, to: string, color: string][] = [];
+
+  function draw() {
+    const c = X.cities[city], picks = c.picks[dir], chosen = new Set(picks.map((p) => p.measure));
+    const color = `var(--${dir})`, dirName = dirs[dir].toLowerCase();
+    document.documentElement.style.setProperty('--dir', color);
+    $<HTMLSelectElement>('city').value = city;
+    $('dirs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === dir)));
+
+    links = [];
+    const figure = (indicator: string, v: string) => v.replace('.', ',') + X.indicators[indicator][1];
+    const needs = c.needs.map((n, i) => {
+      const hits = n.answers.filter((m) => chosen.has(m));
+      hits.forEach((m) => links.push([`n${i}`, `m${m}`, 'var(--ink)']));
+      const goal = hits.length && n.target && n.target !== n.value ? ` → ${figure(n.indicator, n.target)}` : '';
+      return `<div class="pb-need ${hits.length ? '' : 'is-open'}" id="pb-n${i}"><span>${esc(X.indicators[n.indicator][0])}</span><b>${figure(n.indicator, n.value)}${goal}</b><span class="pb-bar"><i style="width:${Math.max(2, n.need * 100)}%"></i></span></div>`;
+    }).join('');
+    const item = (m: number, cls: string, co: string) => `<div class="pb-item ${cls}" id="pb-m${m}" style="--c:${co}" tabindex="0"><span>${esc(X.measures[m].title)}</span><small>${levels[X.measures[m].level] ?? ''} · ${costs[X.measures[m].cost]}</small></div>`;
+    const of = (...kinds: string[]) => picks.filter((p) => kinds.includes(p.kind)).map((p) => p.measure);
+    /** Neither a gap nor the direction asked for these. */
+    const onlyKind = picks.filter((p) => !p.kind && p.profile.length).map((p) => p.measure);
+    const forCity = picks.filter((p) => p.profile.length);
+    forCity.forEach((p) => links.push(['kind', `m${p.measure}`, 'var(--secondary)']));
+    c.core.forEach((m) => links.push(['core', `m${m}`, 'var(--primary)']));
+    of('own', 'need+own').forEach((m) => links.push(['dir', `m${m}`, color]));
+    const own = of('own');
+    $('flow').innerHTML = `<svg aria-hidden="true"></svg>
+      <div class="pb-col"><div><h3>Çfarë mungon në ${esc(c.name)}</h3>${needs || '<p>Asnjë mungesë e matur.</p>'}</div>
+        <div class="pb-src pb-src--kind" id="pb-kind"><h3>Profili i qytetit</h3>${[...c.profile.kinds, ...(c.profile.size === 'rural' ? ['rural'] : [])].map((k) => esc(X.kinds[k].replace('Për ', ''))).join(', ')}</div>
+        <div class="pb-src" id="pb-dir" style="--c:${color}"><h3>Drejtimi: ${dirName}</h3>Çfarë propozojnë më shpesh listat e kësaj familjeje në Evropë</div>
+        <div class="pb-src" id="pb-core" style="--c:var(--primary)"><h3>Flamingo dhe Evropa</h3>Pika që i ka çdo program, në çdo drejtim</div></div>
+      <div class="pb-gate" id="pb-gate"><h3>Vijat e kuqe</h3><span>Pa ndërtim mbi gjelbërim</span><span>Pa kontrata pa garë</span><span>Pa kamera pa rregulla</span><h3>Kufijtë</h3><span>10 masa</span><span>Vetëm masa që i përshtaten madhësisë së bashkisë</span><span>Pa masa që bien ndesh</span></div>
+      <div class="pb-col"><div><h3>Përgjigjet për mungesat</h3>${of('need', '').filter((m) => !onlyKind.includes(m)).map((m) => item(m, '', 'var(--ink)')).join('')}${of('need+own').map((m) => item(m, 'is-both', color)).join('')}</div>
+        ${onlyKind.length ? `<div><h3>Për llojin e qytetit</h3>${onlyKind.map((m) => item(m, '', 'var(--secondary)')).join('')}</div>` : ''}
+        ${own.length ? `<div><h3>Zgjedhjet e drejtimit</h3>${own.map((m) => item(m, '', color)).join('')}</div>` : ''}
+        <div><h3>Bërthama e përbashkët</h3>${c.core.map((m) => item(m, '', 'var(--primary)')).join('')}</div></div>`;
+    lines();
+    $('note').innerHTML = `Ky program mbulon <b>${c.met[dir]}%</b> të nevojës që mund të mbulohet me 10 masa. Shiriti tregon sa e madhe është mungesa krahasuar me synimin dhe me bashkitë e tjera; i ndërprerë do të thotë se ky program nuk e trajton. Shigjeta “→” tregon synimin në fund të mandatit. Kuti me anë të ngjyrosur: përgjigje për një mungesë dhe njëkohësisht zgjedhje e drejtimit.`;
+
+    $('compare-title').textContent = `Të njëjtat mungesa në ${c.name}, katër përgjigje`;
+    const byMeasure = new Map<number, Partial<Record<Dir, boolean>>>();
+    for (const k of dirKeys) for (const p of c.picks[k]) byMeasure.set(p.measure, { ...byMeasure.get(p.measure), [k]: p.kind.includes('own') });
+    const first = (o: object) => dirKeys.findIndex((k) => k in o);
+    const rows = [...byMeasure].map(([m, o]) => ({ m, o, n: Object.keys(o).length })).sort((a, b) => b.n - a.n || first(a.o) - first(b.o));
+    const groups: [string, number[]][] = [['Në të katër drejtimet', [4]], ['Në dy ose tre', [2, 3]], ['Vetëm në një', [1]]];
+    $('compare').innerHTML = `<thead><tr><th scope="col">Masa</th>${dirKeys.map((k) => `<th scope="col" style="color:var(--${k})">${dirs[k]}</th>`).join('')}</tr></thead>` + groups.map(([title, ns]) => {
+      const some = rows.filter((r) => ns.includes(r.n));
+      return some.length ? `<tbody><tr class="pb-group"><th colspan="5" scope="rowgroup">${title}: ${some.length}</th></tr>${some.map(({ m, o }) => `<tr><td>${esc(X.measures[m].title)}</td>${dirKeys.map((k) => `<td>${k in o ? `<i class="pb-dot ${o[k] ? 'is-own' : ''}" style="--c:var(--${k})" role="img" aria-label="${o[k] ? 'dallon drejtimin' : 'sepse duhet'}"></i>` : ''}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
+    }).join('');
+
+    const points = [...c.core, ...chosen].map((m) => X.measures[m]);
+    const agenda = (name: string, what: string, n: number, co: string) => `<div class="pb-agenda" style="--c:${co}"><span><b>${name}</b>${what ? `<small>${what}</small>` : ''}</span><span class="pb-squares" role="img" aria-label="${n} pika">${'<i></i>'.repeat(n)}</span></div>`;
+    $('agenda-title').textContent = `Programi ${dirName} në ${c.name} i prek të dyja agjendat`;
+    $('flamingo').innerHTML = Object.entries(flamingo).map(([k, name]) => agenda(name, '', points.filter((p) => p.principles.includes(k)).length, 'var(--primary)')).join('');
+    $('europe').innerHTML = europe.map(([name, what, keys]) => agenda(name, what, points.filter((p) => p.frameworks.some((f) => keys.includes(f))).length, 'var(--ink)')).join('');
+    $('unknown').innerHTML = c.unknown.length
+      ? `<b>Nuk dihet ende për ${esc(c.name)}:</b> ${c.unknown.map((i) => X.indicators[i][0].toLowerCase()).join(', ')}. Një shifër që mungon nuk merret si zero.`
+      : `<b>Për ${esc(c.name)} ka shifra për të gjithë treguesit</b> që përdor llogaritja.`;
+  }
+
+  function lines() {
+    const flow = $('flow'), svg = flow.querySelector('svg');
+    if (!svg || getComputedStyle(svg).display === 'none') return;
+    const box = flow.getBoundingClientRect(), gate = $('gate').getBoundingClientRect();
+    const mid = (r: DOMRect) => r.top - box.top + r.height / 2;
+    svg.innerHTML = links.map(([from, to, co]) => {
+      const a = $(from).getBoundingClientRect(), z = $(to).getBoundingClientRect();
+      const x1 = a.right - box.left + 4, x2 = gate.left - box.left, x3 = gate.right - box.left, x4 = z.left - box.left - 2;
+      const y1 = mid(a), y2 = mid(z), y = Math.max(6, Math.min(box.height - 6, (y1 + y2) / 2)), h = (x2 - x1) / 2, k = (x4 - x3) / 2;
+      return `<path data-a="pb-${from}" data-z="pb-${to}" style="stroke:${co}" d="M${x1} ${y1}C${x1 + h} ${y1} ${x2 - h} ${y} ${x2} ${y}M${x3} ${y}C${x3 + k} ${y} ${x4 - k} ${y2} ${x4} ${y2}"/>`;
+    }).join('');
+  }
+
+  /** Hovering or focusing a box keeps only its own lines and what they join. */
+  function trace(e: Event) {
+    const flow = $('flow'), boxes = '.pb-need, .pb-item, .pb-src';
+    const box = e.type === 'pointerleave' || e.type === 'focusout' ? null : (e.target as Element).closest(boxes);
+    const keep = new Set(box ? [box.id] : []);
+    flow.classList.toggle('is-tracing', !!box);
+    flow.querySelectorAll<SVGPathElement>('path').forEach((p) => {
+      const on = !!box && (p.dataset.a === box.id || p.dataset.z === box.id);
+      p.classList.toggle('is-on', on);
+      if (on) { keep.add(p.dataset.a!); keep.add(p.dataset.z!); }
+    });
+    flow.querySelectorAll(boxes).forEach((n) => n.classList.toggle('is-dim', !!box && !keep.has(n.id)));
+  }
+  for (const type of ['pointerover', 'pointerleave', 'focusin', 'focusout']) $('flow').addEventListener(type, trace);
+
+  const choose = () => {
+    const url = new URL(location.href);
+    url.searchParams.set('bashkia', city);
+    url.searchParams.set('drejtimi', dir);
+    history.replaceState(null, '', url);
+    draw();
+  };
+  $<HTMLSelectElement>('city').addEventListener('change', (e) => { city = (e.target as HTMLSelectElement).value; choose(); });
+  $('dirs').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (b) { dir = b.dataset.k as Dir; choose(); }
+  });
+  draw();
+  new ResizeObserver(() => lines()).observe($('flow'));
+  document.fonts?.ready.then(() => lines());
+</script>
+
+<style is:global>
+  /* The page's own classes start with pb-: most of the markup is written by the script, out of reach of scoped styles. */
+  :root { --djathtas: #2f6db5; --gjelber: #2a7d4f; --majtas: #c8452f; --qender: #8a6508; --on: #fff; }
+  html[data-theme='dark'] { --djathtas: #7db2ef; --gjelber: #6fcf97; --majtas: #ff8f7a; --qender: #e3b341; --on: #141414; }
+  .hero:has(.pb-pick) .hero__note { margin-top: 1rem; }
+  .pb-pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.5rem; }
+  .pb-pick select, .pb-pick button { min-height: 2.75rem; padding: 0 .9rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+  .pb-dirs { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .pb-pick .pb-dirs button { border-color: var(--c); color: var(--c); }
+  .pb-pick .pb-dirs button[aria-pressed='true'] { background: var(--c); color: var(--on); }
+
+  .pb-flow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 8rem minmax(0, 1.25fr); gap: 0 3.5rem; }
+  .pb-flow > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pb-flow path { fill: none; stroke-width: 2; opacity: .55; transition: opacity .15s; }
+  .pb-flow.is-tracing path { opacity: .07; }
+  .pb-flow.is-tracing path.is-on { opacity: 1; stroke-width: 3; }
+  .pb-flow h3, .pb-two h3 { margin-bottom: .4rem; font-size: 1.05rem; }
+  .pb-col { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-width: 0; }
+  .pb-need { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .6rem; padding: .3rem 0; font-size: .9rem; line-height: 1.3; }
+  .pb-need b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pb-bar { grid-column: 1 / -1; height: 7px; margin-top: .25rem; border-radius: 4px; background: var(--line-strong); overflow: hidden; }
+  .pb-bar i { display: block; height: 100%; background: var(--ink); }
+  .pb-need.is-open { color: var(--muted); }
+  .pb-need.is-open .pb-bar i { background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px); }
+  .pb-src { padding: .9rem; border-radius: var(--radius); background: var(--c); color: var(--on); font-size: .9rem; }
+  .pb-src--kind { border: 1.5px solid var(--secondary); background: var(--surface); color: var(--text); }
+  .pb-gate { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 1rem; min-width: 0; padding: 1rem .75rem; border-radius: var(--radius); background: var(--ink); color: var(--ink-reverse); font-size: .85rem; line-height: 1.3; text-align: center; }
+  .pb-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .6rem; margin-bottom: .25rem; padding: .4rem .6rem; border: 1.5px solid var(--c); border-radius: var(--radius-sm); background: var(--surface); font-size: .9rem; line-height: 1.3; }
+  .pb-item small { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+  .pb-item.is-both { padding-right: 1.15rem; border-color: var(--ink); background: linear-gradient(90deg, var(--surface) 0 calc(100% - 10px), var(--c) 0); }
+  .pb-flow .is-dim { opacity: .3; }
+  #pb-note { max-width: 80ch; }
+
+  .pb-rules { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  .pb-rules li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: .25rem 1.5rem; align-items: baseline; width: var(--w); margin-inline: auto; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--c, var(--ink)); color: var(--on); }
+  .pb-rules a { text-decoration: underline; }
+
+  .pb-roles { border-bottom: 1px solid var(--line-strong); }
+  .pb-roles summary { padding: .7rem 0; cursor: pointer; }
+  .pb-roles dl { margin: 0 0 1rem; }
+  .pb-roles dl div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .1rem 1.5rem; padding: .35rem 0; font-size: .92rem; line-height: 1.4; }
+  .pb-roles dd { margin: 0; color: var(--muted); }
+
+  .pb-key { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-size: .9rem; }
+  .pb-dot { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--c, var(--ink)); border-radius: 50%; vertical-align: middle; }
+  .pb-dot.is-own { background: var(--c, var(--ink)); }
+  .pb-table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; font-size: .95rem; }
+  .pb-table :is(th, td) { padding: .45rem .4rem; border-bottom: 1px solid var(--line-strong); text-align: center; }
+  .pb-table :is(th, td):first-child { text-align: start; }
+  .pb-table .pb-group th { padding-top: 1.25rem; border-bottom-color: var(--ink); font-weight: 600; }
+
+  .pb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.75rem 3.5rem; }
+  .pb-agenda { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: .25rem .9rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line-strong); font-size: .95rem; }
+  .pb-agenda small { display: block; color: var(--muted); font-size: .82rem; }
+  .pb-squares { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pb-squares i { width: 16px; height: 16px; border-radius: 3px; background: var(--c); }
+
+  @media (max-width: 860px) {
+    .pb-flow { grid-template-columns: minmax(0, 1fr) 5.25rem minmax(0, 1.3fr); gap: 0 1.6rem; }
+    .pb-gate { padding: .75rem .4rem; font-size: .8rem; }
+    .pb-gate h3 { font-size: .9rem; }
+    .pb-item { grid-template-columns: minmax(0, 1fr); }
+    .pb-item small { white-space: normal; }
+  }
+  @media (max-width: 640px) {
+    .pb-flow { display: flex; flex-direction: column; gap: 1.1rem; }
+    .pb-flow > svg { display: none; }
+    .pb-rules li { grid-template-columns: minmax(0, 1fr); width: 100%; }
+    .pb-table { font-size: .85rem; }
+    .pb-table :is(th, td) { padding: .45rem .2rem; }
+    .pb-agenda { grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); }
+  }
+  @media (max-width: 350px) { .pb-table { font-size: .76rem; } .pb-table :is(th, td) { padding-inline: .1rem; } }
+  @media (prefers-reduced-motion: reduce) { .pb-flow path { transition: none; } }
+</style>

@@ -1,0 +1,155 @@
+---
+/**
+ * Cilësimet: how much each part of a policy's score weighs (src/scoring.ts), the visitor's bashki and how much detail they want
+ * (src/settings.ts says what changes where). Every choice is kept at once, in this browser only.
+ */
+import Base from '../layouts/Base.astro';
+import Slider from '../components/WeightSlider.astro';
+import { newCounties } from '../data/bashkite/cities.ts';
+import { directions, type Direction } from '../data/politikat/politikat.ts';
+import { leaningKeys, leanings, weightNames, type Weight } from '../scoring.ts';
+import { details } from '../settings.ts';
+
+const base = import.meta.env.BASE_URL;
+interface Row { id: Weight; hint: string }
+/** The four parts, each with what it is made of; `osm` stays in view, the rest folds. */
+const parts: (Row & { shown?: Row[]; inside?: Row[] })[] = [
+  { id: 'profile', hint: 'Sa i shkon politika llojit të bashkisë', inside: [{ id: 'general', hint: 'Politikat që nuk janë për një lloj bashkie. Ule për të nxjerrë ato të bëra për vendin' }] },
+  { id: 'indicators', hint: 'Sa e fortë është nevoja sipas shifrave', shown: [{ id: 'osm', hint: 'Nevojat që i tregon vetëm harta. Me 100% vlejnë gjysmën e një shifre nga institucionet' }] },
+  { id: 'problems', hint: 'Rastet e dokumentuara në bashki', inside: [{ id: 'convicted', hint: '' }, { id: 'investigation', hint: 'Ende pa vendim përfundimtar' }, { id: 'audit', hint: 'Nuk është vendim gjykate' }, { id: 'no-process', hint: '' }] },
+  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin', inside: [{ id: 'klsh', hint: 'Kontrolli i Lartë i Shtetit' }, { id: 'vendas', hint: 'Ministri, agjenci dhe institute' }, { id: 'nderkombetar', hint: 'BE, OKB, OECD dhe agjenci zhvillimi' }, { id: 'banke', hint: 'Banka Botërore, BERZH, KfW, BEI' }, { id: 'national', hint: 'Me 100% vlejnë gjysmën e një raporti për bashkinë' }] },
+];
+const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === 'tjeter' ? 'Lista të pavarura dhe pa krah të qartë' : '', color: directions[id as Direction]?.color ?? 'var(--muted)' }));
+---
+<Base title="Cilësimet · Plani27" description="Vendos sa peshon çdo pjesë e vlerësimit të politikave, bashkinë tënde dhe sa hollësi do të shohësh.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Cilësimet</p>
+    <h1><span>Plani27</span> <span class="pink">sipas teje</span></h1>
+    <p class="lead">Zgjidh vetëm çfarë të duhet. Asnjë zgjedhje nuk është e detyrueshme dhe të gjitha faqet mbeten të hapura për këdo.</p>
+    <p class="privacy">Zgjedhjet ruhen vetëm në këtë shfletues. Nuk i mbledhim dhe nuk i lidhim me votat ose raportimet e tua.</p>
+  </section>
+
+  <section class="section section--tight">
+    <form class="settings" data-settings autocomplete="off">
+      <fieldset>
+        <legend>Sa peshon çdo pjesë</legend>
+        <p>Çdo politikë merr pikë nga katër pjesë. Të gjitha nisin me 100%: ul ato që për ty vlejnë më pak. 0% e lë pjesën jashtë.</p>
+        <div class="weights">{parts.map((p) => (
+          <>
+            <Slider id={p.id} label={weightNames[p.id]} hint={p.hint} />
+            {p.shown?.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}
+            {p.inside && <details class="more" data-more><summary>{weightNames[p.id]}, më hollësisht</summary>{p.inside.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}</details>}
+          </>
+        ))}</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Drejtimi politik</legend>
+        <p>Kur të gjitha peshojnë njësoj, krahu nuk jep pikë: ky është standardi, neutral. Ul drejtimet që për ty vlejnë më pak. Atëherë një politikë merr më shumë pikë sa më shumë lista partish të drejtimeve që mbeten lart ta propozojnë në Evropë. Drejtimi që peshon më shumë del i pari edhe te Politikat dhe te “Si ndërtohet programi”.</p>
+        <div class="weights">{sides.map((w) => <Slider {...w} />)}</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Politika të ngjashme</legend>
+        <p>Dy politika janë të ngjashme kur janë për të njëjtin shërbim, p.sh. parkimin, ose për të njëjtin problem. Këtu vendos sa vlejnë pikët e së dytës: 100% e pranon njësoj, 0% mban vetëm një.</p>
+        <div class="weights"><Slider id="similar" label={weightNames.similar} hint="Ule për një listë më të larmishme" /></div>
+      </fieldset>
+
+      <p class="effect">Peshat vendosin cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë: ato me më shumë pikë. Me të gjitha në 100% shfaqet programi standard. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
+
+      <fieldset>
+        <legend>Bashkia jote</legend>
+        <p>Mjetet dhe materialet hapen te kjo bashki.</p>
+        <select name="bashkia" class="button" aria-label="Bashkia jote">
+          <option value="">Pa zgjedhur</option>
+          {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sa hollësi?</legend>
+        <p>Pamja e thjeshtë thotë gjithmonë kur ka lënë diçka jashtë dhe e shfaq me një klikim.</p>
+        <div class="options">
+          {Object.entries(details).map(([k, d]) => <label class="option"><input type="radio" name="detaje" value={k === 'mesatare' ? '' : k} checked={k === 'mesatare'} /><span><b>{d.label}</b><small>{d.hint}</small></span></label>)}
+        </div>
+      </fieldset>
+
+      <div class="end">
+        <button type="button" class="button" data-reset>Kthe gjithçka si në fillim</button>
+        <p role="status" data-status></p>
+      </div>
+    </form>
+    <noscript><p>Cilësimet kanë nevojë për JavaScript.</p></noscript>
+  </section>
+</Base>
+
+<script>
+  import { standard, weightKeys, type Weights } from '../scoring.ts';
+  import { save, settings, type Detail } from '../settings.ts';
+  const form = document.querySelector<HTMLFormElement>('[data-settings]')!, status = form.querySelector<HTMLElement>('[data-status]')!;
+  const field = (name: string) => form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement | HTMLInputElement;
+  const link = form.querySelector<HTMLAnchorElement>('[data-result]')!, first = { href: link.href, text: link.textContent };
+
+  /** What each slider says, and the bashki the link leads to. */
+  const paint = () => {
+    for (const k of weightKeys) {
+      const input = field(k) as HTMLInputElement, n = Number(input.value), text = `${n}%`;
+      form.querySelector(`[data-out="${k}"]`)!.textContent = text;
+      input.setAttribute('aria-valuetext', text);
+      input.closest('[data-weight]')!.classList.toggle('is-own', n !== standard[k]);
+    }
+    const city = field('bashkia') as HTMLSelectElement;
+    link.href = city.value ? first.href.replace('/tirane/', `/${city.value}/`) : first.href;
+    link.textContent = city.value ? `Shiko renditjen për bashkinë ${city.selectedOptions[0].text} →` : first.text;
+  };
+  const s = settings();
+  field('bashkia').value = s.bashkia ?? '';
+  // „mesatare” is the site as it is: it is kept as no choice
+  field('detaje').value = s.detaje === 'mesatare' ? '' : s.detaje ?? '';
+  for (const k of weightKeys) field(k).value = String(s.peshat[k]);
+  paint();
+  // what the visitor changed is not left folded
+  for (const d of form.querySelectorAll<HTMLDetailsElement>('[data-more]')) d.open = !!d.querySelector('.is-own');
+
+  const keep = (done: string) => {
+    const peshat = Object.fromEntries(weightKeys.map((k) => [k, Number(field(k).value)])) as Weights;
+    status.textContent = save({ bashkia: field('bashkia').value || undefined, detaje: (field('detaje').value || undefined) as Detail | undefined, peshat })
+      ? done : 'Ky shfletues nuk lejon ruajtjen: zgjedhjet vlejnë vetëm në këtë faqe.';
+  };
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', () => { paint(); keep('U ruajt.'); });
+  form.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); paint(); keep('Gjithçka u kthye te standardi.'); });
+</script>
+
+<style>
+  .hero--compact { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+  .hero--compact h1 { margin-bottom: 0; }
+  .hero--compact .lead { margin-top: .8rem; }
+  .privacy { max-width: 62ch; margin: 1rem 0 0; color: var(--muted); font-size: .95rem; }
+  .section--tight { padding-top: clamp(1.8rem, 4vw, 2.8rem); padding-bottom: clamp(1.8rem, 4vw, 2.8rem); }
+  .settings { display: grid; gap: clamp(1.8rem, 4vw, 2.6rem); max-width: 60rem; }
+  fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+  legend { padding: 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
+  fieldset > p { max-width: 62ch; margin: .25rem 0 0; color: var(--muted); }
+  fieldset > :is(.options, select) { margin-top: .9rem; }
+  select { appearance: auto; min-width: min(20rem, 100%); }
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+  .option { display: flex; align-items: start; gap: .65rem; padding: .8rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+  .option:hover { border-color: var(--text); }
+  .option:has(:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .option:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .option input { flex: none; margin: .25rem 0 0; accent-color: var(--primary); }
+  .option span { display: grid; gap: .1rem; }
+  .option b { font-weight: 600; }
+  .weights { margin-top: .9rem; border-top: 1px solid var(--line); }
+  .more { border-bottom: 1px solid var(--line); }
+  .more summary { padding: .6rem 0 .6rem 1.4rem; color: var(--muted); font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .more summary:hover { color: var(--text); }
+  .more summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .more > :global([data-weight]:last-child) { border-bottom: 0; }
+  .effect { max-width: 62ch; margin: 0; line-height: 1.55; }
+  .effect a { color: var(--secondary); font-weight: 600; }
+  .option small { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+  .end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+  .end p { margin: 0; color: var(--muted); }
+</style>

@@ -1,0 +1,55 @@
+---
+/** Grantet sipas politikës (Shtresat menu, Grantet): each policy of ours that grants touch, the indicators that show its need, the projects so far and the schemes that can pay for it. */
+import Base from '../../layouts/Base.astro';
+import '../../styles/metodologjia.css';
+import LayerNav from '../../components/LayerNav.astro';
+import { fundedPolicies, fundedProjects } from '../../data/politikat/grantet.ts';
+import { groupsOf, policyRows } from '../../data/politikat/rregullat.ts';
+import { themes } from '../../data/politikat/politikat.ts';
+
+const b = import.meta.env.BASE_URL;
+const shortOf = new Map(groupsOf(() => true).flatMap((g) => g.rows).map((i) => [i.id, i.short]));
+const groups = Object.entries(themes).map(([key, label]) => ({ key, label, rows: fundedPolicies.filter((p) => p.theme === key) })).filter((g) => g.rows.length);
+const never = fundedPolicies.filter((p) => !p.projects.length).length, loose = fundedProjects.filter((p) => !p.policies.length).length;
+const cities = (p: (typeof fundedPolicies)[number]) => new Set(p.projects.map((x) => x.row)).size;
+---
+<Base title="Grantet sipas politikës · Plani27" description="Cilat politika të Plani27 kanë marrë para nga donatorët, cilët tregues tregojnë nevojën dhe cilat skema mund t’i financojnë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Shtresat · Grantet</p>
+    <h1><span>Cilat politika</span> <span class="pink">financohen me grante</span></h1>
+    <p class="lead">{fundedPolicies.length} nga {policyRows.length} politikat tona lidhen me një projekt të financuar ose me një skemë. {never} prej tyre kanë një skemë, por ende asnjë projekt.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Lidhjet i ka vendosur Plani27, sipas titullit të projektit dhe asaj që skema thotë se financon, pa kontroll nga ekspertët.</p>
+  </section>
+  <LayerNav family="grantet" />
+
+  <section class="section section--tight">
+    <div class="table-wrap table-card" tabindex="0" role="region" aria-label="Politikat dhe grantet"><table class="by-policy">
+      <thead><tr><th scope="col">Politika</th><th scope="col">Treguesit e nevojës</th><th scope="col">Projekte deri tani</th><th scope="col">Skemat që mund ta financojnë</th></tr></thead>
+      {groups.map((g) => (
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">{g.label}</th></tr>
+          {g.rows.map((p) => (
+            <tr id={p.id}>
+              <th scope="row"><a href={`${b}politikat/#${p.id}`}>{p.title}</a></th>
+              <td>{p.needs.length ? p.needs.map((i) => shortOf.get(i)).join(' · ') : <span class="muted">Pa tregues</span>}</td>
+              <td>{p.projects.length ? <a href={`${b}grantet/?politika=${p.id}#fushat`}>{p.projects.length} në {cities(p)} bashki</a> : <span class="muted">Asnjë</span>}</td>
+              <td>{p.schemes.length ? p.schemes.map((s) => <a class="line" href={`${b}grantet/skemat/#${s.id}`}>{s.name}</a>) : <span class="muted">Asnjë nga lista jonë</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table></div>
+    <p class="muted small">{loose} nga {fundedProjects.length} rreshtat e projekteve nuk lidhen me asnjë politikë tonën, si <a href={`${b}grantet/?politika=-#fushat`}>trashëgimia, turizmi dhe një pjesë e shërbimeve sociale</a>. Kur disa bashki kanë të njëjtin projekt, numërohet një herë për secilën. Disa skema janë mbyllur: gjendja është te <a href={`${b}grantet/skemat/`}>Ku mund të aplikohet</a>. Pse një tregues lidhet me një politikë: <a href={`${b}metodologjia/matrica/politikat/`}>Politikat dhe treguesit</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .by-policy tr[id] { scroll-margin-top: 6rem; }
+  .by-policy tr:target > * { background: var(--primary-soft); }
+  .by-policy .group th { background: var(--surface-alt); font-family: var(--font-display); }
+  .by-policy th[scope=row] { width: 32%; font-weight: 600; }
+  .by-policy a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .by-policy .line { display: block; }
+  .small { margin-top: 1rem; font-size: .9rem; }
+  .small a { color: var(--secondary); text-decoration: underline; }
+</style>

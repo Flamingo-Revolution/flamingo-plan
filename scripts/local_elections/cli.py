@@ -11,6 +11,7 @@
                                                               the data layers (facts, problems, programme) as CSV
     local-elections data [<repo>] [--spec albania] [--pbf x.osm.pbf] [--cached]
                                                               the data build: OpenStreetMap extract → measured access
+    local-elections directions [<repo>] [--out <folder>]      one programme per municipality and political direction
     local-elections site [<repo>]                             the analysis the Plani Flamingo site renders
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import access, dataset, layers, opendata, osm, plani_flamingo, report, site, spec as specs
+from . import access, dataset, directions, layers, opendata, osm, plani_flamingo, report, site, spec as specs
 from .model import Dataset, Source
 
 
@@ -64,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cached", action="store_true", help="use the layers already in .cache/ without the extract")
     p.add_argument("--out", help="write under this folder instead of the repo (to compare)")
     p.add_argument("--fetched-at", help="date of the extract, when the cache's file dates are not it (YYYY-MM-DD)")
+    p = sub.add_parser("directions", help="one programme per municipality and political direction (data/generated/directions/)")
+    p.add_argument("repo", nargs="?", default=".")
+    p.add_argument("--spec", default="albania")
+    p.add_argument("--out", help="default: <repo>/data/generated/directions")
     p = sub.add_parser("site", help="write the analysis the Plani Flamingo site renders (data/generated/analysis/)")
     p.add_argument("repo", nargs="?", default=".")
     p.add_argument("--spec", default="albania")
@@ -132,6 +137,10 @@ def main(argv: list[str] | None = None) -> int:
                 (out / ".cache").exists() or (out / ".cache").symlink_to((Path(args.repo) / ".cache").resolve())
             osm.build(s, out, plani_flamingo.service_edits(args.repo), Path(args.pbf) if args.pbf else None, use_cache=args.cached,
                       fetched_at=args.fetched_at)
+        elif args.cmd == "directions":
+            tables = directions.build(specs.load(args.spec), args.repo)
+            out = directions.save(tables, args.out or Path(args.repo) / "data/generated/directions")
+            print(f"Wrote {out}: " + ", ".join(f"{k}.csv ({len(v)})" for k, v in tables.items()))
         elif args.cmd == "site":
             s = specs.load(args.spec)
             ds = plani_flamingo.load(args.repo, warn=lambda m: print(f"  ! {m}", file=sys.stderr))
