@@ -4,28 +4,20 @@ The site computes nothing itself: it renders these files. `local-elections site`
 `data/generated/analysis/`:
 
     pillars.json     the mapped services: labels, colours, walking distance, OSM rule (small: the maps load it)
-    spec.json        the rest of the country spec: the catalogue and its frameworks, principles, weights
+    spec.json        the rest of the country spec: the catalogue and its frameworks and principles
     merged.json      the merged municipalities of the reform, with their units ({ city, units } per entry)
-    programme.json   per municipality (the old map and the merged ones): every recommendation scored, in order,
-                     with its tier
     swing.json       the swing index of the election map, most open first
-    facts.json       per municipality of the election map: what the materials are filled with
 
-Keys are camelCase, as the site's types have them. Quadrants and expert field checks use the site's words.
+Keys are camelCase, as the site's types have them.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from . import campaign
 from .model import Dataset, Municipality, Spec, Unit
-from .programme import Scorer
 from .swing import swing_all
 from .territory import election_map, merged_slug, ranking, receivers
-
-QUADRANT = {"start": "fillo", "prepare": "pergatit", "verify": "verifiko", "quick": "shpejt", "later": "pret"}
-FIELD = {"confirmed": "konfirmuar", "refuted": "nuk-konfirmohet"}
 
 
 def _pillars(spec: Spec) -> dict:
@@ -36,7 +28,6 @@ def _pillars(spec: Spec) -> dict:
 
 
 def _spec(spec: Spec) -> dict:
-    w = spec.weights
     return {
         "country": spec.country,
         "frameworks": spec.frameworks,
@@ -46,15 +37,6 @@ def _spec(spec: Spec) -> dict:
         "competences": {k: {"label": c.label, "score": c.score} for k, c in spec.competences.items()},
         "costLabels": {str(k): c.label for k, c in spec.costs.items()},
         "groups": spec.groups,
-        "mapless": w.get("mapless_domains", []),
-        "weights": {
-            "need": w["need"], "priority": w["priority"],
-            "expert": {"feasibilityShare": w["expert"]["feasibility_share"], "disagree": w["expert"]["disagree"],
-                       "minRaters": w["expert"]["min_raters"]},
-            "feasibility": w["feasibility"], "split": w["split"],
-            "tier": {"priority": w["tier"]["priority"], "feasibility": w["tier"]["feasibility"], "size": w["tier"]["size"],
-                     "minPriority": w["tier"]["min_priority"], "domainPenalty": w["tier"]["domain_penalty"]},
-        },
         "recommendations": [
             {k: v for k, v in {
                 "id": r.id, "domain": r.domain, "group": r.group, "title": r.title, "body": r.body, "scope": r.scope,
@@ -95,23 +77,6 @@ def export(spec: Spec, ds: Dataset, out: str | Path) -> dict[str, int]:
     target = election_map(spec, ds)  # adds the merged municipalities to ds
     ranks = {m.slug: (r, len(target)) for m, _, r in ranking(spec, target)}
     merged = [ds.municipalities[merged_slug(spec, r)] for r in receivers(spec)]
-    scorer = Scorer(spec, ds)
-
-    programme = {}
-    for m in [x for x in ds.municipalities.values() if not x.parts] + merged:
-        scored = scorer.score(m)
-        tiers = scorer.tiers(scored)
-        pick = {s.rec.id: n for n, s in enumerate(tiers["must"] + tiers["second"])}
-        programme[m.slug] = [{
-            "id": s.rec.id, "priority": s.priority, "components": s.components, "feasibility": s.feasibility,
-            "feasibilityModel": s.feasibility_model, "feasibilityParts": s.feasibility_parts,
-            "quadrant": QUADRANT.get(s.quadrant) if s.quadrant else None, "lowConfidence": s.low_confidence,
-            "experts": {"pending": s.experts.pending, "raters": s.experts.raters, "need": s.experts.need,
-                        "feasibility": s.experts.feasibility, "spread": s.experts.spread, "disagree": s.experts.disagree,
-                        "field": FIELD.get(s.experts.field) if s.experts.field else None},
-            "units": [u.slug for u in s.units], "basis": s.basis,
-            "tier": s.tier if s.rec.id in pick else None, "pick": pick.get(s.rec.id), "filler": s.filler if s.rec.id in pick else None,
-        } for s in scored]
 
     swings = swing_all(spec, ds, [m.slug for m in target])
     swing = [{"slug": s.slug, "members": s.members, "index": s.index, "parts": s.parts, "trails": s.trails,
@@ -121,17 +86,11 @@ def export(spec: Spec, ds: Dataset, out: str | Path) -> dict[str, int]:
                            if s.facts["seats"] else {}),
                         "cases": s.facts["cases"], "events": s.facts["events"]}} for s in swings]
 
-    facts = {}
-    for m in target:
-        r, of = ranks[m.slug]
-        f = campaign.facts(spec, ds, scorer, m, r, of)
-        facts[m.slug] = {"lacks": [{"value": x["value"], "text": x["text"]} for x in f["lacks"]], "proposals": f["proposals"]}
-
     files = {
         "pillars.json": _pillars(spec), "spec.json": _spec(spec),
         "merged.json": [{"city": _city(m, ranks[m.slug][0], ranks[m.slug][1], len(ds.units_of(m.slug))),
                          "units": [_unit(u, n + 1) for n, u in enumerate(ds.units_of(m.slug))]} for m in merged],
-        "programme.json": programme, "swing.json": swing, "facts.json": facts,
+        "swing.json": swing,
     }
     for name, data in files.items():
         (out / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

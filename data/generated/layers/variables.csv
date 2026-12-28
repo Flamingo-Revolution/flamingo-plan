@@ -38,6 +38,8 @@ infrastructure.homes_per_km2,infrastructure,Dendësia e banesave,banesa/km²
 infrastructure.cycle_km,infrastructure,Korsi biçikletash,km
 infrastructure.piped_water_share,infrastructure,Banesa me ujësjellës brenda banesës,% e banesave të banuara
 infrastructure.flush_toilet_share,infrastructure,Banesa me tualet brenda banesës,% e banesave të banuara
+infrastructure.vacant_homes_share,infrastructure,Banesa të pabanuara,% e banesave
+infrastructure.apartment_share,infrastructure,Banesa në pallate,% e banesave të banuara
 governance.ppv_approved,governance,Plan i Përgjithshëm Vendor i miratuar,"1 po, 0 jo"
 governance.ppv_year,governance,Viti i miratimit të PPV,viti
 governance.ppv_changes,governance,Ndryshime të PPV pas miratimit,ndryshime

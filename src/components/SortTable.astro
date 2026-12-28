@@ -3,17 +3,17 @@
  * the figures (who governs): each cell has one or more lines, sorted by the first. */
 export interface Column { label: string; title?: string; /** How a value is printed. */ show: (n: number) => string; /** Colours the cell: −2 and −1 orange (below), 0 none, 1 and 2 blue (above). The page explains the scale in the `key` slot. */ tone?: (n: number) => number }
 export interface Line { text: string; sub?: string; color?: string }
-interface Props { label: string; columns: Column[]; /** Headings of the text columns. */ texts?: string[]; rows: { name: string; href?: string; texts?: Line[][]; values: (number | null)[]; note?: string }[]; /** The country, as the last row. */ total?: (number | null)[]; /** Heading of the `note` column. */ noteLabel?: string; /** Heading of the first column. */ nameLabel?: string }
-const { label, columns, texts = [], rows, total, noteLabel, nameLabel = 'Bashkia' } = Astro.props;
+interface Props { label: string; /** The column the rows come sorted by, largest first; by name without it. */ sorted?: number; columns: Column[]; /** Headings of the text columns. */ texts?: string[]; rows: { name: string; href?: string; texts?: Line[][]; values: (number | null)[]; note?: string }[]; /** The country, as the last row. */ total?: (number | null)[]; /** Heading of the `note` column. */ noteLabel?: string; /** Heading of the first column. */ nameLabel?: string }
+const { label, sorted, columns, texts = [], rows, total, noteLabel, nameLabel = 'Bashkia' } = Astro.props;
 const cell = (v: number | null, i: number) => (v === null ? '–' : columns[i].show(v));
 ---
 <slot name="key" />
 <div class="sort-table" tabindex="0" role="region" aria-label={label}>
   <table data-sort-table>
     <thead><tr>
-      <th scope="col" aria-sort="ascending"><button type="button">{nameLabel}</button></th>
+      <th scope="col" aria-sort={sorted === undefined ? 'ascending' : undefined}><button type="button">{nameLabel}</button></th>
       {texts.map((t) => <th scope="col" class="sort-table__text" data-words><button type="button">{t}</button></th>)}
-      {columns.map((c) => <th scope="col" title={c.title}><button type="button">{c.label}</button></th>)}
+      {columns.map((c, i) => <th scope="col" title={c.title} aria-sort={i === sorted ? 'descending' : undefined}><button type="button">{c.label}</button></th>)}
       {noteLabel && <th scope="col" class="sort-table__note">{noteLabel}</th>}
     </tr></thead>
     <tbody>

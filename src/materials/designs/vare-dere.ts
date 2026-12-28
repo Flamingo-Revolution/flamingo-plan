@@ -45,7 +45,7 @@ export const doorHanger: Design = {
         qr(x.reportUrl, mm(26)),
         h('div', { fontFamily: display, fontSize: 24, fontWeight: 700 }, 'Raporto'),
         t.raporto && h('div', { fontSize: 13, fontWeight: 600, color: c.muted, textAlign: 'center' }, t.raporto),
-        h('div', { fontSize: 12, fontWeight: 700, color: c.strong, textAlign: 'center' }, shortUrl(x.reportUrl))),
+        h('div', { fontSize: 12, fontWeight: 700, color: c.strong, textAlign: 'center' }, shortUrl(x.reportUrl.split('?')[0]))),
       imprintBelow(t, 9, c.ink, mm(BLEED + 6), mm(BLEED + 2.5)),
     );
     return [front, back];

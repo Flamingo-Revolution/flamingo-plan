@@ -131,7 +131,7 @@ export const densityLabel = (u: Unit) => (u.homesPerKm2 > 500 ? 'qytet i dendur'
 /** Pillars a unit should act on first: below 85 % or clearly below the city. */
 export const prioritiesOf = (u: Unit, city: City) => byWeakness(u.access).filter((k) => u.access[k] < 85 || u.access[k] < city.access[k] - 5);
 
-/** Base URL of a city's pages. */
+/** A city's page, or Raporto with that city chosen. */
 const baseUrl = import.meta.env.BASE_URL;
-export const cityHref = (slug: string, page: '' | 'raporto' | 'kontribuo' = '') => `${baseUrl}${slug}/${page ? `${page}/` : ''}`;
+export const cityHref = (slug: string, page: '' | 'raporto' = '') => (page ? `${baseUrl}raporto/?bashkia=${slug}` : `${baseUrl}${slug}/`);
 export const unitHref = (city: string, unit: string) => `${baseUrl}${city}/programi/${unit}/`;

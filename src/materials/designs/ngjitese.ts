@@ -30,7 +30,7 @@ export const stickersA4: Design = {
           h('div', { padding: 6, background: c.white, flexShrink: 0 }, qr(x.reportUrl, mm(30))),
           h('div', { flexDirection: 'column', gap: 6 },
             h('div', { fontFamily: display, fontSize: 30, fontWeight: 700, color: c.white }, 'Raporto'),
-            h('div', { fontSize: 12, fontWeight: 600, color: '#c2bfb2' }, shortUrl(x.reportUrl)))),
+            h('div', { fontSize: 12, fontWeight: 600, color: '#c2bfb2' }, shortUrl(x.reportUrl.split('?')[0])))),
         legal(c.white)),
       square(c.strong,
         h('div', { flexDirection: 'column' }, ...lines(t.voto).slice(0, 3).map((l, i) => big(62, i === 2 ? c.ink : c.white, l, { lineHeight: 1 }))),

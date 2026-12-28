@@ -1,5 +1,5 @@
 /**
- * Citizen reports: what a resident can report about (the form on /<city>/raporto/) and where a report stands once the
+ * Citizen reports: what a resident can report about (the form on /raporto/) and where a report stands once the
  * team has read it (the Raportimet tab of the private reports workbook, shown on /harta/). Shared by the form, the map and
  * scripts/editorial.ts so a category or a status means the same thing everywhere.
  */

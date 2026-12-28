@@ -7,7 +7,6 @@
 import type { PillarKey } from '../data/treguesit/pillars.ts';
 import type { Quality, ServiceState } from '../data/problemet/quality.ts';
 import type { ReportStatus } from '../data/problemet/reports.ts';
-import type { Competence, CostBand, ExpertiseKey, FlamingoKey, FrameworkKey } from '../data/politikat/catalogue.ts';
 import type { GroupKey } from '../data/politikat/groups.ts';
 
 export type Status = 'draft' | 'final';
@@ -213,37 +212,6 @@ export interface CitizenReport {
   updated?: string;
 }
 
-/**
- * A point of the programme that only this city has (Durrës: the floods, the port), from the Pikat vendore tab. Shown on
- * the city's page, where residents vote how well it fits; published only with a source URL, an EU framework and a
- * Flamingo principle.
- */
-export interface LocalPoint {
-  /** Unique in the city; /<city>/#<id> opens it, and it is voted on as <city>:<id>. */
-  id: string;
-  status: Status;
-  /** The basic of the Flamingo plan it belongs to (src/data/politikat/groups.ts). */
-  group: GroupKey;
-  title: string;
-  /** What we commit to do. */
-  body: string;
-  /** Where things stand today, with figures and who says so. */
-  situation: string;
-  /** Measurable target for 2031. */
-  target?: string;
-  /** Unit slugs it concerns; none: the whole bashkia. */
-  units?: string[];
-  competence: Competence;
-  cost: CostBand;
-  months: number;
-  /** At least one of each: the EU and Flamingo gates. */
-  frameworks: [FrameworkKey, ...FrameworkKey[]];
-  flamingo: [FlamingoKey, ...FlamingoKey[]];
-  /** The expertise needed to judge it (expertiseAreas in src/data/politikat/catalogue.ts), most needed first. */
-  expertise?: ExpertiseKey[];
-  sources: [Source, ...Source[]];
-}
-
 export interface CityEditorial {
   /** One or two sentences that frame the city's situation, shown on the city's page. */
   summary?: string;
@@ -261,16 +229,12 @@ export interface CityEditorial {
   events?: CityEvent[];
   /** Replaces the national commitment for a pillar in this city. */
   program?: Partial<Record<PillarKey, Commitment>>;
-  /** Commitments beyond the seven pillars (water, waste, roads…). */
-  extra?: (Commitment & { id: string; label: string; /** F1–F3, the basic of the plan it belongs to. */ group: GroupKey })[];
   /** Corrections and quality checks of the services on the map. */
   services?: ServiceEdit[];
   /** Published citizen reports. */
   reports?: CitizenReport[];
   /** Expert judgements of the recommendations for this city. */
   assessments?: Assessment[];
-  /** Points of the programme for this city only (Pikat vendore tab). */
-  local?: LocalPoint[];
   /** Interventions per unit slug. */
   units?: Record<string, { note?: string; interventions: Intervention[] }>;
 }

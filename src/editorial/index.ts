@@ -1,14 +1,15 @@
 /**
- * Loads the editorial content of each city and merges it with the national defaults. The plan (program, extra, unit
+ * Loads the editorial content of each city and merges it with the national defaults. The plan (program, unit
  * notes and interventions), expert assessments of the recommendations, candidates, scandals, events, mandates, pledges, problems, services and reports come from the
  * team's Google Sheet, downloaded to data/editorial/sheets.json by scripts/editorial.ts. The rest (summary, elections) is
  * still written in src/editorial/cities/<slug>.ts; for a field present in both, the sheet wins.
  */
 import { program as national } from '../data/politikat/program.ts';
-import { pillarKeys, type PillarKey } from '../data/treguesit/pillars.ts';
+import { pillarKeys, pillars, type PillarKey } from '../data/treguesit/pillars.ts';
+import { byWeakness, type CityData } from '../data/bashkite/cities.ts';
 import sheets from '../../data/editorial/sheets.json';
 import { partsOf } from '../data/bashkite/reform.ts';
-import type { Assessment, Candidate, CitizenReport, CityEditorial, CityEvent, Commitment, Election, Intervention, Mandate, Pledge, Scandal, ServiceEdit, Source } from './types.ts';
+import type { Candidate, CitizenReport, CityEditorial, CityEvent, Commitment, Election, Intervention, Mandate, Scandal, ServiceEdit, Source } from './types.ts';
 
 export type * from './types.ts';
 
@@ -18,6 +19,17 @@ const bySlug = new Map(Object.entries(files).map(([path, mod]) => [path.replace(
 const fromSheets = sheets as Record<string, CityEditorial>;
 
 export const editorialOf = (slug: string): CityEditorial => ({ ...bySlug.get(slug), ...fromSheets[slug] });
+
+/** The city in a sentence or two, for its page and its Excel: the team's own words, or else what its homes lack most. */
+export const summaryOf = ({ city, units }: CityData): string => {
+  const own = editorialOf(city.slug).summary;
+  if (own) return own;
+  const weak = byWeakness(city.access).filter((k) => city.access[k] < 85)[0];
+  if (!weak) return `${city.name} i ka shumicën e shërbimeve bazë afër shtëpisë. Pyetjet këtu janë cilësia, kapaciteti dhe mirëmbajtja.`;
+  const share = city.floorKm2 ? Math.round((100 * city.floorWithout[weak]) / city.floorKm2) : 0;
+  const forgotten = units.filter((u) => u.homes >= 50).sort((a, b) => a.index - b.index).slice(0, 3);
+  return `Në ${city.name}, ${share}% e sipërfaqes së banimit nuk ka ${pillars[weak].label.toLowerCase()} brenda ${pillars[weak].minutes} minutash në këmbë.${forgotten.length > 1 ? ` Më larg shërbimeve janë ${forgotten.map((u) => u.name).join(', ')}.` : ''}`;
+};
 
 /** The seven commitments for a city: its own where written, else the national text. */
 export const programOf = (slug: string): Record<PillarKey, Commitment> =>
@@ -32,13 +44,6 @@ export const scandalsOf = (slug: string): Scandal[] =>
 
 export const interventionsOf = (city: string, unit: string): { note?: string; interventions: Intervention[] } =>
   editorialOf(city).units?.[unit] ?? { interventions: [] };
-
-/** Expert judgements of the recommendations for a city, from the Vlerësimet tab, by recommendation id. */
-export const assessmentsOf = (slug: string): Map<string, Assessment[]> => {
-  const by = new Map<string, Assessment[]>();
-  for (const a of editorialOf(slug).assessments ?? []) by.set(a.rec, [...(by.get(a.rec) ?? []), a]);
-  return by;
-};
 
 /** The team's corrections and quality checks of the services on the map. */
 export const serviceEditsOf = (slug: string): ServiceEdit[] => ofParts(slug, (s) => editorialOf(s).services ?? []) ?? editorialOf(slug).services ?? [];
@@ -73,13 +78,6 @@ export const candidatesOf = (slug: string): Candidate[] =>
 export const electionsOf = (slug: string): Election[] =>
   (editorialOf(slug).elections ?? []).filter((e) => e.sources?.some((x) => /^https?:\/\//.test(x.url))).sort((a, b) => b.year - a.year);
 
-/** Pledges are shown only with a source URL. */
-export const pledgesOf = (slug: string): Pledge[] =>
-  (editorialOf(slug).pledges ?? []).filter((p) => p.sources?.some((x) => /^https?:\/\//.test(x.url)));
-
-export const outcomeLabels: Record<Pledge['outcome'], string> = {
-  mbajtur: 'E mbajtur', pjesërisht: 'Pjesërisht', 'pa-mbajtur': 'E pambajtur', 'në-proces': 'Në proces',
-};
 export const runningLabels: Record<NonNullable<Candidate['running']>, string> = {
   konfirmuar: 'Kandidaturë e konfirmuar', 'i-mundshëm': 'Kandidat i mundshëm', 'nuk-kandidon': 'Nuk kandidon',
 };
@@ -160,16 +158,3 @@ export function partyRecordOf(city: string, c: Candidate, allCities: string[]) {
   const nameOf = (s: Scandal) => (s.people ?? []).map((id) => people.find((p) => p.id === id)?.name).filter(Boolean).join(', ');
   return { party: partyName(c.party), mandates, here: here.map((s) => ({ scandal: s, who: nameOf(s) })), elsewhere };
 }
-
-/** Documented cases per party across the given cities, most first. */
-export const scandalsByParty = (slugs: string[]) => {
-  const counts = new Map<string, { party: string; n: number }>();
-  for (const city of slugs) for (const s of scandalsOf(city)) {
-    const p = scandalParty(city, s);
-    const key = partyKey(p) || '?';
-    const entry = counts.get(key) ?? { party: p ? partyName(p) : 'Pa parti të identifikuar', n: 0 };
-    entry.n++;
-    counts.set(key, entry);
-  }
-  return [...counts.values()].sort((a, b) => b.n - a.n);
-};

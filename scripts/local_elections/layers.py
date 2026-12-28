@@ -7,8 +7,8 @@ Eight layers, two kinds of thing:
   the variable id (`population.total`, `services.shkolla.access`). A new source (a census table, an OSM extract, a
   yearbook) only has to produce rows like these.
 * **statements**, linked to the facts by variable id: `problems` (a variable is bad in a place, or residents say so),
-  `recommendations` (the catalogue: what a point does and which variable it moves) and `programme` (the points chosen
-  for a place, each naming the problem it answers).
+  and `recommendations` (the catalogue: what a point does and which variable it moves). Which policies each place gets is
+  not a layer: adapt.py chooses them.
 
 On disk, one folder of CSV files (open in any spreadsheet):
 
@@ -18,7 +18,6 @@ On disk, one folder of CSV files (open in any spreadsheet):
     facts.csv            place, variable, value, year, source
     problems.csv         id, place, variable, title, value, origin, source
     recommendations.csv  id, variable, domain, scope, title
-    programme.csv        place, point, kind, tier, priority, feasibility, problem
 
 What goes in is set in the country spec's `layers.toml`: the variable dictionary, the sources, the CSV tables to
 read (a column → variable map each), and the rules that turn a fact into a problem.
@@ -34,10 +33,9 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from .model import Dataset, Indicators, Spec
-from .programme import Scorer
 from .territory import election_map
 
-LAYERS = ("population", "social", "services", "infrastructure", "governance", "problems", "recommendations", "programme")
+LAYERS = ("population", "social", "services", "infrastructure", "governance", "problems", "recommendations")
 FACT_LAYERS = LAYERS[:5]
 LEVELS = ("country", "region", "municipality", "unit")
 
@@ -101,18 +99,6 @@ class Rec:
 
 
 @dataclass
-class Point:
-    place: str
-    point: str
-    #: 'catalogue' (a recommendation) or 'local' (a point only this place has)
-    kind: str
-    tier: str = ""
-    priority: str = ""
-    feasibility: str = ""
-    problem: str = ""
-
-
-@dataclass
 class Layers:
     places: list[Place]
     variables: list[Variable]
@@ -120,11 +106,10 @@ class Layers:
     facts: list[Fact]
     problems: list[Problem]
     recommendations: list[Rec]
-    programme: list[Point]
 
 
 FILES = {"places": Place, "variables": Variable, "sources": SourceRef, "facts": Fact, "problems": Problem,
-         "recommendations": Rec, "programme": Point}
+         "recommendations": Rec}
 
 
 # ----------------------------------------------------------------------------------------------------- config
@@ -327,26 +312,9 @@ def build(spec: Spec, ds: Dataset, root: str | Path = ".", extra_problems: list[
     for rid in set(links) - {r.id for r in spec.recommendations}:
         warn(f"layers.toml [links]: unknown recommendation {rid}")
     recs = [Rec(r.id, var_of(r) or links.get(r.id, ""), r.domain, r.scope, r.title) for r in spec.recommendations]
-    rec_var = {r.id: r.variable for r in recs}
-
-    # programme: the musts and second priority of each municipality of the election map, then its local points
-    scorer = Scorer(spec, ds)
-    by_place = {}
-    for p in problems:
-        by_place.setdefault((p.place, p.variable), p.id)
-    programme: list[Point] = []
-    for m in target:
-        tiers = scorer.tiers(scorer.score(m))
-        for tier in ("must", "second"):
-            for s in tiers[tier]:
-                programme.append(Point(m.slug, s.rec.id, "catalogue", tier, "" if s.priority is None else str(s.priority),
-                                       str(s.feasibility), by_place.get((m.slug, rec_var[s.rec.id]), "")))
-        for lp in ds.local_points:
-            if lp.municipality in (m.parts or [m.slug]):
-                programme.append(Point(m.slug, lp.id, "local", "local"))
 
     sources = [SourceRef(k, v["label"], v.get("url", ""), str(v.get("date", ""))) for k, v in cfg.get("sources", {}).items()]
-    return Layers(places, variables(spec, cfg), sources, facts, problems, recs, programme)
+    return Layers(places, variables(spec, cfg), sources, facts, problems, recs)
 
 
 # ----------------------------------------------------------------------------------------------------- disk
@@ -418,8 +386,6 @@ def validate(layers: Layers) -> list[str]:
     bad("problems with an unknown place", {p.place for p in layers.problems} - places)
     bad("problems with an unknown variable", {p.variable for p in layers.problems if p.variable} - vars_)
     bad("recommendations with an unknown variable", {r.variable for r in layers.recommendations if r.variable} - vars_)
-    problems = {p.id for p in layers.problems}
-    bad("programme points naming an unknown problem", {p.problem for p in layers.programme if p.problem} - problems)
     return out
 
 

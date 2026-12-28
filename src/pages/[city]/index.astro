@@ -4,10 +4,12 @@
  * section with a tab per layer (shtresë) of data about it. A link to anything inside a tab (#harta, #skandalet, #k-…) opens that tab;
  * without JavaScript every tab is shown, one after the other. Kandidatët and Programi were pages of their own: they lead here now.
  */
+import FixData from '../../components/FixData.astro';
 import '../../styles/city.css';
 import Base from '../../layouts/Base.astro';
 import AccessMap from '../../components/AccessMap.astro';
 import CityCases from '../../components/CityCases.astro';
+import CityCompetences from '../../components/CityCompetences.astro';
 import CityGrants from '../../components/CityGrants.astro';
 import CityIndicators from '../../components/CityIndicators.astro';
 import CityPerformance from '../../components/CityPerformance.astro';
@@ -20,13 +22,13 @@ import RankTable from '../../components/RankTable.astro';
 import Tabs from '../../components/Tabs.astro';
 import { cardHref } from '../../cards/cards.ts';
 import { pillarKeys, pillars } from '../../data/treguesit/pillars.ts';
-import { byWeakness, cityData, fmt, unitHref, type CityData, allCities } from '../../data/bashkite/cities.ts';
+import { cityData, fmt, unitHref, type CityData, allCities } from '../../data/bashkite/cities.ts';
 import { educationStatsOf } from '../../data/treguesit/instat.ts';
 import { dateSq, ppvOf } from '../../data/treguesit/ppv.ts';
 import { budgetDocsOf } from '../../data/treguesit/budget.ts';
 import { columns, rows as profileRows } from '../../data/bashkite/matrica.ts';
 import { programmeOf } from '../../data/politikat/pershtatja.ts';
-import { editorialOf } from '../../editorial/index.ts';
+import { summaryOf } from '../../editorial/index.ts';
 
 export function getStaticPaths() {
   return allCities.map((c) => ({ params: { city: c.slug }, props: { d: cityData(c.slug) } }));
@@ -40,17 +42,13 @@ const ppv = ppvOf(city.slug);
 const budgetDocs = budgetDocsOf(city.slug);
 const has = profileRows.find((r) => r.city.slug === city.slug)?.has;
 const profiles = columns.filter((c) => has?.has(c.key));
-const weak = byWeakness(city.access).filter((k) => city.access[k] < 85).slice(0, 3);
-const share = (k: keyof typeof city.access) => (city.floorKm2 ? Math.round((100 * city.floorWithout[k]) / city.floorKm2) : 0);
-const forgotten = [...units].filter((u) => u.homes >= 50).sort((a, b) => a.index - b.index).slice(0, 3);
-const summary = editorialOf(city.slug).summary ?? (weak.length
-  ? `Në ${city.name}, ${share(weak[0])}% e sipërfaqes së banimit nuk ka ${pillars[weak[0]].label.toLowerCase()} brenda ${pillars[weak[0]].minutes} minutash në këmbë.${forgotten.length > 1 ? ` Më larg shërbimeve janë ${forgotten.map((u) => u.name).join(', ')}.` : ''}`
-  : `${city.name} i ka shumicën e shërbimeve bazë afër shtëpisë. Pyetjet këtu janë cilësia, kapaciteti dhe mirëmbajtja.`);
+const summary = summaryOf(d);
 const tabs = [
-  ['profili', 'Profili'], ['ekonomia', 'Ekonomia'], ['grantet', 'Grantet'], ['raportet', 'Raportet'], ['sherbimet', 'Shërbimet'], ['performanca', 'Performanca'], ['problematikat', 'Problematikat'], ['zgjedhjet', 'Zgjedhjet'],
+  ['profili', 'Profili'], ...(programme ? [['kompetencat', 'Kompetencat']] : []), ['ekonomia', 'Ekonomia'], ['grantet', 'Grantet'], ['raportet', 'Raportet'], ['sherbimet', 'Shërbimet'], ['performanca', 'Performanca'], ['problematikat', 'Problematikat'], ['zgjedhjet', 'Zgjedhjet'],
   ...(programme ? [['treguesit', 'Treguesit']] : []),
 ];
-const count = programme?.policies.length ?? 0;
+/** Two that share a place count as one. */
+const count = programme?.policies.filter((p) => !p.with).length ?? 0;
 ---
 <Base title={`${city.name} · Plani27`} description={programme ? `${count} politika për ${city.name} 2027–2031, me arsyet, synimet dhe paratë, dhe të dhënat e bashkisë.` : `Të dhënat për ${city.name}: ekonomia, grantet, shërbimet, problematikat dhe zgjedhjet.`} city={city} image={cardHref(city.slug, 'kopertina')}>
   <section class="hero hero--city">
@@ -58,7 +56,7 @@ const count = programme?.policies.length ?? 0;
       <p class="eyebrow eyebrow--display">{city.county}</p>
       <CityStep city={city} />
     </div>
-    <h1><span>{city.name}</span> {programme && <span class="pink">{count} politika</span>}</h1>
+    <h1><span>{city.name}</span> {programme && <span class="pink"><span data-sc-count>{count}</span> politika</span>}</h1>
     <p class="city-lead">{programme ? <><span class="tag tag--draft">Provizor</span> Politikat i zgjedhin rregullat tona mbi të dhënat; banorët dhe ekspertët nuk i kanë kontrolluar ende.</> : summary}</p>
   </section>
 
@@ -114,21 +112,33 @@ const count = programme?.policies.length ?? 0;
         <p class="note">Burimi: <a href="https://www.instat.gov.al/en/publications/books/2025/regional-statistical-yearbook-2024/" target="_blank" rel="noreferrer">Vjetari Rajonal i INSTAT, Tabela 6.1</a>. Këto statistika janë shtresë më vete nga harta e shërbimeve.</p>
         </div>
       )}
+      <FixData part="profili" />
     </div>
+
+    {programme && (
+      <div class="panel" role="tabpanel" id="kompetencat" aria-labelledby="tab-kompetencat">
+        <h3 class="panel__h">Kompetencat</h3>
+        <CityCompetences city={city} programme={programme} />
+        <FixData part="kompetencat" />
+      </div>
+    )}
 
     <div class="panel" role="tabpanel" id="ekonomia" aria-labelledby="tab-ekonomia">
       <h3 class="panel__h">Ekonomia</h3>
       <EconomyBlock city={city.slug} name={city.name} />
+      <FixData part="ekonomia" />
     </div>
 
     <div class="panel" role="tabpanel" id="grantet" aria-labelledby="tab-grantet">
       <h3 class="panel__h">Grantet</h3>
       <CityGrants city={city} schemes={programme?.schemes} />
+      <FixData part="grantet" />
     </div>
 
     <div class="panel" role="tabpanel" id="raportet" aria-labelledby="tab-raportet">
       <h3 class="panel__h">Raportet</h3>
       <CityReports city={city} />
+      <FixData part="raportet" />
     </div>
 
     <div class="panel" role="tabpanel" id="sherbimet" aria-labelledby="tab-sherbimet">
@@ -156,27 +166,32 @@ const count = programme?.policies.length ?? 0;
         <p class="note">Përqindjet janë pjesë e sipërfaqes së banimit brenda distancës në vijë ajrore. Një shërbim që mungon në OpenStreetMap numërohet si mungesë: <a href={`${base}te-dhenat/openstreetmap/`}>shtoje</a>. Të dhënat pas këtyre shifrave, për {city.name}, në CSV dhe GeoJSON: <a href={`${base}te-dhenat/katalogu/?bashkia=${city.slug}`}>Katalogu i të dhënave</a>.</p>
         </div>
       )}
+      <FixData part="sherbimet" />
     </div>
 
     <div class="panel" role="tabpanel" id="performanca" aria-labelledby="tab-performanca">
       <h3 class="panel__h">Performanca</h3>
       <CityPerformance city={city} />
+      <FixData part="performanca" />
     </div>
 
     <div class="panel" role="tabpanel" id="problematikat" aria-labelledby="tab-problematikat">
       <h3 class="panel__h">Problematikat</h3>
       <CityCases city={city} />
+      <FixData part="problematikat" />
     </div>
 
     <div class="panel" role="tabpanel" id="zgjedhjet" aria-labelledby="tab-zgjedhjet">
       <h3 class="panel__h">Zgjedhjet</h3>
       <CityRace city={city} />
+      <FixData part="zgjedhjet" />
     </div>
 
     {programme && (
       <div class="panel" role="tabpanel" id="treguesit" aria-labelledby="tab-treguesit">
         <h3 class="panel__h">Treguesit</h3>
         <CityIndicators city={city} />
+        <FixData part="treguesit" />
       </div>
     )}
   </section>

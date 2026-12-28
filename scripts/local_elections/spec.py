@@ -72,7 +72,7 @@ def _catalogue(path: Path) -> list[dict[str, Any]]:
                 raise ValueError(f"nevoja '{r['nevoja']}' is not coverage_gap, metric_percentile:<metric> or share_units_without:<pillar>:<kind>")
             rec = {
                 "id": r["id"], "domain": r["fusha"], "group": r["baza"], "title": r["titulli"], "body": r["pershkrimi"],
-                "scope": r["vlen_per"] or "all", "basis": r["arsyeja"], "competence": r["niveli"], "cost": int(r["kosto"]),
+                "scope": r["vlen_per"] or "all", "basis": r["arsyeja"], "competence": r["niveli"], "cost": int(r["kosto"]) if r["kosto"] else None,
                 "months": int(r["muaj"]), "frameworks": many(r["kornizat"]), "principles": many(r["parimet"]),
                 "need": {"method": method, **dict(zip(keys, args))} if method else {}, "expertise": many(r["ekspertiza"]),
                 "good_governance": [int(x) for x in many(r["parimet_e_qeverisjes"])],
@@ -109,13 +109,13 @@ def load(name_or_path: str) -> Spec:
     sides = [Side(id=s["id"], label=s["label"], color=s.get("color", "#888"), prefixes=s.get("prefixes", [])) for s in c["sides"]]
     competences = {key: Competence(key, v["label"], float(v["score"])) for key, v in g["competences"].items()}
     costs = {
-        int(key): CostBand(int(key), v["label"], [(int(a), float(b)) for a, b in v["affordability"]])
+        int(key): CostBand(int(key), v["label"])
         for key, v in g["costs"].items()
     }
     recs = [
         Recommendation(
             id=r["id"], domain=r["domain"], group=r["group"], title=r["title"], body=r.get("body", ""),
-            scope=r.get("scope", "all"), basis=r.get("basis", ""), competence=r["competence"], cost=int(r["cost"]),
+            scope=r.get("scope", "all"), basis=r.get("basis", ""), competence=r["competence"], cost=None if r.get("cost") is None else int(r["cost"]),
             months=int(r["months"]), frameworks=r.get("frameworks", []), principles=r.get("principles", []),
             target=r.get("target"), need=Need(**r.get("need", {})), expertise=r.get("expertise", []),
             good_governance=r.get("good_governance", []), evidence=r.get("evidence", {}),
@@ -163,7 +163,7 @@ def check(spec: Spec) -> None:
             errors.append(f"{where}: group '{r.group}' not in [groups]")
         if r.competence not in spec.competences:
             errors.append(f"{where}: competence '{r.competence}' not in [competences]")
-        if r.cost not in spec.costs:
+        if r.cost is not None and r.cost not in spec.costs:
             errors.append(f"{where}: cost band {r.cost} not in [costs]")
         errors += [f"{where}: framework '{f}' not in [frameworks]" for f in r.frameworks if f not in spec.frameworks]
         errors += [f"{where}: principle '{f}' not in [principles]" for f in r.principles if f not in spec.principles]

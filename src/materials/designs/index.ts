@@ -18,6 +18,7 @@ import { mapA3, mapPost } from './harta.ts';
 import { signupA4 } from './regjistrimi.ts';
 import { rollup } from './rollup.ts';
 import { policiesPost, programmeA4 } from './programi.ts';
+import { questionnaireA4, surveyGuide, tallyA4 } from './anketa.ts';
 import { doorScript, pressRelease, whatsapp } from './tekstet.ts';
 
 export const designs: Record<string, Design> = {
@@ -38,10 +39,13 @@ export const designs: Record<string, Design> = {
   rollup,
   'programi-a4': programmeA4,
   'politikat-post': policiesPost,
+  'pyetesori-a4': questionnaireA4,
+  'permbledhja-a4': tallyA4,
 };
 export const textDesigns: Record<string, TextDesign> = {
   'postimi-fiksuar': pinnedPost,
   'mesazhi-whatsapp': whatsapp,
   'skripti-dere': doorScript,
   'njoftim-shtypi': pressRelease,
+  'si-pyetet': surveyGuide,
 };

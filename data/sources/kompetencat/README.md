@@ -1,7 +1,7 @@
 # Kompetencat: shërbimet qendrore dhe lokale
 
 Who is responsible for each public service, for [/qendrore-lokale/](../../../src/pages/qendrore-lokale.astro)
-(`debatet.csv` only for the city workbooks, [scripts/workbook.ts](../../../scripts/workbook.ts)). The files are edited by hand; the page reads them at build time.
+(`debatet.csv` is only published in the data catalogue: no page uses it). The files are edited by hand; the page reads them at build time.
 
 - `kompetencat.csv`: one row per service. `kompetenca` is `vendore`, `e-ndarë` or `qendrore`; `bashkia` and `qeveria`
   say what each side does; `kandidati` what a candidate can credibly promise; `referencat` the ids in the other file,

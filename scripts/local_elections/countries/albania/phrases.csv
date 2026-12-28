@@ -12,6 +12,8 @@ smp:kanale_kullimi_funksionale,mungon,e kanaleve të kullimit nuk punojnë,"AMVV
 smp:pyje_me_plan_mbareshtimi,mungon,e pyjeve dhe kullotave nuk kanë plan mbarështimi,"AMVV, Performanca e bashkive 2024"
 infrastructure.piped_water_share,mungon,e banesave nuk kanë ujësjellës brenda,"INSTAT, Censi 2023"
 infrastructure.flush_toilet_share,mungon,e banesave nuk kanë tualet brenda,"INSTAT, Censi 2023"
+infrastructure.vacant_homes_share,sa,e banesave janë të pabanuara; në gjysmën e bashkive janë nën {mesi},"INSTAT, Censi 2023"
+infrastructure.apartment_share,sa,e banesave të banuara janë në pallate; në gjysmën e bashkive janë nën {mesi},"INSTAT, Censi 2023"
 social.difficulty_65_share,sa,e të moshuarve 65+ kanë vështirësi në jetën e përditshme,"INSTAT, Censi 2023"
 economy.enterprises_per_1000,sa,biznese për 1.000 banorë; në gjysmën e bashkive janë mbi {mesi},"INSTAT, Regjistri i bizneseve 2025"
 economy.growth,renie,më pak biznese se në 2021,"INSTAT, Regjistri i bizneseve 2025"

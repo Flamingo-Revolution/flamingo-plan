@@ -36,8 +36,6 @@ export const mergedInto: Record<string, string> = {
 
 /** Slug and name of the merged bashki a receiving one becomes: Kavajë → kavaje-plus, "Kavajë+". */
 export const plusSlug = (receiver: string) => `${receiver}-plus`;
-/** Shown with a + after the receiver's name, so lists stay compact: "Berat+". */
-export const plusName = (receiver: string) => `${receiver}+`;
 export const isPlus = (slug: string) => slug.endsWith('-plus');
 /** The old bashki that make up a Plus one, receiver first; [] for any other slug. */
 export const partsOf = (slug: string): string[] => {

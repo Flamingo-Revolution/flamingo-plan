@@ -23,9 +23,8 @@ disagree = 2
 min_raters = 2
 
 [weights.feasibility]
-competence = 0.4
-affordability = 0.35
-time = 0.25
+competence = 0.6
+time = 0.4
 
 [weights.split]
 priority = 60
@@ -56,15 +55,12 @@ score = 0.3
 
 [costs.1]
 label = "< €200k"
-affordability = [[0, 1.0]]
 
 [costs.2]
 label = "€200k – 2M"
-affordability = [[30000, 0.8], [10000, 0.55], [0, 0.35]]
 
 [costs.3]
 label = "> €2M"
-affordability = [[100000, 0.6], [30000, 0.35], [0, 0.15]]
 
 [groups]
 

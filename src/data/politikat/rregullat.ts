@@ -1,5 +1,5 @@
 /**
- * The two matrices of /metodologjia/matrica/: policy × indicator and bashki × indicator. Written by `python3 -m local_elections.rules`
+ * The two matrices of /metodologjia/matrica/: policy × indicator and bashki × indicator. Written by `npm run analysis` (rules.py)
  * (data/generated/rules/) from the rules in scripts/local_elections/countries/albania/ (indicators.csv, needs.csv, rules.csv).
  * The rules themselves, for /metodologjia/matrica/rregullat/, are read from needs.csv and rules.csv.
  */
@@ -11,7 +11,7 @@ import rulesCsv from '../../../scripts/local_elections/countries/albania/rules.c
 import { csvRows } from '../csv.ts';
 import { columns as shownProfiles, rows as cityRows } from '../bashkite/matrica.ts';
 import { ideas, measures, profilesById, ruralFirst, sizeKeys, sizesById, themes } from './politikat.ts';
-import { recommendations } from './recommendations.ts';
+import { recommendations } from './catalogue.ts';
 
 const sources: Record<string, string> = {
   osm: 'OpenStreetMap', 'osm-pikat': 'OpenStreetMap, dhjetor 2026', 'instat-lejet': 'Lejet e ndërtimit, INSTAT', 'keep-eu': 'keep.eu', 'donatoret-2023': 'Raporti i AMVV për donatorët 2021–2023',
@@ -46,7 +46,7 @@ export const groupsOf = (keep: (i: Indicator) => boolean) => groups
   .map((g) => ({ ...g, rows: all.filter((i) => figures.has(i.id) && groupOf(i) === g.key && keep(i)) })).filter((g) => g.rows.length);
 
 type Role = 'nevoje' | 'kusht' | 'sqaron' | 'lloji' | 'zgjedhje' | 'pa-te-dhena';
-const links = csvRows(linksCsv, 'rules/links.csv').map((r) => ({ policy: r.politika, role: r.roli as Role, indicator: r.treguesi, why: r.pse }));
+const links = csvRows(linksCsv, 'rules/links.csv').map((r) => ({ policy: r.politika, role: r.roli as Role, need: r.nevoja, indicator: r.treguesi, why: r.pse }));
 const titles = new Map([
   ...recommendations.map((r) => [r.id, r.title] as const), ...measures.map((m) => [m.id, m.title] as const), ...ideas.map((i) => [i.id, i.title] as const),
 ]);
@@ -62,6 +62,9 @@ const profileOf = (id: string) => {
   const keys = shownProfiles.filter((c) => (c.size ? (own.length < sizeKeys.length && own.includes(c.size)) || (c.size === 'rural' && ruralFirst.has(id)) : kinds.includes(c.kind!))).map((c) => c.key);
   return kinds.includes('brendshme') ? [...keys, 'brendshme'] : keys;
 };
+const needRows = csvRows(needsCsv, 'needs.csv');
+/** Need → what to look for, when no figure shows it. */
+const unseen = new Map(needRows.filter((r) => !r.treguesi).map((r) => [r.nevoja, r.pse]));
 export const policyRows = [...new Set(links.map((l) => l.policy))].map((id) => {
   const own = links.filter((l) => l.policy === id), title = titles.get(id);
   if (!title) throw new Error(`rules/links.csv: politika "${id}" nuk ka titull`);
@@ -69,7 +72,11 @@ export const policyRows = [...new Set(links.map((l) => l.policy))].map((id) => {
   const cells = new Map(own.filter((l) => l.indicator && ['nevoje', 'kusht', 'sqaron'].includes(l.role)).map((l) => [l.indicator, l]));
   // a policy with no theme of its own is filed under that of its first figure
   const theme = themeOf.get(id) || all.find((i) => i.id === by('nevoje')[0]?.indicator)?.theme || 'qeverisja';
-  return { id, title, theme, profile: profileOf(id), cells, measured: by('nevoje').some((l) => l.indicator), choice: by('zgjedhje')[0]?.why, missing: by('pa-te-dhena')[0]?.why };
+  const measured = by('nevoje').some((l) => l.indicator), choice = by('zgjedhje')[0]?.why;
+  // the data can be missing for the policy itself or for the need it answers
+  const missing = by('pa-te-dhena')[0]?.why ?? (measured ? undefined : by('nevoje').map((l) => unseen.get(l.need)).find(Boolean));
+  if ([measured, choice, missing].filter(Boolean).length !== 1) throw new Error(`rules/links.csv: politika "${id}" duhet të ketë vetëm një: tregues, zgjedhje ose të dhëna që mungojnë`);
+  return { id, title, theme, profile: profileOf(id), cells, measured, choice, missing };
 }).sort((a, b) => Object.keys(themes).indexOf(a.theme) - Object.keys(themes).indexOf(b.theme) || Number(!a.measured) - Number(!b.measured) || a.title.localeCompare(b.title, 'sq'));
 const linkedTo = new Map<string, number>();
 for (const p of policyRows) for (const i of p.cells.keys()) linkedTo.set(i, (linkedTo.get(i) ?? 0) + 1);
@@ -89,7 +96,7 @@ const limitOf = (text: string, id: string): Limit => {
   const at = (share / 100) * (v.length - 1), low = Math.floor(at);
   return { value: v[low] + (at - low) * ((v[low + 1] ?? v[low]) - v[low]), share };
 };
-const ruleRows = csvRows(rulesCsv, 'rules.csv'), needRows = csvRows(needsCsv, 'needs.csv');
+const ruleRows = csvRows(rulesCsv, 'rules.csv');
 const titleOf = (id: string) => titles.get(id) ?? id;
 /** Every need: the figures that show it, from no need to full need, and the policies it opens. `missing`: what to look for when no figure shows it. */
 export const needs = [...new Set(needRows.map((r) => r.nevoja))].map((id) => {
@@ -97,17 +104,24 @@ export const needs = [...new Set(needRows.map((r) => r.nevoja))].map((id) => {
   return {
     id, name: own[0].emri, theme: own[0].tema, missing: own.find((r) => !r.treguesi)?.pse,
     figures: own.filter((r) => r.treguesi).map((r): NeedFigure => ({ indicator: indicatorOf(r.treguesi), why: r.pse, none: limitOf(r.nga, r.treguesi), full: limitOf(r.plote, r.treguesi) })),
-    policies: ruleRows.filter((r) => r.roli === 'nevoje' && r.cfare === id).map((r) => ({ title: titleOf(r.politika), why: r.pse })),
+    policies: ruleRows.filter((r) => r.roli === 'nevoje' && r.cfare === id).map((r) => ({ id: r.politika, title: titleOf(r.politika), why: r.pse })),
   };
 });
-/** The other rules, a row per policy and kind: what must hold, the kinds of city it is for, the figures that only help decide how or where, and why no figure opens it. */
-export interface OtherRule { policy: string; theme: string; role: Exclude<Role, 'nevoje'>; why: string; indicator?: Indicator; none?: Limit; full?: Limit; kinds?: string[] }
+/** The other rules, a row per policy and kind: what must hold, the kinds of city it is for (`lloji`: only them; `profili`, from politikat.csv: them first), the figures that only help decide how or where, and why no figure opens it. */
+export interface OtherRule { id: string; policy: string; theme: string; role: Exclude<Role, 'nevoje'> | 'profili'; why: string; indicator?: Indicator; none?: Limit; full?: Limit; kinds?: string[] }
 const otherOrder = ['kusht', 'lloji', 'sqaron', 'pa-te-dhena', 'zgjedhje'];
-export const otherRules = policyRows.flatMap((p) => ruleRows.filter((r) => r.politika === p.id && r.roli !== 'nevoje')
+const kindLabel = (k: string) => profileBadges.find((x) => x.key === k)?.label ?? k;
+/** A policy with a `lloji` rule is for those kinds only, so its `profili` says nothing more. */
+const profileRule = (p: (typeof policyRows)[number]): OtherRule[] => {
+  const kinds = [...(ruralFirst.has(p.id) ? ['rurale'] : []), ...(profilesById.get(p.id) ?? []).filter((k) => (k as string) !== 'rural')];
+  return !kinds.length || ruleRows.some((r) => r.politika === p.id && r.roli === 'lloji') ? []
+    : [{ policy: p.title, theme: p.theme, role: 'profili', why: 'Ka përparësi në këto bashki, por vlen edhe gjetkë', kinds: kinds.map(kindLabel) }];
+};
+export const otherRules = policyRows.flatMap((p) => [...profileRule(p), ...ruleRows.filter((r) => r.politika === p.id && r.roli !== 'nevoje')
   .sort((a, b) => otherOrder.indexOf(a.roli) - otherOrder.indexOf(b.roli))
   .map((r): OtherRule => ({
-    policy: p.title, theme: p.theme, role: r.roli as OtherRule['role'], why: r.pse,
+    id: p.id, policy: p.title, theme: p.theme, role: r.roli as OtherRule['role'], why: r.pse,
     ...(r.roli === 'kusht' || r.roli === 'sqaron' ? { indicator: indicatorOf(r.cfare) } : {}),
     ...(r.roli === 'kusht' ? { none: limitOf(r.nga, r.cfare), full: limitOf(r.plote, r.cfare) } : {}),
-    ...(r.roli === 'lloji' ? { kinds: r.cfare.split(';').map((k) => profileBadges.find((x) => x.key === k)?.label ?? k) } : {}),
-  })));
+    ...(r.roli === 'lloji' ? { kinds: r.cfare.split(';').map(kindLabel) } : {}),
+  }))]);

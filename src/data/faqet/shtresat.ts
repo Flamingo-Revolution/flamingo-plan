@@ -51,6 +51,7 @@ export const families = {
     { href: '/politikat/', label: 'Të gjitha politikat' },
     { href: '/politikat/harta/', label: 'Në hartën e Evropës' },
     { href: '/politikat/partite/', label: 'Sipas krahut politik' },
+    { href: '/politikat/test/', label: 'Testo politikën' },
   ] },
   zgjedhjet: { menu: 'shtresat', label: 'Zgjedhjet', pages: [
     { href: '/zgjedhjet/', label: 'Kush qeveris' },
@@ -73,6 +74,7 @@ export const families = {
     { href: '/te-dhenat/', label: 'Nga vijnë shifrat' },
     { href: '/te-dhenat/openstreetmap/', label: 'Përmirëso hartën' },
     { href: '/te-dhenat/katalogu/', label: 'Katalogu', under: true },
+    { href: '/te-dhenat-qe-duhen/', label: 'Të dhënat që mungojnë' },
   ] },
 } satisfies Record<string, FamilyOf>;
 export const familiesIn = (menu: FamilyOf['menu']) => (Object.values(families) as FamilyOf[]).filter((f) => f.menu === menu);

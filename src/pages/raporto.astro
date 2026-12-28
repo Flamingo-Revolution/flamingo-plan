@@ -1,66 +1,239 @@
 ---
 /**
- * Raporto (Shtresat menu, Problematikat): pick a bashki and report on its own page, /<city>/raporto/; experts (#ekspertet)
- * go to the forms for them there.
+ * Raporto: the one page to write to the team, in two sections and a closing call.
+ *
+ * - #problem: a problem of a bashki: a text, with an optional topic, place, location and link .
+ *   ?bashkia= chooses the bashki, else the visitor's own (Cilësimet); ?at=lat,lon and ?njesia= bring the place picked on /harta/.
+ * - #korrigjo: what is wrong on the site (CorrectionForm.astro); ?faqja=, ?pjesa= and ?per= fill it.
+ * - #bashkohu: the call to join the contributors, on Discord. The materials and the old /fushata/vullnetaret/ lead here.
+ *
+ * Both write an email to the team, which the visitor sends (src/email.ts, EmailDialog.astro).
  */
 import Base from '../layouts/Base.astro';
-import LayerNav from '../components/LayerNav.astro';
-import OldAnchors from '../components/OldAnchors.astro';
-import { cities, cityHref, counties } from '../data/bashkite/cities.ts';
+import CorrectionForm from '../components/CorrectionForm.astro';
+import EmailDialog from '../components/EmailDialog.astro';
+import { contactEmail, discordUrl } from '../contact.ts';
+import { counties, plusCities } from '../data/bashkite/cities.ts';
+import { reportCategories } from '../data/problemet/reports.ts';
 
-const quick = ['tirane', 'durres', 'shkoder', 'vlore', 'elbasan', 'korce'].map((s) => cities.find((c) => c.slug === s)).filter((c) => !!c);
+const b = import.meta.env.BASE_URL;
+/** The topics offered as one tap: what a resident would call them, each with its value and colour in reportCategories. */
+const topics = ([
+  ['Rrugë dhe trotuare', 'rruget'], ['Ujë i pijshëm', 'uji'], ['Përmbytje dhe kanalizime', 'permbytjet'], ['Mbeturina', 'mbetjet'], ['Ndriçim rrugor', 'ndricimi'],
+  ['Kopshte dhe shkolla', 'kopshte'], ['Qendra shëndetësore', 'shendeti'], ['Parqe dhe kënde lojërash', 'gjelberim'], ['Transport publik', 'transport'],
+  ['Kulturë dhe sport', 'kulture'], ['Ndërtime', 'urbanistika'], ['Qeverisje dhe korrupsion', 'qeverisja'], ['Ide për lagjen', 'ide'], ['Tjetër', 'tjeter'],
+] as const).map(([label, value]) => ({ label, value, color: reportCategories.find((c) => c.value === value)?.color }));
 ---
-<Base title="Raporto · Plani27" description="Trego një problem, një mungesë ose një ide për lagjen tënde: zgjidh bashkinë dhe raporto. Për ekspertët, si kontrollohen të dhënat.">
-  <section class="hero hero--compact">
-    <p class="eyebrow eyebrow--display">Problematikat</p>
+<Base title="Raporto · Plani27" description="Trego një problem në bashkinë tënde ose korrigjo një gabim në Plani27: një shifër, një hartë, një politikë.">
+  <section class="hero report-hero">
+    <p class="eyebrow eyebrow--display">Raporto</p>
     <h1><span>Çfarë duhet</span> <span class="pink">të ndryshojë?</span></h1>
-    <p class="lead">Ti e njeh lagjen më mirë se çdo hartë. Zgjidh bashkinë ku jeton dhe trego një problem, një mungesë ose një ide: e lexon ekipi i atij qyteti dhe e çon te Plani27.</p>
+    <p class="lead">Një problem në lagje ose një gabim në këtë faqe: na shkruaj dhe e lexon ekipi i Plani27.</p>
+    <nav class="paths" aria-label="Çfarë do të raportosh">
+      <a href="#problem"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><b>Një problem në qytet</b><span>Gropa, ujë, mbeturina, kopshte, ose një ide për lagjen</span></a>
+      <a href="#korrigjo"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></i><b>Një gabim në Plani27</b><span>Një shifër e gabuar, një vend që mungon, një politikë që nuk i shkon qytetit</span></a>
+    </nav>
   </section>
-  <OldAnchors to={{ kontribuo: 'te-dhenat/openstreetmap/#openstreetmap' }} />
-  <LayerNav family="problemet" />
 
-  <section class="section section--tight" id="raporto">
-    <form class="find" onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
-      <div class="find__row">
-        <label class="sr-only" for="report-city">Zgjidh bashkinë</label>
-        <select id="report-city" name="city" class="button" data-bashkia-ime onchange="if(this.value)location.href=this.value">
+  <section class="section block" id="problem">
+    <div class="block__head">
+      <h2>Raporto një problem</h2>
+      <p>Ti e njeh lagjen më mirë se çdo hartë. Na thuaj çfarë ndodh dhe ku; një fjali mjafton.</p>
+    </div>
+    <form class="quick" id="raporto" aria-label="Raporto një problem" data-quick-report novalidate>
+      <label class="field">
+        <span>Bashkia</span>
+        <select name="city" class="button" autocomplete="off">
           <option value="">Zgjidh bashkinë…</option>
-          {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={cityHref(x.slug, 'raporto')}>{x.name}</option>)}</optgroup>)}
+          {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+          {plusCities.map((x) => <option value={x.slug} hidden>{x.name}</option>)}
         </select>
-        <button class="button button--primary" type="submit">Raporto →</button>
-      </div>
-    </form>
-    <ul class="quick" aria-label="Qytetet më të mëdha">
-      {quick.map((c) => <li><a href={cityHref(c.slug, 'raporto')}>{c.name}</a></li>)}
-    </ul>
-    <div class="expert" id="ekspertet">
-      <h2>Je ekspert, mësues, mjek, urbanist ose gazetar?</h2>
-      <p>Raporti i një banori tregon një problem. Kontrolli i një eksperti ndryshon të dhënat: një kopsht që nuk funksionon nuk llogaritet më si akses, cilësia e vlerësuar hyn në indeks, një skandal ose një mandat me burim del në profilin e bashkisë. Gjithçka verifikohet nga ekipi përpara se të aplikohet.</p>
-      <form class="find" onsubmit="event.preventDefault(); const v = this.city.value; if (v) location.href = v;">
-        <div class="find__row">
-          <label class="sr-only" for="expert-city">Zgjidh bashkinë</label>
-          <select id="expert-city" name="city" class="button" data-bashkia-ime onchange="if(this.value)location.href=this.value">
-            <option value="">Zgjidh bashkinë…</option>
-            {counties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={`${cityHref(x.slug, 'raporto')}#kontribuo`}>{x.name}</option>)}</optgroup>)}
-          </select>
-          <button class="button" type="submit">Kontribuo →</button>
+      </label>
+      <label class="field">
+        <span>Çfarë ndodh?</span>
+        <textarea name="text" rows="5" required minlength="10" maxlength="4000" data-count placeholder="Çfarë nuk shkon, që kur, dhe si mund të zgjidhet"></textarea>
+        <span class="count" data-counter aria-hidden="true">0 / 4000</span>
+      </label>
+      <fieldset class="topics">
+        <legend>Tema <small>(një ose më shumë, opsionale)</small></legend>
+        <div class="chips chips--small">
+          {topics.map((c) => (
+            <label class="chip"><input type="checkbox" name="categories" value={c.value} /><i style={`background:${c.color}`}></i>{c.label}</label>
+          ))}
         </div>
-      </form>
+      </fieldset>
+      <div class="quick__where">
+        <label class="field">
+          <span>Ku? <small>(opsionale)</small></span>
+          <input name="place" type="text" maxlength="160" placeholder="Rruga, lagjja, fshati ose një vend i njohur aty pranë" />
+        </label>
+        <button type="button" class="button button--soft" data-quick-locate>📍 Vendndodhja ime</button>
+        <input type="hidden" name="lat" /><input type="hidden" name="lon" /><input type="hidden" name="unit" />
+      </div>
+      <label class="field">
+        <span>Lidhje <small>(opsionale: foto, artikull ose dokument)</small></span>
+        <input name="link" type="url" maxlength="500" placeholder="https://…" />
+      </label>
+      <button class="button button--primary quick__send" type="submit">Vazhdo te emaili →</button>
+      <p class="report__status" role="status" aria-live="polite" data-status></p>
+      <p class="quick__fine">Përgatitim një email që e kopjon dhe e dërgon ti te {contactEmail}. Ekipi e lexon dhe mund ta publikojë në <a href={`${import.meta.env.BASE_URL}harta/`}>Hartë</a>, pa emrin dhe emailin tënd. Foto mund t’i bashkëngjitësh emailit.</p>
+    </form>
+  </section>
+
+  <section class="section block" id="korrigjo">
+    <div class="block__head">
+      <h2>Korrigjo Plani27</h2>
+      <p>Të dhënat tona mund të jenë të gabuara, të vjetra ose jo përfaqësuese. Na thuaj çfarë dhe si duhet të jetë.</p>
+    </div>
+    <CorrectionForm />
+  </section>
+
+  <section class="section section--ink join" id="bashkohu">
+    <h2>Bashkohu me kontribuesit</h2>
+    <p class="lead">Plani27 e bëjnë banorë që japin pak kohë: lexojnë raportet, kontrollojnë të dhënat dhe flasin me lagjen. Nuk duhet CV, dhe ti zgjedh sa kohë jep.</p>
+    <div class="actions">
+      <a class="button button--primary" href={discordUrl} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
     </div>
   </section>
+  <EmailDialog />
 </Base>
 
+<script>
+  import { lines, showEmail } from '../email.ts';
+  import { settings } from '../settings.ts';
+
+  const params = new URLSearchParams(location.search);
+  const quick = document.querySelector<HTMLFormElement>('[data-quick-report]')!;
+  const status = quick.querySelector<HTMLElement>('[data-status]')!;
+  /** Shows the form's status, styled by state: ready once the email is written, error otherwise. */
+  const say = (text: string, state: 'ready' | 'error') => { status.textContent = text; status.dataset.state = state; };
+  const locate = quick.querySelector<HTMLButtonElement>('[data-quick-locate]')!;
+  const counter = quick.querySelector<HTMLElement>('[data-counter]')!;
+  const count = () => { const n = quick.text.value.length; counter.textContent = `${n} / 4000`; counter.dataset.short = String(n > 0 && n < 10); };
+  quick.text.addEventListener('input', count);
+  locate.addEventListener('click', () => {
+    locate.textContent = '📍 Po kërkohet…';
+    navigator.geolocation?.getCurrentPosition(
+      (p) => { quick.lat.value = p.coords.latitude.toFixed(5); quick.lon.value = p.coords.longitude.toFixed(5); quick.unit.value = ''; locate.textContent = '📍 Vendndodhja u shtua ✓'; },
+      () => { locate.textContent = '📍 Vendndodhja nuk u gjet'; },
+    );
+  });
+  quick.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(quick);
+    if (!f.get('city')) { say('Zgjidh bashkinë.', 'error'); quick.city.focus(); return; }
+    const text = String(f.get('text') ?? '').trim();
+    if (text.length < 10) { say('Shkruaj pak më shumë (të paktën 10 shkronja).', 'error'); quick.text.focus(); return; }
+    const v = (k: string) => String(f.get(k) ?? '').trim();
+    const city = quick.city.selectedOptions[0].textContent.trim();
+    const topics = [...quick.querySelectorAll<HTMLInputElement>('[name="categories"]:checked')].map((c) => c.closest('label')!.textContent!.trim());
+    const at = v('lat') ? `${v('lat')}, ${v('lon')}` : '';
+    showEmail(`Raport · ${city}`, `Përshëndetje ekipi i Plani27,
+
+Dëshiroj të raportoj një problem.
+
+${lines([
+      ['Bashkia', city], ['Tema', topics.join(', ')], ['Vendi', v('place')], ['Njësia', v('unit')], ['Koordinatat', at],
+      ['Harta', at && `https://www.openstreetmap.org/?mlat=${v('lat')}&mlon=${v('lon')}#map=18/${v('lat')}/${v('lon')}`], ['Lidhja', v('link')],
+    ])}
+
+ÇFARË NDODH
+${text}
+
+Faleminderit!`);
+    // The form stays as it is: only the visitor knows whether the email was sent.
+    say('Emaili është gati. Raporti na mbërrin vetëm pasi ta dërgosh.', 'ready');
+  });
+
+  const own = params.get('bashkia') ?? settings().bashkia;
+  if (own && [...quick.city.options].some((o: HTMLOptionElement) => o.value === own)) quick.city.value = own;
+  /** Drops the location, and the njësi that came with it. */
+  function forget() { quick.lat.value = ''; quick.lon.value = ''; quick.unit.value = ''; locate.textContent = '📍 Vendndodhja ime'; }
+  // The place picked on /harta/. It belongs to its bashki: another one drops it.
+  const at = (params.get('at') ?? '').split(',').map(Number);
+  if (quick.city.value && at.length === 2 && at.every(Number.isFinite)) {
+    [quick.lat.value, quick.lon.value] = at.map((n) => n.toFixed(5));
+    quick.unit.value = params.get('njesia')?.match(/^[a-z0-9-]+$/)?.[0] ?? '';
+    locate.textContent = '📍 Vendi nga harta u shtua ✓';
+  }
+  quick.city.addEventListener('change', forget);
+</script>
+
 <style>
-  .find { width: min(40rem, 100%); }
-  .find__row { display: flex; flex-wrap: wrap; gap: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-md); }
-  .find select { flex: 1 1 14rem; width: 100%; min-width: 0; border: 0; border-radius: 999px; background: transparent; appearance: auto; font-size: 1.02rem; }
-  .find select:hover { background: var(--surface-alt); }
-  .find .button--primary { border-radius: 999px; padding-inline: 1.5rem; }
-  @media (max-width: 560px) { .find__row { border-radius: var(--radius-lg); } .find .button--primary { flex: 1 1 100%; } }
-  .quick { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1.25rem 0 0; list-style: none; }
-  .quick a { display: inline-flex; padding: .4rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; font-weight: 500; transition: border-color 150ms ease, background-color 150ms ease; }
-  .quick a:hover, .quick a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
-  .expert { max-width: 62ch; margin-top: clamp(2rem, 4vw, 3rem); scroll-margin-top: 6rem; }
-  .expert h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.6rem); }
-  .expert p { margin: .4rem 0 1.1rem; color: var(--muted); line-height: 1.6; }
+  /* Hero: the question, then the two things this page collects. */
+  .report-hero { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem); text-align: center; }
+  .report-hero h1 { max-width: none; }
+  .report-hero .lead { margin-inline: auto; }
+  .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: min(50rem, 100%); margin: 2.5rem auto 0; text-align: left; }
+  @media (max-width: 640px) { .paths { grid-template-columns: minmax(0, 1fr); } }
+  .paths a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem 1rem; align-content: center; padding: 1.25rem 1.35rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+  .paths a:hover, .paths a:focus-visible { border-color: var(--primary); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .paths i { grid-row: span 2; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+  .paths b { align-self: end; font-size: 1.12rem; }
+  .paths span { color: var(--muted); font-size: .93rem; line-height: 1.45; }
+
+  /* A section: its title and its form, one centred column. */
+  .block > :global(*) { width: min(44rem, 100%); margin-inline: auto; }
+  .block__head { margin-bottom: 2rem; text-align: center; }
+  .block__head h2 { max-width: none; margin: 0; }
+  .block__head p { max-width: 36rem; margin: .8rem auto 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+  #problem, #korrigjo, #bashkohu { scroll-margin-top: 4.5rem; }
+  .join { text-align: center; }
+  .join h2 { max-width: none; margin: 0; }
+  .join .lead { margin: 1rem auto 0; }
+  .join .actions { justify-content: center; }
+
+  /* The report. */
+  .quick { display: grid; gap: 1.1rem; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); scroll-margin-top: 5rem; }
+  .quick textarea { font-size: 1.05rem; }
+  .quick .field { position: relative; }
+  .count { justify-self: end; color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .count[data-short='true'] { color: var(--primary); }
+  .topics { display: grid; gap: .5rem; padding: 0; margin: 0; border: 0; min-width: 0; }
+  .topics legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+  .topics legend small { color: var(--muted); font-weight: 500; }
+  .quick__where { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; }
+  @media (max-width: 480px) { .quick__where { grid-template-columns: minmax(0, 1fr); } }
+  .quick__send { width: 100%; min-height: 3.25rem; font-size: 1.08rem; font-weight: 600; }
+  .quick__fine { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+  .quick__fine a { color: var(--secondary); font-weight: 500; }
+  .quick .report__status:empty { display: none; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.4rem; padding: .4rem .85rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: .93rem; font-weight: 500; cursor: pointer; user-select: none; transition: border-color 150ms ease, background-color 150ms ease; }
+  .chips--small .chip { min-height: 2.1rem; padding: .3rem .7rem; font-size: .88rem; }
+  .chip:hover { border-color: var(--muted); }
+  .chip i { width: .65rem; height: .65rem; border: 1px solid rgba(0, 0, 0, .15); border-radius: 50%; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--text); font-weight: 600; }
+  .chip:has(input[type='checkbox']:checked)::before { content: '✓'; color: var(--primary); font-weight: 700; }
+  .chip:has(input:checked) i { display: none; }
+  .chip:has(input:focus-visible) { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+
+  .field { display: grid; gap: .4rem; font-weight: 600; }
+  .field small { color: var(--muted); font-weight: 500; }
+  .field input, .field textarea, .field select { width: 100%; min-height: 2.9rem; padding: .7rem .85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 400; transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .75; }
+  .field input:hover, .field textarea:hover, .field select:hover { border-color: var(--muted); }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--primary-soft); outline: none; }
+  .field select { box-shadow: none; appearance: auto; font-weight: 500; }
+  .field textarea { resize: vertical; line-height: 1.55; }
+
+  .button--soft { min-height: 2.9rem; border-color: var(--line-strong); background: var(--surface-alt); font-size: .92rem; white-space: nowrap; }
+
+  /* Status: quiet once the email is ready, pink when something is missing. */
+  .report__status { margin: 0; font-size: .95rem; font-weight: 600; line-height: 1.45; }
+  .report__status[data-state] { padding: .7rem .9rem; border-radius: var(--radius); }
+  .report__status[data-state='ready'] { background: var(--surface-alt); color: var(--muted); }
+  .report__status[data-state='error'] { background: var(--primary-soft); color: var(--primary-hover); }
+  :global(html[data-theme='dark']) .report__status[data-state='error'] { color: var(--primary); }
+  @media (max-width: 640px) {
+    .paths { gap: .6rem; margin-top: 1.1rem; }
+    .paths a { gap: .1rem .8rem; padding: .8rem 1rem; }
+    .paths i { width: 2.5rem; height: 2.5rem; }
+    .block__head { margin-bottom: 1.1rem; }
+    .block__head p { margin-top: .5rem; font-size: 1rem; line-height: 1.5; }
+    .quick { gap: .85rem; padding: 1rem; }
+    .quick__send { min-height: 2.9rem; }
+  }
 </style>

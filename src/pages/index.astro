@@ -1,12 +1,23 @@
 ---
-/** The landing page: the hero with the way to a bashki, then one map of the policies suggested for each (SuggestedMap.astro). */
+/** The landing page: the hero with the way to a bashki, then a disclaimer (the policies are a starting point and need local validation), then one map of the policies suggested for each (SuggestedMap.astro), then questions about the campaign (#pyetje), then the contributors and the call to join them on Discord (#kontribuesit). */
+import { MATERIAL_LICENCE, partyTerms } from '../licencat.ts';
 import Base from '../layouts/Base.astro';
 import SuggestedMap from '../components/SuggestedMap.astro';
 import OldAnchors from '../components/OldAnchors.astro';
 import { cityHref, country, fmt, grade, newCounties, newMapCities } from '../data/bashkite/cities.ts';
+import { contactEmail, contactHref, discordUrl } from '../contact.ts';
+import { dayBefore } from '../data/faqet/afatet.ts';
 
+const b = import.meta.env.BASE_URL;
 // On the new map: Vlorë, Elbasan and Korçë are the merged Vlorë+, Elbasan+ and Korçë+.
 const quick = ['tirane', 'durres', 'shkoder', 'vlore-plus', 'elbasan-plus', 'korce-plus'].map((s) => newMapCities.find((c) => c.slug === s)).filter((c) => !!c);
+/** Who makes the site, by Discord name. */
+const contributors = [
+  { name: 'chaotic_tomato', roles: 'Koncepti, të dhënat, teknologjia' },
+  { name: 'mashurka_international', roles: 'Fokusi, politikat' },
+  { name: 'radiohead', roles: 'Të dhënat' },
+  { name: 'low_perry', roles: 'Teknologjia' },
+];
 ---
 <Base title="Plani27 · Zgjedhjet Vendore 2027 · Alternativa Flamingo" description="Plani27: statusi, plani dhe raportet e qytetarëve për secilën nga 46 bashkitë e hartës së re, për zgjedhjet vendore 2027.">
   <section class="hero landing-hero" id="fillimi">
@@ -36,12 +47,54 @@ const quick = ['tirane', 'durres', 'shkoder', 'vlore-plus', 'elbasan-plus', 'kor
     </div>
   </section>
 
+  <section class="section" id="paralajmerim">
+    <div class="section-heading">
+      <h2>Një pikë nisjeje,<br />jo përgjigjja</h2>
+      <p>Politikat në këtë faqe janë vetëm sugjerime të nxjerra nga të dhënat, jo rezultat i punës në terren. Për t’u bërë të sakta, u duhet kërkim i mirëfilltë në vend, bashkë me njerëzit që e njohin çdo bashki.</p>
+    </div>
+    <ol class="purpose">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg><h3>1. Të dhënat sugjerojnë</h3><p>Të dhënat publike tregojnë ku mungojnë shërbimet dhe nga mund t’ia nisim. Kjo faqe bën vetëm këtë hap.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg><h3>2. Terreni verifikon</h3><p>Banorët dhe ekspertët e çdo bashkie kontrollojnë nëse nevoja është e vërtetë, sa kushton zgjidhja dhe a e lejon ligji.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg><h3>3. Debati flet për shërbimet</h3><p>Kandidatët dhe qytetarët diskutojnë për shërbime konkrete, jo me gjuhën e politikës së vjetër.</p></li>
+    </ol>
+  </section>
+
   <section class="section" id="harta">
     <div class="section-heading">
       <h2>Politikat që sugjerojmë</h2>
-      <p>Për çdo bashki, politikat që i përgjigjen më mirë nevojave të saj.</p>
+      <p>Për çdo bashki, politika që lidhen me nevojat që tregojnë të dhënat.</p>
     </div>
     <SuggestedMap />
+  </section>
+
+  <section class="section" id="pyetje">
+    <div class="section-heading">
+      <h2>Pyetje për fushatën</h2>
+    </div>
+    <div class="faq">
+      <details open><summary>Çfarë është kjo fushatë?</summary><p>Një fushatë informuese për zgjedhjet vendore të 9 majit 2027. Mbledhim të dhëna, probleme dhe propozime për çdo bashki, që banorët dhe kandidatët të flasin për shërbimet. <a href={`${b}rreth/`}>Rreth Plani27</a></p></details>
+      <details><summary>Kush e bën dhe a ka parti pas saj?</summary><p>E bëjnë vullnetarë. Nuk ka parti pas saj, nuk ka zyrë dhe nuk ka staf me pagë. Lindi nga protestat e 2026 për Nartën dhe Zvërnecin. <a href={`${b}flamingot/`}>Historia e Flamingove</a></p></details>
+      <details><summary>A mbështet ndonjë kandidat?</summary><p>Jo. Të dhënat dhe materialet vlejnë njësoj për çdo kandidat. Kandidatëve u kërkojmë përgjigje, jo vota.</p></details>
+      <details><summary>Si kandidoj si i pavarur?</summary><p>Të paktën 9 zgjedhës të bashkisë regjistrojnë një komitet nismëtar deri më {dayBefore(70).label}. Për kryetar bashkie duhen nënshkrimet e 1% të zgjedhësve, jo më pak se 50, dhe kandidimi dorëzohet deri më {dayBefore(50).label}. Kodi Zgjedhor u ndryshua në dhjetor 2026, prandaj kontrolloji rregullat te KQZ-ja.</p></details>
+      <details><summary>A mund t’i përdor politikat në programin tim?</summary><p>Po, si pikë nisjeje. Para se t’i premtosh, kontrolloji në terren dhe me njerëz që e njohin fushën. <a href={`${b}politikat/`}>Shiko politikat</a></p></details>
+      <details><summary>Si mund të ndihmoj?</summary><p>Pyet fqinjët për politikat me <a href={`${b}fushata/materiale/?material=pyetesori-a4#editori`}>pyetësorin</a>. Trego një problem të lagjes ose një gabim në faqe te <a href={`${b}raporto/`}>Raporto</a>, ose <a href={`${b}raporto/#bashkohu`}>bashkohu si vullnetar</a>. Ti zgjedh sa kohë jep.</p></details>
+      <details><summary>Si raportoj një problem të ri?</summary><p>Te <a href={`${b}raporto/#problem`}>Raporto</a>: zgjidh bashkinë dhe shkruaj çfarë duhet të ndryshojë. Një fjali mjafton, pa llogari; vendndodhja dhe lidhja janë opsionale. Hapet një email i gatshëm, që e kopjon dhe e dërgon ti. E lexon ekipi dhe mund të publikohet në <a href={`${b}harta/`}>Hartë</a>. Nuk zëvendëson një ankesë zyrtare te bashkia, dhe për rrezik të menjëhershëm telefono 112.</p></details>
+      <details><summary>Si korrigjoj një të dhënë të gabuar?</summary><p>Te <a href={`${b}raporto/#korrigjo`}>Korrigjo</a>: ngjit lidhjen e faqes, shkruaj çfarë është gabim dhe, nëse e ke, burimin. Korrigjimi nuk publikohet; nëse ke të drejtë, rregullojmë faqen. Një shërbim që mungon në hartë mund ta shtosh vetë në <a href={`${b}te-dhenat/openstreetmap/`}>OpenStreetMap</a>.</p></details>
+      <details><summary>A mund t’i ripërdor materialet dhe çfarë license kanë?</summary><p>Po. <a href={`${b}fushata/materiale/`}>Materialet</a> kanë <a href={`${b}${MATERIAL_LICENCE.path}`}>licencën e vet</a>: mund t’i shkarkosh, ndryshosh, printosh dhe shpërndash pa qëllim fitimi, duke përmendur “Plani27”. {partyTerms} Kush i ndryshon ose i shpërndan përgjigjet vetë për përmbajtjen, dhe nuk lejohet t’i përdorë për të mashtruar ose në emër të dikujt tjetër. Të dhënat nga OpenStreetMap kanë <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">licencën ODbL 1.0</a>: përmend burimin “© OpenStreetMap contributors” dhe, nëse publikon një bazë të dhënash të përpunuar prej tyre, mbaj të njëjtën licencë. Të dhënat e tjera kanë licencën e burimit, të shënuar te <a href={`${b}te-dhenat/katalogu/`}>Katalogu</a>. <a href={`${b}licencat/#te-tjerat`}>Të gjitha licencat</a></p></details>
+      <details><summary>Ku ju shkruaj?</summary><p>Për pyetje, media dhe bashkëpunime: <a href={contactHref}>{contactEmail}</a>.</p></details>
+    </div>
+  </section>
+
+  <section class="section section--ink join" id="kontribuesit">
+    <h2>Kontribuesit</h2>
+    <ul class="people">
+      {contributors.map((p) => <li><b>{p.name}</b><span>{p.roles}</span></li>)}
+    </ul>
+    <p class="lead">Dëshiron të ndihmosh me të dhënat, politikat, planifikimin urban ose teknologjinë? Bashkohu me ne në Discord. Ti zgjedh sa kohë jep.</p>
+    <div class="actions">
+      <a class="button button--primary" href={discordUrl} target="_blank" rel="noreferrer">Bashkohu në Discord ↗</a>
+    </div>
+    <p class="institutes">Punon në një institut kërkimor ose universitet, apo je pjesë e një rrjeti akademikësh që studion qytetet dhe shërbimet publike? Na ndihmo të verifikojmë të dhënat dhe politikat, ose na dërgo studimet e tua: <a href={contactHref}>{contactEmail}</a>.</p>
   </section>
 
   {/* Parts that used to be here and now live only on their own pages. */}
@@ -69,8 +122,37 @@ const quick = ['tirane', 'durres', 'shkoder', 'vlore-plus', 'elbasan-plus', 'kor
   .quick a { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .92rem; font-weight: 500; transition: border-color 150ms ease, background-color 150ms ease; }
   .quick a:hover, .quick a:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
   .quick__dot { width: .55rem; height: .55rem; border-radius: 999px; background: var(--fill); }
+  .faq { max-width: 52rem; border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { padding: 1rem 0; font-weight: 600; cursor: pointer; }
+  .faq p { margin: 0; padding-bottom: 1.1rem; line-height: 1.6; }
+  .faq a { color: var(--secondary); font-weight: 600; }
+  /* Contributors and the call to join, centred as on /raporto/#bashkohu */
+  .join { text-align: center; }
+  .join h2 { max-width: none; margin: 0; }
+  .join .lead { margin: 2.25rem auto 0; }
+  .join .actions { justify-content: center; }
+  .institutes { max-width: 40rem; padding-top: 1.75rem; margin: 2.25rem auto 0; border-top: 1px solid rgba(255, 255, 255, .2); line-height: 1.6; }
+  .institutes a { color: #fff; font-weight: 600; text-decoration: underline; }
+  .people { max-width: 40rem; padding: 0; margin: 2.25rem auto 0; border-top: 1px solid rgba(255, 255, 255, .2); list-style: none; text-align: left; }
+  .people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1.5rem; padding: .9rem 0; border-bottom: 1px solid rgba(255, 255, 255, .2); }
+  .people b { font-family: var(--font-display); font-size: 1.1rem; overflow-wrap: anywhere; }
+  .people span { opacity: .75; }
   .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(1.5rem, 5vw, 3.5rem); margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); width: min(48rem, 100%); }
   .facts div { display: grid; gap: .2rem; }
   .facts dt { order: 2; color: var(--muted); font-size: .85rem; }
   .facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  @media (max-width: 640px) {
+    .landing-title { font-size: 2.1rem; }
+    .find { margin-top: 1.1rem; }
+    .quick { gap: .4rem; margin-top: .8rem; }
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: 1.2rem; padding-top: 1rem; }
+    .facts div { align-content: start; }
+    .facts dt { font-size: .78rem; line-height: 1.3; }
+    .facts dd { font-size: 1.35rem; }
+    .faq summary { padding: .75rem 0; }
+    .join .lead, .people, .institutes { margin-top: 1.1rem; }
+    .institutes { padding-top: 1.1rem; }
+    .people li { padding: .6rem 0; }
+  }
 </style>

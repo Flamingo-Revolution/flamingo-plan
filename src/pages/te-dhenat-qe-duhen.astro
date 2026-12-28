@@ -1,0 +1,102 @@
+---
+/**
+ * Të dhënat që mungojnë (Info menu, Të dhënat e hapura): the figures still needed to judge our policies in each bashki, in one table by theme: what, which
+ * policies wait for it, how many bashki have it today, who holds it and the first step. Filters: bashki (only what that one lacks), theme and how to
+ * get it (?bashkia=, ?tema=, ?si=). Data: data/sources/te-dhenat-qe-duhen/, read by src/data/politikat/duhen.ts.
+ */
+import Base from '../layouts/Base.astro';
+import LayerNav from '../components/LayerNav.astro';
+import '../styles/metodologjia.css';
+import { newMapCities } from '../data/bashkite/cities.ts';
+import { needed, waiting, ways, type Needed } from '../data/politikat/duhen.ts';
+import { themes } from '../data/politikat/politikat.ts';
+import { policyRows } from '../data/politikat/rregullat.ts';
+
+const b = import.meta.env.BASE_URL, of = newMapCities.length;
+const cities = [...newMapCities].sort((x, y) => x.name.localeCompare(y.name, 'sq'));
+const nameOf = new Map(cities.map((c) => [c.slug, c.name]));
+const groups = Object.entries(themes).map(([key, label]) => ({ key, label, rows: needed.filter((n) => n.theme === key) })).filter((g) => g.rows.length);
+const count = (way: string) => needed.filter((n) => n.way === way).length;
+const today = (n: Needed) => (n.state === 'mungon' ? 'Asnjë shifër' : n.state === 'harta' ? 'Vetëm nga harta' : `${of - n.without.length} nga ${of} bashki`);
+---
+<Base title="Të dhënat që mungojnë · Plani27" description="Cilat të dhëna duhen që çdo politikë të vlerësohet në çdo bashki: çfarë kemi, kush e ka pjesën tjetër dhe si merret.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Të dhënat e hapura · Të dhënat që mungojnë</p>
+    <h1><span>Çfarë duhet</span> <span class="pink">të dimë</span></h1>
+    <p class="lead">{needed.length} të dhëna që duhen për t’i vlerësuar politikat në çdo bashki. Sot {waiting.length} nga {policyRows.length} politikat nuk kanë asnjë shifër që tregon ku duhen.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Listën e ka bërë Plani27. Institucioneve nuk u është kërkuar ende asgjë.</p>
+  </section>
+  <LayerNav family="te-dhenat" />
+
+  <section class="section section--tight">
+    <dl class="ways">{Object.entries(ways).map(([id, w]) => <div><dt>{w.label} <span>{count(id)}</span></dt><dd>{w.say}</dd></div>)}</dl>
+  </section>
+
+  <section class="section section--tight" id="lista">
+    <div class="section-heading"><h2>Lista sipas temës</h2><p>Zgjidh një bashki për të parë çfarë mungon atje.</p></div>
+    <form class="pick" data-pick hidden>
+      <label>Bashkia <select name="bashkia"><option value="">Të gjitha</option>{cities.map((c) => <option value={c.slug}>{c.name}</option>)}</select></label>
+      <label>Tema <select name="tema"><option value="">Të gjitha</option>{groups.map((g) => <option value={g.key}>{g.label}</option>)}</select></label>
+      <label>Si merret <select name="si"><option value="">Të gjitha</option>{Object.entries(ways).map(([id, w]) => <option value={id}>{w.label}</option>)}</select></label>
+    </form>
+    <p class="status" aria-live="polite" data-status></p>
+    <div class="table-wrap table-card" tabindex="0" role="region" aria-label="Të dhënat që mungojnë"><table class="needed">
+      <thead><tr><th scope="col">E dhëna</th><th scope="col">Politikat që e duan</th><th scope="col">Çfarë kemi sot</th><th scope="col">Kush e ka</th><th scope="col">Si merret</th></tr></thead>
+      {groups.map((g) => <tbody>
+        <tr class="theme"><th colspan="5" scope="rowgroup">{g.label}</th></tr>
+        {g.rows.map((n) => <tr id={n.id} data-row data-tema={n.theme} data-si={n.way} data-pa={n.state === 'harta' ? '*' : n.without.join(' ')}>
+          <th scope="row">{n.name}</th>
+          <td><ul>{n.policies.map((p) => <li><a href={`${b}politikat/test/?politika=${p.id}`}>{p.title}</a></li>)}</ul></td>
+          <td><span class={`state state--${n.state}`}>{today(n)}</span>{n.state === 'pjesshme' && n.without.length > 0 && <details><summary>Ku mungon</summary>{n.without.map((s) => nameOf.get(s)).join(', ')}</details>}</td>
+          <td>{n.who.join(', ')}</td>
+          <td><b>{ways[n.way].label}</b><small>{n.step}.{n.url && <> <a href={n.url} target="_blank" rel="noreferrer">Burimi</a></>}</small></td>
+        </tr>)}
+      </tbody>)}
+    </table></div>
+    <p class="muted small">“Vetëm nga harta” do të thotë se shifra vjen nga OpenStreetMap, ku një shërbim i pashënuar duket si mungesë. Politikat që janë zgjedhje politike nuk presin të dhëna: shihen te <a href={`${b}metodologjia/matrica/rregullat/`}>Rregullat</a>. Lista shkarkohet te <a href={`${b}te-dhenat/katalogu/te-dhenat-qe-duhen/`}>Katalogu</a>.</p>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-pick]')!, status = document.querySelector<HTMLElement>('[data-status]')!;
+  const selects = [...form.querySelectorAll('select')], rows = [...document.querySelectorAll<HTMLTableRowElement>('[data-row]')];
+  const params = new URLSearchParams(location.search);
+  for (const s of selects) { const asked = params.get(s.name); if (asked && [...s.options].some((o) => o.value === asked)) s.value = asked; }
+  const apply = () => {
+    const [city, theme, way] = selects.map((s) => s.value);
+    for (const r of rows) r.hidden = !((!city || r.dataset.pa === '*' || r.dataset.pa!.split(' ').includes(city)) && (!theme || r.dataset.tema === theme) && (!way || r.dataset.si === way));
+    for (const body of new Set(rows.map((r) => r.parentElement!))) body.hidden = !body.querySelector('[data-row]:not([hidden])');
+    const n = rows.filter((r) => !r.hidden).length;
+    status.textContent = `${n} ${n === 1 ? 'e dhënë' : 'të dhëna'}${city ? ` për bashkinë ${selects[0].selectedOptions[0].text}` : ''}`;
+  };
+  form.addEventListener('change', () => {
+    const url = new URL(location.href);
+    for (const s of selects) if (s.value) url.searchParams.set(s.name, s.value); else url.searchParams.delete(s.name);
+    history.replaceState(null, '', url);
+    apply();
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.hidden = false;
+  apply();
+</script>
+
+<style>
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; max-width: 72rem; margin: 0; }
+  .ways dt { font-weight: 600; } .ways dt span { color: var(--primary); }
+  .ways dd { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem .8rem; max-width: 48rem; }
+  .pick[hidden], .needed :is(tr, tbody)[hidden] { display: none; }
+  .pick label { display: grid; gap: .2rem; color: var(--muted); font-size: .82rem; }
+  .pick select { width: 100%; padding: .45rem .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .92rem; }
+  .status { min-height: 1.6rem; margin: .7rem 0; font-size: .92rem; font-weight: 600; }
+  .needed { min-width: 56rem; }
+  .needed [data-row] { scroll-margin-top: 6rem; }
+  .needed [data-row] th { width: 22%; } .needed [data-row] td:nth-child(2) { width: 28%; } .needed [data-row] td:last-child { width: 25%; }
+  .needed .theme th { background: var(--surface-alt); font-size: 1.05rem; }
+  .needed ul { margin: 0; padding-left: 1rem; } .needed li + li { margin-top: .3rem; }
+  .needed small { display: block; margin-top: .15rem; color: var(--muted); font-size: .85rem; }
+  .needed details { margin-top: .3rem; color: var(--muted); font-size: .85rem; } .needed summary { cursor: pointer; }
+  .state { font-weight: 600; } .state--mungon { color: var(--primary); }
+  .small { margin-top: 1.2rem; font-size: .9rem; }
+  .small a, .needed a { color: var(--secondary); text-decoration: underline; }
+</style>

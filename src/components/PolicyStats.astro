@@ -1,0 +1,53 @@
+---
+/** The statistics under the list of /politikat/: how often our policies are suggested, the groups, and similar pairs that are no group. From statistika.ts. */
+import SortTable from './SortTable.astro';
+import { alike, bashkiCount, coreCount, groups, usage } from '../data/politikat/statistika.ts';
+const base = import.meta.env.BASE_URL;
+const whole = (n: number) => String(n);
+const used = usage.filter((u) => u.total), joined = groups.reduce((n, g) => n + g.joined, 0);
+const inGroups = new Set(groups.flatMap((g) => g.together)).size;
+const facts: [number, string][] = [
+  [used.length, `politika dalin në të paktën një nga ${bashkiCount} bashkitë`],
+  [usage.length - used.length, 'politika nuk dalin askund'],
+  [joined, `herë një politikë hyri te një e ngjashme (+1), në ${inGroups} bashki`],
+  [alike.length, 'çifte të ngjashme dalin veç, pa qenë grup'],
+];
+---
+<section class="section section--tight pstats" id="statistika">
+  <h2>Statistika për programet e bashkive</h2>
+  <p class="pstats__about">Me peshat standarde. Pa {coreCount} politikat e qeverisjes së pastër, që janë njësoj kudo.</p>
+  <ul class="pstats__facts">{facts.map(([n, text]) => <li><b>{n}</b> {text}</li>)}</ul>
+
+  <h3>Sa shpesh sugjerohet secila</h3>
+  <SortTable label="Sa shpesh sugjerohet secila politikë" nameLabel="Politika" sorted={0} rows={usage.map((u) => ({ name: u.title, href: `${base}politikat/test/?politika=${u.id}`, values: [u.total, u.special, u.kind, u.shared, u.second] }))} columns={[
+    { label: 'Bashki', title: 'Në sa bashki sugjerohet', show: whole },
+    { label: 'E veçantë', title: 'Problemi është më i rëndë se në shumicën, ose e tregon një dokument', show: whole },
+    { label: 'Për llojin', title: 'E kërkon lloji i bashkisë', show: whole },
+    { label: 'E përbashkët', title: 'Nevojë e fortë këtu dhe në shumicën e bashkive', show: whole },
+    { label: 'Si +1', title: 'Brenda kartës së një politike të ngjashme', show: whole },
+  ]} />
+
+  <h3>Grupet</h3>
+  <p class="pstats__about">Politika të ngjashme, të shënuara me dorë. Kur dalin bashkë në një bashki, numërohen si një.</p>
+  <SortTable label="Grupet e politikave të ngjashme" nameLabel="Grupi" noteLabel="Ku dalin bashkë" sorted={0} rows={groups.map((g) => ({ name: g.titles.join(' + '), values: [g.together.length, g.either - g.together.length, g.either, g.titles.length], note: g.together.join(', ') }))} columns={[
+    { label: 'Bashkë', title: 'Bashki ku dalin të paktën dy, si një', show: whole },
+    { label: 'Vetëm një', title: 'Bashki ku del vetëm njëra', show: whole },
+    { label: 'Gjithsej', title: 'Bashki me të paktën njërën', show: whole },
+    { label: 'Politika', title: 'Sa politika ka grupi', show: whole },
+  ]} />
+
+  <h3>Të ngjashme, por jo grup</h3>
+  <p class="pstats__about">Dy politika për të njëjtin shërbim ose të njëjtën nevojë, që dalin veç në të njëjtin program. Jo të gjitha duhen bashkuar: e njëjta nevojë mund të kërkojë dy punë të ndryshme.</p>
+  {alike.length ? <SortTable label="Politika të ngjashme që nuk janë grup" nameLabel="Politikat" noteLabel="Pse duken të ngjashme, dhe ku" sorted={0} rows={alike.map((a) => ({ name: a.titles.join(' + '), values: [a.bashki.length], note: `${a.why.charAt(0).toUpperCase()}${a.why.slice(1)}. ${a.bashki.join(', ')}` }))} columns={[{ label: 'Bashki', show: whole }]} /> : <p>Asnjë.</p>}
+</section>
+
+<style>
+  .pstats h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+  .pstats h3 { margin: 2rem 0 .5rem; font-size: 1.1rem; }
+  .pstats__about { max-width: 70ch; margin: .3rem 0 .8rem; color: var(--muted); line-height: 1.5; }
+  .pstats__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; padding: 0; margin: 1rem 0 0; list-style: none; }
+  .pstats__facts li { padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); line-height: 1.4; }
+  .pstats__facts b { display: block; font-size: 1.7rem; line-height: 1.2; }
+  .pstats :global(.sort-table) { max-height: 32rem; }
+  .pstats :global(.sort-table tbody th) { min-width: 15rem; font-weight: 500; line-height: 1.35; }
+</style>

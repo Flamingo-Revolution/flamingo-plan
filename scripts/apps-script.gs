@@ -7,11 +7,13 @@
  *            Drive, shared with no one) with the Raportimet and Kontributet tabs, and adds to this data workbook the
  *            tabs created after it was imported (DATA_TABS: Vlerësimet). Run it again after a tab or column is added:
  *            it adds what is missing and changes nothing else.
- *   POST     one submission from the forms on /<city>/raporto/ (JSON, see README): a resident's report becomes a row
+ *   POST     one submission from the forms on /raporto/ (JSON, see README): a resident's report becomes a row
  *            of Raportimet, an expert's contribution a row of Kontributet, "në shqyrtim" until the team reviews it.
  *   POST     { type: 'vote', id: '<city>:<proposal>', vote: 'shume' | 'pak' | 'aspak' }: how well a proposal fits one
  *            city, voted on that city's Programi page; a row of the Votat tab of the reports workbook (created on the
  *            first vote). No names, nothing to review.
+ *   POST     { type: 'korrigjim', … } from /raporto/#korrigjo: what is wrong with a policy, a block or a figure on the site; a row of the
+ *            Korrigjimet tab of the reports workbook (created on the first one), for the team only: GET never serves it.
  *   GET ?votes=1  { votes: { <city>:<proposal>: { shume, pak, aspak } } }: the totals only, read live by Programi.
  *   GET      { data, reports }: every tab of the data workbook, and the reviewed rows of the reports workbook (a public
  *            statusi, or shqyrtimi "pranuar") without the (privat) columns. Nothing in it is more than the site
@@ -91,30 +93,6 @@ var DATA_TABS = {
     {"h":"burimi 1","note":"Emri i burimit: gazeta, SPAK, KLSH, KQZ…","w":22},
     {"h":"url 1","note":"Lidhja e plotë si tekst, që nis me https://","w":30},
   ],
-  "Pikat vendore": [
-    {"h":"qyteti","list":["belsh","berat","bulqize","cerrik","delvine","devoll","diber","dimal","divjake","dropull","durres","elbasan","fier","finiq","fushe-arrez","gjirokaster","gramsh","has","himare","kamez","kavaje","kelcyre","klos","kolonje","konispol","korce","kruje","kucove","kukes","kurbin","lezhe","libohove","librazhd","lushnje","malesi-e-madhe","maliq","mallakaster","mat","memaliaj","mirdite","patos","peqin","permet","pogradec","polican","prrenjas","puke","pustec","roskovec","rrogozhine","sarande","selenice","shijak","shkoder","skrapar","tepelene","tirane","tropoje","vau-dejes","vlore","vore"],"w":16},
-    {"h":"id","note":"Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/#<id> dhe votohet te /politikat/.","w":20},
-    {"h":"statusi","list":["draft","final"],"w":9},
-    {"h":"titulli","note":"Pika e programit, si premtim: çfarë do të bëjmë.","w":38},
-    {"h":"përshkrimi","note":"Si: hapat, kush, me çfarë fondesh.","w":70},
-    {"h":"situata","note":"Gjendja sot, me shifra dhe kush i jep: sa banesa, që kur, çfarë është bërë. Vetëm çfarë thonë burimet.","w":70},
-    {"h":"objektivi","note":"Objektivi i matshëm për 2031.","w":40},
-    {"h":"njësitë","note":"Slug-et e njësive, të ndara me presje. Bosh: gjithë bashkia.","w":18},
-    {"h":"kompetenca","list":["vendore","e ndarë","qendrore"],"note":"vendore: e bashkisë. e ndarë: me qeverinë. qendrore: e qeverisë; bashkia mund vetëm të kërkojë dhe të mbikëqyrë.","w":12},
-    {"h":"kostoja","list":["1","2","3"],"note":"1: < 200 mijë €. 2: 200 mijë – 2 mln €. 3: > 2 mln €.","w":9},
-    {"h":"muajt","note":"Muaj nga vendimi te rezultati.","w":8},
-    {"h":"kornizat","note":"Kornizat e BE-së ku mbështetet, të paktën një, të ndara me presje (lista në Udhëzime). Pa to pika nuk publikohet.","w":18},
-    {"h":"flamingo","note":"Parimet e Flamingos që i shërben, të paktën një, të ndara me presje (lista në Udhëzime). Pa to pika nuk publikohet.","w":18},
-    {"h":"ekspertiza","note":"Çfarë ekspertize duhet për ta gjykuar, të ndara me presje, më e nevojshmja e para (lista në Udhëzime).","w":22},
-    {"h":"burimi 1","note":"Emri i burimit: gazeta, SPAK, KLSH, KQZ…","w":22},
-    {"h":"url 1","note":"Lidhja e plotë si tekst, që nis me https://","w":30},
-    {"h":"burimi 2","note":"Emri i burimit: gazeta, SPAK, KLSH, KQZ…","w":22},
-    {"h":"url 2","note":"Lidhja e plotë si tekst, që nis me https://","w":30},
-    {"h":"burimi 3","note":"Emri i burimit: gazeta, SPAK, KLSH, KQZ…","w":22},
-    {"h":"url 3","note":"Lidhja e plotë si tekst, që nis me https://","w":30},
-    {"h":"burimi 4","note":"Emri i burimit: gazeta, SPAK, KLSH, KQZ…","w":22},
-    {"h":"url 4","note":"Lidhja e plotë si tekst, që nis me https://","w":30},
-  ],
 };
 // END GENERATED
 
@@ -173,6 +151,7 @@ function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.type === 'vote') return vote(body);
+    if (body.type === 'korrigjim') return review(body);
     var city = String(body.city || '');
     if (!/^[a-z0-9-]{2,40}$/.test(city)) return reply({ ok: false, error: 'city' });
     var id = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
@@ -235,7 +214,9 @@ function append(row) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sheet = reportsBook().getSheetByName(row.tab);
+    var book = reportsBook();
+    if (REVIEW_TABS[row.tab] && !book.getSheetByName(row.tab)) ensureTabs(book, REVIEW_TABS);
+    var sheet = book.getSheetByName(row.tab);
     if (!sheet) throw new Error('No ' + row.tab + ' tab: run setup().');
     var head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
     var byKey = {};
@@ -246,6 +227,40 @@ function append(row) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------------------------------------------------------------------------------------------------- corrections
+
+/** Tabs created on their first row and read by the team only (doGet does not serve them): what is wrong on the site, from /raporto/#korrigjo. */
+var REVIEW_TABS = {
+  "Korrigjimet": [
+    {"h":"id (info)","w":10},
+    {"h":"marrë (info)","w":18},
+    {"h":"statusi","list":["në shqyrtim","rregulluar","nuk pranohet"],"note":"Për ekipin. Asgjë nga kjo fletë nuk publikohet.","w":13},
+    {"h":"lloji (info)","note":"nuk është e saktë, nuk është përfaqësuese, duhet rregulluar, mendim.","w":18},
+    {"h":"për (info)","note":"politikë, grup politikash, çështje, shërbim, informacion, faqe, tjetër.","w":16},
+    {"h":"faqja (info)","note":"Adresa brenda faqes, me pjesën pas #, ose lidhja siç e ngjiti dërguesi.","w":30},
+    {"h":"titulli (info)","note":"Politika, grupi ose pjesa, siç quhej në faqe.","w":40},
+    {"h":"teksti","w":70},
+    {"h":"burimi","w":30},
+    {"h":"kontakti (privat)","w":22},
+    {"h":"shënimi i ekipit (privat)","w":30},
+  ],
+};
+var REVIEW_KINDS = { pasakte: 'nuk është e saktë', perfaqesim: 'nuk është përfaqësuese', rregullim: 'duhet rregulluar', mendim: 'mendim' };
+var REVIEW_ABOUT = { politike: 'politikë', bllok: 'grup politikash', rast: 'çështje', sherbim: 'shërbim', info: 'informacion', faqe: 'faqe', tjeter: 'tjetër' };
+function review(body) {
+  var text = clean(body.text), page = clean(body.page).slice(0, 500), part = clean(body.part).slice(0, 120);
+  if (text.length < 10) return reply({ ok: false, error: 'text' });
+  if (!REVIEW_KINDS.hasOwnProperty(body.kind)) return reply({ ok: false, error: 'kind' });
+  if (!REVIEW_ABOUT.hasOwnProperty(body.about)) return reply({ ok: false, error: 'about' });
+  var id = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  append({
+    tab: 'Korrigjimet', id: id, marrë: Utilities.formatDate(new Date(), 'Europe/Tirane', "yyyy-MM-dd'T'HH:mm"), statusi: 'në shqyrtim',
+    lloji: REVIEW_KINDS[body.kind], për: REVIEW_ABOUT[body.about], faqja: page + (part ? '#' + part : ''),
+    titulli: clean(body.title).slice(0, 200), teksti: text, burimi: clean(body.source), kontakti: clean(body.contact),
+  });
+  return reply({ ok: true, id: id });
 }
 
 // ---------------------------------------------------------------------------------------------------- votes

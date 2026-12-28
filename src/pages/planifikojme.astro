@@ -29,6 +29,7 @@ import { parties, partyOf } from '../data/zgjedhjet/parties.ts';
 import { councilRecords, unitRecords, type Side } from '../data/zgjedhjet/history.ts';
 import { swing } from '../data/zgjedhjet/swing.ts';
 import { governanceOf, scandalsOf } from '../editorial/index.ts';
+import { maleveSteps } from '../maleve.ts';
 
 const first = 'tirane';
 const tileChoices = [['satelit-emra', 'Satelit', 'Satelit me emra e rrugë'], ['satelit', 'Pastër', 'Vetëm satelit'], ['harta', 'Rrugët', 'Harta e rrugëve (OpenStreetMap)'], ['', 'Asnjë', 'Pa hartë poshtë']];
@@ -159,6 +160,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
           <ul class="board__legend" data-politics-legend hidden></ul>
           <div class="board__checks">
             {dataLayers.map(([k, label, on]) => <label><input type="checkbox" data-layer={k} checked={on} /> {label}</label>)}
+            <ul class="board__legend" data-maleve-legend hidden>{maleveSteps.map((s) => <li><i style={`background:${s.color}`}></i>{s.label}</li>)}</ul>
           </div>
           <div class="board__checks board__checks--svc">
             {mapPillars.map((k) => <label title={pillars[k].label}><input type="checkbox" data-layer={`svc-${k}`} checked /> <i style={`background:${pillars[k].color}`}></i>{pillars[k].short}</label>)}
@@ -292,6 +294,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
   import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
   import { mapPillars, pillars, type PillarKey } from '../data/treguesit/pillars.ts';
   import { settings } from '../settings.ts';
+  import { maleveSteps, maleveTip, type Maleve } from '../maleve.ts';
 
   type Point = [number, number];
   type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: any[] };
@@ -364,8 +367,8 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
       { id: 'roads', type: 'raster', source: 'roads' },
       { id: 'places', type: 'raster', source: 'places' },
       { id: 'osm', type: 'raster', source: 'osm', layout: { visibility: 'none' } },
-      { id: 'mountain', type: 'fill', source: 'mountain', paint: { 'fill-color': '#8a5a00', 'fill-opacity': 0.15 } },
-      { id: 'mountain-line', type: 'line', source: 'mountain', paint: { 'line-color': '#8a5a00', 'line-width': 2.5, 'line-dasharray': [3, 2] } },
+      { id: 'mountain', type: 'fill', source: 'mountain', paint: { 'fill-color': ['step', ['get', 'ha'], maleveSteps[0].color, ...maleveSteps.slice(1).flatMap((s) => [s.from, s.color])] as any, 'fill-opacity': 0.6 } },
+      { id: 'mountain-line', type: 'line', source: 'mountain', paint: { 'line-color': '#fff', 'line-width': 1 } },
       { id: 'parks', type: 'fill', source: 'parks', paint: { 'fill-color': '#2f9e6b', 'fill-opacity': 0.35 } },
       { id: 'parks-line', type: 'line', source: 'parks', paint: { 'line-color': '#14563a', 'line-width': 1.5 } },
       // Politika: one election layer at a time, over the bashki of today or the njësi of the open one.
@@ -410,6 +413,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
     for (const i of section.querySelectorAll<HTMLInputElement>('[data-layer]')) {
       show(groups[i.dataset.layer!], i.checked);
       if (i.checked && i.dataset.layer! in extra) loadExtra(i.dataset.layer!);
+      if (i.dataset.layer === 'maleve') section.querySelector<HTMLElement>('[data-maleve-legend]')!.hidden = !i.checked;
     }
     // While a Politika layer is shown the service cells stay hidden: their red reads as PS. The tick is kept for after.
     const politicsOn = !!section.querySelector<HTMLSelectElement>('[data-politics-pick]')!.value;
@@ -627,7 +631,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
       ? `Zonë 250 m me banesa: mungojnë <b>${p.n}</b> nga 7 shërbimet afër`
       : id === 'parks' ? `<b>${esc(p.name)}</b><br>${esc(p.kategoria)}`
       : id === 'politics' || id === 'units-politics' ? `<b>${esc(p.name)}</b><br>${tips[p.slug!]?.tip ?? 'Pa të dhëna'}`
-      : id === 'mountain' ? `<b>${esc(p.name)}</b><br>Paketa e Maleve: bashkia ka shpallur zona me përparësi zhvillimi`
+      : id === 'mountain' ? `<b>${esc(p.name)}</b><br>${maleveTip(p as unknown as Maleve)}`
       : `<b>${esc(p.n || pillars[p.p!].label)}</b><br>${pillars[p.p!].label}`;
     new Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(html).addTo(map);
   });

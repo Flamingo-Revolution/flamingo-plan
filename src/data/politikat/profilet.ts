@@ -1,4 +1,4 @@
-/** Voter groups and what they need, for the city page and the city workbook (scripts/workbook.ts). A DRAFT by Plani27: the groups and their links are a judgement, the figures are not. */
+/** Voter groups and what they need, not used by any page now (the retired city workbook read them). A DRAFT by Plani27: the groups and their links are a judgement, the figures are not. */
 export const groups: { id: string; name: string; count?: [string, string?]; needs: string; services: string }[] = [
   { id: 'familje-me-femije', name: 'Familje me fëmijë të vegjël', count: ['population.age_0_14_share', 'population.total'], needs: 'services.kopshte.access;smp:regjistrimi_kopshte_publike;smp:femije_per_mesues_kopshte_publike', services: 'cerdhet;kopshtet;sporti' },
   { id: 'nxenes', name: 'Nxënës dhe prindërit e tyre', count: ['services.pupils_9_year'], needs: 'services.class_size;services.shkolla.access', services: 'godinat-e-shkollave;ndihma-per-nxenesit;konviktet' },

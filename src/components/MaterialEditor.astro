@@ -5,6 +5,7 @@
  * downloads), the material drawn on the canvas below, and its texts in a panel floating over the canvas's right side
  * that folds to a tab, as on a map. The view "Të gjitha" shows every material of the bashki at once instead, small and
  * redrawn as the texts change, each with a box for the ZIP, and the panel then holds every text of the kit.
+ * The menu "Politikat" lists every policy with the problem it answers there (from /data/materiale/<slug>.json); ticks fill the fields `politikat`, `mungesat`, `propozimet` and `burimet`.
  * Every text field of the kit is rendered once;
  * the script (material-editor.ts) shows those of the chosen material, draws the preview in the browser and makes the
  * file. Nothing here is per city: the facts of the 46 bashki go to the browser as JSON.
@@ -31,6 +32,12 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
 <script type="application/json" id="kit-data" set:html={kitData}></script>
 
 <div class="editor-wrap" data-editor>
+  {/* What came of "Importo" in the Shkarko menu (an Excel or a package); hidden until something is imported. */}
+  <div class="imported" data-xl-result hidden>
+    <p data-xl-status aria-live="polite"></p>
+    <ul data-xl-notes></ul>
+    <button class="button button--primary" type="button" data-xl-zip hidden>Shkarko materialet (ZIP)</button>
+  </div>
   <div class="toolbar">
     {/* Phones only: the filters fold behind this button, which says what is chosen. */}
     <button class="tb__burger" type="button" aria-expanded="false" aria-controls="tb-filtrat" data-burger>
@@ -71,6 +78,29 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
         ))}
       </div>
     </details>
+    <details class="menu" data-menu data-policies>
+      <summary><span class="menu__label">Politikat</span> <b data-pol-count></b></summary>
+      <div class="menu__pop menu__pop--policies">
+        <div class="pol__top">
+          <input type="search" placeholder="Kërko politikë ose problem: kopsht, ujë…" aria-label="Kërko politikë ose problem" data-pol-find />
+          <b data-pol-n></b>
+          <p class="pol__alert small" data-pol-full aria-live="polite" hidden></p>
+        </div>
+        <p class="muted small">Çdo politikë me problemin që zgjidh në <b data-cityname></b>. Të zgjedhurat dalin me këtë radhë te Programi dhe Anketa. Me “Te posterat” zgjedh deri në tri prej tyre që dalin bashkë me problemin te posterat, fletëpalosja dhe postimet. Kur nuk ka shifër, problemi del vetëm si fjali: verifikoje para se ta printosh.</p>
+        <p class="pol__alert small" data-pol-qr hidden>QR-ja të çon te faqja e bashkisë, që tregon politikat e sugjeruara, jo zgjedhjen tënde. E ndryshon te menuja QR.</p>
+        <button class="button button--small pol__reset" type="button" data-pol-reset hidden>Rikthe politikat e sugjeruara</button>
+        <div class="pol__list" data-pol-list></div>
+        <p class="muted small" data-pol-empty role="status">Po ngarkohen politikat…</p>
+      </div>
+      {/* Cloned by the script, so that they get this file's styles. */}
+      <template data-pol-head><p class="pol__head"></p></template>
+      <template data-pol-item>
+        <div class="pol__item">
+          <label><input type="checkbox" /><span><b></b><span class="pol__issue"></span><small></small></span></label>
+          <span class="pol__move"><label class="pol__poster"><input type="checkbox" data-poster /><span data-poster-label>Te posterat</span></label><button type="button" data-move="-1">↑</button><button type="button" data-move="1">↓</button></span>
+        </div>
+      </template>
+    </details>
     <details class="menu" data-menu>
       <summary><span class="menu__label">Ngjyrat</span> <b data-schemename></b></summary>
       <div class="menu__pop fields">
@@ -86,7 +116,7 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
               <label class="scheme__role"><input type="color" data-role={k} /><span>{l}</span></label>
             ))}
           </div>
-          <small>Për një grup ose parti që përdor kitin me ngjyrat e veta: zgjidh një paletë ose ndrysho katër ngjyrat. Lidhja e faqes e mban zgjedhjen.</small>
+          <small>Për një grup ose parti që përdor kitin me ngjyrat e veta: zgjidh një paletë ose ndrysho katër ngjyrat. Lidhja e faqes e mban zgjedhjen. Partive u duhet licencë e veçantë: <a href={`${import.meta.env.BASE_URL}licencat/`}>Licencat</a>.</small>
         </fieldset>
         <fieldset class="opt" data-opt="tema">
           <legend>Rregullimi</legend>
@@ -128,7 +158,7 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
         <p class="small">Për t’ia kaluar dikujt tjetër punën e <b data-cityname></b>: tekstet, ngjyrat, QR-në dhe zgjedhjen e ZIP-it, në një skedar. Ai e hap këtu dhe vazhdon nga aty ku le ti. Çdo ZIP e ka paketën brenda.</p>
         <button class="button" type="button" data-pkg-save>Ruaj paketën (.json)</button>
         <label class="button pkg__open">Hap një paketë…<input type="file" accept=".json,.zip,application/json,application/zip" data-pkg-open /></label>
-        <small>Pranon paketën .json ose ZIP-in e shkarkuar nga ky faqe. Hapet për bashkinë e vet.</small>
+        <small>Pranon paketën .json ose ZIP-in e shkarkuar nga kjo faqe. Hapet për bashkinë e vet.</small>
         <small>Versioni <b data-pkg-code></b>: ndryshon sa herë ndryshon një tekst ose cilësim. I njëjti kod del në emrat e skedarëve dhe në LEXOME.txt, që të dihet me çfarë u printua.</small>
         <p class="small" data-pkg-status aria-live="polite"></p>
       </div>
@@ -153,6 +183,10 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
           <div class="dl__row">
             <button class="dl__item" type="button" data-all>Të gjitha (ZIP)</button>
             <small>Materialet e zgjedhura te “Të gjitha”, me udhëzimet e printimit, porosinë për shtypshkronjën dhe paketën.</small>
+          </div>
+          <div class="dl__row dl__row--import">
+            <label class="dl__item">Importo një skedar…<input type="file" accept=".xlsx,.json,.zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json,application/zip" data-import /></label>
+            <small>Excel-i i bashkisë (.xlsx) ose një paketë (.json, .zip), për të vazhduar nga puna e ruajtur.</small>
           </div>
         </div>
       </details>
@@ -236,7 +270,14 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
     <details class="overlay" data-panel="teksti" open>
       <summary>Teksti</summary>
       <div class="overlay__body fields">
-        {fields.map(([k, f]) => (
+        {fields.map(([k, f]) => (<>
+          {k === 'pergjegjesia' && (
+            <label class="opt opt--check" data-imprint-box hidden>
+              <input type="checkbox" data-imprint />
+              <span>Shto përgjegjësinë ligjore</span>
+              <small>Opsionale. Ligji e kërkon te materialet e fushatës (Kodi Zgjedhor, neni 79): shtoje para versionit final. Vlen për të gjitha materialet dhe bashkitë.</small>
+            </label>
+          )}
           <label hidden>
             <span>{f.label}</span>
             {f.rows ? <textarea data-field={k} rows={f.rows + 1}></textarea> : <input type="text" data-field={k} />}
@@ -244,7 +285,7 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
             <small class="warn" data-warn hidden></small>
             <small class="usedin" data-usedin hidden></small>
           </label>
-        ))}
+        </>))}
         <div class="opt own-logo" data-logo-box hidden>
           <span>Logoja jote (opsionale)</span>
           <img data-logo-img alt="Logoja e ngarkuar" hidden />
@@ -283,6 +324,11 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
 
 <style>
   .editor-wrap { max-width: 110rem; margin: 0 auto; padding: 0 1rem 3rem; display: grid; gap: .8rem; }
+  .imported { display: grid; justify-items: start; gap: .7rem; padding: 1rem 1.2rem; border: 2px solid #141414; background: var(--surface, #fff); }
+  .imported[hidden], .imported [hidden] { display: none; }
+  .imported p { max-width: 75ch; margin: 0; line-height: 1.5; }
+  .imported ul { margin: 0; padding-left: 1.2rem; line-height: 1.5; }
+  .imported ul:empty { display: none; }
   /* Toolbar: the bashki, then the menus that fold the choices away, then the downloads. */
   .toolbar { position: sticky; top: 4.25rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .55rem .8rem; border: 2px solid #141414; background: var(--surface, #fff); }
   .tb__burger { display: none; }
@@ -298,6 +344,36 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .menu summary:focus-visible { outline: 2px solid #ef537d; outline-offset: 2px; }
   .menu__pop { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 30; width: 22rem; max-width: calc(100vw - 2rem); max-height: calc(100vh - 9rem); overflow: auto; padding: 1rem; border: 2px solid #141414; background: var(--surface, #fff); box-shadow: 8px 8px 0 #141414; display: grid; gap: .8rem; box-sizing: border-box; }
   .menu__pop--materials { width: min(46rem, calc(100vw - 2rem)); grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); align-items: start; }
+  .menu__pop--policies { width: min(48rem, calc(100vw - 2rem)); gap: .7rem; padding-top: 0; }
+  .menu__pop--policies [hidden] { display: none; }
+  .menu__pop--policies p { margin: 0; }
+  .pol__top { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .8rem; margin: 0 -1rem; padding: .8rem 1rem .6rem; border-bottom: 2px solid #141414; background: var(--surface, #fff); }
+  .pol__top input { width: 100%; min-height: 2.6rem; padding: 0 .6rem; border: 2px solid #141414; background: #fff; color: #141414; font: inherit; }
+  .pol__alert { grid-column: 1 / -1; color: #b3123f; font-weight: 600; }
+  .pol__reset { justify-self: start; }
+  .pol__list { min-width: 0; }
+  .pol__head { padding: 1rem 0 .4rem; border-bottom: 2px solid #141414; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .pol__item { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid rgba(20,20,20,.18); }
+  .pol__item > label { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; padding: .7rem .5rem; cursor: pointer; }
+  .pol__item:has(> label input:checked) { background: #ffe8f0; color: #141414; }
+  .pol__item:has(> label input:disabled) > label { opacity: .55; cursor: default; }
+  .pol__item input { width: 1.15rem; height: 1.15rem; margin: .1rem 0 0; accent-color: #ef537d; }
+  .pol__item :is(b, small, .pol__issue) { display: block; line-height: 1.4; }
+  .pol__issue { margin-top: .15rem; font-size: .92rem; }
+  .pol__issue::before { content: 'Problemi: '; font-weight: 700; color: #b3123f; }
+  .pol__issue.is-none { color: var(--muted); }
+  .pol__issue.is-none::before { color: inherit; }
+  .pol__item small { margin-top: .1rem; color: var(--muted); font-size: .8rem; }
+  .pol__move { display: flex; align-items: center; gap: .25rem; padding-right: .5rem; }
+  .pol__item:not(:has(> label input:checked)) .pol__move { display: none; }
+  .pol__poster { display: flex; align-items: center; gap: .4rem; min-height: 2rem; margin-right: .4rem; font-size: .85rem; font-weight: 700; cursor: pointer; }
+  .pol__poster input { margin: 0; }
+  .pol__poster:has(input:disabled) { color: var(--muted); font-weight: 500; cursor: default; }
+  .pol__poster input:disabled { display: none; }
+  .pol__move button { width: 2rem; height: 2rem; padding: 0; border: 2px solid #141414; background: #fff; color: #141414; font: inherit; line-height: 1; cursor: pointer; }
+  .pol__move button:disabled { opacity: .3; cursor: default; }
+  .menu__pop--policies :is(button, input):focus-visible { outline: 2px solid #ef537d; outline-offset: 2px; }
+  @media (max-width: 860px) { .pol__item { flex-wrap: wrap; gap: 0; } .pol__item > label { flex-basis: 100%; } .pol__move { padding: 0 0 .6rem 2.4rem; } .pol__top { top: 0; } }
   .tb__view { display: flex; border: 2px solid #141414; background: #fff; }
   .tb__view label { position: relative; cursor: pointer; }
   .tb__view input { position: absolute; opacity: 0; pointer-events: none; }
@@ -318,7 +394,7 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .menu--dl .menu__pop { left: auto; right: 0; width: 21rem; gap: .2rem; padding: .4rem; }
   .dl__row { display: grid; gap: .1rem; padding: .55rem .7rem; border: 2px solid transparent; }
   .dl__row:has(> button[hidden]) { display: none; }
-  .dl__row:has(> button:hover:not(:disabled)) { border-color: #141414; background: #ffe8f0; }
+  .dl__row:has(> button:hover:not(:disabled), > label:hover) { border-color: #141414; background: #ffe8f0; }
   .dl__row small { font-size: .78rem; color: var(--muted); line-height: 1.35; }
   .dl__item { all: unset; cursor: pointer; font-weight: 700; font-size: .98rem; }
   .dl__item::after { content: ''; position: absolute; inset: 0; }
@@ -326,6 +402,10 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
   .dl__item:focus-visible { outline: 2px solid #ef537d; outline-offset: 4px; }
   .dl__item:disabled { cursor: default; opacity: .5; }
   .dl__item--main { color: #ef537d; }
+  /* The one option that brings a file in, under a line. */
+  .dl__row--import { margin-top: .3rem; border-top-color: rgba(20,20,20,.25); }
+  .dl__row--import input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .dl__item:has(input:focus-visible) { outline: 2px solid #ef537d; outline-offset: 4px; }
   /* Canvas: the material in the middle, the texts floating over its right side, folding to a tab. */
   .canvas { position: relative; min-height: calc(100vh - 9rem); border: 2px solid #141414; background: #e9e6da; display: grid; grid-template-rows: auto 1fr; }
   .canvas__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .5rem .8rem; }
@@ -472,9 +552,9 @@ const cardGroups = sections.map((g) => ({ ...g, items: g.items.filter((m) => car
     .menu--dl .dl__summary::after { margin-left: 0; }
     .menu__pop, .menu__pop--materials, .menu--dl .menu__pop { position: static; width: auto; max-width: none; max-height: none; margin-top: .4rem; box-shadow: none; grid-template-columns: minmax(0, 1fr); }
     /* Shkarko stays in the top row; its list opens across the whole toolbar, over the page. */
-    .tb__actions { position: static; }
+    .tb__actions { position: static; flex-wrap: nowrap; }
     .menu--dl .menu__pop { position: absolute; top: calc(100% + .3rem); left: .5rem; right: .5rem; max-height: calc(100dvh - 6rem); box-shadow: 5px 5px 0 #141414; }
-    .toolbar { position: relative; }
+    .toolbar { position: relative; top: auto; }
     .menu { position: static; }
     .canvas { min-height: 0; }
     .overlay { position: static; width: auto; max-height: none; margin: 0 .8rem .8rem; box-shadow: none; }

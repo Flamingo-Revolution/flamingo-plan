@@ -1,13 +1,13 @@
 ---
 /**
- * Cilësimet: how much each part of a policy's score weighs (src/scoring.ts), the visitor's bashki and how much detail they want
+ * Cilësimet: how much each part of a policy's score weighs (src/scoring.ts), the points of the reports, the visitor's bashki and how much detail they want
  * (src/settings.ts says what changes where). Every choice is kept at once, in this browser only.
  */
 import Base from '../layouts/Base.astro';
 import Slider from '../components/WeightSlider.astro';
 import { newCounties } from '../data/bashkite/cities.ts';
 import { directions, type Direction } from '../data/politikat/politikat.ts';
-import { leaningKeys, leanings, weightNames, type Weight } from '../scoring.ts';
+import { authors, backs, leaningKeys, leanings, PART, weightNames, type Back, type Weight } from '../scoring.ts';
 import { details } from '../settings.ts';
 
 const base = import.meta.env.BASE_URL;
@@ -17,7 +17,7 @@ const parts: (Row & { shown?: Row[]; inside?: Row[] })[] = [
   { id: 'profile', hint: 'Sa i shkon politika llojit të bashkisë', inside: [{ id: 'general', hint: 'Politikat që nuk janë për një lloj bashkie. Ule për të nxjerrë ato të bëra për vendin' }] },
   { id: 'indicators', hint: 'Sa e fortë është nevoja sipas shifrave', shown: [{ id: 'osm', hint: 'Nevojat që i tregon vetëm harta. Me 100% vlejnë gjysmën e një shifre nga institucionet' }] },
   { id: 'problems', hint: 'Rastet e dokumentuara në bashki', inside: [{ id: 'convicted', hint: '' }, { id: 'investigation', hint: 'Ende pa vendim përfundimtar' }, { id: 'audit', hint: 'Nuk është vendim gjykate' }, { id: 'no-process', hint: '' }] },
-  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin', inside: [{ id: 'klsh', hint: 'Kontrolli i Lartë i Shtetit' }, { id: 'vendas', hint: 'Ministri, agjenci dhe institute' }, { id: 'nderkombetar', hint: 'BE, OKB, OECD dhe agjenci zhvillimi' }, { id: 'banke', hint: 'Banka Botërore, BERZH, KfW, BEI' }, { id: 'national', hint: 'Me 100% vlejnë gjysmën e një raporti për bashkinë' }] },
+  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin', inside: [{ id: 'national', hint: 'Me 100% vlejnë gjysmën e një raporti për bashkinë' }] },
 ];
 const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === 'tjeter' ? 'Lista të pavarura dhe pa krah të qartë' : '', color: directions[id as Direction]?.color ?? 'var(--muted)' }));
 ---
@@ -43,6 +43,15 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
         ))}</div>
       </fieldset>
 
+      <fieldset id="pikat-e-raporteve">
+        <legend>Pikët e raporteve</legend>
+        <p>Sa pikë i jep një raport një politike, sipas institucionit që e ka shkruar: nga 0 në {PART}. E mbështet kur gjen problemin që ajo zgjidh, e kërkon kur e propozon vetë. Raportet bashkë japin deri në {PART} pikë. <a href={`${base}metodologjia/#raportet`}>Pse këto pikë</a></p>
+        <table class="points">
+          <thead><tr><th scope="col">Kush e ka shkruar</th>{Object.values(backs).map((b) => <th scope="col">{b}</th>)}</tr></thead>
+          <tbody>{Object.entries(authors).map(([a, { name, points }]) => <tr><th scope="row">{name}</th>{(Object.keys(backs) as Back[]).map((b) => <td><input type="number" name={`${a}:${b}`} min="0" max={PART} step="1" required value={points[b]} inputmode="numeric" aria-label={`${name}, ${backs[b].toLowerCase()}: pikë`} /></td>)}</tr>)}</tbody>
+        </table>
+      </fieldset>
+
       <fieldset>
         <legend>Drejtimi politik</legend>
         <p>Kur të gjitha peshojnë njësoj, krahu nuk jep pikë: ky është standardi, neutral. Ul drejtimet që për ty vlejnë më pak. Atëherë një politikë merr më shumë pikë sa më shumë lista partish të drejtimeve që mbeten lart ta propozojnë në Evropë. Drejtimi që peshon më shumë del i pari edhe te Politikat dhe te “Si ndërtohet programi”.</p>
@@ -55,7 +64,7 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
         <div class="weights"><Slider id="similar" label={weightNames.similar} hint="Ule për një listë më të larmishme" /></div>
       </fieldset>
 
-      <p class="effect">Peshat vendosin cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë: ato me më shumë pikë. Me të gjitha në 100% shfaqet programi standard. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
+      <p class="effect">Peshat vendosin cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë: ato me më shumë pikë. Me peshat dhe pikët e fillimit shfaqet programi standard. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
 
       <fieldset>
         <legend>Bashkia jote</legend>
@@ -84,7 +93,7 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
 </Base>
 
 <script>
-  import { standard, weightKeys, type Weights } from '../scoring.ts';
+  import { allowed, isPoints, standard, weightKeys, type Weights } from '../scoring.ts';
   import { save, settings, type Detail } from '../settings.ts';
   const form = document.querySelector<HTMLFormElement>('[data-settings]')!, status = form.querySelector<HTMLElement>('[data-status]')!;
   const field = (name: string) => form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement | HTMLInputElement;
@@ -94,6 +103,7 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
   const paint = () => {
     for (const k of weightKeys) {
       const input = field(k) as HTMLInputElement, n = Number(input.value), text = `${n}%`;
+      if (isPoints(k)) { input.classList.toggle('is-own', n !== standard[k]); continue; }
       form.querySelector(`[data-out="${k}"]`)!.textContent = text;
       input.setAttribute('aria-valuetext', text);
       input.closest('[data-weight]')!.classList.toggle('is-own', n !== standard[k]);
@@ -112,12 +122,20 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
   for (const d of form.querySelectorAll<HTMLDetailsElement>('[data-more]')) d.open = !!d.querySelector('.is-own');
 
   const keep = (done: string) => {
-    const peshat = Object.fromEntries(weightKeys.map((k) => [k, Number(field(k).value)])) as Weights;
+    // a number still being written, or out of range, is not kept: the last good one stays
+    const bad = weightKeys.some((k) => !field(k).value || !allowed(k, Number(field(k).value))), last = settings().peshat;
+    const peshat = Object.fromEntries(weightKeys.map((k) => { const v = field(k).value, n = Number(v); return [k, v && allowed(k, n) ? n : last[k]]; })) as Weights;
+    if (bad) done = 'Pikët janë numra të plotë nga 0 në 10. Të tjerat u ruajtën.';
     status.textContent = save({ bashkia: field('bashkia').value || undefined, detaje: (field('detaje').value || undefined) as Detail | undefined, peshat })
       ? done : 'Ky shfletues nuk lejon ruajtjen: zgjedhjet vlejnë vetëm në këtë faqe.';
   };
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', () => { paint(); keep('U ruajt.'); });
+  // leaving a field with a number that was not kept brings back the one that is
+  form.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement, k = weightKeys.find((x) => x === input.name);
+    if (k && isPoints(k) && (!input.value || !allowed(k, Number(input.value)))) { input.value = String(settings().peshat[k]); paint(); }
+  });
   form.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); paint(); keep('Gjithçka u kthye te standardi.'); });
 </script>
 
@@ -147,6 +165,17 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
   .more summary:hover { color: var(--text); }
   .more summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
   .more > :global([data-weight]:last-child) { border-bottom: 0; }
+  #pikat-e-raporteve { scroll-margin-top: 6rem; }
+  #pikat-e-raporteve p a { color: var(--secondary); font-weight: 600; }
+  .points { width: 100%; margin-top: .9rem; border-collapse: collapse; }
+  .points :is(th, td) { padding: .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .points thead th { color: var(--muted); font-size: .88rem; font-weight: 600; }
+  .points tbody th { padding-right: 1rem; font-weight: 600; }
+  .points :is(th, td):not(:first-child) { width: 6.5rem; text-align: right; }
+  .points input { width: 4.5rem; padding: .4rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+  .points input.is-own { border-color: var(--primary); color: var(--text); font-weight: 600; }
+  .points input:invalid { border-color: var(--primary); }
+  .points input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .effect { max-width: 62ch; margin: 0; line-height: 1.55; }
   .effect a { color: var(--secondary); font-weight: 600; }
   .option small { color: var(--muted); font-size: .88rem; line-height: 1.4; }

@@ -3,6 +3,7 @@
  * The tab Problematikat of a city's page: the documented cases of /problemet/ that happened here, each in full when opened, then
  * the cases tied to the people who run or ran the city (#skandalet, from the team's sheet).
  */
+import FixData from './FixData.astro';
 import { cityHref, type City } from '../data/bashkite/cities.ts';
 import { cases, caseStatuses, caseTopics, onNewMap, statusOrder } from '../data/problemet/dosja.ts';
 import { peopleOf, scandalsOf, stageLabels } from '../editorial/index.ts';
@@ -21,7 +22,7 @@ const parts = (text: string) => text.split('**');
   {own.length > 0 ? (
     <ul class="folds">
       {own.map((c) => (
-        <li id={`rast-${c.id}`}>
+        <li id={`rast-${c.id}`} data-korrigjo-rasti={c.title}>
           <details class="fold">
             <summary><span class="fold__t"><b>{c.title}</b><small><i style={`background:${caseStatuses[c.status].color}`} aria-hidden="true"></i>{caseStatuses[c.status].label}{c.year && ` · ${c.year}`}</small></span></summary>
             <div class="fold__in">
@@ -30,6 +31,7 @@ const parts = (text: string) => text.split('**');
               {c.cost && <p><b>Shuma:</b> {c.cost}</p>}
               <p class="muted">{caseTopics[c.topic].label}{c.places.length > 0 && ` · ${[...new Set(c.places)].join(', ')}`}</p>
               <ul class="sources">{c.sources.map((s) => <li><a href={s.url} {...ext}>{s.label} ↗</a></li>)}</ul>
+              <FixData part={`rast-${c.id}`} label="Korrigjo këtë çështje" />
             </div>
           </details>
         </li>
@@ -42,14 +44,15 @@ const parts = (text: string) => text.split('**');
     <h3>Raste për kryetarët dhe kandidatët</h3>
     {scandals.length > 0 ? (
       <ul class="folds">
-        {scandals.map((s) => (
-          <li>
+        {scandals.map((s, i) => (
+          <li id={`skandal-${i + 1}`} data-korrigjo-rasti={s.title}>
             <details class="fold">
               <summary><span class="fold__t"><b>{s.title}</b><small>{stageLabels[s.stage]} · {date(s.date)}{s.amount && ` · ${s.amount}`}</small></span></summary>
               <div class="fold__in">
                 {s.people?.length ? <p>{s.people.map((id, i) => <>{i > 0 && ', '}{byId.has(id) ? <a href={`#k-${id}`}>{byId.get(id)!.name}</a> : id}</>)}</p> : null}
                 <p>{s.summary}{s.status === 'draft' && <> <span class="tag tag--draft">Draft</span></>}</p>
                 <ul class="sources">{s.sources.map((x) => <li><a href={x.url} {...ext}>{x.label}{x.date && ` (${x.date})`} ↗</a></li>)}</ul>
+                <FixData part={`skandal-${i + 1}`} label="Korrigjo këtë çështje" />
               </div>
             </details>
           </li>

@@ -1,0 +1,100 @@
+kompetenca,treguesi,roli,pse
+rruget-vendore,transfer.roads_per_resident,sqaron,"Paratë që vijnë, jo gjendja e rrugëve"
+rruget-vendore,budget.roads_per_resident,sqaron,"Paratë e planifikuara, jo gjendja e rrugëve"
+ndricimi,services.ndricimi.access,sqaron,Dritat në hartë janë shënuar vetëm pjesërisht
+transporti-publik,units.transport_without,gjendja,Njësi të tëra pa stacion
+transporti-publik,services.transport.access,sqaron,Mesatare e gjithë bashkisë
+transporti-publik,budget.transport_per_resident,sqaron,Sa planifikon bashkia për transportin
+gjelberimi,units.gjelberim_without,gjendja,Lagje ose qyteza të tëra pa park
+gjelberimi,services.gjelberim.access,sqaron,Mesatare e gjithë bashkisë
+parkimi-trafiku,social.car_share,sqaron,"Sa makina ka, jo si ecën trafiku"
+bicikletat-kembesoret,infrastructure.cycle_km,sqaron,"Gjatësi, jo për banor: krahasohet vetëm mes bashkive të ngjashme"
+aksesueshmeria,social.difficulty_share,sqaron,"Sa njerëz e kanë nevojë, jo sa e përdorshme është hapësira"
+aksesueshmeria,social.disability_payment_share,sqaron,"Sa njerëz e kanë nevojë, sipas qarkut"
+uji,infrastructure.piped_water_share,gjendja,Banesa me ujësjellës brenda; nuk tregon sa orë ka ujë
+kanalizimet,infrastructure.flush_toilet_share,sqaron,Tualet në banesë nuk do të thotë lidhje me kanalizimin
+uji-ne-fshatra,infrastructure.piped_water_share,sqaron,"Për gjithë bashkinë, jo vetëm për fshatrat"
+mbledhja-e-mbetjeve,smp:mbetje_mbulimi_rural,gjendja,Banorë të fshatit me grumbullim mbeturinash
+mbledhja-e-mbetjeve,smp:mbetje_mbulimi_urban,sqaron,Pothuajse kudo 100%
+mbledhja-e-mbetjeve,smp:mbetje_kosto_per_ton,sqaron,Varet nga distanca dhe terreni
+mbledhja-e-mbetjeve,budget.waste_per_resident,sqaron,Sa planifikon bashkia për mbeturinat
+banesat-sociale,smp:strehimi_social_miratimi,gjendja,Kërkesa që marrin përgjigje pozitive
+banesat-sociale,budget.housing_per_resident,sqaron,Sa planifikon bashkia për strehimin
+banesat-me-kosto-te-ulet,economy.permits_per_1000,sqaron,"Sa ndërtohet, jo sa kushton"
+banesat-me-kosto-te-ulet,infrastructure.vacant_homes_share,sqaron,Përfshin shtëpitë e dyta dhe të emigrantëve
+te-pastrehet,smp:qendra_sociale_per_10000_banore,gjendja,"Qendra publike me qëndrim 24 orë, edhe streha"
+pallatet,infrastructure.apartment_share,sqaron,"Sa njerëz prek mirëmbajtja, jo gjendja e pallateve"
+cerdhet,smp:regjistrimi_cerdhe_publike,gjendja,Fëmijë 0–3 vjeç me vend në çerdhe publike
+kopshtet,smp:regjistrimi_kopshte_publike,gjendja,Fëmijë 3–6 vjeç me vend në kopsht publik
+kopshtet,smp:femije_per_mesues_kopshte_publike,gjendja,Fëmijë për çdo edukatore
+kopshtet,services.kopshte.access,sqaron,Kopshtet në hartë janë shënuar vetëm pjesërisht
+kopshtet,budget.education_per_resident,sqaron,Sa planifikon bashkia për kopshtet dhe shkollat
+godinat-e-shkollave,services.class_size,gjendja,Nxënës për klasë
+godinat-e-shkollave,services.shkolla.access,gjendja,Banesa me shkollë afër
+godinat-e-shkollave,services.pupils_per_teacher,sqaron,Mësuesit i cakton shteti
+regjistrimi-i-nxenesve,services.pupils_9_year,sqaron,Sa nxënës regjistrohen
+ndihma-per-nxenesit,services.shkolla.access,sqaron,"Ku duhet transport shkollor, jo sa ka"
+godinat-shendetesore,services.shendeti.access,gjendja,Banesa me qendër shëndetësore ose farmaci afër
+sherbimet-sociale,smp:pak_me_mbeshtetje_sociale,gjendja,Persona me aftësi të kufizuar që marrin mbështetje
+sherbimet-sociale,social.difficulty_65_share,sqaron,"Sa të moshuar kanë nevojë, jo sa marrin"
+sherbimet-sociale,population.age_65_plus_share,sqaron,"Sa të moshuar ka, jo çfarë marrin"
+sherbimet-sociale,budget.social_per_resident,sqaron,Sa planifikon bashkia për shërbimet sociale
+ndihma-ekonomike,smp:ndihma_ekonomike_perfitues_per_1000_njef,sqaron,Tregon varfërinë
+ndihma-ekonomike,smp:ndihma_ekonomike_perfitues_ndaj_aplikuesve,sqaron,Pa drejtim: mund të tregojë edhe filtra të dobët
+dhuna-dhe-femijet,smp:mkr_raste_qe_perfitojne_sherbime,gjendja,Raste dhune në familje që marrin shërbim
+fondi-social,transfer.social_per_resident,sqaron,Paratë që vijnë nga shteti
+mbrojtja-e-femijeve,population.age_0_14_share,sqaron,"Sa fëmijë ka, jo sa të mbrojtur janë"
+policia-bashkiake,budget.police_per_resident,sqaron,Sa planifikon bashkia për policinë e vet
+zjarrfikesit,smp:zjarrfikes_per_1500_banore,gjendja,"Ka normë ligjore: 1 për 1.500–2.000 banorë"
+zjarrfikesit,smp:automjete_zjarrfikese_per_10000_banore,sqaron,Makinat që ka shërbimi
+zjarrfikesit,transfer.fire_per_resident,sqaron,Paratë që vijnë nga shteti
+plani-vendor,governance.ppv_approved,gjendja,"Plani i miratuar, sipas AKPT-së"
+plani-vendor,governance.ppv_year,sqaron,Kur u miratua
+plani-vendor,governance.ppv_changes,sqaron,Ndryshimet mund të jenë përmirësim ose shmangie
+lejet-e-ndertimit,economy.permits_per_1000,sqaron,"Sa leje jepen, jo si jepen"
+lejet-e-ndertimit,economy.permit_value_per_resident,sqaron,"Vlerë e përafërt; një projekt i madh mund ta ndryshojë"
+pyjet,smp:pyje_me_plan_mbareshtimi,gjendja,Pyje dhe kullota me plan
+pyjet,smp:punonjes_pyjesh_per_1000_ha,sqaron,Norma ndryshon sipas llojit të pyllit
+pyjet,transfer.forests_per_resident,sqaron,Paratë që vijnë nga shteti
+zonat-e-mbrojtura,territory.protected_share,sqaron,"Sa territor është i mbrojtur, jo sa mirë ruhet"
+natyra,territory.protected_share,sqaron,"Sa territor është i mbrojtur, jo sa mirë ruhet"
+toka-bujqesore,smp:toke_bujqesore_me_kanale,sqaron,Varet nga terreni dhe nga investimet e shtetit
+toka-bujqesore,social.agriculture_jobs_share,sqaron,Sa njerëz punojnë në bujqësi
+ujitja,smp:kanale_ujitje_funksionale,gjendja,Kanale ujitjeje që punojnë
+ujitja,smp:kanale_kullimi_funksionale,gjendja,Kanale kullimi që punojnë
+ujitja,transfer.irrigation_per_resident,sqaron,Paratë që vijnë nga shteti
+grantet-bujqesi,budget.agriculture_per_resident,sqaron,Sa planifikon bashkia për bujqësinë
+keshillimi-bujqesor,social.agriculture_jobs_share,sqaron,"Sa njerëz mund ta kërkojnë, jo sa e marrin"
+biznesi-i-vogel,economy.enterprises_per_1000,sqaron,"Gjendja e ekonomisë, jo puna e bashkisë"
+biznesi-i-vogel,economy.growth,sqaron,"Gjendja e ekonomisë, jo puna e bashkisë"
+strategjia-e-zhvillimit,economy.growth,sqaron,"Gjendja e ekonomisë, jo puna e bashkisë"
+strategjia-e-zhvillimit,budget.development_per_resident,sqaron,Sa planifikon bashkia për ekonominë
+turizmi,points.lodging_share,sqaron,Harta nuk është njësoj e plotë kudo
+zhvillimi-rajonal,grants.donor_eur_per_resident,sqaron,Vlera e projekteve me donatorë
+bibliotekat,services.kulture.access,sqaron,"Biblioteka dhe qendra kulture bashkë, jo vetëm biblioteka"
+kultura-vendore,services.kulture.access,gjendja,Banesa me bibliotekë ose qendër kulture afër
+kultura-vendore,budget.culture_per_resident,sqaron,Sa planifikon bashkia për kulturën
+sporti,services.loje.access,gjendja,Banesa me fushë ose kënd lojërash afër
+sporti,budget.sport_per_resident,sqaron,Sa planifikon bashkia për sportin
+taksat-vendore,smp:te_ardhurat_e_veta_per_fryme,gjendja,Sa mbledh vetë bashkia; varet edhe nga ekonomia
+taksat-vendore,smp:taksa_e_pasurise_ndaj_te_ardhurave_vendore,sqaron,Pjesa ulet edhe kur rriten të ardhurat e tjera
+tarifat-vendore,smp:mbetje_kosto_e_mbuluar_nga_tarifa,sqaron,Sa duhet ta mbulojë tarifa është zgjedhje politike
+taksa-e-ndikimit,economy.permits_per_1000,sqaron,"Taksa paguhet për ndërtimet, prandaj varet nga sa ndërtohet"
+taksa-e-hotelit,points.lodging_share,sqaron,Harta nuk është njësoj e plotë kudo
+transfertat,transfer.total_per_resident,sqaron,"Paratë që vijnë, jo sa mungon"
+diaspora,population.returned_share,sqaron,"Sa janë kthyer, jo çfarë shërbimi marrin"
+buxheti-vendor,smp:ekzekutimi_i_buxhetit,gjendja,Paratë e miratuara që u bënë punë
+buxheti-vendor,smp:pesha_e_detyrimeve_te_papaguara,gjendja,Bizneset që presin pagesën nga bashkia
+buxheti-vendor,smp:buxheti_per_fryme,sqaron,Sa ka bashkia për të shpenzuar
+buxheti-vendor,smp:investime_per_fryme,sqaron,Sa investohet sot
+pjesemarrja,smp:konsultimi_publik_i_akteve,gjendja,Akte që kalojnë në konsultim publik
+transparenca,smp:publikimi_pba,gjendja,Buxheti afatmesëm i publikuar
+transparenca,smp:publikimi_paketes_fiskale,gjendja,Taksat dhe tarifat e publikuara
+transparenca,governance.budget_final_published,gjendja,Buxheti 2026 i gjetur si përfundimtar
+transparenca,smp:publikimi_vendimeve_kb,sqaron,Pothuajse kudo 100%
+sherbimet-digjitale,social.internet_share,sqaron,"Sa familje mund t’i përdorin, jo sa shërbime ka"
+stafi-i-bashkise,smp:rotacioni_i_punonjesve,gjendja,Punonjës që ndërrohen brenda vitit
+stafi-i-bashkise,smp:stafi_i_trajnuar,sqaron,"Sa u trajnuan, jo sa mirë"
+stafi-i-bashkise,smp:punonjes_per_1000_banore,sqaron,"Pa drejtim, dhe bie ndesh me burime të tjera"
+antikorrupsioni,dosja.cases,sqaron,Hetimi nuk është vendim; zero do të thotë që nuk kemi gjetur
+bashkepunimi-nderbashkiak,smp:marreveshje_nderbashkiake,sqaron,Numri nuk tregon çfarë sjellin marrëveshjet

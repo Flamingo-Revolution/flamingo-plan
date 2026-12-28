@@ -5,12 +5,10 @@
  *    every tab. Programi, Ndërhyrjet, Njësitë, Kandidatët, Karriera, Skandalet, Ngjarjet, Mandatet, Premtimet,
  *    Problemet, Shërbimet: the team's own corrections to the services OpenStreetMap has (closed, wrong, rated,
  *    missing; OSM is not copied into it: a row is needed only where something differs), and Vlerësimet: the expert
- *    panel's scores of the recommendations of src/data/politikat/catalogue.ts for each city, and
- *    Pikat vendore: the points of the programme only one city has (Durrës: the floods, the port), each with its sources,
- *    its EU frameworks and the Flamingo principles it serves. Vlerësimet and Pikat vendore are optional while the live
- *    sheet does not have them yet (setup() in the Apps Script adds them): missing, they are read as empty, with a warning.
+ *    panel's scores of the recommendations of src/data/politikat/catalogue.ts for each city.
+ *    Vlerësimet is optional while the live sheet does not have it yet (setup() in the Apps Script adds it): missing, it is read as empty, with a warning.
  *
- * 2. The reports workbook, private, filled by the open forms on /<city>/raporto/ and reviewed by the team. Raportimet:
+ * 2. The reports workbook, private, filled by the open forms on /raporto/ and reviewed by the team. Raportimet:
  *    residents' reports, published on /harta/ once `statusi` is i hapur, në proces or i zgjidhur. Kontributet:
  *    experts' contributions, applied once `shqyrtimi` is "pranuar": a service check overrides OpenStreetMap, a scandal,
  *    event, promise or problem becomes a row of its tab. Columns marked (privat) (names, emails, contacts) never leave it.
@@ -42,9 +40,8 @@ import { program as national } from '../src/data/politikat/program.ts';
 import { events as seedEvents, formers, mandates as seedMandates, mayors, scandals as seedScandals, serviceExamples } from './editorial-seed.ts';
 import { qualities, states, type Quality, type ServiceState } from '../src/data/problemet/quality.ts';
 import { reportCategories, reportStatuses, unpublishedSheet, type ReportStatus } from '../src/data/problemet/reports.ts';
-import { costLabels, expertiseAreas, expertiseKeys, flamingoKeys, flamingoPrinciples, frameworkKeys, frameworks, mapless, recommendationIds, recommendations, type Competence, type CostBand } from '../src/data/politikat/catalogue.ts';
-import { readdir } from 'node:fs/promises';
-import type { Assessment, CitizenReport, Candidate, CityEditorial, CityEvent, Commitment, LocalPoint, Mandate, Intervention, Pledge, Problem, Scandal, ServiceEdit, Source, Status } from '../src/editorial/types.ts';
+import { mapless, recommendationIds, recommendations } from '../src/data/politikat/catalogue.ts';
+import type { Assessment, CitizenReport, Candidate, CityEditorial, CityEvent, Commitment, Mandate, Intervention, Pledge, Problem, Scandal, ServiceEdit, Source, Status } from '../src/editorial/types.ts';
 
 /** The web app of scripts/apps-script.gs (…/macros/s/<id>/exec): the forms POST to it, this script GETs from it. */
 const ENDPOINT = process.env.PUBLIC_REPORT_ENDPOINT || '';
@@ -72,18 +69,6 @@ const reportCategoryValues = reportCategories.map((c) => c.value);
 /** Expert scores, 1 (not at all) to 5 (fully), and the outcome of a field check of a gap on the map. */
 const scores = ['1', '2', '3', '4', '5'];
 const fieldChecks: Record<string, NonNullable<Assessment['field']>> = { 'e konfirmuar': 'konfirmuar', 'nuk konfirmohet': 'nuk-konfirmohet' };
-/** Who can deliver a local point, as written in the sheet (with spaces) and as stored. */
-const competenceSheet: Record<string, Competence> = { vendore: 'vendore', 'e ndarë': 'e-ndarë', qendrore: 'qendrore' };
-const costValues = Object.keys(costLabels);
-
-/** Local points written by hand in src/editorial/cities/<slug>.ts, by city: the sheet's rows replace them city by city. */
-async function handWrittenLocal(): Promise<Map<string, LocalPoint[]>> {
-  const dir = new URL('src/editorial/cities/', ROOT);
-  const files = (await readdir(dir)).filter((f) => f.endsWith('.ts'));
-  const all = await Promise.all(files.map(async (f) => [f.replace(/\.ts$/, ''), (await import(new URL(f, dir).href)).default as CityEditorial] as const));
-  return new Map(all.filter(([, e]) => e.local?.length).map(([slug, e]) => [slug, e.local!]));
-}
-
 /** A service as OpenStreetMap has it, from public/data/cities/<slug>.json: pillar, name, [lon, lat], OSM id, unit position. */
 interface OsmService { p: PillarKey; n?: string; c: [number, number]; o: string; u?: number }
 interface CityRef {
@@ -117,8 +102,7 @@ const SRC = (n: number, withDate = false): Col[] => [
 const sheets = {
   Programi: [
     { header: 'qyteti', width: 16, list: 'qytetet' },
-    { header: 'shtylla', width: 13, list: 'shtyllat', note: 'Një nga 7 shtyllat, ose një id e re (uji, mbetjet…) për një angazhim shtesë.' },
-    { header: 'etiketa', width: 16, note: 'Vetëm për angazhimet shtesë: emri që shfaqet (Uji, Mbetjet…).' },
+    { header: 'shtylla', width: 13, list: 'shtyllat', note: 'Një nga 7 shtyllat.' },
     { header: 'statusi', width: 9, list: 'statuset' },
     { header: 'titulli', width: 38, wrap: true },
     { header: 'përshkrimi', width: 70, wrap: true },
@@ -229,23 +213,6 @@ const sheets = {
     { header: 'kontrolluar', width: 12, text: true, note: 'Data e kontrollit: VVVV-MM-DD.' },
     ...SRC(1),
   ],
-  'Pikat vendore': [
-    { header: 'qyteti', width: 16, list: 'qytetet' },
-    { header: 'id', width: 20, note: 'Një fjalë e shkurtër pa hapësira (permbytjet, porti…), e vetme në qytet. Hapet te /<qyteti>/#<id> dhe votohet te /politikat/.' },
-    { header: 'statusi', width: 9, list: 'statuset' },
-    { header: 'titulli', width: 38, wrap: true, note: 'Pika e programit, si premtim: çfarë do të bëjmë.' },
-    { header: 'përshkrimi', width: 70, wrap: true, note: 'Si: hapat, kush, me çfarë fondesh.' },
-    { header: 'situata', width: 70, wrap: true, note: 'Gjendja sot, me shifra dhe kush i jep: sa banesa, që kur, çfarë është bërë. Vetëm çfarë thonë burimet.' },
-    { header: 'objektivi', width: 40, wrap: true, note: 'Objektivi i matshëm për 2031.' },
-    { header: 'njësitë', width: 18, note: 'Slug-et e njësive, të ndara me presje. Bosh: gjithë bashkia.' },
-    { header: 'kompetenca', width: 12, list: 'kompetencat', note: 'vendore: e bashkisë. e ndarë: me qeverinë. qendrore: e qeverisë; bashkia mund vetëm të kërkojë dhe të mbikëqyrë.' },
-    { header: 'kostoja', width: 9, list: 'kostot', note: `1: ${costLabels[1]}. 2: ${costLabels[2]}. 3: ${costLabels[3]}.` },
-    { header: 'muajt', width: 8, text: true, note: 'Muaj nga vendimi te rezultati.' },
-    { header: 'kornizat', width: 18, note: 'Kornizat e BE-së ku mbështetet, të paktën një, të ndara me presje (lista në Udhëzime). Pa to pika nuk publikohet.' },
-    { header: 'flamingo', width: 18, note: 'Parimet e Flamingos që i shërben, të paktën një, të ndara me presje (lista në Udhëzime). Pa to pika nuk publikohet.' },
-    { header: 'ekspertiza', width: 22, late: true, note: 'Çfarë ekspertize duhet për ta gjykuar, të ndara me presje, më e nevojshmja e para (lista në Udhëzime).' },
-    ...SRC(1), ...SRC(2), ...SRC(3), ...SRC(4),
-  ],
   Vlerësimet: [
     { header: 'qyteti', width: 16, list: 'qytetet' },
     { header: 'rekomandimi', width: 22, list: 'rekomandimet', note: 'Id-ja e rekomandimit nga katalogu (lista në Udhëzime dhe në faqen Metodologjia → Katalogu).' },
@@ -262,7 +229,7 @@ const sheets = {
 type SheetName = keyof typeof sheets;
 const names = Object.keys(sheets) as SheetName[];
 /** Tabs that may be missing from the workbook: read as empty, with a warning, until setup() has added them. */
-const optional: readonly SheetName[] = ['Vlerësimet', 'Pikat vendore'];
+const optional: readonly SheetName[] = ['Vlerësimet'];
 
 /**
  * The reports workbook: what the forms send, one row per submission, reviewed by the team. scripts/apps-script.gs
@@ -511,19 +478,15 @@ function convert(tables: Record<SheetName, Table>, reports: Record<ReportSheetNa
   const candidate = (r: Row, col: string, id: string) =>
     out[r.city.slug]?.candidates?.find((c) => c.id === id) ?? r.fail(col, `"${id}" nuk është në Kandidatët për ${r.city.slug}.`);
 
-  // Programi: a row per pillar replaces the national text; other ids are extra commitments. No title: national text.
+  // Programi: a row per pillar replaces the national text. No title: national text.
   forRows('Programi', (r) => {
     if (!r.get('titulli')) return;
     const id = slugLike(r, 'shtylla', required(r, 'shtylla'));
     const c: Commitment = { status: status(r), title: r.get('titulli'), body: r.get('përshkrimi'), target: required(r, 'objektivi') };
     const ed = of(r.city.slug);
-    if ((pillarKeys as string[]).includes(id)) {
-      if (ed.program?.[id as PillarKey]) r.fail('shtylla', `"${id}" është dy herë për ${r.city.slug}.`);
-      (ed.program ??= {})[id as PillarKey] = c;
-    } else {
-      if (ed.extra?.some((e) => e.id === id)) r.fail('shtylla', `"${id}" është dy herë për ${r.city.slug}.`);
-      (ed.extra ??= []).push({ id, label: required(r, 'etiketa'), ...c });
-    }
+    if (!(pillarKeys as string[]).includes(id)) r.fail('shtylla', `"${id}" duhet ${pillarKeys.join(', ')}.`);
+    if (ed.program?.[id as PillarKey]) r.fail('shtylla', `"${id}" është dy herë për ${r.city.slug}.`);
+    (ed.program ??= {})[id as PillarKey] = c;
   });
 
   forRows('Njësitë', (r) => {
@@ -537,44 +500,6 @@ function convert(tables: Record<SheetName, Table>, reports: Record<ReportSheetNa
     const body = r.get('përshkrimi'), p = pillar(r), where = r.get('ku'), cost = r.get('kostoja'), when = r.get('kur');
     Object.assign(i, body && { body }, p && { pillar: p }, where && { where }, cost && { cost }, when && { when });
     unitEntry(r.city.slug, u).interventions.push(i);
-  });
-
-  // Pikat vendore: a point of one city's programme. Published only with a source URL, at least one EU framework and
-  // at least one Flamingo principle: the gates every point passes.
-  const listOf = (r: Row, col: string) => r.get(col).split(/[,;]/).map((x) => x.trim()).filter(Boolean);
-  forRows('Pikat vendore', (r) => {
-    const id = slugLike(r, 'id', required(r, 'id'));
-    if (recommendationIds.includes(id)) r.fail('id', `"${id}" është id e një rekomandimi të katalogut: zgjidh një tjetër.`);
-    const ed = of(r.city.slug);
-    if (ed.local?.some((p) => p.id === id)) r.fail('id', `"${id}" është dy herë për ${r.city.slug}.`);
-    const units = listOf(r, 'njësitë');
-    for (const u of units) if (!r.city.units.some((x) => x.slug === u)) r.fail('njësitë', `"${u}" nuk është njësi e ${r.city.slug} (shih fletën Njësitë).`);
-    const cv = r.get('kompetenca').toLowerCase();
-    const competence = competenceSheet[cv] ?? r.fail('kompetenca', `"${cv}" duhet ${Object.keys(competenceSheet).join(', ')}.`);
-    const cost = Number(costValues.includes(r.get('kostoja')) ? r.get('kostoja') : r.fail('kostoja', `"${r.get('kostoja')}" duhet 1, 2 ose 3.`)) as CostBand;
-    const months = Number(required(r, 'muajt'));
-    if (!Number.isInteger(months) || months < 1 || months > 60) r.fail('muajt', `"${r.get('muajt')}" duhet një numër muajsh, 1–60.`);
-    const fw = listOf(r, 'kornizat');
-    const badFw = fw.filter((x) => !(frameworkKeys as string[]).includes(x));
-    if (badFw.length) r.fail('kornizat', `"${badFw.join(', ')}" nuk janë korniza (${frameworkKeys.join(', ')}).`);
-    if (!fw.length) r.fail('kornizat', 'bosh: një pikë pa asnjë kornizë të BE-së nuk publikohet.');
-    const fl = listOf(r, 'flamingo').map((x) => x.toLowerCase());
-    const badFl = fl.filter((x) => !(flamingoKeys as string[]).includes(x));
-    if (badFl.length) r.fail('flamingo', `"${badFl.join(', ')}" nuk janë parime (${flamingoKeys.join(', ')}).`);
-    if (!fl.length) r.fail('flamingo', 'bosh: një pikë që nuk i shërben asnjë parimi të Flamingos nuk publikohet.');
-    const ex = listOf(r, 'ekspertiza').map((x) => x.toLowerCase());
-    const badEx = ex.filter((x) => !(expertiseKeys as string[]).includes(x));
-    if (badEx.length) r.fail('ekspertiza', `"${badEx.join(', ')}" nuk janë fusha ekspertize (${expertiseKeys.join(', ')}).`);
-    const src = sources(r, 4, false);
-    if (!src.some((x) => x.url)) r.fail('url 1', 'një pikë vendore publikohet vetëm me të paktën një URL burimi.');
-    const p: LocalPoint = {
-      id, status: status(r), title: required(r, 'titulli'), body: required(r, 'përshkrimi'), situation: required(r, 'situata'),
-      competence, cost, months,
-      frameworks: fw as LocalPoint['frameworks'], flamingo: fl as LocalPoint['flamingo'], sources: src as LocalPoint['sources'],
-    };
-    const target = r.get('objektivi');
-    Object.assign(p, target && { target }, units.length && { units }, ex.length && { expertise: ex as LocalPoint['expertise'] });
-    (ed.local ??= []).push(p);
   });
 
   // Vlerësimet: one expert's scores of one recommendation for one city. A row with only the city and the id is a
@@ -786,10 +711,10 @@ async function update(file?: string, reportsFile?: string) {
   const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
   await writeFile(OUT, `${JSON.stringify(sorted, null, 1)}\n`);
   const count = (f: (e: CityEditorial) => number) => Object.values(out).reduce((s, e) => s + f(e), 0);
-  console.log(`Saved ${Object.keys(out).length} cities: ${count((e) => Object.keys(e.program ?? {}).length + (e.extra?.length ?? 0))} commitments, `
+  console.log(`Saved ${Object.keys(out).length} cities: ${count((e) => Object.keys(e.program ?? {}).length)} commitments, `
     + `${count((e) => Object.values(e.units ?? {}).reduce((s, u) => s + u.interventions.length, 0))} interventions, `
     + `${count((e) => e.candidates?.length ?? 0)} people, ${count((e) => e.mandates?.length ?? 0)} mandates, ${count((e) => e.scandals?.length ?? 0)} scandals, ${count((e) => e.events?.length ?? 0)} events, `
-    + `${count((e) => e.pledges?.length ?? 0)} promises, ${count((e) => e.problems?.length ?? 0)} problems, ${count((e) => e.local?.length ?? 0)} local points, `
+    + `${count((e) => e.pledges?.length ?? 0)} promises, ${count((e) => e.problems?.length ?? 0)} problems, `
     + `${count((e) => e.services?.length ?? 0)} service edits (${count((e) => e.services?.filter((s) => s.quality).length ?? 0)} rated, ${count((e) => e.services?.filter((s) => !s.osm).length ?? 0)} added), `
     + `${count((e) => e.assessments?.length ?? 0)} expert assessments (${count((e) => e.assessments?.filter((a) => a.status === 'final').length ?? 0)} final), `
     + `${count((e) => e.reports?.length ?? 0)} published reports, ${applied} accepted contribution${applied === 1 ? '' : 's'}`
@@ -837,7 +762,7 @@ async function template() {
     ['• Thuaj çfarë thotë burimi dhe në çfarë faze është: hetimi nuk është dënim.', false],
     ['', false],
     ['Fletët', true],
-    ['Programi: 7 angazhimet e çdo qyteti, një rresht për shtyllë, të mbushura me tekstin kombëtar si pikënisje: shkruaje për qytetin. Kolonat "sot" dhe "fillojmë te" tregojnë gjendjen e matur. Një rresht pa titull merr tekstin kombëtar. Për një angazhim përtej 7 shtyllave, shto një rresht me një id të re te `shtylla` dhe emrin te `etiketa`.', false],
+    ['Programi: 7 angazhimet e çdo qyteti, një rresht për shtyllë, të mbushura me tekstin kombëtar si pikënisje: shkruaje për qytetin. Kolonat "sot" dhe "fillojmë te" tregojnë gjendjen e matur. Një rresht pa titull merr tekstin kombëtar.', false],
     ['Ndërhyrjet: veprime konkrete në një njësi (një kopsht në një truall, një linjë autobusi deri në një fshat).', false],
     ['Njësitë: të gjitha njësitë e çdo qyteti me slug-un e tyre. `shënimi` shfaqet në krye të planit të njësisë.', false],
     ['Kandidatët: kryetari në detyrë dhe të gjithë kandidatët. `id` lidh personin me Karrierën dhe Skandalet.', false],
@@ -848,8 +773,6 @@ async function template() {
     ['Problemet: problemet e dokumentuara të qytetit, që shfaqen te Situata. `njësitë`: slug-et e njësive që prek, të ndara me presje; bosh për gjithë bashkinë. Shumë vijnë nga ekspertët te faqja Kontribuo: kontrolloji përpara se t\'i kalosh në final.', false],
     ['Kandidatët me krahun "ish-kryetar" janë kryetarë ose kandidatë të mëparshëm: nuk shfaqen në garë, por skandalet e tyre i ngarkohen partisë së tyre.', false],
     ['Ngjarjet: zgjedhje dhe zgjedhje të pjesshme, dorëheqje, shkarkime dhe vendime gjykate për ata që qeverisin. Shfaqen bashkë me skandalet në kronologjinë e faqes kryesore. Publikohen vetëm me një URL burimi.', false],
-    ['Pikat vendore: pikat e programit që i ka vetëm një qytet (në Durrës: përmbytjet, porti), krahas pikave standarde të katalogut që vlejnë për të 61 bashkitë. Një pikë publikohet vetëm me (1) të paktën një URL burimi për situatën, (2) të paktën një kornizë të BE-së dhe (3) të paktën një parim të Flamingos. Shfaqet te Programi i qytetit dhe qytetarët e votojnë te /rekomandimet/.', false],
-    ['   • Pikat e shkruara në src/editorial/cities/<qyteti>.ts mbushin këtë fletë në shabllon; kur fleta ka rreshta për një qytet, ato zëvendësojnë skedarin.', false],
     ['Vlerësimet: paneli i ekspertëve vlerëson rekomandimet e katalogut për çdo bashki, një rresht për vlerësues dhe rekomandim. Nga këto llogaritet pjesa e ekspertëve te prioriteti dhe realizueshmëria në faqen e programit (mesorja e notave, me shpërndarjen dhe mospajtimin të publikuar). Vetëm rreshtat "final" llogariten: "draft" do të thotë që ekipi nuk e ka kontrolluar ende.', false],
     ['   • nevoja dhe realizueshmëria: nota 1–5. Mjafton njëra. verifikimi: vetëm pas kontrollit në terren të një mungese në hartë ("e konfirmuar" ose "nuk konfirmohet").', false],
     ['   • vlerësuesi: kod ose rol, JO emër: kjo fletë lexohet publikisht. shënimi është i detyrueshëm dhe shfaqet në faqe: shkruaj çfarë pe ose mate, jo vetëm mendimin.', false],
@@ -866,10 +789,6 @@ async function template() {
     [`krahu: ${Object.keys(sides).join(', ')} · kandidimi: ${runnings.join(', ')} · faza: ${stages.join(', ')} · lloji: ${kinds.join(', ')} · rezultati: ${outcomes.map(outcomeSheet).join(', ')}`, false],
     [`gjendja: ${Object.values(states).map((x) => x.sheet).join(', ')} · cilësia: ${Object.values(qualities).map((x) => x.sheet).join(', ')}`, false],
     [`nevoja, realizueshmëria: ${scores.join(', ')} · verifikimi: ${Object.keys(fieldChecks).join(', ')}`, false],
-    [`Pikat vendore, kompetenca: ${Object.keys(competenceSheet).join(', ')} · kostoja: ${costValues.map((k) => `${k} (${costLabels[Number(k) as CostBand]})`).join(', ')}`, false],
-    [`Pikat vendore, kornizat: ${frameworkKeys.map((k) => `${k} (${frameworks[k].short})`).join(', ')}`, false],
-    [`Pikat vendore, flamingo: ${flamingoKeys.map((k) => `${k} (${flamingoPrinciples[k].label})`).join(', ')}`, false],
-    [`Pikat vendore, ekspertiza: ${expertiseKeys.map((k) => `${k} (${expertiseAreas[k]})`).join(', ')}`, false],
     ['', false],
     ['Katalogu i rekomandimeve (kolona `rekomandimi` te Vlerësimet)', true],
     ...recommendations.map((x): [string, boolean] => [`${x.id}: ${x.title} (${mapless(x.domain) ? x.domain : pillars[x.domain].label}${x.scope === 'all' ? '' : x.scope === 'rural' ? ', njësitë rurale' : ', qyteti'})`, false]),
@@ -881,7 +800,6 @@ async function template() {
     gjendjet: Object.values(states).map((x) => x.sheet), cilësitë: Object.values(qualities).map((x) => x.sheet),
     statuset_raportimeve: reportStatusValues, shqyrtimet: reviews, fletat: [...appliedTabs, 'Mandatet'],
     rekomandimet: recommendationIds, notat: scores, verifikimet: Object.keys(fieldChecks),
-    kompetencat: Object.keys(competenceSheet), kostot: costValues,
   };
   /** The hidden tab of allowed values, for the dropdowns. Written once per workbook. */
   const listRefs = new Map<Workbook, Record<string, string>>();
@@ -931,7 +849,7 @@ async function template() {
   add('Programi', cities.flatMap((c) => pillarKeys.map((k) => ({
     qyteti: c.slug, shtylla: k, statusi: 'draft', titulli: national[k].title, pershkrimi: national[k].body, objektivi: national[k].target,
     sot: `${Math.round(c.access[k])}%`, 'fillojme te': c.units.length > 1 ? startWith(c, k) : '',
-  }))), { qyteti: '# shembull', shtylla: 'uji', etiketa: 'Uji', statusi: 'draft', titulli: 'Ujë 24 orë në çdo lagje', pershkrimi: 'Një angazhim përtej 7 shtyllave.', objektivi: '95% e banesave me ujë 24 orë.' });
+  }))), { qyteti: '# shembull', shtylla: 'kopshte', statusi: 'draft', titulli: 'Një kopsht pranë çdo lagjeje', pershkrimi: 'Si: hapat, kush, me çfarë fondesh.', objektivi: '90% e banesave me kopsht në këmbë.' });
   add('Ndërhyrjet', [], { qyteti: '# shembull', njesia: 'kashar', statusi: 'draft', titulli: 'Kopsht i ri në Yzberisht', shtylla: 'kopshte', ku: 'Trualli i ish-ndërmarrjes bujqësore', kostoja: '1.2 mln €', kur: '2028' });
   add('Njësitë', cities.flatMap((c) => [...c.units].sort((a, b) => a.name.localeCompare(b.name, 'sq')).map((u) => ({ qyteti: c.slug, njesia: u.slug, emri: u.name }))));
   const cityName = new Map(cities.map((c) => [c.slug, c.name]));
@@ -976,16 +894,6 @@ async function template() {
   }).filter((r) => r !== undefined)),
   { qyteti: '# shembull', njesia: 'Njësia 5', osm: '', shtylla: 'kopshte', emri: 'Kopshti nr. 12 (mungon në OSM)', koordinatat: '41.32750, 19.81870', gjendja: 'funksionon', cilesia: 'e dobët', shenimi: 'Dy klasa me 40 fëmijë secila, pa ngrohje.', kontrolluar: '2026-12-01' });
 
-  const sheetCompetence = (c: Competence) => Object.entries(competenceSheet).find(([, v]) => v === c)![0];
-  add('Pikat vendore', [...(await handWrittenLocal())].sort(([a], [b]) => a.localeCompare(b)).flatMap(([slug, list]) => list.map((p) => ({
-    qyteti: slug, id: p.id, statusi: p.status, titulli: p.title, pershkrimi: p.body, situata: p.situation, objektivi: p.target,
-    njesite: p.units?.join(', '), kompetenca: sheetCompetence(p.competence), kostoja: String(p.cost),
-    muajt: String(p.months), kornizat: p.frameworks.join(', '), flamingo: p.flamingo.join(', '), ekspertiza: p.expertise?.join(', '), ...srcCols(p.sources, false),
-  }))), {
-    qyteti: '# shembull', id: 'ujesjellesi', statusi: 'draft', titulli: 'Ujë 24 orë në çdo lagje', pershkrimi: 'Si: hapat, kush, me çfarë fondesh.',
-    situata: 'Sa banesa kanë ujë vetëm me orar sot, sipas UKT-së.', objektivi: '95% e banesave me ujë 24 orë.', kompetenca: 'vendore', kostoja: '2', muajt: '36',
-    kornizat: 'coe12, qol', flamingo: 'sherbimet, transparenca', ekspertiza: 'hidraulike, financa', 'burimi 1': 'UKT', 'url 1': 'https://…',
-  });
   add('Vlerësimet', [], {
     qyteti: '# shembull', rekomandimi: 'linja-periferike', statusi: 'draft', vleresuesi: 'transport-01', nevoja: '5', realizueshmeria: '3', verifikimi: 'e konfirmuar',
     shenimi: 'Tre fshatra të Zall-Herrit pa asnjë linjë; furgonët private nisen dy herë në ditë. Licencimi i linjës është kompetencë e bashkisë, por rruga nuk lejon autobus të madh.',
@@ -997,7 +905,7 @@ async function template() {
   const rb = newBook();
   writeGuide(rb, [
     ['Plani Flamingo: raportimet dhe kontributet', true],
-    ['KY DOKUMENT ËSHTË PRIVAT. Mos e ndaj me lidhje publike. Formularët te /<qyteti>/raporto/ shtojnë një rresht për çdo dërgesë; ekipi i lexon dhe vendos çfarë publikohet. Kolonat e kuqe (privat) (emra, email, telefona) nuk dalin kurrë nga ky dokument.', false],
+    ['KY DOKUMENT ËSHTË PRIVAT. Mos e ndaj me lidhje publike. Formularët te /raporto/ shtojnë një rresht për çdo dërgesë; ekipi i lexon dhe vendos çfarë publikohet. Kolonat e kuqe (privat) (emra, email, telefona) nuk dalin kurrë nga ky dokument.', false],
     ['Faqja lexon vetëm rreshtat e shqyrtuar, pa kolonat private, çdo 6 orë. Mos riemërto fletët dhe kolonat: formulari dhe skripti i gjejnë sipas emrit.', false],
     ['', false],
     ['Raportimet: raportet e banorëve, të publikuara në /harta/', true],

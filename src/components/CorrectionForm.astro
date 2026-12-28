@@ -1,0 +1,102 @@
+---
+/**
+ * The correction form of /raporto/#korrigjo: say what is wrong, what needs fixing, or an opinion, about a policy, a block of policies
+ * or any information on the site. The link that opens it says which page and part (src/korrigjo.ts): the page fills the link, and what it
+ * is about opens the text (“Për: …”), both free to change. It writes an email to the team, which the visitor sends
+ * (src/email.ts; the page has the EmailDialog).
+ */
+import { contactEmail } from '../contact.ts';
+const kinds = ['Shifër e gabuar', 'Informacion i vjetruar', 'Vend i gabuar në hartë', 'Diçka mungon', 'Nuk është përfaqësuese', 'Politikë e papërshtatshme', 'Burim i gabuar', 'Tekst i paqartë', 'Mendim ose sugjerim'];
+---
+<form class="fix" data-fix novalidate>
+  <label class="fix__field">
+    <span>Lidhja e faqes</span>
+    <input name="link" type="text" inputmode="url" maxlength="500" autocomplete="off" placeholder="Kopjo adresën e faqes ku e pe dhe ngjite këtu" />
+  </label>
+  <fieldset class="fix__kinds">
+    <legend>Çfarë nuk shkon? <small>(opsionale)</small></legend>
+    <div>{kinds.map((label) => <label><input type="radio" name="kind" value={label} /><span>{label}</span></label>)}</div>
+  </fieldset>
+  <label class="fix__field">
+    <span>Shpjegimi</span>
+    <textarea name="text" rows="6" maxlength="4000" placeholder="Çfarë shkruhet tani dhe si duhet të jetë"></textarea>
+  </label>
+  <label class="fix__field">
+    <span>Burimi <small>(opsionale)</small></span>
+    <input name="source" type="text" maxlength="500" placeholder="Një lidhje, një dokument, ose si e di" />
+  </label>
+  <button class="button button--primary" type="submit">Vazhdo te emaili →</button>
+  <p class="fix__status" role="status" aria-live="polite" data-status></p>
+  <p class="fix__fine">Përgatitim një email që e kopjon dhe e dërgon ti te {contactEmail}. Nuk publikohet; e kontrollojmë dhe, nëse ke të drejtë, rregullojmë faqen.</p>
+</form>
+
+<script>
+  import { CONTEXT, type Context } from '../korrigjo.ts';
+  import { lines, showEmail } from '../email.ts';
+  const form = document.querySelector<HTMLFormElement>('[data-fix]')!;
+  const $ = <T extends HTMLElement>(q: string) => form.querySelector<T>(q)!;
+  const params = new URLSearchParams(location.search);
+  // Only a path of this site; the link stays open to change.
+  const asked = params.get('faqja') ?? '', page = /^\/(?!\/)[^\\]*$/.test(asked) ? asked : '';
+  const wanted = params.get('pjesa') ?? '';
+  let context: Context | null = null;
+  try { context = JSON.parse(sessionStorage.getItem(CONTEXT) || 'null'); } catch {}
+  // Another tab, or a link that was copied: the names are missing, the address still says which page and part. ?per= names a service of /harta/.
+  if (context?.page !== page || (context.part?.id ?? '') !== wanted) {
+    const label = (params.get('per') ?? '').slice(0, 160);
+    context = { page, title: '', part: wanted ? { id: wanted, label, kind: label ? 'sherbim' : 'info' } : undefined };
+  }
+  const link = $<HTMLInputElement>('[name="link"]'), text = $<HTMLTextAreaElement>('[name="text"]');
+  const root = import.meta.env.BASE_URL.replace(/\/$/, '');
+  /** What it is about, written at the start of the text. */
+  const name = page ? context.part?.label || context.title : '', about = name ? `Për: ${name}\n` : '';
+  if (page) { link.value = `${location.origin}${root}${page}${wanted ? `#${wanted}` : ''}`; text.value = about; }
+
+  const status = $('[data-status]');
+  const say = (message: string, state: 'ready' | 'error') => { status.textContent = message; status.dataset.state = state; };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const v = (k: string) => String(f.get(k) ?? '').trim();
+    if (!v('link')) { say('Ngjit lidhjen e faqes ku e pe.', 'error'); link.focus(); return; }
+    // “Për: …” alone says nothing yet.
+    const kept = !!about && text.value.startsWith(about.trim());
+    if ((kept ? text.value.slice(about.trim().length) : text.value).trim().length < 10) { say('Shkruaj pak më shumë (të paktën 10 shkronja).', 'error'); text.focus(); return; }
+    showEmail(`Korrigjim · ${(kept && name) || v('kind') || 'Plani27'}`, `Përshëndetje ekipi i Plani27,
+
+Dëshiroj të korrigjoj diçka në faqe.
+
+${lines([['Lidhja e faqes', v('link')], ['Lloji', v('kind')], ['Burimi', v('source')]])}
+
+SHPJEGIMI
+${v('text')}
+
+Faleminderit!`);
+    // The form stays as it is: only the visitor knows whether the email was sent.
+    say('Emaili është gati. Na mbërrin vetëm pasi ta dërgosh.', 'ready');
+  });
+</script>
+
+<style>
+  .fix { display: grid; gap: 1.1rem; padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); }
+  .fix p { margin: 0; line-height: 1.5; }
+  .fix a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-underline-offset: .18em; }
+  .fix__field { display: grid; gap: .4rem; min-width: 0; font-weight: 600; }
+  .fix__field small { color: var(--muted); font-weight: 500; }
+  .fix__field input, .fix__field textarea { width: 100%; min-width: 0; min-height: 2.9rem; padding: .7rem .85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 400; }
+  .fix__field textarea { resize: vertical; line-height: 1.55; }
+  .fix__field :is(input, textarea):focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); outline: none; }
+  .fix__kinds { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .fix__kinds legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+  .fix__kinds legend small { color: var(--muted); font-weight: 500; }
+  .fix__kinds div { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .fix__kinds label { position: relative; padding: .45rem .9rem; border: 1.5px solid var(--line-strong); border-radius: 999px; font-weight: 500; cursor: pointer; }
+  .fix__kinds input { position: absolute; opacity: 0; pointer-events: none; }
+  .fix__kinds label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  .fix__kinds label:has(input:focus-visible) { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+  .fix .button { width: 100%; min-height: 3.25rem; font-size: 1.08rem; font-weight: 600; }
+  .fix__status { font-weight: 600; }
+  .fix__status:empty { display: none; }
+  .fix__status[data-state='error'] { color: var(--primary); }
+  .fix .fix__fine { color: var(--muted); font-size: .88rem; }
+</style>

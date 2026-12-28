@@ -49,11 +49,3 @@ export const swingYears = ['2003', '2007', '2011', '2015', '2023', 'sot'] as con
 
 /** The 46 bashki of the new map, most open first: the 33 the reform leaves alone and the 13 Plus ones. */
 export const swing = data as Swing[];
-const bySlug = new Map(swing.map((s) => [s.slug, s]));
-
-/** The swing of a bashki of the new map. */
-export function swingOf(slug: string): Swing {
-  const s = bySlug.get(slug);
-  if (!s) throw new Error(`No swing index for ${slug}: run npm run analysis`);
-  return s;
-}

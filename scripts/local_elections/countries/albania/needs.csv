@@ -16,7 +16,7 @@ varferi,Familje të varfra,familja,social.economic_aid_share,p50,p90,"E njëjta 
 varferi,Familje të varfra,familja,social.unemployment_rate,p50,p90,"Papunësia, sipas qarkut"
 pa-park,Lagje pa park,mjedisi,units.gjelberim_without,0,50,Lagje ose qyteza të tëra pa park
 uje,Banesa pa ujë të rregullt,mjedisi,infrastructure.piped_water_share,95,70,Banesa pa ujësjellës brenda
-uje,Banesa pa ujë të rregullt,mjedisi,infrastructure.flush_toilet_share,98,90,Banesa pa tualet brenda
+uje,Banesa pa ujë të rregullt,mjedisi,infrastructure.flush_toilet_share,98,75,Banesa pa tualet brenda
 mbetje-fshat,Fshatra pa grumbullim mbeturinash,mjedisi,smp:mbetje_mbulimi_rural,100,60,Banorë fshati pa shërbim
 ujitje,Kanale që nuk punojnë,ekonomia,smp:kanale_ujitje_funksionale,90,40,Kanale ujitjeje që punojnë
 ujitje,Kanale që nuk punojnë,ekonomia,smp:kanale_kullimi_funksionale,90,40,Kanale kullimi që punojnë
@@ -36,6 +36,8 @@ pa-loje,Pa fusha sporti dhe lojërash,familja,services.loje.access,60,20,Banesa 
 pa-kulture,Pa vend për kulturë e takime,familja,services.kulture.access,60,20,Banesa pa bibliotekë ose qendër kulture afër
 pyje,Pyje pa plan,mjedisi,smp:pyje_me_plan_mbareshtimi,90,30,Pyje dhe kullota pa plan
 ndertim-shume,Shumë ndërtime,strehimi,economy.permits_per_1000,p50,p90,"Leje ndërtimi 2023–2025: sa më shumë, aq më e madhe trysnia"
+banesa-pa-banore,Shumë banesa bosh,strehimi,infrastructure.vacant_homes_share,40,55,"Banesa të pabanuara në census, edhe shtëpi të dyta: nis mbi mesataren e vendit, që është 33%"
+shume-pallate,Shumë banorë në pallate,strehimi,infrastructure.apartment_share,20,45,"Banesa të banuara në pallate; tregon sa njerëz prek riparimi, jo gjendjen e pallateve"
 shume-makina,Shumë makina,rruget,social.car_share,p50,p90,Familje me makinë; trafiku vetë nuk matet
 pak-bicikleta,Pak korsi biçikletash,rruget,infrastructure.cycle_km,10,0,Kilometra korsish në hartë
 kthim,Shumë të kthyer nga emigracioni,ekonomia,population.returned_share,p25,p75,Banorë të kthyer pas 2011
@@ -50,3 +52,6 @@ rotacion,Punonjës që ndërrohen shpesh,qeverisja,smp:rotacioni_i_punonjesve,5,
 biznese-ulen,Biznese që pakësohen,ekonomia,economy.growth,0,-15,Më pak ndërmarrje aktive se në 2021
 cerdhe-pa-vend,Pak vende në çerdhe,familja,smp:regjistrimi_cerdhe_publike,p75,p10,"Fëmijë 0–3 vjeç me vend në çerdhe publike, ndaj bashkive të tjera"
 moshuar-veshtiresi,Të moshuar që kanë vështirësi,familja,social.difficulty_65_share,p25,p75,"Banorë 65+ me vështirësi në census, ndaj bashkive të tjera"
+pa-plan-vendor,Pa plan vendor të miratuar,qeverisja,governance.ppv_approved,1,0,"Plani i Përgjithshëm Vendor, sipas AKPT-së"
+aksidente,Rrugë të rrezikshme,rruget,,,,Duhen aksidentet rrugore sipas rrugës dhe pranë shkollave; nuk i kemi
+ajer-i-ndotur,Ajër i ndotur,mjedisi,,,,Duhen matjet e ajrit sipas bashkisë; nuk i kemi

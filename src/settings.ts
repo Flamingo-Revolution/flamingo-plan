@@ -1,12 +1,12 @@
 /**
- * The visitor's own settings (/cilesimet/): how much each part of a policy's score weighs, their bashki and how much detail they want.
+ * The visitor's own settings (/cilesimet/): how much each part of a policy's score weighs, the points of the reports, their bashki and how much detail they want.
  * Kept in this browser only (localStorage) and never sent anywhere. Nothing chosen = the site as everyone sees it.
  *
  * Read by pages and by browser scripts alike, so it imports no data. Base.astro puts `detaje` on <html>
  * before the first paint; the CSS there shows or hides by it:
  * - `data-detaj`: a part left out of the simple view (unless the address points at it).
  */
-import { leaningKeys, leanings, mainLeaning, standard, STEP, weightKeys, type Leaning, type Weights } from './scoring.ts';
+import { allowed, leaningKeys, leanings, mainLeaning, standard, weightKeys, type Leaning, type Weights } from './scoring.ts';
 
 export const details = {
   thjeshte: { label: 'E thjeshtë', hint: 'Vetëm kryesoret, pa tabela krahasuese dhe referenca' },
@@ -26,7 +26,7 @@ export function settings(): Settings {
   let s: Record<string, any> = {};
   try { s = JSON.parse(localStorage.getItem(STORE) || '{}') ?? {}; } catch {}
   const peshat = { ...standard };
-  for (const k of weightKeys) { const v = s.peshat?.[k]; if (Number.isInteger(v) && v >= 0 && v <= 100 && v % STEP === 0) peshat[k] = v; }
+  for (const k of weightKeys) { const v = s.peshat?.[k]; if (allowed(k, v)) peshat[k] = v; }
   // before the weights, one direction was chosen
   if (!s.peshat && Object.hasOwn(leanings, s.drejtimi)) for (const k of leaningKeys) if (k !== s.drejtimi) peshat[k] = 0;
   return {

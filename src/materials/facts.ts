@@ -9,7 +9,8 @@ import { cityData } from '../data/bashkite/cities.ts';
 import { siteUrl, type CityFacts } from './kit.ts';
 
 export function factsOf(slug: string): CityFacts {
-  const f = (computed as Record<string, Omit<CityFacts, 'slug' | 'name' | 'url' | 'reportUrl'>>)[slug];
+  const f = (computed as Record<string, Omit<CityFacts, 'slug' | 'name' | 'url' | 'reportUrl'> & { problems: unknown }>)[slug];
   if (!f) throw new Error(`No material facts for ${slug}: run npm run analysis`);
-  return { slug, name: cityData(slug).city.name, ...f, url: siteUrl(`${slug}/`), reportUrl: siteUrl(`${slug}/raporto/`) };
+  const { problems: _, ...said } = f; // only for the menu Politikat (politikat.ts)
+  return { slug, name: cityData(slug).city.name, ...said, url: siteUrl(`${slug}/`), reportUrl: siteUrl(`raporto/?bashkia=${slug}`) };
 }

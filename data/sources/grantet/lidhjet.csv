@@ -2,7 +2,7 @@ lloji,celesi,politikat
 skema,adriatiku-jugor,agroturizem
 skema,asamblete,referendum
 skema,erasmus-sporti,kurse-femijeve
-skema,eu4municipalities,trotuare-pa-pengesa;ndricimi-rrugeve;sport-lagje;tregje-fermeret;kopsht-modular;qendra-komunitare;pastrim;diell-ne-catite;bashki-dixhitale;ndarja-mbetjeve;zjarrfikes-sipas-ligjit;lulishte-xhepi
+skema,eu4municipalities,trotuare-pa-pengesa;ndricimi-rrugeve;sport-lagje;tregje-fermeret;vende-cerdhe;qendra-komunitare;pastrim;diell-ne-catite;bashki-dixhitale;ndarja-mbetjeve;zjarrfikes-sipas-ligjit;lulishte-xhepi;qendra-rinore;nje-dere-sociale;te-moshuar-aktivitete
 skema,greqi-shqiperi,zjarrfikes-sipas-ligjit;uji-24-ore;unaza-rruge;pike-shendetesore;agroturizem
 skema,greqi-shqiperi-te-vogla,agroturizem
 skema,mali-i-zi-shqiperi,agroturizem
@@ -78,9 +78,9 @@ donator,Improving Children Culture Center and Related Services,qendra-komunitare
 donator,Improving the cleaning service in the Municipality of Tropoja.,pastrim
 donator,Increasing of the green areas in the municipality of Mat,lulishte-xhepi
 donator,Mali Partizan tree planting project,plan-per-pyjet
-donator,Multifunctional Youth Center,qendra-komunitare
+donator,Multifunctional Youth Center,qendra-rinore
 donator,Municipal Road Restoration to eliminate isolation of Mountainous and Disadvantaged Regions EXTROVERT ROAD (extension) BODRISHT - BULARAT,unaza-rruge
-donator,New nursery for happy children,kopsht-modular
+donator,New nursery for happy children,vende-cerdhe
 donator,OSSI Urban Infrastructure Improvement in District 5 Shatori Construction of a Multifunctional Creative Center,qendra-komunitare
 donator,"Playground for the Upper- middle school “Qamil Guranjaku”, Area “11 Nentori",sport-lagje
 donator,Playground for the children of the Martyrs of the Nation neighborhood,sport-lagje
@@ -94,7 +94,7 @@ donator,Purchase of the technological machines and containers for the disposal o
 donator,Qamil Guranjaku upper middle school playground,sport-lagje
 donator,RECONSTRUCTION OF THE ``FATO BERBERI'' CULTURAL CENTER EFFICIENCY AGENCY MED ENERGY PROJECT,qendra-komunitare
 donator,Reconstruction of Lis Health Center and Munxë and Zenisht Policlinics,pike-shendetesore
-donator,Reconstruction of the Multifunctional Youth Center in Dibër.,qendra-komunitare
+donator,Reconstruction of the Multifunctional Youth Center in Dibër.,qendra-rinore
 donator,"Reconstruction of the of the playground and sport area of the upper middle school ""Koco Korcari",sport-lagje
 donator,"Reconstruction of the premises of the Ruzhdie Health Center and the Policlinic in Dukas Çoban"".",pike-shendetesore
 donator,Rehabilitation and maintenance of the infrastructure of the Toshkez Primary Health Care Center,pike-shendetesore
@@ -128,5 +128,24 @@ tjeter,Kënd lojërash,sport-lagje
 tjeter,Kënd lojërash në Rrëshen,sport-lagje
 tjeter,"Pallati i Kulturës në Burrel, i kthyer në qendër inovacioni dhe kulture",qendra-komunitare
 tjeter,Qendër kulturore për fëmijë,qendra-komunitare
-tjeter,Qendër rinore,qendra-komunitare
+tjeter,Qendër rinore,qendra-rinore
 tjeter,"“Xixëllonja”, qendër kulturore dhe sociale në lagje",qendra-komunitare
+skema,erasmus-rinia,qendra-rinore
+donator,Coffee and recreation with the elderly,te-moshuar-aktivitete
+donator,Improving Services at the Day Care Center for the Third Age in Dibër,te-moshuar-aktivitete
+donator,"Elderly but not lonely, active, and happy",te-moshuar-aktivitete
+donator,Providing community social care services for the elderly in need in a day care center under the auspices of the Pogradec Municipality.,te-moshuar-aktivitete
+donator,Strengthening and development of daily services for the third age,te-moshuar-aktivitete
+donator,Multifunctional Center for the People in need in the Municipality of Delvin,nje-dere-sociale
+donator,Improving the Provision of Local Social Protection Services,nje-dere-sociale
+donator,Devoll Ability Recovery (DAR),nje-dere-sociale
+donator,Providing specialized services for children with disabilities through the Dibër Community Center,nje-dere-sociale
+donator,Establishment of integrated health and social services for children with disabilities in Kamez Municipality.,nje-dere-sociale
+donator,Improving access to services and raising the capacities of caregivers and young people with disabilities in the Kamez Municipality.,nje-dere-sociale
+donator,Providing Family Services for Children with Disabilities and Stressing Services in the Community Center Maliq,nje-dere-sociale
+donator,"Providing services for people with disabilities ""No one is left behind",nje-dere-sociale
+donator,Integrated health and social services for individuals with mobility issues,nje-dere-sociale
+donator,Community Centre for disability services (C2DS),nje-dere-sociale
+donator,Improvement of services and personal development of persons with CA in the territory of Roskovec,nje-dere-sociale
+donator,Integrated Social Services for the inclusion of children and young people with disabilities in Shijak Municipality,nje-dere-sociale
+donator,Tirana’s Social Center for Disabled People,nje-dere-sociale

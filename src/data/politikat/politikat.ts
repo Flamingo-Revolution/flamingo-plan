@@ -114,6 +114,9 @@ const sizesOf = (r: (typeof all)[number]): Size[] => {
 /** Policy of ours or of Europe only → where it applies. */
 export const sizesById = new Map(all.filter((r) => r.lloji !== 'evrope').map((r) => [r.id, sizesOf(r)]));
 
+/** Policy of ours → the fewest people it makes sense for (`popullsia_min`); 0: any number. */
+export const minPopulationById = new Map(ours.map((r) => [r.id, Number(r.popullsia_min || 0)]));
+
 /** What kind of place a bashki is. One can have several; `brendshme` is a bashki with no coast, industry or border, whatever else it has. */
 export const profiles = {
   port: { label: 'Porte dhe bregdet', short: 'bregdetare' },
@@ -179,11 +182,12 @@ export type Effect = keyof typeof effects;
 export const minPopulations = [0, 10000, 50000];
 
 /**
- * Where an indicator should be by the end of the mandate. `gjysma:N`: half the distance to N, the site's own long-term goal;
+ * Where an indicator should be by the end of the mandate. `gjysma:N`: half the distance to N, the site's own long-term goal, and
+ * with `gjysma:N:M` at least M, what the law asks for;
  * `max:N`: at most N; `min:N`: N; `q3`: the best quarter of municipalities of similar size (`q1` when less is better); `rritet`: more than today, by an amount an
  * expert has yet to set. A municipality already there keeps its level.
  */
-const targetRule = /^(gjysma:\d+|max:\d+|min:\d+|q1|q3|rritet)$/;
+const targetRule = /^(gjysma:\d+(:\d+(\.\d+)?)?|max:\d+|min:\d+|q1|q3|rritet)$/;
 const indicatorIds = new Set([
   ...csvRows(smpCsv, 'smp-2024.csv').map((r) => `smp:${r.tregues}`),
   ...csvRows(variablesCsv, 'variables.csv').map((r) => r.id),
@@ -193,8 +197,8 @@ export interface Measure {
   id: string; theme: string; title: string; body: string; group: GroupKey; service: PublicService;
   /** Other services it acts on in the same way. */
   otherServices: PublicService[]; effects: Effect[];
-  /** Plani27's estimate, in the catalogue's bands; not checked by an expert. */
-  cost: CostBand; minPopulation: number;
+  /** Plani27's estimate, in the catalogue's bands; not checked by an expert, and left out where there is none. */
+  cost?: CostBand; minPopulation: number;
   /** Indicators we already have that the measure moves directly, each with its target; empty for most. */
   indicators: { id: string; target: string }[];
   /** What the municipality counts and publishes every year. */
@@ -236,9 +240,10 @@ export const measures: Measure[] = rows.map((r) => {
   const { fail, group, flamingo, frameworks } = basics(r);
   if (!(r.tema in themes)) fail(`tema "${r.tema}" nuk njihet`);
   if (r.perjashton && rows.find((x) => x.id === r.perjashton)?.perjashton !== r.id) fail(`perjashton "${r.perjashton}" duhet shënuar te të dyja masat`);
+  if (r.grupi && !ours.some((x) => x !== r && x.grupi === r.grupi)) fail(`grupi "${r.grupi}" ka vetëm një politikë`);
   const does = split(r.ndikimi) as Effect[];
   if (!does.length || does.some((k) => !(k in effects))) fail(`ndikimi "${r.ndikimi}" duhet ${Object.keys(effects).join(', ')}`);
-  if (!(r.kosto in costLabels)) fail(`kosto "${r.kosto}" duhet ${Object.keys(costLabels).join(', ')}`);
+  if (r.kosto && !(r.kosto in costLabels)) fail(`kosto "${r.kosto}" duhet bosh ose ${Object.keys(costLabels).join(', ')}`);
   if (!r.popullsia_min || !minPopulations.includes(Number(r.popullsia_min))) fail(`popullsia_min "${r.popullsia_min}" duhet ${minPopulations.join(', ')}`);
   const ids = split(r.treguesi), targets = split(r.synimi);
   if (ids.length !== targets.length) fail('treguesi dhe synimi duhet të kenë të njëjtin numër vlerash');
@@ -251,7 +256,7 @@ export const measures: Measure[] = rows.map((r) => {
   return {
     id: r.id, theme: r.tema, title: r.titulli, body: r.pershkrimi, group, flamingo, frameworks,
     service: serviceOf(r.kompetenca), otherServices: split(r.kompetenca_tjera).map(serviceOf),
-    effects: does, cost: Number(r.kosto) as CostBand, minPopulation: Number(r.popullsia_min),
+    effects: does, cost: r.kosto ? Number(r.kosto) as CostBand : undefined, minPopulation: Number(r.popullsia_min),
     indicators: ids.map((id, i) => ({ id, target: targets[i] })), metric: r.matja,
     recommendation: r.pikezohet === 'po' ? r.id : undefined, excludes: r.perjashton || undefined, policies: evidence, lists,
     share: Object.fromEntries(directionKeys.map((d) => [d, (100 * lists[d]) / listTotals[d]])) as Record<Direction, number>,
@@ -274,10 +279,3 @@ export const marksUnaligned = (m: Measure) => {
   const mean = directionKeys.reduce((s, k) => s + m.share[k], 0) / directionKeys.length;
   return unaligned(m.policies) >= MIN && unalignedShare(m.policies) >= LIFT * mean;
 };
-
-/**
- * The optimiser's rule for a direction's own choices (`own` in scripts/local_elections/directions.py): enough lists of the
- * direction propose it, and a larger share of them than of all lists. src/data/politikat/directions.ts checks that the two agree.
- */
-const allLists = directionKeys.reduce((sum, d) => sum + listTotals[d], 0);
-export const isOwn = (m: Measure, d: Direction) => m.lists[d] >= MIN && m.lists[d] / listTotals[d] > directionKeys.reduce((sum, k) => sum + m.lists[k], 0) / allLists;

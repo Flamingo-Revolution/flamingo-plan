@@ -34,7 +34,7 @@ const areaName = (a: string) => (a[0] === '+' ? 'bashkia Tropojë' : `qarku i ${
         {s.next && <div><dt>Më tej</dt><dd>{s.next}</dd></div>}
         <div><dt>Financuesi</dt><dd>{s.funder}</dd></div>
         <div><dt>Fushat</dt><dd>{s.topics.map((t) => topics[t]).join(' · ')}</dd></div>
-        <div><dt>Politikat tona</dt><dd>{s.policies.length ? s.policies.map((p, i) => <>{i > 0 && ' · '}<a href={`${base}grantet/politikat/#${p}`}>{policyTitle(p)}</a></>) : 'Asnjë lidhje e drejtpërdrejtë'}</dd></div>
+        <div><dt>Politikat e përshtatura</dt><dd>{s.policies.length ? s.policies.map((p, i) => <>{i > 0 && ' · '}<a href={`${base}grantet/politikat/#${p}`}>{policyTitle(p)}</a></>) : 'Asnjë lidhje e drejtpërdrejtë'}</dd></div>
         <div><dt>Burimi</dt><dd><a href={s.url} target="_blank" rel="noreferrer">{s.source}</a></dd></div>
       </dl>
     </details>

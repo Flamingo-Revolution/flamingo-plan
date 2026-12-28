@@ -14,7 +14,7 @@ export const signupA4: Design = {
   options: ['tema', 'logo'],
   build: (x, t, o) => {
     const th = themes[o.tema];
-    const url = siteUrl('fushata/vullnetaret/');
+    const url = siteUrl('raporto/#bashkohu');
     const row = (cells: (string | null)[], head = false) => h('div', { height: head ? 40 : 46, borderBottom: `2px solid ${c.ink}`, background: head ? c.soft : c.white },
       ...cols.map(([, w], i) => h('div', { width: w, boxSizing: 'border-box', flexShrink: 0, alignItems: 'center', justifyContent: i === 0 || i === cols.length - 1 ? 'center' : 'flex-start', padding: '0 8px', borderLeft: i ? `2px solid ${c.ink}` : 'none', fontSize: head ? 12 : 14, fontWeight: 700, letterSpacing: head ? '0.06em' : 0, textTransform: head ? 'uppercase' : 'none', color: head ? c.ink : '#9a9a94' },
         cells[i] === null ? h('div', { width: 20, height: 20, border: `2px solid ${c.ink}`, background: c.white }) : cells[i])));

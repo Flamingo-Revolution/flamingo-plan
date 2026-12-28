@@ -1,11 +1,17 @@
 ---
 /**
- * Fushata → Materiale (/fushata/materiale/): the materials editor (MaterialEditor.astro): pick a bashki, pick a
- * material, change its texts, download. The materials are listed in src/materials/materials.ts (add one there, not
- * here). Below it, the identity (logos, colours, fonts) for anything made outside the kit.
+ * Fushata → Materiale (/fushata/materiale/): the hero; the disclaimer (#paralajmerim: the downloads are drafts to hand
+ * to a design team, not finished material; who is responsible; the licence); the materials editor (#editori,
+ * MaterialEditor.astro): pick a bashki, pick a material, change its texts, download. The materials are listed in
+ * src/materials/materials.ts (add one there, not here). Last, the identity (logos, colours, fonts) for the design team.
  */
 import Base from '../../layouts/Base.astro';
 import MaterialEditor from '../../components/MaterialEditor.astro';
+
+import { newMapCities } from '../../data/bashkite/cities.ts';
+import { catalogue, kindOf } from '../../materials/materials.ts';
+import { contactEmail, contactHref } from '../../contact.ts';
+import { MATERIAL_LICENCE, materialTerms, partyTerms } from '../../licencat.ts';
 
 const b = import.meta.env.BASE_URL;
 const colors = [
@@ -18,26 +24,56 @@ const logos = [
   { name: 'Plan Flamingo, sfond i çelët', file: 'plan-flamingo-wordmark-light.svg' },
   { name: 'Plan Flamingo, sfond i errët', file: 'plan-flamingo-wordmark-dark.svg' },
 ];
-import { contactEmail, contactHref } from '../../contact.ts';
+const ready = catalogue.filter((m) => kindOf(m) !== 'planned').length;
 ---
 <Base title="Materiale · Fushata · Plani27" description="Materialet e fushatës për çdo bashki, në formate standarde: poster, fletëpalosje, njoftime, distinktivë, ngjitëse dhe imazhe për rrjetet sociale.">
-  <section class="hero">
+  <section class="hero kit-hero" id="fillimi">
     <p class="eyebrow eyebrow--display">Fushata · Materiale</p>
-    <h1><span>Materialet </span><span class="pink">e fushatës</span></h1>
-    <p class="lead">Zgjidh bashkinë dhe materialin, ndrysho tekstin aty ku duhet, shkarko. E njëjta pamje për 46 bashkitë e hartës së re, me emrin, shifrat dhe propozimet e çdo qyteti, në formate standarde që printohen njësoj kudo.</p>
+    <h1>Materialet <span class="pink">e fushatës</span></h1>
+    <p class="lead">Drafte për çdo bashki, me emrin, shifrat dhe propozimet e saj. Zgjidh materialin, ndrysho tekstin dhe jepja ekipit të dizajnit për ta përfunduar.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#editori">Hap editorin ↓</a>
+      <a class="button" href="#paralajmerim">Lexoje para përdorimit</a>
+    </div>
+    <dl class="kit-facts">
+      <div><dt>Bashki</dt><dd>{newMapCities.length}</dd></div>
+      <div><dt>Materiale për secilën</dt><dd>{ready}</dd></div>
+      <div><dt>Për print, për rrjete, për dizajnerin</dt><dd>PDF · PNG · SVG</dd></div>
+    </dl>
   </section>
 
-  <aside class="disclaimer" id="pergjegjesia">
-    <p><b>Përgjegjësia.</b> Tekstet e materialeve ndryshohen lirisht. Kush i ndryshon, i printon ose i shpërndan, përgjigjet vetë për përmbajtjen dhe për përdorimin e tyre. Kontribuesit e Plani27 nuk mbajnë përgjegjësi për materiale të ndryshuara, të keqpërdorura ose të përdorura për qëllime të tjera. Mos i përdor për të mashtruar ose në emër të dikujt tjetër. Gabim te një material, ose një material që del në emrin tonë pa qenë yni? Shkruaj te <a href={contactHref}>{contactEmail}</a> dhe e rregullojmë.</p>
-  </aside>
+  <section class="section" id="paralajmerim">
+    <div class="section-heading">
+      <h2>Material i ndërmjetëm, jo përfundimtar</h2>
+      <p>Çfarë shkarkon këtu është një draft pune për t’ia dhënë ekipit të dizajnit: përmbajtja, shifrat dhe një paraqitje fillestare. Mos e printo dhe mos e shpërnda si version final.</p>
+    </div>
+    {/* Icons: Lucide (ISC licence) */}
+    <ol class="purpose">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M10 9H8" /></svg><h3>1. Përgatit draftin</h3><p>Zgjidh bashkinë dhe politikat te editori dhe përshtati tekstet. Kështu ekipi i dizajnit e merr përmbajtjen të gatshme.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg><h3>2. Verifiko përmbajtjen</h3><p>Politikat janë sugjerime të nxjerra nga të dhënat, jo rezultat i punës në terren. Kontrollo çdo shifër dhe propozim me njerëz që e njohin bashkinë. <a href={`${b}#paralajmerim`}>Pse duhet verifikimi</a></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" /></svg><h3>3. Jepja ekipit të dizajnit</h3><p>Dërgo ZIP-in ose “SVG për ndryshim”, që hapet në Figma, Illustrator ose Inkscape, bashkë me <a href="#identiteti">logot, ngjyrat dhe shkronjat</a>. Ekipi bën versionin final dhe provën e printimit.</p></li>
+    </ol>
+    <div class="terms">
+      <div id="pergjegjesia">
+        <h3>Përgjegjësia</h3>
+        <p>Kush i ndryshon, i printon ose i shpërndan materialet, përgjigjet vetë për përmbajtjen dhe për përdorimin e tyre. Kontribuesit e Plani27 nuk mbajnë përgjegjësi për materiale të ndryshuara, të keqpërdorura ose të përdorura për qëllime të tjera. Mos i përdor për të mashtruar ose në emër të dikujt tjetër.</p>
+        <p>Gabim te një material, ose një material që del në emrin tonë pa qenë yni? Shkruaj te <a href={contactHref}>{contactEmail}</a> dhe e rregullojmë.</p>
+      </div>
+      <div id="licenca">
+        <h3>Licenca</h3>
+        <p><a href={`${b}${MATERIAL_LICENCE.path}`}>{MATERIAL_LICENCE.name}</a>. {materialTerms}</p>
+        <p>{partyTerms} <a href={`${b}licencat/#te-tjerat`}>Të gjitha licencat</a></p>
+      </div>
+    </div>
+  </section>
 
-  <MaterialEditor />
+  <div class="kit-editor" id="editori"><MaterialEditor /></div>
 
   <section class="section" id="identiteti">
     <div class="section-heading">
       <p class="eyebrow">Standardi</p>
       <h2>Identiteti</h2>
-      <p class="muted">Për çdo material që bëhet jashtë këtij kiti: këto logo, këto ngjyra dhe këto shkronja, pa ndryshime.</p>
+      <p class="muted">Për ekipin e dizajnit dhe për çdo material që bëhet jashtë këtij kiti: këto logo, këto ngjyra dhe këto shkronja, pa ndryshime.</p>
     </div>
     <div class="grid-3">
       <article class="card">
@@ -69,8 +105,20 @@ import { contactEmail, contactHref } from '../../contact.ts';
 </Base>
 
 <style>
-  .disclaimer { max-width: 72rem; margin: 0 auto 1.2rem; padding: 0 1rem; }
-  .disclaimer p { padding: .8rem 1rem; border-left: 4px solid #ef537d; background: var(--primary-soft, #ffe8f0); font-size: .92rem; line-height: 1.55; }
+  .kit-hero { display: grid; justify-items: center; text-align: center; }
+  .kit-hero h1 { max-width: none; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; letter-spacing: -.035em; }
+  .kit-hero .actions { justify-content: center; }
+  .kit-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem clamp(1.5rem, 5vw, 3.5rem); width: min(48rem, 100%); margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
+  .kit-facts div { display: grid; gap: .3rem; }
+  .kit-facts dt { order: 2; color: var(--muted); font-size: .85rem; }
+  .kit-facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .purpose a, .terms a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-underline-offset: .18em; }
+  .terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: clamp(2rem, 4vw, 3rem); padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { .terms { grid-template-columns: 1fr; } }
+  .terms > div, .kit-editor { scroll-margin-top: 5rem; }
+  .terms h3 { margin: 0 0 .4rem; }
+  .terms p { max-width: 65ch; margin: 0 0 .7rem; font-size: .95rem; line-height: 1.6; }
+  .kit-editor { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
   .logos, .swatches { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .7rem; }
   .logos li { display: grid; gap: .3rem; padding: .6rem; background: #fbf9ee; border: 1px solid rgba(20,20,20,.18); }
   .logos li.dark { background: #1c1c1c; }
@@ -78,4 +126,10 @@ import { contactEmail, contactHref } from '../../contact.ts';
   .logos img { height: 2.4rem; width: auto; }
   .swatches li { display: flex; align-items: center; gap: .6rem; }
   .swatches span { width: 1.8rem; height: 1.8rem; border: 2px solid #141414; flex-shrink: 0; }
+  @media (max-width: 640px) {
+    .kit-hero h1 { font-size: 2.1rem; }
+    .kit-editor { padding-top: .8rem; }
+    .kit-facts { gap: .7rem 1.5rem; margin-top: 1.2rem; padding-top: 1rem; }
+    .terms { gap: 1rem; margin-top: 1.2rem; padding-top: 1.1rem; }
+  }
 </style>

@@ -9,6 +9,7 @@
  */
 import Base from '../layouts/Base.astro';
 import { caseLinks } from '../data/problemet/rastet.ts';
+import FixData from '../components/FixData.astro';
 import LayerNav from '../components/LayerNav.astro';
 import NationalMap from '../components/NationalMap.astro';
 import OldAnchors from '../components/OldAnchors.astro';
@@ -48,7 +49,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
     <h1><span>Çështjet</span> <span class="pink">e dokumentuara</span></h1>
     <p class="lead">{cases.length} çështje me burimet e secilës: {dossierCount} nga <a href="https://flamingo-revolution.github.io/flamingo-dossier/" target="_blank" rel="noreferrer">Dosja Flamingo ↗</a> dhe {localCount} vendore, nga auditimet e KLSH-së, Avokati i Popullit dhe mediat që ndjekin prokuroritë dhe ankesat e banorëve. Bashkia tregon ku ndodhi, jo kush e ka përgjegjësinë.</p>
   </section>
-  <OldAnchors to={{ harta: 'problemet/harta/', raporto: 'raporto/#raporto', ekspertet: 'raporto/#ekspertet', 'r-*': 'harta/' }} />
+  <OldAnchors to={{ harta: 'problemet/harta/', raporto: 'raporto/#problem', ekspertet: 'raporto/#korrigjo', 'r-*': 'harta/' }} />
   <LayerNav family="problemet" />
 
   <section class="section section--tight">
@@ -85,7 +86,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
 
     <div class="list" data-list>
       {rows.map((c) => (
-        <article class="case" id={c.id} data-row data-bashkia={values.bashkia(c).join(' ')} data-tema={c.topic} data-statusi={c.status} data-koha={values.koha(c).join(' ')} data-viti={c.year} data-vendi={whereOf(c)} data-text={`${c.title} ${c.summary} ${c.places.join(' ')} ${whereOf(c)} ${caseTopics[c.topic].label}`.toLowerCase()} style={`--dom:${caseTopics[c.topic].color}`}>
+        <article class="case" id={c.id} data-korrigjo-rasti={c.title} data-row data-bashkia={values.bashkia(c).join(' ')} data-tema={c.topic} data-statusi={c.status} data-koha={values.koha(c).join(' ')} data-viti={c.year} data-vendi={whereOf(c)} data-text={`${c.title} ${c.summary} ${c.places.join(' ')} ${whereOf(c)} ${caseTopics[c.topic].label}`.toLowerCase()} style={`--dom:${caseTopics[c.topic].color}`}>
           <h3><a href={`#${c.id}`} aria-haspopup="dialog">{c.title}</a><small class="where">{whereOf(c)}{c.year && ` · ${c.year}`}<span class="sr-only"> · {caseTopics[c.topic].label}</span></small></h3>
           <span class="state" style={`--c:${caseStatuses[c.status].color}`}><i aria-hidden="true"></i>{caseStatuses[c.status].label}</span>
           <template>
@@ -101,6 +102,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
             {answers.has(c.id) && <><h4>Politika që i përgjigjet</h4><ul class="sources">{answers.get(c.id)!.map((l) => <li><a href={`${import.meta.env.BASE_URL}metodologjia/matrica/rregullat/#${l.theme}`}>{l.title}</a></li>)}</ul></>}
             <h4>Burimet</h4>
             <ul class="sources">{c.sources.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul>
+            <FixData part={c.id} label="Korrigjo këtë çështje" />
           </template>
         </article>
       ))}
@@ -394,4 +396,9 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
 
 
   .foot { max-width: 60rem; margin: 1.5rem 0 0; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 640px) {
+    .cases-map { margin-bottom: 1rem; }
+    .cases-map :global(.national-map__canvas) { height: min(54vh, 28rem); }
+    .case { padding-block: .6rem; }
+  }
 </style>

@@ -10,6 +10,7 @@
  * What changed since 2001 is on historiku/; the full lists are in the data catalogue.
  */
 import Base from '../layouts/Base.astro';
+import FixData from '../components/FixData.astro';
 import LayerNav from '../components/LayerNav.astro';
 import OldAnchors from '../components/OldAnchors.astro';
 import { RECENT, audiences, changes, changesOf, fields, institutions, levelIn, levelKeys, levels, offered, offeredUnder, publicServices, timeline, years } from '../data/politikat/kompetencat.ts';
@@ -139,7 +140,7 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
             {g.tiles.map(({ s, style }) => {
               const now = changesOf(s).find((c) => c.year === today);
               return (
-                <button type="button" class:list={['tile', { 'is-changed': now }]} style={style} data-level={s.level} data-open={s.id} aria-haspopup="dialog"
+                <button type="button" class:list={['tile', { 'is-changed': now }]} style={style} data-level={s.level} data-open={s.id} data-korrigjo-sherbimi={s.name} aria-haspopup="dialog"
                   data-in={s.field} data-bodies={s.institutions.map((i) => i.id).join(' ')} data-text={[searchText(s), ...asks.get(s.id)!.map((o) => o.name)].join(' ')}
                   data-asks={JSON.stringify(asks.get(s.id)!.map(who))}
                   data-history={changesOf(s).length ? JSON.stringify(years.map((y) => [levelIn(s, y), changesOf(s).find((c) => c.year === y)?.toCentre ?? null])) : undefined}
@@ -192,6 +193,7 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
           </ol></>
         )}
         <p class="pop__src">{s.basis}{s.references.filter((r) => r.url).map((r) => <> · <a href={r.url} target="_blank" rel="noreferrer">{r.title.split(' “')[0]}{r.article && `, ${r.article}`}</a></>)}{!s.checked && <> · <em>Referenca ligjore ende pa u kontrolluar.</em></>}</p>
+        <FixData part={s.id} label="Korrigjo këtë shërbim" />
       </template>
     ))}
   </section>
@@ -494,4 +496,11 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
   .past b { display: block; }
   .pop__src { margin-top: 1.25rem; padding-top: .9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; line-height: 1.6; }
   .pop__src a { color: var(--secondary); text-decoration: underline; }
+  @media (max-width: 700px) {
+    .levels { gap: .8rem; margin-bottom: 1.1rem; }
+    .levels li { padding-top: .5rem; border-top-width: 4px; }
+    .levels h2 { font-size: 1.1rem; }
+    .levels p { margin-top: .15rem; font-size: .95rem; line-height: 1.45; }
+    .years button { padding-block: .3rem; }
+  }
 </style>

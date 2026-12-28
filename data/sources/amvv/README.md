@@ -51,13 +51,15 @@ kg → 1, % → 0.1, ratios per 1,000/1,500/10,000 → 0.1 or 0.01.
 `lloji_i_tokes` (agricultural, mixed, forest), `menaxhimi_i_mbetjeve` (waste service contracted out or run by the
 bashki), `kryetari_2023` (whether the mayor changed in 2023; only Himarë has a new one).
 
-## Which indicators the programme uses (`perdorimi.csv`)
+## A role for each indicator (`perdorimi.csv`)
 
-One row for each of the 47, written by hand; no expert has checked it. `roli`: `nevoje` (a gap that a measure answers, ranked by
-`scripts/local_elections/directions.py`), `berthame` (measured under a point every programme has), `kapacitet` (what the
+Written for the programmes by political direction, removed on 28 December 2026; no code reads it now. The needs of the programmes are in
+`scripts/local_elections/countries/albania/needs.csv`.
+
+One row for each of the 47, written by hand; no expert has checked it. `roli`: `nevoje` (a gap that a measure answers), `berthame` (measured under a point every programme has), `kapacitet` (what the
 municipality can afford, shown on the memo) or `kontekst` (not used). An indicator counts as a need only when its better side is
 clear (`kahu`), the municipality can act on it, and it does not repeat another. `pse` gives the reason. The link from an indicator
-to a measure, with its target, is in `data/politikat.csv`; the run fails when the two disagree.
+to a measure, with its target, is in `data/politikat.csv`.
 
 ## Notes
 

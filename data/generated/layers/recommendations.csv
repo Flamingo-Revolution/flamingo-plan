@@ -1,5 +1,5 @@
 id,variable,domain,scope,title
-kopsht-modular,services.kopshte.access,kopshte,urban,Kopshte modulare në lagjet pa kopsht
+kopsht-modular,services.kopshte.access,kopshte,urban,Kopshte me ndërtim të shpejtë në lagjet pa kopsht
 grupe-parashkollore,services.kopshte.access,kopshte,rural,Grupe parashkollore në godinat e shkollave të fshatit
 transport-shkollor,services.shkolla.access,shkolla,rural,Transport shkollor i garantuar nga fshatrat larg shkollës
 kapacitet-shkollor,services.class_size,shkolla,all,Kapacitet shtesë ku klasat janë më të mbingarkuara
@@ -33,8 +33,6 @@ tregje-fermeret,social.agriculture_jobs_share,ekonomia,rural,"Tregje dhe pika gr
 prokurim-lote,,ekonomia,all,"Tenderat e bashkisë në lote të vogla, që të konkurrojnë bizneset vendore"
 taksa-biznese-reja,,ekonomia,all,Taksa vendore më të ulëta për bizneset e reja në dy vitet e para
 zyra-kthimit,population.returned_share,ekonomia,all,Zyra e kthimit dhe e diasporës
-bursa-kthimit,population.returned_share,qeverisja,all,Bursa e kthimit: 1–2 vjet punë në bashki për ekspertët e diasporës
-keshill-diaspores,population.returned_share,qeverisja,all,"Këshilli i ekspertëve të diasporës, në distancë"
 banesa-profesionistet,population.returned_share,ekonomia,all,"Banesë me qira të ulët për mjekët, mësuesit dhe inxhinierët që kthehen"
 qender-pune-distance,population.returned_share,ekonomia,urban,"Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë"
 leje-nje-sportel,,ekonomia,all,"Lejet vendore për biznes në një sportel, brenda 10 ditëve"

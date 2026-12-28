@@ -48,6 +48,7 @@ const { label, tabs } = Astro.props;
     const panel = el.closest<HTMLElement>('[role=tabpanel]');
     const tab = panel && document.getElementById(panel.getAttribute('aria-labelledby')!);
     if (tab) select(tab as HTMLButtonElement);
+    for (let up = el.parentElement?.closest('details'); up; up = up.parentElement?.closest('details')) up.open = true; // it may be inside another row
     const fold = el.matches('li') ? el.querySelector<HTMLDetailsElement>(':scope > details') : null;
     if (fold) fold.open = true;
     el.scrollIntoView();

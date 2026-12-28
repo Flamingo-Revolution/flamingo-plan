@@ -37,11 +37,13 @@ infrastructure.area_km2,Sipërfaqja,Sipërfaqja,,km²,bashki,kontekst,,osm,Madh�
 infrastructure.homes_per_km2,,Dendësia e banesave,,banesa/km²,qark,kontekst,,osm,Madhësia; pa kahe,,,,0
 infrastructure.cycle_km,Korsi biçikletash,Korsi biçikletash,rruget,km,bashki,nevoje,lart,osm,"Gjatësi, jo për banor: krahasohet vetëm mes bashkive të ngjashme",Pak korsi biçikletash,10,0,46
 infrastructure.piped_water_share,Ujë në banesë,Banesa me ujësjellës brenda banesës,mjedisi,% e banesave të banuara,bashki,nevoje,lart,census-2023,,Banesa pa ujë të rregullt,95,70,46
-infrastructure.flush_toilet_share,Tualet në banesë,Banesa me tualet brenda banesës,mjedisi,% e banesave të banuara,bashki,nevoje,lart,census-2023,,Banesa pa ujë të rregullt,98,90,46
-governance.ppv_approved,Plan vendor (PPV),Plan i Përgjithshëm Vendor i miratuar,qeverisja,"1 po, 0 jo",bashki,nevoje,lart,akpt,,,,,33
+infrastructure.flush_toilet_share,Tualet në banesë,Banesa me tualet brenda banesës,mjedisi,% e banesave të banuara,bashki,nevoje,lart,census-2023,,Banesa pa ujë të rregullt,98,75,46
+infrastructure.vacant_homes_share,Banesa të pabanuara,Banesa të pabanuara,strehimi,% e banesave,bashki,nevoje,poshte,census-2023,Përfshin edhe shtëpitë e dyta dhe të emigrantëve; nuk tregon pse janë bosh,Shumë banesa bosh,40,55,46
+infrastructure.apartment_share,Banesa në pallate,Banesa të banuara në pallate,strehimi,% e banesave të banuara,bashki,nevoje,poshte,census-2023,Tregon sa njerëz prek riparimi i pallateve; jo gjendjen e tyre,Shumë banorë në pallate,20,45,46
+governance.ppv_approved,Plan vendor (PPV),Plan i Përgjithshëm Vendor i miratuar,qeverisja,"1 po, 0 jo",bashki,nevoje,lart,akpt,,Pa plan vendor të miratuar,1,0,33
 governance.ppv_year,Viti i PPV,Viti i miratimit të PPV,qeverisja,viti,bashki,kontekst,,akpt,Ndryshimet mund të jenë përmirësim ose shmangie,,,,31
 governance.ppv_changes,Ndryshime të PPV,Ndryshime të PPV pas miratimit,qeverisja,ndryshime,bashki,kontekst,,akpt,Ndryshimet mund të jenë përmirësim ose shmangie,,,,33
-governance.budget_final_published,Publikon buxhetin,Buxheti 2026 përfundimtar i publikuar,qeverisja,"1 po, 0 vetëm projekt",bashki,berthame,lart,bashki-budgets,,Buxheti nuk publikohet i plotë,1,0,18
+governance.budget_final_published,Publikon buxhetin,Buxheti 2026 përfundimtar i publikuar,qeverisja,"1 po, 0 vetëm projekt",bashki,berthame,lart,bashki-budgets,,Buxheti nuk publikohet i plotë,1,0,19
 governance.documented_cases,Raste me burim,"Raste të dokumentuara me burim (kryetarë nën hetim, akuzë ose vendim)",qeverisja,raste,bashki,berthame,poshte,editorial,"Vetëm raste me burim: zero do të thotë që nuk kemi gjetur, jo që nuk ka",,,,46
 governance.disruptions,Mandate të ndërprera,"Ngjarje që ndërprenë mandatin (dorëheqje, shkarkim, gjykatë)",qeverisja,ngjarje,bashki,kontekst,,editorial,"Për fushatën, kurrë për të zgjedhur një politikë",,,,46
 governance.registered_voters,Zgjedhës,Zgjedhës në listë,qeverisja,zgjedhës,bashki,kontekst,,kqz-2023;kqz-2025,"Për fushatën, kurrë për të zgjedhur një politikë",,,,46
@@ -179,3 +181,4 @@ budget.education_per_resident,"Buxheti: kopshte, shkolla","Shpenzime për arsimi
 budget.social_per_resident,Buxheti: sociale,"Shpenzime për kujdesin social, buxheti 2026",familja,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon",,,,16
 budget.police_per_resident,Buxheti: policia vendore,"Shpenzime për policinë vendore, buxheti 2026",siguria,lekë për banor,bashki,kontekst,,bashki-budgets,"Vetëm bashkitë me buxhet të lexuar; tregon çfarë bën bashkia, jo sa mungon",,,,16
 dosja.cases,Çështje në hetim ose me dënim,"Çështje për paratë, tokën dhe detyrën, në hetim ose me dënim",qeverisja,çështje,bashki,berthame,poshte,dosja,"Nga Problematikat; hetimi nuk është vendim, dhe zero do të thotë që nuk kemi gjetur, jo që nuk ka",Raste të dokumentuara me burim,0,2,46
+territory.protected_share,Zona të mbrojtura,Pjesa e territorit brenda zonave të mbrojtura,mjedisi,% e territorit,bashki,kontekst,,osm,"Nga kufijtë në OpenStreetMap, jo nga regjistri i AKZM-së; pa Porto Palermon dhe parkun e Vjosës, që nuk kanë kufij në hartë",,,,45

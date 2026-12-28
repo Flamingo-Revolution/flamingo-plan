@@ -2,7 +2,7 @@
  * Texts to copy, built from the same texts as the drawn materials, each changeable directly in the editor: a WhatsApp
  * message to forward, the door-to-door script for volunteers, and a press release with [brackets] to fill in.
  */
-import { lines, pairsOf, policiesOf, siteUrl, type TextDesign } from '../kit.ts';
+import { lackLine, lines, pairsOf, policiesOf, siteUrl, type TextDesign } from '../kit.ts';
 import { contactEmail } from '../../contact.ts';
 
 const first = (s: string) => lines(s)[0] ?? '';
@@ -40,13 +40,13 @@ export const doorScript: TextDesign = {
     'Dëgjo deri në fund. Mos debato. Shëno çfarë thotë.',
     ...(first(t.mungesat) ? ['', '3. Trego një fakt', `„Në ${t.emri}: ${first(t.mungesat)}.”`, ...(first(t.burimet) ? [`Nëse të pyesin nga e di: ${lines(t.burimet).join(' ')}.`] : [])] : []),
     ...(first(t.propozimet) ? ['', '4. Çfarë propozojmë', `„${first(t.propozimet)}.”`,
-      ...(pairsOf(t).length > 1 ? ['Nëse e shqetëson diçka tjetër:', ...pairsOf(t).slice(1).map((p) => `• ${[p.value && `${p.value} ${p.text}`, p.policy].filter(Boolean).join(' → ')}`)] : []),
+      ...(pairsOf(t).length > 1 ? ['Nëse e shqetëson diçka tjetër:', ...pairsOf(t).slice(1).map((p) => `• ${[lackLine(p), p.policy].filter(Boolean).join(' → ')}`)] : []),
       'Mos premto data ose shuma që nuk janë në program.'] : []),
     '',
     '5. Kërko një hap',
     `• Ta raportojë problemin: ${x.reportUrl} (ose QR-ja në fletëpalosje)`,
     `• Të vijë në takim: ${t.takimi}, ${t.data}, ora ${t.ora}, ${place(t.vendi)}`,
-    `• Të bëhet vullnetar/e: ${siteUrl('fushata/vullnetaret/')}`,
+    `• Të bëhet vullnetar/e: ${siteUrl('raporto/#bashkohu')}`,
     '',
     '6. Lër fletëpalosjen. Nëse nuk hap njeri, vari varësen e derës.',
     '',
@@ -63,7 +63,7 @@ export const pressRelease: TextDesign = {
     '',
     first(t.mungesat) ? `${t.emri}: ${first(t.mungesat)}` : `${t.emri}: çfarë i mungon bashkisë`,
     '',
-    `Plani27, një fushatë komunitare për zgjedhjet vendore 2027, publikon politikat që propozon për bashkinë ${t.emri}. Çdo politikë niset nga një problem që tregojnë të dhënat publike, me burimin pranë.`,
+    `Para zgjedhjeve vendore 2027, Plani27 publikon politikat që propozon për bashkinë ${t.emri}. Çdo politikë niset nga një problem që tregojnë të dhënat publike, me burimin pranë.`,
     ...(lines(t.mungesat).length ? ['', 'Çfarë tregojnë të dhënat:', ...lines(t.mungesat).map((l) => `• ${l}`), ...(t.burimet.trim() ? [`Burimi: ${lines(t.burimet).join(' ')}`] : [])] : []),
     ...(policiesOf(t).length ? ['', 'Çfarë propozojmë:', ...policiesOf(t).slice(0, 6).map((p, i) => `${i + 1}. ${p.title}${p.body && `. ${p.body}`}`)] : []),
     '',
@@ -74,6 +74,6 @@ export const pressRelease: TextDesign = {
     '',
     `Kontakt: [emri, telefoni] · ${contactEmail}`,
     '',
-    'Rreth Plani27: fushatë komunitare që nis nga të dhënat publike dhe nga problemet që raportojnë banorët, dhe propozon politika për çdo bashki.',
+    'Rreth Plani27: nis nga të dhënat publike dhe nga problemet që raportojnë banorët, dhe propozon politika për çdo bashki.',
   ].join('\n'),
 };

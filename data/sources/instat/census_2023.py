@@ -7,7 +7,8 @@ Labour Market 2025 report, reads them with `pdftotext -layout` (poppler-utils), 
 
     census-2023-municipal.csv   one row per bashki (61): age groups (Tab. 2.2), returned from abroad since 2011
                                 (Tab. 2.9), educational attainment 15+ (Tab. 2.10), disability status 5+ (Tab. 2.15),
-                                household amenities (Tab. 2.18), inhabited dwellings with water and toilet (Tab. 2.21)
+                                household amenities (Tab. 2.18), dwellings vacant and in apartment blocks (Tab. 2.20),
+                                inhabited dwellings with water and toilet (Tab. 2.21)
     lfs-2025-prefectures.csv    one row per qark (12): employment, unemployment and participation rates, employment by
                                 sector (Labour Market 2025, Tab. 3.3–3.8). There is no employment by bashki.
 
@@ -189,6 +190,25 @@ def dwellings(ps: list[str], names: list[str]) -> dict[str, dict[str, int]]:
     return out
 
 
+def vacancy(ps: list[str], names: list[str]) -> dict[str, dict[str, int]]:
+    """Tab. 2.20: conventional dwellings, bashki in columns (Tab. 2.2 order). Three groups of five rows (all, inhabited, vacant), each a
+    total, then detached, semi-detached, terraced and apartment block ("-" is none). Vacant says nothing of why: second homes count too."""
+    rows = []
+    for line in "\n".join(table(ps, "Tab. 2.20 ")).splitlines():
+        cs = cells(re.sub(r"^\s*(Gjithsej \| Total|dwelling)\b", "", line))
+        if len(cs) == len(names) and all(NUM.match(c) or c == "-" for c in cs):
+            rows.append([0 if c == "-" else num(c) for c in cs])
+    assert len(rows) == 15, (names, len(rows))
+    out = {}
+    for k, name in enumerate(names):
+        every, lived, vacant = ([r[k] for r in rows[g:g + 5]] for g in (0, 5, 10))
+        assert all(sum(g[1:]) == g[0] for g in (every, lived, vacant)), (name, "types do not add up")
+        assert all(a == b + c for a, b, c in zip(every, lived, vacant)), (name, "inhabited and vacant do not add up")
+        out[slugify(name)] = {"dwellings": every[0], "dwellings_vacant": vacant[0], "blocks_inhabited": lived[4], "blocks_vacant": vacant[4],
+                              "_lived": lived[0]}
+    return out
+
+
 def lfs(ps: list[str]) -> list[dict]:
     text = "\n".join(ps)
 
@@ -244,15 +264,16 @@ def main(folder: str) -> None:
         a = ages(ps)
         names = [v["municipality"] for v in a.values()]
         e, h, d = education(ps), amenities(ps, names), dwellings(ps, names)
-        ret, dif = returned(ps, names), difficulty(ps)
+        ret, dif, vac = returned(ps, names), difficulty(ps), vacancy(ps, names)
         for s, v in a.items():
             assert s in known, f"{s}: not a bashki slug of the site"
             assert v["population"] == known[s], (s, v["population"], known[s])
             tv = h[s]["hh_tv"] / d[s]["households"]
             assert 0.85 < tv <= 1.0, (s, "TV per household", round(tv, 2), "columns of Tab. 2.18 out of order?")
-            missing = [t for t, x in (("2.9", ret), ("2.10", e), ("2.15", dif), ("2.18", h), ("2.21", d)) if s not in x]
+            missing = [t for t, x in (("2.9", ret), ("2.10", e), ("2.15", dif), ("2.18", h), ("2.20", vac), ("2.21", d)) if s not in x]
             assert not missing, (s, missing)
-            rows.append({"slug": s, **v, "qark": qark, **e[s], **h[s], **d[s], **ret[s], **dif[s]})
+            assert abs(vac[s].pop("_lived") / d[s]["dwellings_inhabited"] - 1) < 0.02, (s, "inhabited dwellings of Tab. 2.20 and 2.21 differ")
+            rows.append({"slug": s, **v, "qark": qark, **e[s], **h[s], **d[s], **ret[s], **dif[s], **vac[s]})
         print(f"  {qark}: {', '.join(a)}")
     assert {r["slug"] for r in rows} == set(known), set(known) ^ {r["slug"] for r in rows}
     rows.sort(key=lambda r: r["slug"])

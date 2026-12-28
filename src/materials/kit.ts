@@ -75,6 +75,10 @@ export const dashes = (length: number, vertical = false, color = '#9a9a94', dash
 /** The city's name at a size that fits: `sizes` for names up to 7, up to 10, and longer. */
 export const nameSize = (name: string, sizes: [number, number, number]) => (name.length <= 7 ? sizes[0] : name.length <= 10 ? sizes[1] : sizes[2]);
 
+/** `with`: the titles of those that share its place in the programme (`grupi` in politikat.csv). */
+export interface PrintedPolicy { title: string; body: string; with?: string[] }
+/** What the materials say under the title: what it does, and the name of the one that shares its place. */
+export const printedBody = (p: PrintedPolicy) => (p.with ? `${p.body} ${p.with.join('. ')}.` : p.body);
 /** What the data says about a city: computed at build time (facts.ts), passed to the designs and to the browser. */
 export interface CityFacts {
   slug: string; name: string;
@@ -83,7 +87,7 @@ export interface CityFacts {
   /** The policy that answers each problem, in the same order. */
   proposals: string[];
   /** Up to ten policies of the city's programme, those of the problems first. */
-  policies: { title: string; body: string }[];
+  policies: PrintedPolicy[];
   /** Where the figures come from. */
   sources: string[];
   /** The city's page, and its Raporto form, for QR codes. */
@@ -103,7 +107,7 @@ export const textFields = {
   emri: { label: 'Emri i bashkisë' },
   zgjedhjet: { label: 'Rreshti i sipërm' },
   slogani: { label: 'Slogani', rows: 2, lines: 2, hint: 'Një ose dy rreshta.' },
-  mungesat: { label: 'Problemet', rows: 3, lines: 3, hint: 'Një për rresht: shifra, pastaj teksti.' },
+  mungesat: { label: 'Problemet', rows: 3, lines: 3, hint: 'Një për rresht: shifra, pastaj teksti; ose vetëm një fjali, kur nuk ka shifër.' },
   propozimet: { label: 'Politikat që u përgjigjen', rows: 3, lines: 3, hint: 'Një për rresht, në të njëjtën radhë: rreshti i parë i përgjigjet problemit të parë.' },
   programi: { label: 'Titulli i programit' },
   politikat: { label: 'Politikat e programit', rows: 10, lines: 10, hint: 'Një për rresht: titulli, pastaj | dhe një shpjegim i shkurtër.' },
@@ -112,6 +116,7 @@ export const textFields = {
   skano: { label: 'Thirrja pranë QR' },
   raporto: { label: 'Rreshti nën thirrjen' },
   pyetja: { label: 'Pyetja' },
+  anketa: { label: 'Titulli i pyetësorit' },
   njoftimi: { label: 'Teksti i njoftimit', rows: 3 },
   shqyej: { label: 'Thirrja te shiritat' },
   distinktivi: { label: 'Slogani i distinktivit', rows: 3, lines: 3, hint: 'Deri në tre rreshta të shkurtër.' },
@@ -124,7 +129,7 @@ export const textFields = {
   pershkrimi: { label: 'Për çfarë flasim', rows: 3 },
   harta: { label: 'Titulli i hartës', rows: 2, lines: 2 },
   regjistrimi: { label: 'Titulli i fletës së regjistrimit' },
-  pergjegjesia: { label: 'Përgjegjësia ligjore', rows: 2, hint: 'E detyrueshme për materialet e fushatës (Kodi Zgjedhor, neni 79). Zëvendëso kllapat me emrin e subjektit zgjedhor; lëre bosh vetëm kur materiali nuk është për fushatë.' },
+  pergjegjesia: { label: 'Përgjegjësia ligjore', rows: 2, hint: 'E detyrueshme për materialet e fushatës (Kodi Zgjedhor, neni 79). Zëvendëso kllapat me emrin e subjektit zgjedhor; hiqe vetëm kur materiali nuk është për fushatë.' },
   pelqimi: { label: 'Pëlqimi për të dhënat', rows: 3, hint: 'Del në fund të fletës së regjistrimit. Kontrolloje me ekipin para se ta printosh.' },
 } satisfies Record<string, TextField>;
 export type TextKey = keyof typeof textFields;
@@ -137,12 +142,13 @@ export const defaultTexts = (x: CityFacts): Texts => ({
   mungesat: x.lacks.map((l) => `${l.value} ${l.text}`).join('\n'),
   propozimet: x.proposals.join('\n'),
   programi: 'Politikat tona për bashkinë',
-  politikat: x.policies.map((p) => `${p.title} | ${p.body}`).join('\n'),
+  politikat: x.policies.map((p) => `${p.title} | ${printedBody(p)}`).join('\n'),
   burimet: x.sources.join('; '),
   bashkohu: 'Raporto një problem të lagjes: kopsht, rrugë, ndriçim, ujë.\nLexo politikat për bashkinë tënde dhe na thuaj çfarë mungon.\nNdaj me fqinjët, prindërit e shkollës, grupin e lagjes.',
   skano: 'Skano. Lexo programin për bashkinë tënde.',
   raporto: 'Dhe raporto atë që shifrat nuk e tregojnë.',
   pyetja: 'Çfarë i mungon lagjes sate?',
+  anketa: 'Çfarë duhet bërë e para?',
   njoftimi: 'Një kopsht që mungon, një rrugë pa ndriçim, një park i braktisur, një ide për lagjen. Na e trego: e lexon një njeri i ekipit të qytetit dhe hyn në planin e bashkisë.',
   shqyej: 'Shqyej një shirit dhe skano.',
   distinktivi: 'Pushtet publik.\nPërgjegjësi\npolitike.',
@@ -161,8 +167,8 @@ export const defaultTexts = (x: CityFacts): Texts => ({
 
 /** The non-empty lines of a multi-line field. */
 export const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
-/** Whether the legal imprint still has its [placeholder], so it is not ready to print. */
-export const imprintOpen = (t: Texts) => /\[[^\]]*\]/.test(t.pergjegjesia);
+/** Whether the legal imprint is on and still has its [placeholder], so it is not ready to print. */
+export const imprintOpen = (t: Texts, o: Options) => o.pergjegjesia && /\[[^\]]*\]/.test(t.pergjegjesia);
 /** The legal imprint "Prodhuar nën përgjegjësinë ligjore të …" (Electoral Code, art. 79), small; nothing when the field is empty. */
 export const imprint = (t: Texts, size: number, color: string, style: Record<string, string | number> = {}) => {
   const text = lines(t.pergjegjesia).join(' ');
@@ -171,11 +177,14 @@ export const imprint = (t: Texts, size: number, color: string, style: Record<str
 /** The same in the bottom margin of a page: `side` and `bottom` in layout px from the page's edges. */
 export const imprintBelow = (t: Texts, size: number, color: string, side: number, bottom: number) =>
   imprint(t, size, color, { position: 'absolute', left: side, right: side, bottom, justifyContent: 'center', textAlign: 'center' });
-/** "25% e sipërfaqes…" → { value: '25%', text: 'e sipërfaqes…' }: the first word is the figure. */
+/** "25% e sipërfaqes…" → { value: '25%', text: 'e sipërfaqes…' }: the first word is the figure; without a digit in it, the line is a statement: { value: '', text }. */
 export const lacksOf = (t: Texts) => lines(t.mungesat).slice(0, 4).map((l) => {
   const i = l.indexOf(' ');
+  if (!/\d/.test(i > 0 ? l.slice(0, i) : l)) return { value: '', text: l };
   return i > 0 ? { value: l.slice(0, i), text: l.slice(i + 1) } : { value: l, text: '' };
 });
+/** A problem as a sentence. */
+export const lackLine = (p: { value: string; text: string }) => [p.value, p.text].filter(Boolean).join(' ');
 /** Each problem with the policy that answers it: line by line, up to three. Either side may be missing. */
 export const pairsOf = (t: Texts) => {
   const lacks = lacksOf(t), policies = lines(t.propozimet);
@@ -186,19 +195,22 @@ export const policiesOf = (t: Texts) => lines(t.politikat).slice(0, 10).map((l) 
   const i = l.indexOf('|');
   return i < 0 ? { title: l, body: '' } : { title: l.slice(0, i).trim(), body: l.slice(i + 1).trim() };
 });
+/** Stands where the figure goes when a problem has none: an exclamation mark in a square, `size` px, in the accent colour. */
+export const noFigure = (size: number, color: string = c.strong) => h('div', { width: size, height: size, flexShrink: 0, alignItems: 'center', justifyContent: 'center', background: color, color: c.white, fontFamily: display, fontSize: Math.round(size * 0.72), fontWeight: 700, lineHeight: 1 }, '!');
 /**
- * The problems with their policies, the block most materials share: the figure, what it says, and our policy on a
+ * The problems with their policies, the block most materials share: the figure (or an icon in its place) and what it says, and our policy on a
  * tinted strip below. `figure` and `text`: font sizes in layout px; `stacked`: the figure above its text, for narrow pages.
  */
 export const pairList = (pairs: ReturnType<typeof pairsOf>, { figure, text, gap, accent = c.strong, stacked = false }: { figure: number; text: number; gap: number; accent?: string; stacked?: boolean }) =>
   pairs.map((p) => h('div', { flexDirection: 'column', gap: Math.round(text * 0.4) },
-    p.value && h('div', { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: stacked ? Math.round(text * 0.2) : gap },
-      big(figure, accent, p.value, { flexShrink: 0, ...(stacked ? {} : { width: Math.round(figure * 2.45) }) }),
+    (p.value || p.text) && h('div', { flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'flex-start' : 'center', gap: stacked ? Math.round(text * 0.2) : gap },
+      p.value ? big(figure, accent, p.value, { flexShrink: 0, ...(stacked ? {} : { width: Math.round(figure * 2.45) }) })
+        : h('div', { flexShrink: 0, ...(stacked ? {} : { width: Math.round(figure * 2.45) }) }, noFigure(Math.round(figure * 0.8), accent)),
       p.text && h('div', { fontSize: text, fontWeight: 600, lineHeight: 1.25, flexShrink: 1 }, p.text)),
     p.policy && h('div', { background: c.soft, borderLeft: `${Math.max(3, Math.round(text / 5))}px solid ${accent}`, padding: `${Math.round(text * 0.35)}px ${Math.round(text * 0.6)}px`, fontFamily: display, fontSize: Math.round(text * 1.05), fontWeight: 700, lineHeight: 1.2 }, p.policy)));
 /** "Problemi / Politika jonë": what the two parts of a pair are, once above the list. */
 export const pairKey = (size: number, color: string = c.muted, accent: string = c.strong) => h('div', { gap: Math.round(size * 1.6) },
-  h('div', { fontSize: size, fontWeight: 700, color }, 'Shifra: problemi sot'),
+  h('div', { fontSize: size, fontWeight: 700, color }, 'Problemi sot'),
   h('div', { alignItems: 'center', gap: Math.round(size * 0.5), fontSize: size, fontWeight: 700, color },
     h('div', { width: size, height: size, background: c.soft, borderLeft: `${Math.max(3, Math.round(size / 4))}px solid ${accent}` }), 'Politika jonë'));
 /** Where the figures come from, small; nothing when the field is empty. */
@@ -271,11 +283,12 @@ export const qrTargets: Record<QrKey, string> = {
 };
 /**
  * `shenim`: the personal note "Mbështetur nga …" of whoever hands the material out, on the designs that list it; off by default.
+ * `pergjegjesia`: the legal imprint (`imprint`), off by default; when off, the designs get its text empty (client.ts).
  * `logo`: the group's own logo, optional, as a PNG data URL (empty: none), and `logoRatio` its width over its height; drawn by `brand`.
  */
-export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean; shenim: boolean; logo: string; logoRatio: number }
+export interface Options { tema: ThemeKey; qr: QrKey; qrUrl: string; prerje: boolean; shenim: boolean; pergjegjesia: boolean; logo: string; logoRatio: number }
 export type OptionKey = 'tema' | 'qr' | 'shenim' | 'logo';
-export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false, shenim: false, logo: '', logoRatio: 1 };
+export const defaultOptions: Options = { tema: 'roze', qr: 'faqja', qrUrl: '', prerje: false, shenim: false, pergjegjesia: false, logo: '', logoRatio: 1 };
 /** What the editor makes of an uploaded logo, and all it accepts from a package. */
 export const isLogo = (s: unknown): s is string => typeof s === 'string' && s.length < 1_500_000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(s);
 /**
@@ -309,7 +322,7 @@ export const webUrl = (s: string) => {
 };
 /** Where the QR code of a design leads, for these options; the city's page when a custom link is missing or wrong. */
 export const qrUrlOf = (x: CityFacts, o: Options) =>
-  o.qr === 'raporto' ? x.reportUrl : o.qr === 'vullnetaret' ? siteUrl('fushata/vullnetaret/') : o.qr === 'tjeter' ? webUrl(o.qrUrl) ?? x.url : x.url;
+  o.qr === 'raporto' ? x.reportUrl : o.qr === 'vullnetaret' ? siteUrl('raporto/#bashkohu') : o.qr === 'tjeter' ? webUrl(o.qrUrl) ?? x.url : x.url;
 
 /**
  * A material drawn from the city's facts, the texts and the options: its format, the text fields and options it uses,

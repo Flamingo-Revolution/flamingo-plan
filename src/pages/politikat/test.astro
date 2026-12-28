@@ -1,0 +1,298 @@
+---
+/**
+ * Testo politikën (Shtresat menu, Politikat): pick a bashki and a policy of ours and see whether it applies there and is a good suggestion, with the
+ * checks behind the answer. `?bashkia=` and `?politika=` keep the choice, so a result can be shared. The answers come from
+ * src/data/politikat/testi.ts, one file per bashki; nothing is decided here. The list of policies opens under its button: a search (title,
+ * description, area), a filter by answer, one by what supports it (each choice narrows the list), and each policy with its answer in the chosen bashki.
+ */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import { answers, short, supports } from '../../data/politikat/testi-etiketat.ts';
+import { newMapCities } from '../../data/bashkite/cities.ts';
+import { byTheme, policyCard, scoresOf } from '../../data/politikat/pershtatja.ts';
+const cities = [...newMapCities].sort((a, b) => a.name.localeCompare(b.name, 'sq'));
+const policies = scoresOf(cities[0].slug).map(({ id, title }) => ({ id, title, body: policyCard(id).body })).sort((a, b) => a.title.localeCompare(b.title, 'sq'));
+/** Opens on the first suggestion for Tirana, so the page starts with a full answer. */
+const first = scoresOf('tirane').find((s) => s.place === 'program')!;
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Testo politikën: a i shkon bashkisë? · Plani27" description="Zgjidh një bashki dhe një politikë dhe shiko nëse vlen atje dhe nëse është sugjerim i mirë, me arsyet.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Politikat · Testo politikën</p>
+    <h1><span>A i shkon politika</span> <span class="pink">bashkisë?</span></h1>
+    <p class="lead">Zgjidh një bashki dhe një politikë. Testi tregon nëse vlen atje dhe nëse është sugjerim i mirë, me arsyet.</p>
+  </section>
+  <LayerNav family="politikat" />
+
+  <section class="section section--tight" data-test data-base={base}>
+    <form class="tp__pick">
+      <div class="tp__field">
+        <label class="tp__step" for="tp-city">Bashkia</label>
+        <div class="tp__city"><select id="tp-city" name="bashkia">{cities.map((c) => <option value={c.slug} selected={c.slug === 'tirane'}>{c.name}</option>)}</select><i class="tp__arrow" aria-hidden="true">▾</i></div>
+      </div>
+      <div class="tp__field">
+        <span class="tp__step" id="tp-label">Politika</span>
+        <details class="tp__menu" data-menu>
+          <summary aria-labelledby="tp-label tp-now"><span class="tp__now"><small data-now-theme>{first.theme.label}</small><span id="tp-now" data-now data-id={first.id}>{first.title}</span></span><i class="tp__arrow" aria-hidden="true">▾</i></summary>
+          <div class="tp__panel">
+            <input type="search" placeholder="Kërko: autobus, kopsht, parkim…" aria-label="Kërko politikën" autocomplete="off" data-search />
+            <div class="tp__chips" role="group" aria-label="Shfaq sipas përgjigjes">
+              <button type="button" data-only="" aria-pressed="true">Të gjitha <b>{policies.length}</b></button>
+              {Object.keys(answers).map((k) => <button type="button" class={`is-${k}`} data-only={k} aria-pressed="false"><i aria-hidden="true"></i>{short[k as keyof typeof short]} <b></b></button>)}
+            </div>
+            <div class="tp__chips" role="group" aria-labelledby="tp-support">
+              <span id="tp-support">E mbështesin</span>
+              {Object.entries(supports).map(([k, label]) => <button type="button" data-support={k} aria-pressed="false">{label} <b></b></button>)}
+            </div>
+            <div class="tp__list" data-list>
+              {byTheme(policies, (p) => p.id).map((g) => (
+                <section data-group aria-label={g.label} style={`--tema:${g.color}`}>
+                  <h3>{g.label}</h3>
+                  {g.items.map((p) => <button type="button" data-policy={p.id} data-text={`${p.title} ${p.body} ${g.label}`}><span>{p.title}</span><small></small></button>)}
+                </section>
+              ))}
+              <p class="tp__none" data-none hidden>Asnjë politikë nuk përputhet. Provo një fjalë tjetër ose hiq një filtër.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </form>
+    <div class="tp__out" data-out aria-live="polite"></div>
+    <noscript><p>Testi ka nevojë për JavaScript.</p></noscript>
+    <p class="note">Rregullat janë provizore: testi ndihmon për të vendosur, nuk zëvendëson njohjen e vendit.</p>
+  </section>
+</Base>
+
+<script>
+  import { answers, short, type Check, type Mark, type Rule, type Support, type Test } from '../../data/politikat/testi-etiketat.ts';
+  import { settings } from '../../settings.ts';
+  const root = document.querySelector<HTMLElement>('[data-test]')!, out = root.querySelector<HTMLElement>('[data-out]')!;
+  const base = root.dataset.base!, city = root.querySelector('select')!;
+  const menu = root.querySelector<HTMLDetailsElement>('[data-menu]')!, now = menu.querySelector<HTMLElement>('[data-now]')!, search = menu.querySelector<HTMLInputElement>('[data-search]')!;
+  const items = [...menu.querySelectorAll<HTMLButtonElement>('[data-policy]')], chips = [...menu.querySelectorAll<HTMLButtonElement>('[data-only]')];
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const texts = new Map(items.map((b) => [b, fold(b.dataset.text!)]));
+  let id = now.dataset.id!, only = '', tests = new Map<string, Test>();
+  const backed = new Set<Support>(), backers = [...menu.querySelectorAll<HTMLButtonElement>('[data-support]')];
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const marks: Record<Mark, [sign: string, name: string]> = { po: ['✓', 'Po'], pjeserisht: ['~', 'Pjesërisht'], jo: ['✕', 'Jo'], pa: ['?', 'Pa të dhëna'] };
+
+  const has = (s: HTMLSelectElement, v?: string | null) => !!v && [...s.options].some((o) => o.value === v);
+  const query = new URLSearchParams(location.search);
+  const start = [query.get('bashkia'), settings().bashkia].find((v) => has(city, v));
+  if (start) city.value = start;
+  const pick = (to: string) => {
+    const item = items.find((b) => b.dataset.policy === to);
+    if (!item) return;
+    id = to;
+    now.textContent = item.querySelector('span')!.textContent;
+    const group = item.closest<HTMLElement>('[data-group]')!;
+    menu.querySelector('[data-now-theme]')!.textContent = group.querySelector('h3')!.textContent;
+    for (const b of items) if (b === item) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  };
+  pick(id);
+  pick(query.get('politika') ?? '');
+
+  const files = new Map<string, Promise<Test[]>>();
+  const load = (slug: string) => {
+    if (!files.has(slug)) {
+      const file = fetch(`${base}data/testi/${slug}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      file.catch(() => files.delete(slug)); // the next choice tries again
+      files.set(slug, file);
+    }
+    return files.get(slug)!;
+  };
+  const box = (c: Check) => `<li class="is-${c.mark}"><h3>${esc(c.label)}</h3><p class="tp__big"><i aria-hidden="true">${marks[c.mark][0]}</i>${esc(c.big)}<span class="sr-only"> (${marks[c.mark][1]})</span></p>
+    ${(c.meters ?? []).map((m) => `<div class="tp__meter"><p>${esc(m.label)} <b>${esc(m.text)}</b></p><div aria-hidden="true"><span style="width:${m.value * 10}%"></span></div></div>`).join('')}<p>${esc(c.say)}</p>
+    ${c.figures?.length ? `<ul>${c.figures.map((f) => `<li>${esc(f.name)}: <b>${esc(f.now)}</b>${f.median ? ` <small>(mesi i bashkive ${esc(f.median)})</small>` : ''}</li>`).join('')}</ul>` : ''}
+    ${c.links?.length ? `<details><summary>Burimet (${c.links.length})</summary><ul>${c.links.map((l) => `<li>${l.say ? `${esc(l.say)}. ` : ''}<a href="${esc(l.href)}" target="_blank" rel="noreferrer">${esc(l.label)}${l.state ? `, ${esc(l.state)}` : ''} ↗</a></li>`).join('')}</ul></details>` : ''}</li>`;
+
+  /** Writes on each policy its answer in the chosen bashki. */
+  function label(all: Test[]) {
+    tests = new Map(all.map((t) => [t.id, t]));
+    for (const b of items) {
+      const a = tests.get(b.dataset.policy!)?.answer;
+      b.className = a ? `is-${a}` : '';
+      b.querySelector('small')!.textContent = a ? short[a] : '';
+    }
+    filter();
+  }
+  function filter() {
+    const words = fold(search.value).split(/\s+/).filter(Boolean);
+    const found = items.filter((b) => words.every((w) => texts.get(b)!.includes(w)));
+    const fits = (b: HTMLElement, answer: string, by: Iterable<Support>) => {
+      const t = tests.get(b.dataset.policy!);
+      return (!answer || t?.answer === answer) && [...by].every((k) => t?.support.includes(k));
+    };
+    for (const b of items) b.hidden = !found.includes(b) || !fits(b, only, backed);
+    // how many a choice would leave, with the others as they are
+    const count = (c: HTMLElement, answer: string, by: Iterable<Support>) => { c.querySelector('b')!.textContent = tests.size ? String(found.filter((b) => fits(b, answer, by)).length) : ''; };
+    for (const c of chips) count(c, c.dataset.only!, backed);
+    for (const c of backers) count(c, only, [...backed, c.dataset.support as Support]);
+    for (const g of menu.querySelectorAll<HTMLElement>('[data-group]')) g.hidden = !g.querySelector('[data-policy]:not([hidden])');
+    menu.querySelector<HTMLElement>('[data-none]')!.hidden = items.some((b) => !b.hidden);
+  }
+
+  const rule = (r: Rule) => `<li class="tp__rule is-${r.mark}"><i aria-hidden="true">${marks[r.mark][0]}</i><div><p><span class="tp__kind">${esc(r.kind)}</span> <b>${esc(r.name)}</b></p>
+    ${r.lines.map((l) => `<p class="tp__line">${l.rule ? `${esc(l.rule)}. ` : ''}Këtu: <b>${esc(l.here)}</b></p>`).join('')}${r.why ? `<p class="tp__line">${esc(r.why)}</p>` : ''}</div><strong>${esc(r.effect)}</strong></li>`;
+  const rulesTheme = (t: Test) => { const theme = t.rules.find((r) => r.theme)?.theme; return theme ? `#${theme}` : ''; };
+  const rulesOf = (t: Test) => {
+    const on = t.rules.filter((r) => r.active), off = t.rules.filter((r) => !r.active);
+    return `<details class="tp__rules"><summary><h2>Rregullat që u aktivizuan</h2><span>${on.length}</span><i class="tp__arrow" aria-hidden="true">▾</i></summary><div class="tp__in">${t.sum ? `<p class="tp__sum"><b>Llogaria:</b> ${esc(t.sum)}</p>` : ''}<ul>${on.map(rule).join('')}</ul>
+      ${off.length ? `<details><summary>Rregulla që nuk u aktivizuan (${off.length})</summary><ul>${off.map(rule).join('')}</ul></details>` : ''}
+      ${t.clarify.length ? `<details><summary>Shifra që ndihmojnë të vendoset si ose ku (${t.clarify.length})</summary><ul class="tp__clarify">${t.clarify.map((c) => `<li>${esc(c.name)}: <b>${esc(c.now)}</b><small>${esc(c.why)}</small></li>`).join('')}</ul></details>` : ''}</div></details>`;
+  };
+
+  let last = 0;
+  async function draw() {
+    const mine = ++last, slug = city.value, open = id;
+        try {
+      const all = await load(slug), t = all.find((x) => x.id === open)!;
+      if (mine !== last) return; // a newer choice is on its way
+      label(all);
+      out.innerHTML = `<article class="tp__report">
+        <header class="tp__answer is-${t.answer}"><h2><i aria-hidden="true"></i>${answers[t.answer]}</h2><p>${esc(t.why)}</p>
+          <p class="tp__about">${esc(t.body)}${t.cost ? ` Kostoja: ${esc(t.cost)}.` : ''}</p></header>
+        <ul class="tp__matrix">${t.checks.map(box).join('')}</ul>
+        ${rulesOf(t)}
+      </article>
+      <p class="tp__links"><a href="${base}${slug}/#${t.inProgramme ? open : `pike-${open}`}">${t.inProgramme ? 'Në programin e bashkisë' : 'Pikët në këtë bashki'} →</a>${t.href ? `<a href="${esc(t.href)}">Kush e propozon në Evropë →</a>` : ''}<a href="${base}metodologjia/matrica/rregullat/${rulesTheme(t)}">Të gjitha rregullat →</a></p>`;
+    } catch {
+      if (mine !== last) return;
+      label([]);
+      out.innerHTML = '<div class="empty"><b>Të dhënat nuk u ngarkuan</b><p>Kontrollo lidhjen dhe zgjidh përsëri.</p></div>';
+    }
+  }
+  root.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault());
+  const changed = () => {
+    history.replaceState(null, '', `?${new URLSearchParams({ bashkia: city.value, politika: id })}`);
+    draw();
+  };
+  city.addEventListener('change', changed);
+
+  const close = () => { menu.open = false; menu.querySelector('summary')!.focus(); };
+  menu.addEventListener('toggle', () => {
+    if (!menu.open) return;
+    search.value = '';
+    filter();
+    // on a touch screen the keyboard would cover the list
+    if (matchMedia('(hover: hover)').matches) search.focus();
+    const list = menu.querySelector<HTMLElement>('[data-list]')!, own = items.find((b) => b.dataset.policy === id)!;
+    list.scrollTop = own.hidden ? 0 : own.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 60;
+  });
+  search.addEventListener('input', filter);
+  menu.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button');
+    if (b?.dataset.only !== undefined) {
+      only = b.dataset.only;
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === b));
+      filter();
+    } else if (b?.dataset.support) {
+      const k = b.dataset.support as Support, on = !backed.delete(k);
+      if (on) backed.add(k);
+      b.setAttribute('aria-pressed', String(on));
+      filter();
+    } else if (b?.dataset.policy) { pick(b.dataset.policy); close(); changed(); }
+  });
+  menu.addEventListener('keydown', (e) => {
+    if (!menu.open) return;
+    const shown = items.filter((b) => !b.hidden), at = shown.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Enter' && e.target === search) { e.preventDefault(); if (search.value.trim()) shown[0]?.click(); }
+    else if (e.key === 'ArrowDown' && (at >= 0 || e.target === search)) { e.preventDefault(); shown[Math.min(at + 1, shown.length - 1)]?.focus(); }
+    else if (e.key === 'ArrowUp' && at >= 0) { e.preventDefault(); (shown[at - 1] ?? search).focus(); }
+  });
+  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+  draw();
+</script>
+
+<style is:global>
+  .tp__pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+  .tp__field { display: grid; grid-template-rows: auto 1fr; gap: .4rem; }
+  .tp__step { font-size: 1rem; font-weight: 600; }
+  .tp__city { position: relative; display: grid; }
+  .tp__city select, .tp__menu > summary { width: 100%; min-height: 4rem; border: 2px solid var(--text); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 1.15rem; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .tp__city select { padding: .5rem 3rem .5rem 1.1rem; appearance: none; }
+  .tp__city option { font-size: 1rem; font-weight: 400; }
+  .tp__city select:hover, .tp__menu > summary:hover, .tp__menu[open] > summary { border-color: var(--primary); }
+  .tp__city select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .tp__arrow { flex: none; font-size: 1.2rem; font-style: normal; line-height: 1; }
+  .tp__city .tp__arrow { position: absolute; top: calc(50% - .6rem); right: 1.1rem; pointer-events: none; }
+  .tp__menu[open] .tp__arrow { transform: rotate(180deg); }
+  .tp__now { min-width: 0; }
+  .tp__now small { display: block; color: var(--muted); font-size: .85rem; font-weight: 500; }
+  .tp__field { min-width: 0; }
+  .tp__menu { position: relative; font-weight: 400; }
+  .tp__menu > summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; height: 100%; padding: .5rem 1.1rem; list-style: none; }
+  .tp__menu > summary::-webkit-details-marker { display: none; }
+  .tp__menu :is(summary, button, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .tp__panel { position: absolute; inset: calc(100% + .4rem) 0 auto; z-index: 20; display: grid; gap: .7rem; padding: .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg); }
+  .tp__panel input { width: 100%; min-height: 2.7rem; padding: .5rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 1rem; }
+  .tp__chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tp__chips { align-items: center; }
+  .tp__chips > span { margin-right: .2rem; color: var(--muted); font-size: .9rem; font-weight: 600; }
+  .tp__chips button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.2rem; padding: .25rem .75rem; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+  .tp__chips button[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--ink-reverse); }
+  .tp__chips b { font-weight: 400; opacity: .75; }
+  .tp__chips i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--tp); }
+  .tp__list { max-height: min(26rem, 55dvh); overflow-y: auto; overscroll-behavior: contain; }
+  .tp__list section { margin-bottom: .7rem; border-left: 5px solid var(--tema); border-radius: var(--radius-sm); }
+  .tp__list h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: .5rem .7rem; background: color-mix(in srgb, var(--tema) 32%, var(--surface)); color: var(--text); font-family: var(--font-body); font-size: .95rem; font-weight: 700; }
+  .tp__list button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.6rem; padding: .55rem .6rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; font-size: .97rem; line-height: 1.35; text-align: left; cursor: pointer; }
+  .tp__list button[hidden], .tp__list section[hidden] { display: none; }
+  .tp__list button:hover, .tp__list button:focus-visible { background: var(--paper-cool); }
+  .tp__list button:focus-visible { outline-offset: -2px; }
+  .tp__list button[aria-current] { background: var(--primary-soft); font-weight: 600; }
+  .tp__list small { flex: none; color: var(--muted); font-size: .85rem; font-weight: 500; }
+  .tp__list small:not(:empty)::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--tp); }
+  .tp__none { margin: 0; padding: 1rem .6rem; color: var(--muted); }
+  .tp__out { min-height: 24rem; margin-top: 1.4rem; }
+  main:has([data-test]) > .hero--compact { padding-top: clamp(1.4rem, 3vw, 2rem); }
+  main:has([data-test]) > .hero--compact h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+  main:has([data-test]) > .hero--compact h1 span { display: inline; }
+  main:has([data-test]) > .hero--compact .lead { max-width: none; margin-top: .5rem; font-size: 1.05rem; }
+  .tp__report { border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+  .tp__answer { padding: 1.7rem 1.8rem; }
+  .tp__answer h2 { display: flex; align-items: center; gap: .8rem; margin: 0 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+  .tp__answer h2 i { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--tp); }
+  .tp__answer p { max-width: 75ch; margin: 0; line-height: 1.55; }
+  .tp__answer .tp__about { margin-top: .6rem; color: var(--muted); }
+  :is(.tp__out, .tp__menu) .is-po { --tp: #2e8b57; } :is(.tp__out, .tp__menu) .is-alternative { --tp: #2f7f8f; } :is(.tp__out, .tp__menu) .is-pjeserisht { --tp: #a87500; } :is(.tp__out, .tp__menu) .is-jo { --tp: #c62828; } :is(.tp__out, .tp__menu) .is-hapur, :is(.tp__out, .tp__menu) .is-pa { --tp: #6b7280; }
+  .tp__out small { color: var(--muted); font-size: .9em; }
+  .tp__matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 0; margin: 0; border-block: 1px solid var(--line); background: var(--line); list-style: none; }
+  .tp__matrix > li { min-width: 0; padding: 1.3rem 1.8rem 1.5rem; background: var(--surface); }
+  .tp__matrix h3 { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: .9rem; font-weight: 500; }
+  .tp__matrix p { max-width: 60ch; margin: 0; line-height: 1.5; }
+  .tp__matrix .tp__big { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .5rem; font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+  .tp__big i { flex: none; width: 1.1rem; color: var(--tp); font-style: normal; font-weight: 700; text-align: center; }
+  .tp__meter { margin: 0 0 .6rem; }
+  .tp__matrix .tp__meter p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .8rem; max-width: none; margin-bottom: .2rem; font-size: .9rem; }
+  .tp__meter > div { height: .35rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .tp__meter span { display: block; height: 100%; background: var(--text); }
+  .tp__matrix li ul { display: grid; gap: .25rem; margin: .4rem 0 0; padding-left: 1.1rem; font-size: .94rem; line-height: 1.5; }
+  .tp__matrix summary { width: fit-content; margin-top: .4rem; color: var(--muted); font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .tp__out a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+  .tp__rules ul { padding: 0; margin: 0; list-style: none; }
+  .tp__rule { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .8rem; padding: .75rem 0; border-top: 1px solid var(--line); }
+  .tp__rule > i { width: 1.1rem; color: var(--tp); font-style: normal; font-weight: 700; line-height: 1.5; text-align: center; }
+  .tp__rule > strong { max-width: 11rem; font-size: .95rem; text-align: right; }
+  .tp__rule p, .tp__sum { margin: 0; line-height: 1.5; }
+  .tp__rule .tp__kind { color: var(--muted); font-size: .84rem; font-weight: 600; }
+  .tp__rule .tp__line { color: var(--muted); font-size: .92rem; }
+  .tp__rule .tp__line b { color: var(--text); }
+  .tp__sum { margin: 0 0 .8rem; }
+  .tp__rules details summary { width: fit-content; padding: .5rem 0; font-weight: 600; cursor: pointer; }
+  .tp__rules > summary { display: flex; align-items: center; gap: .6rem; padding: 1.1rem 1.8rem; cursor: pointer; list-style: none; }
+  .tp__rules > summary::-webkit-details-marker { display: none; }
+  .tp__rules > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+  .tp__rules > summary h2 { margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; }
+  .tp__rules > summary span { color: var(--muted); }
+  .tp__rules > summary .tp__arrow { margin-left: auto; }
+  .tp__rules[open] > summary .tp__arrow { transform: rotate(180deg); }
+  .tp__in { padding: .2rem 1.8rem 1.6rem; }
+  .tp__clarify { display: grid; gap: .5rem; }
+  .tp__clarify small { display: block; }
+  @media (max-width: 600px) { .tp__rule { grid-template-columns: auto minmax(0, 1fr); } .tp__rule > strong { grid-column: 2; max-width: none; text-align: left; } }
+  .tp__links { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin: 1rem 0 0; }
+  @media (max-width: 600px) { .tp__pick, .tp__matrix { grid-template-columns: minmax(0, 1fr); } .tp__answer, .tp__matrix > li, .tp__rules > summary { padding: 1.1rem 1rem; } .tp__in { padding: 0 1rem 1rem; } }
+</style>

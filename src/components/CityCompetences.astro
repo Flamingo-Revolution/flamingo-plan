@@ -1,0 +1,184 @@
+---
+/**
+ * The tab Kompetencat of a city's page: the treemap of /qendrore-lokale/ with only what a bashki holds or shares, coloured by how the
+ * service does here (kompetencat-bashkia.ts). The services without any figure here start off the map; a button brings them in. A click shows the figures and
+ * the suggested policies in a box that stays in view under the map. The script lays the map out; without it the blocks flow as a grid.
+ */
+import type { City } from '../data/bashkite/cities.ts';
+import { competencesOf, states, type State } from '../data/politikat/kompetencat-bashkia.ts';
+import type { Programme } from '../data/politikat/pershtatja.ts';
+interface Props { city: City; programme: Programme }
+const { city, programme } = Astro.props;
+const groups = competencesOf(city.slug, programme), all = groups.flatMap((g) => g.items);
+const base = import.meta.env.BASE_URL;
+const weak = all.filter((x) => x.state === 'dobet');
+const count = (s: State) => all.filter((x) => x.state === s).length;
+---
+<div class="comp" data-comp>
+  <p class="comp__lead">Si ecin në {city.name} shërbimet që bashkia i ka vetë ose i ndan me qeverinë.</p>
+  {weak.length > 0 && <p class="comp__weak"><b>Më të dobëtat:</b> {weak.map((s, i) => <>{i > 0 && ', '}<button type="button" data-comp-go={s.id}>{s.name}</button></>)}</p>}
+  <div class="comp__bar">
+    <ul class="comp__key">{(Object.keys(states) as State[]).map((s) => <li><i data-state={s} aria-hidden="true"></i>{states[s].label} <b>{count(s)}</b></li>)}</ul>
+    {count('bosh') > 0 && <button type="button" class="comp__hide" data-comp-hide hidden>Shfaq ato pa të dhëna</button>}
+  </div>
+  <p class="comp__hint"><span class="tag tag--draft">Provizor</span> Numri në kuti tregon sa tregues kemi. “Pa vlerësim”: shifrat tregojnë nevojën ose paratë, jo si ecën shërbimi. Kliko një kuti për hollësitë.</p>
+  <div class="comp__map" data-comp-map>
+    {groups.map((g) => (
+      <section class="comp__group">
+        <h4>{g.label}</h4>
+        <div class="comp__tiles">
+          {g.items.map((s) => (
+            <button type="button" class="comp__tile" data-state={s.state} data-size={s.size} data-comp-open={s.id} aria-pressed="false" title={s.name}>
+              <span class="comp__head"><b>{s.name}</b>{s.rows.length > 0 && <span class="comp__n" title={`${s.rows.length} tregues`}>{s.rows.length}<span class="sr-only"> tregues</span></span>}</span><small>{states[s.state].label}{s.shared && ' · e ndarë'}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <div class="comp__box" data-comp-box role="region" aria-label="Shërbimi i zgjedhur" aria-live="polite" hidden>
+    <button type="button" class="comp__close" data-comp-close aria-label="Mbyll">×</button>
+    <div data-comp-body></div>
+  </div>
+  {all.map((s) => (
+    <template data-comp-detail={s.id}>
+      <h4>{s.name}</h4>
+      <p class="comp__state"><i data-state={s.state} aria-hidden="true"></i><span><b>{states[s.state].label}</b>: {states[s.state].about}.{s.shared && ' Përgjegjësia ndahet me qeverinë, prandaj një shifër e dobët nuk varet vetëm nga bashkia.'}</span></p>
+      {[{ title: 'Si ecën shërbimi', rows: s.rows.filter((r) => r.state) }, { title: 'Për kontekst, pa vlerësim', rows: s.rows.filter((r) => !r.state) }].filter((t) => t.rows.length).map((t) => (
+        <div class="comp__scroll"><table>
+          <thead><tr><th scope="col">{t.title}</th><th scope="col">Këtu</th><th scope="col">Mesi</th></tr></thead>
+          <tbody>{t.rows.map((r) => <tr><th scope="row">{r.name}<small>{r.why}.{r.limits && ` ${r.limits}`}</small><small>{r.unit}{r.regional && ', shifër e qarkut'} · {r.source}</small></th><td><b>{r.value}</b>{r.state && <span class="comp__verdict"><i data-state={r.state} aria-hidden="true"></i>{states[r.state].label}</span>}</td><td>{r.median || '–'}</td></tr>)}</tbody>
+        </table></div>
+      ))}
+      <dl>
+        {s.does && <><dt>Puna e bashkisë</dt><dd>{s.does}</dd></>}
+        {s.promise && <><dt>Çfarë mund të premtosh</dt><dd>{s.promise}</dd></>}
+        {s.policies.length > 0 && <><dt>Politikat e sugjeruara këtu</dt><dd><ul>{s.policies.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}</ul></dd></>}
+      </dl>
+      <p><a href={`${base}qendrore-lokale/#${s.id}`}>Ligji, institucionet dhe shërbimet →</a></p>
+    </template>
+  ))}
+  <p class="note">Madhësia e kutisë vjen nga numri i shërbimeve që mund të kërkojnë njerëzit, njësoj në çdo bashki; nuk tregon buxhet. Kur një shërbim ka disa shifra, ngjyra është mesatarja e tyre. Kufijtë janë ata të <a href={`${base}metodologjia/matrica/rregullat/`}>rregullave</a>. Mesi është shifra e bashkisë që qëndron në mes të listës.</p>
+</div>
+
+<script>
+  import { layout, place } from '../treemap.ts';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-comp]')) {
+    const map = root.querySelector<HTMLElement>('[data-comp-map]')!;
+    const groups = [...map.querySelectorAll<HTMLElement>('.comp__group')].map((g) => ({ g, tiles: [...g.querySelectorAll<HTMLElement>('.comp__tile')] }));
+    const tiles = groups.flatMap((x) => x.tiles);
+    let last = 0, hiding = true;
+    const draw = () => {
+      const width = map.clientWidth;
+      if (!width || width === last) return; // hidden while another tab is open
+      last = width;
+      const shown = groups.map(({ g, tiles: own }) => {
+        for (const t of own) t.hidden = hiding && t.dataset.state === 'bosh';
+        const kept = own.filter((t) => !t.hidden);
+        g.hidden = !kept.length;
+        return { g, tiles: kept };
+      }).filter((x) => x.tiles.length);
+      map.classList.add('is-laid');
+      // A little taller each time, until no label is cut off.
+      for (let fill = 0, tries = 0; tries < 10; tries++) {
+        const laid = layout(shown.map((x) => x.tiles.map((t) => Number(t.dataset.size))), width, fill);
+        map.style.height = `${laid.height}px`;
+        shown.forEach(({ g, tiles: own }, i) => {
+          const { box, tiles: boxes } = laid.groups[i], { w, h } = laid.inner(box);
+          Object.assign(g.style, place(box, width, laid.height));
+          own.forEach((t, j) => Object.assign(t.style, place(boxes[j], w, h)));
+        });
+        if (!shown.some((x) => x.tiles.some((t) => t.scrollHeight > t.clientHeight + 1))) break;
+        fill = laid.height * 1.05;
+      }
+    };
+    new ResizeObserver(draw).observe(map);
+    draw();
+
+    const box = root.querySelector<HTMLElement>('[data-comp-box]')!, body = box.querySelector<HTMLElement>('[data-comp-body]')!;
+    const details = new Map([...root.querySelectorAll<HTMLTemplateElement>('template[data-comp-detail]')].map((t) => [t.dataset.compDetail!, t]));
+    const choose = (tile?: HTMLElement) => {
+      for (const t of tiles) t.setAttribute('aria-pressed', String(t === tile));
+      box.hidden = !tile;
+      if (tile) { body.replaceChildren(details.get(tile.dataset.compOpen!)!.content.cloneNode(true)); box.scrollTop = 0; }
+    };
+    for (const t of tiles) t.addEventListener('click', () => choose(t.getAttribute('aria-pressed') === 'true' ? undefined : t));
+    for (const b of root.querySelectorAll<HTMLElement>('[data-comp-go]')) b.addEventListener('click', () => {
+      const t = tiles.find((x) => x.dataset.compOpen === b.dataset.compGo)!;
+      choose(t);
+      t.focus({ preventScroll: true });
+      scrollTo({ top: t.getBoundingClientRect().top + scrollY - innerHeight * .25 }); // clear of the navbar above and the box below
+    });
+    const close = () => { const t = tiles.find((x) => x.getAttribute('aria-pressed') === 'true'); choose(); t?.focus({ preventScroll: true }); };
+    const hide = root.querySelector<HTMLButtonElement>('[data-comp-hide]');
+    if (hide) {
+      hide.hidden = false;
+      hide.addEventListener('click', () => {
+        hiding = !hiding;
+        hide.textContent = hiding ? 'Shfaq ato pa të dhëna' : 'Fshih ato pa të dhëna';
+        last = 0;
+        draw();
+        if (tiles.some((t) => t.hidden && t.getAttribute('aria-pressed') === 'true')) choose();
+      });
+    }
+    box.querySelector('[data-comp-close]')!.addEventListener('click', close);
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+  }
+</script>
+
+<style>
+  .comp [data-state] { --st: var(--surface); --st-ink: var(--text); }
+  .comp [data-state='dobet'] { --st: var(--g1); --st-ink: #1c1c1c; }
+  .comp [data-state='mesatar'] { --st: var(--g2); --st-ink: #1c1c1c; }
+  .comp [data-state='mire'] { --st: var(--g5); --st-ink: #1c1c1c; }
+  .comp [data-state='bosh'] { --st: var(--secondary-soft); --st-ink: var(--muted); }
+  .comp__lead { margin: 0 0 .4rem; font-size: 1.1rem; line-height: 1.5; }
+  .comp__hint { margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .comp__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.4rem; margin-bottom: .6rem; }
+  .comp__key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: .94rem; line-height: 1.4; }
+  .comp__key li { display: flex; gap: .4rem; }
+  .comp i { flex: none; display: inline-block; width: .95rem; height: .95rem; margin-top: .18rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--st); }
+  .comp__hide { padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+  .comp__hide:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .comp [hidden] { display: none; }
+  .comp__map { border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .comp__group { padding: 0 6px 6px; border: 1px solid var(--line-strong); }
+  .comp h4 { margin: 0; font-family: var(--font-display); font-weight: 600; }
+  .comp__group h4 { overflow: hidden; font-size: .95rem; line-height: 33px; text-overflow: ellipsis; white-space: nowrap; }
+  .comp__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 2px; }
+  .comp__tile { display: flex; flex-direction: column; justify-content: space-between; gap: .15rem; min-height: 4.6rem; padding: .3rem .42rem; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--st); color: var(--st-ink); font: inherit; text-align: left; cursor: pointer; }
+  .comp__tile b { font-size: .82rem; font-weight: 600; line-height: 1.22; overflow-wrap: break-word; }
+  .comp__head { display: flex; justify-content: space-between; gap: .4rem; }
+  .comp__head b { min-width: 0; }
+  .comp__n { flex: none; font-size: .82rem; font-weight: 700; line-height: 1.22; font-variant-numeric: tabular-nums; }
+  .comp__tile small { font-size: .74rem; line-height: 1.2; }
+  .comp__tile:hover, .comp__tile:focus-visible, .comp__tile[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .is-laid { position: relative; }
+  .is-laid .comp__group { position: absolute; display: flex; flex-direction: column; }
+  .is-laid .comp__group h4 { flex: 0 0 33px; }
+  .is-laid .comp__tiles { position: relative; display: block; flex: 1; }
+  .is-laid .comp__tile { position: absolute; min-height: 0; overflow: hidden; }
+  .comp__box { position: sticky; bottom: .75rem; z-index: 5; max-height: 50vh; margin-top: .75rem; padding: 1.1rem 1.2rem; overflow: auto; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg); }
+  .comp__box[hidden] { display: none; }
+  .comp__close { float: right; width: 2.5rem; height: 2.5rem; margin: -.6rem -.6rem 0 0; border: 0; background: none; color: var(--text); font-size: 1.6rem; cursor: pointer; }
+  .comp__box h4 { font-size: 1.15rem; }
+  .comp__box p { margin: .6rem 0 0; line-height: 1.55; }
+  .comp__state { display: flex; gap: .5rem; }
+  .comp__scroll { overflow-x: auto; }
+  .comp table { width: 100%; margin-top: .6rem; border-collapse: collapse; font-size: .94rem; }
+  .comp th, .comp td { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .comp thead th { color: var(--muted); font-size: .84rem; }
+  .comp tbody th { font-weight: 500; }
+  .comp th small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .comp__weak { margin: 0 0 1rem; line-height: 1.7; }
+  .comp__weak button { padding: 0; border: 0; background: none; color: var(--secondary); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+  .comp__verdict { display: flex; justify-content: flex-end; gap: .35rem; font-size: .82rem; }
+  .comp__verdict i { width: .8rem; height: .8rem; }
+  .comp dl { margin: 1rem 0 0; line-height: 1.55; }
+  .comp dt { margin-top: .7rem; font-weight: 600; }
+  .comp dd { margin: .1rem 0 0; }
+  .comp dd ul { margin: 0; padding-left: 1.1rem; }
+  .comp td, .comp thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .comp a { color: var(--secondary); text-decoration: underline; }
+  @media (max-width: 700px) { .comp__tile { padding: .25rem .35rem; } .comp__tile b { font-size: .77rem; } }
+</style>

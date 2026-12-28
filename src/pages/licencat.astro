@@ -1,0 +1,34 @@
+---
+/** Licencat: the full licence of the campaign materials (`clauses`), then what each other kind of thing here may be used for. All from src/licencat.ts. */
+import Base from '../layouts/Base.astro';
+import { MATERIAL_LICENCE, clauses, licences } from '../licencat.ts';
+const b = import.meta.env.BASE_URL;
+const others = licences.filter((l) => l.id !== 'materialet');
+---
+<Base title="Licencat" description="Si mund t’i përdorësh materialet, të dhënat dhe kodin e Plani27: licenca e materialeve të fushatës dhe licencat e tjera.">
+  <section class="hero">
+    <p class="eyebrow eyebrow--display">Licencat</p>
+    <h1><span>Çfarë mund të përdorësh </span><span class="pink">dhe si</span></h1>
+    <p class="lead">Materialet e fushatës janë falas për njerëzit dhe grupet qytetare, pa qëllim fitimi. Partive politike dhe subjekteve të lidhura me to u duhet leje me shkrim. Të dhënat dhe kodi kanë licencat e veta.</p>
+    <div class="actions">
+      <a class="button button--primary" href="#materialet">Licenca e materialeve</a>
+      <a class="button" href="#te-tjerat">Licencat e tjera</a>
+    </div>
+  </section>
+
+  <section class="section section--cool">
+    <div class="prose">
+      <h2 id="materialet">{MATERIAL_LICENCE.name}, versioni {MATERIAL_LICENCE.version}</h2>
+      <ol>
+        {clauses.map((c) => <li><b>{c.title}.</b> {c.text}</li>)}
+      </ol>
+      <p>Materialet: <a href={`${b}fushata/materiale/`}>Materiale</a>.</p>
+
+      <h2 id="te-tjerat">Licencat e tjera</h2>
+      <ul>
+        {others.map((l) => <li><b>{l.what}:</b> {l.url ? <a href={l.url} target="_blank" rel="noreferrer">{l.licence}</a> : l.licence}. {l.terms}</li>)}
+      </ul>
+      <p>Licencat e skedarëve një nga një: <a href={`${b}te-dhenat/katalogu/`}>Katalogu i të dhënave</a>.</p>
+    </div>
+  </section>
+</Base>

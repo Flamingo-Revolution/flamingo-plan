@@ -1,0 +1,47 @@
+# The bashki as the policies see them (scripts/local_elections/profiles.py): where the files are, what kind of city asks for
+# what, and the core of every programme. How a programme is chosen is at the top of scripts/local_elections/adapt.py.
+
+[files]
+policies = "data/politikat.csv"   # lloji = plani27: our policies
+indicators = "data/sources/amvv/smp-2024.csv"
+classes = "data/sources/amvv/klasifikimi-2024.csv"
+layers = "data/generated/layers"
+urbanisation = "data/sources/politikat/njesite-urbanizimi.csv"   # Degree of Urbanisation of every unit, for the size of a bashki
+kinds = "data/sources/politikat/profilet-bashkive.csv"           # what kind of city each old bashki is
+done = "scripts/local_elections/countries/albania/kryera.csv"    # policies a bashki already carries out: never suggested there
+
+# ------------------------------------------------------------------------------------------------ size classes
+
+# Lowest population of each class in klasifikimi-2024.csv. Tirana, alone in its class, is compared with the one below.
+[classes]
+"deri në 10'000" = 0
+"10'000-50'000" = 10000
+"50'000-150'000" = 50000
+"Tirana" = 50000
+
+# ------------------------------------------------------------------------------------------------ profiles
+
+# A policy is only for the sizes in its `madhesia` (and not below its `popullsia_min`). Every programme also has at least one
+# policy for each kind of city its bashki is, by the `profili` of the policies.
+# `rural` is a size there: it asks for one policy for villages and farms where most people live in rural areas.
+[profiles]
+metropolitan = 500000   # people; a city this large is a metropolis (OECD)
+must_serve = ["port", "lumor", "lumor-vogel", "industrial", "kufitar", "brendshme", "rural"]
+
+# Not `lumor-vogel`: a small river (basin under 100 km²) does not call for a flood plan by itself, only reports on the city do.
+# For these kinds only, but not enough to be the one policy for them: a promenade does not stand in for sewage treatment.
+extra = ["parqe-brigje"]
+
+# Policies every programme of that kind of city has by name. They come on top: another policy still has to be the one for the kind.
+[profiles.always]
+port = ["mbrojtje-zone-e-mbrojtur"]  # the protest's first cause
+lumor = ["plane-permbytjesh"]
+
+# ------------------------------------------------------------------------------------------------ core
+
+# Policies every programme has, never up for choice: clean government, and no building on green
+# space, the demand the protest began with. `if_cases` only where a case is documented.
+[core]
+always = ["buxhet-i-hapur", "regjistri-kontratave", "prona-publike", "punesim-me-konkurs", "konsultim-para-vendimit", "stop-ndertim-gjelber"]
+if_cases = ["ndjekja-auditimit", "etika-interesi"]
+cases = "governance.documented_cases"

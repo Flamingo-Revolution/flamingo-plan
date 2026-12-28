@@ -25,6 +25,11 @@ Each feature has `name`, `kategoria`, `protect_class` (the OSM/IUCN class), `osm
 - Closes the quote in `Monument Natyre "Kurora"`.
 - Rounds coordinates to 5 decimals (about 1 m).
 
+## bashkite.csv
+
+How much of each of the 61 municipalities lies inside a protected area (land only, overlaps counted once), written by
+`bashkite.py` from these outlines. It feeds the indicator `territory.protected_share`, shown as information only.
+
 ## Not included
 
 - **Vjosa Wild River National Park.** Heritage only has it as a point, so it needs its own outline.

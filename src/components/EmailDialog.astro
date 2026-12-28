@@ -1,0 +1,64 @@
+---
+/** The email a form of /raporto/ wrote (src/email.ts): each part with a copy button, and a link that opens it in the visitor's email program. */
+const fields = [['to', 'Për'], ['subject', 'Subjekti'], ['body', 'Mesazhi']];
+---
+<dialog class="email" aria-labelledby="email-title" data-email-dialog>
+  <div class="email__inner">
+    <header>
+      <h2 id="email-title">Dërgoje me email</h2>
+      <button type="button" class="email__close" data-email-close aria-label="Mbyll">&times;</button>
+    </header>
+    <p>Kopjo të dhënat më poshtë dhe dërgoji nga emaili yt, ose hape direkt në programin tënd të emailit. Na mbërrin vetëm pasi ta dërgosh.</p>
+    {fields.map(([key, label]) => (
+      <div class="email__field">
+        <div><label for={`email-${key}`}>{label}</label><button type="button" data-copy={key} aria-label={`Kopjo: ${label}`}>Kopjo</button></div>
+        {key === 'body' ? <textarea id="email-body" readonly rows="9" data-value="body"></textarea> : <input id={`email-${key}`} type="text" readonly data-value={key} />}
+      </div>
+    ))}
+    <footer>
+      <p data-email-long hidden>Mesazhi është i gjatë dhe disa programe mund ta presin: më mirë kopjoje.</p>
+      <a class="button button--primary" data-email-open href="#">Hap programin tënd të emailit</a>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-email-dialog]')!;
+  const copy = async (field: HTMLInputElement | HTMLTextAreaElement) => {
+    try { await navigator.clipboard.writeText(field.value); return true; } catch {
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(0, field.value.length); // iOS Safari
+      return document.execCommand('copy');
+    }
+  };
+  dialog.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    // The backdrop or the close button.
+    if (target === dialog || target.closest('[data-email-close]')) { dialog.close(); return; }
+    const button = target.closest<HTMLButtonElement>('[data-copy]');
+    if (!button) return;
+    const ok = await copy(dialog.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-value="${button.dataset.copy}"]`)!);
+    button.textContent = ok ? 'U kopjua ✓' : 'Kopjoje vetë';
+    setTimeout(() => { button.textContent = 'Kopjo'; }, 2000);
+  });
+</script>
+
+<style>
+  .email { width: min(calc(100% - 1.5rem), 40rem); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overscroll-behavior: contain; }
+  .email::backdrop { background: rgba(18, 18, 18, .6); }
+  :global(html:has(.email[open])) { overflow: hidden; }
+  .email__inner { display: grid; gap: 1rem; padding: clamp(1.1rem, 4vw, 1.6rem); padding-bottom: 0; }
+  .email header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .email h2 { margin: 0; font-size: 1.4rem; }
+  .email p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .email__close { width: 2.4rem; height: 2.4rem; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .email__field { display: grid; gap: .4rem; }
+  .email__field div { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+  .email__field button { padding: .25rem .8rem; border: 1px solid var(--primary); border-radius: 999px; background: none; color: var(--primary); font: inherit; font-size: .82rem; cursor: pointer; }
+  .email__field button:hover { background: var(--primary-soft); }
+  /* 1rem or more stops iOS Safari from zooming in. */
+  .email :is(input, textarea) { width: 100%; padding: .65rem .8rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font: inherit; font-size: 1rem; }
+  .email textarea { min-height: 8rem; max-height: 45dvh; line-height: 1.5; resize: vertical; }
+  .email footer { position: sticky; bottom: 0; display: grid; gap: .6rem; padding: .8rem 0 clamp(1.1rem, 4vw, 1.6rem); background: var(--surface); }
+  .email footer .button { width: 100%; min-height: 3.1rem; }
+</style>

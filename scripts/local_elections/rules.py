@@ -24,7 +24,7 @@ hold (the weakest limits it; without a figure it is reported, not guessed); `sqa
 such as the mix of businesses on the map, and never opens the policy; `lloji`, the only kinds of city it is for;
 `zgjedhje`, a political choice no figure can decide; `pa-te-dhena`, no figure shows it yet, and `pse` names the one to look for. A missing figure never hides a policy: it gives `pa-shifer`.
 
-    PYTHONPATH=scripts python3 -m local_elections.rules [<repo>] [--places tirane,durres,bulqize]
+    npm run analysis
 
 writes to data/generated/rules/ what the matrices of the site show (/metodologjia/matrica/): links.csv (policy × indicator),
 figures.csv (municipality × indicator, every figure that is linked to a policy or known in SHOWN municipalities) and indicators.csv. The results themselves are still a draft: applies.csv, needs.csv,
@@ -32,14 +32,15 @@ agreement.csv and pilot.md go to scripts/artifacts/<country>/rules/, which is no
 """
 from __future__ import annotations
 
-import argparse
 import itertools
 import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import directions, spec as specs
+from . import profiles, spec as specs
+
+PILOT = ["tirane", "durres", "bulqize"]  # the cities written out in pilot.md, to read the drafts
 
 THEMES = {"ekonomia", "familja", "mjedisi", "qeverisja", "rruget", "siguria", "strehimi", "transporti"}
 STATES = {"fort": "Vlen fort", "pjeserisht": "Vlen pjesërisht", "jo": "Nuk vlen", "pa-shifer": "I shkon, nevoja e pamatur",
@@ -66,29 +67,30 @@ def number(x: float) -> str:
 
 def derived(root: Path, files: dict[str, Path], parts: dict[str, list[str]], people: dict[str, float]) -> tuple[dict, dict]:
     """The figures no layer has: units left without a service (with their names), urban share, the economy (INSTAT and the map), grants, transfers, budgets."""
-    unit = {r["njesia"]: r for r in directions._rows(files["urbanisation"])}
+    unit = {r["njesia"]: r for r in profiles._rows(files["urbanisation"])}
     names, homes_of = {}, defaultdict(list)
-    for r in directions._rows(files["layers"] / "places.csv"):
+    for r in profiles._rows(files["layers"] / "places.csv"):
         if r["level"] == "unit":
             names[r["id"]] = r["name"]
             homes_of[r["parent"]].append(r["id"])
     access: dict[str, dict[str, float]] = defaultdict(dict)
-    for r in directions._rows(files["layers"] / "facts.csv"):
+    for r in profiles._rows(files["layers"] / "facts.csv"):
         if r["place"] in names and r["variable"] in ("services.transport.access", "services.gjelberim.access") and r["value"]:
             access[r["variable"]][r["place"]] = float(r["value"])
     sources = root / "data/sources"
-    firms = {r["bashkia"]: r for r in directions._rows(sources / "ekonomia/ndermarrjet.csv")}
-    points = {r["bashkia"]: r for r in directions._rows(sources / "pikat/bashkite.csv")}
-    transfers = {r["slug"]: r for r in directions._rows(sources / "buxheti/transfertat.csv")}
-    jobs = {r["prefecture"]: r for r in directions._rows(sources / "instat/lfs-2025-prefectures.csv")}
-    region = {r["id"]: r["parent"].split(":")[-1] for r in directions._rows(files["layers"] / "places.csv") if r["level"] == "municipality"}
-    eu = Counter(r["bashkia"] for r in directions._rows(sources / "grantet/projektet.csv"))
-    donors = directions._rows(sources / "grantet/donatoret.csv")
+    firms = {r["bashkia"]: r for r in profiles._rows(sources / "ekonomia/ndermarrjet.csv")}
+    points = {r["bashkia"]: r for r in profiles._rows(sources / "pikat/bashkite.csv")}
+    transfers = {r["slug"]: r for r in profiles._rows(sources / "buxheti/transfertat.csv")}
+    jobs = {r["prefecture"]: r for r in profiles._rows(sources / "instat/lfs-2025-prefectures.csv")}
+    region = {r["id"]: r["parent"].split(":")[-1] for r in profiles._rows(files["layers"] / "places.csv") if r["level"] == "municipality"}
+    eu = Counter(r["bashkia"] for r in profiles._rows(sources / "grantet/projektet.csv"))
+    donors = profiles._rows(sources / "grantet/donatoret.csv")
+    nature = {r["bashkia"]: r for r in profiles._rows(sources / "zonat-e-mbrojtura/bashkite.csv")}
     # what /problemet/ lists on money, land and office; an audit finding is no case of a person, and counts through evidence.csv
-    tried = Counter(r["bashkia"] for r in directions._rows(sources / "dosja/dosje-vendore.csv")
+    tried = Counter(r["bashkia"] for r in profiles._rows(sources / "dosja/dosje-vendore.csv")
                     if r["statusi"] in ("convicted", "investigation") and r["kategori"] != "life-safety-state" and r["id"] not in NOT_ITS_OWN)
-    budget = {(r["slug"], r["kodi"]): r for r in directions._rows(sources / "buxheti/sherbimet.csv")}
-    pupils, young = ({r["place"]: float(r["value"]) for r in directions._rows(files["layers"] / "facts.csv") if r["variable"] == v and r["value"]}
+    budget = {(r["slug"], r["kodi"]): r for r in profiles._rows(sources / "buxheti/sherbimet.csv")}
+    pupils, young = ({r["place"]: float(r["value"]) for r in profiles._rows(files["layers"] / "facts.csv") if r["variable"] == v and r["value"]}
                      for v in ("services.kindergarten_children", "population.age_0_14_share"))
 
     values, detail = defaultdict(dict), {}
@@ -102,7 +104,7 @@ def derived(root: Path, files: dict[str, Path], parts: dict[str, list[str]], peo
                 values[name][p] = 100 * len(without) / len(known)
                 detail[name, p] = f"{len(without)} nga {len(known)}" + (f": {', '.join(without[:4])}{' …' if len(without) > 4 else ''}" if without else "")
         share = 0.0
-        for o in olds:  # the units' populations are weights inside an old municipality only, as in directions.place_profiles
+        for o in olds:  # the units' populations are weights inside an old municipality only, as in profiles.place_profiles
             c = Counter()
             for u, r in unit.items():
                 if u.startswith(o + "/"):
@@ -136,6 +138,8 @@ def derived(root: Path, files: dict[str, Path], parts: dict[str, list[str]], peo
             detail[f"points.{name}_share", p] = f"{n:.0f} nga {mapped:.0f} në hartë"
         for name, column in (("industrial", "toke_industriale_km2"), ("commercial", "toke_tregtare_km2"), ("quarry", "gurore_km2")):
             values[f"points.{name}_km2"][p] = total(points, column)
+        if (km2 := total(nature, "e_mbrojtur_km2")) is not None:
+            values["territory.protected_share"][p] = 100 * km2 / total(nature, "siperfaqja_km2")
         own = [r for r in donors if r["bashkia"] in olds]
         values["dosja.cases"][p] = sum(tried[o] for o in olds)
         values["grants.eu_projects"][p] = sum(eu[o] for o in olds)
@@ -254,15 +258,24 @@ def measure(need: list[dict], place: str, values: dict, detail: dict, indicators
     return dict(degree=statistics.mean(each.values()), proof=proof, sources=each, said=said + without)
 
 
+def small(policy: dict, place: str, data) -> bool:
+    """Fewer people than the policy needs (`popullsia_min`), by the same size classes as SMP 2024."""
+    return int(policy["popullsia_min"] or 0) > data.population_class[place]
+
+
 def apply(rules: list[dict], policy: dict, place: str, data, measured: dict, values: dict, detail: dict, indicators: dict) -> dict:
     """One policy in one place: state, degree, how sure it is and the reason."""
     def out(state, d=None, proof="", why=()):
         return dict(place=place, politika=policy["id"], gjendja=state, shkalla="" if d is None else f"{d:.2f}", prova=proof, arsyeja="; ".join(why))
 
+    if done := data.done.get((place, policy["id"])):
+        return out("jo", 0, why=["e kryer tashmë: " + done["pse"]])
     if choice := [r["pse"] for r in rules if r["roli"] == "zgjedhje"]:
         return out("zgjedhje", why=choice)
-    if data.size[place] not in directions._split(policy["madhesia"]):
+    if data.size[place] not in profiles._split(policy["madhesia"]):
         return out("jo", 0, why=["nuk është për bashki të kësaj madhësie"])
+    if small(policy, place, data):
+        return out("jo", 0, why=[f"vetëm për bashki me mbi {int(policy['popullsia_min']) // 1000} mijë banorë"])
     for r in rules:
         if r["roli"] == "lloji" and not set(r["cfare"].split(";")) & set(data.kinds[place]):
             return out("jo", 0, why=["vetëm për: " + r["cfare"].replace(";", ", ")])
@@ -312,15 +325,15 @@ def ranks(v: list[float]) -> list[float]:
 def work(root: Path, country: str = "albania") -> SimpleNamespace:
     """Everything the tables are written from; adapt.py starts here too."""
     spec = specs.load(country)
-    cfg = directions.config(spec)
-    data = directions.load(spec, cfg, root)
+    cfg = profiles.config(spec)
+    data = profiles.load(spec, cfg, root)
     files = {k: root / v for k, v in cfg["files"].items()}
     indicators = {r["id"]: r for r in specs.read_csv(Path(spec.path) / "indicators.csv")}
     rules, need_rows = (specs.read_csv(Path(spec.path) / f) for f in ("rules.csv", "needs.csv"))
     policies = {r["id"]: r for r in specs.read_csv(files["policies"]) if r["lloji"] == "plani27"}
 
-    places = directions._rows(files["layers"] / "places.csv")
-    facts = directions._rows(files["layers"] / "facts.csv")
+    places = profiles._rows(files["layers"] / "places.csv")
+    facts = profiles._rows(files["layers"] / "facts.csv")
     names = {r["id"]: r["name"] for r in places}
     munis = {r["id"]: r["parts"].split() or [r["id"]] for r in places if r["level"] == "municipality"}
     people = {r["place"]: float(r["value"]) for r in facts if r["variable"] == "population.total" and r["place"] in munis}
@@ -390,20 +403,11 @@ def pilot(results: list[dict], policies: dict, names: dict, places: list[str], t
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(prog="local_elections.rules", description=__doc__.splitlines()[0])
-    ap.add_argument("repo", nargs="?", default=".")
-    ap.add_argument("--country", default="albania")
-    ap.add_argument("--places", default="tirane,durres,bulqize")
-    a = ap.parse_args()
-    root = Path(a.repo)
-    published, drafts, policies, names, total = build(root, a.country)
-    site = directions.save(published, root / "data/generated/rules")
-    out = directions.save(drafts, root / "scripts/artifacts" / a.country / "rules")
-    (out / "pilot.md").write_text(pilot(drafts["applies"], policies, names, a.places.split(","), total), encoding="utf-8")
+def write(root: Path, country: str) -> None:
+    """data/generated/rules/ for the site, and drafts to check in scripts/artifacts/."""
+    published, drafts, policies, names, total = build(root, country)
+    site = profiles.save(published, root / "data/generated/rules")
+    out = profiles.save(drafts, root / "scripts/artifacts" / country / "rules")
+    (out / "pilot.md").write_text(pilot(drafts["applies"], policies, names, PILOT, total), encoding="utf-8")
     for folder, tables in ((site, published), (out, drafts)):
         print(f"Wrote {folder}: " + ", ".join(f"{k}.csv ({len(v)})" for k, v in tables.items()))
-
-
-if __name__ == "__main__":
-    main()

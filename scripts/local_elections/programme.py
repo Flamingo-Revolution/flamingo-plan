@@ -5,8 +5,8 @@ Two scores, 0–100, never merged into one:
 * **priority**: how much the municipality needs it. Open data (`need`), the expert panel (assessments) and, later,
   a resident survey, each weighted by `weights.priority` over the components that exist. The open-data part mixes the
   absolute gap with the municipality's position among all (`weights.need`).
-* **feasibility**: how realistic it is in one mandate: who holds the competence, the cost against the size of the
-  municipality, the time it takes; blended with the experts' judgement where there is one.
+* **feasibility**: how realistic it is in one mandate: who holds the competence and the time it takes, not the cost,
+  whose estimates are too rough; blended with the experts' judgement where there is one.
 
 Then the programme: the top `tier.size` are the musts, the next as many the second priority, picked one by one by
 need first and feasibility second, minus `tier.domain_penalty` per pick already in the same domain. A gap that may be
@@ -115,12 +115,6 @@ class Scorer:
 
     # ------------------------------------------------------------------------------------------- parts
 
-    def affordability(self, cost: int, population: int) -> float:
-        for threshold, score in self.spec.costs[cost].affordability:
-            if population >= threshold:
-                return score
-        return self.spec.costs[cost].affordability[-1][1]
-
     def time_fit(self, months: int) -> float:
         for limit, score in self.spec.time_fit:
             if months <= limit:
@@ -151,7 +145,6 @@ class Scorer:
     def score(self, m: Municipality) -> list[Scored]:
         spec, w = self.spec, self.w
         units = self.ds.units_of(m.slug)
-        population = int(m.metrics.get("population") or m.population or 0)
         assessed: dict[str, list[Assessment]] = {}
         for a in self.ds.assessments:
             if a.municipality == m.slug:
@@ -171,8 +164,7 @@ class Scorer:
             priority = self._combine({"data": data, "expert": ex.need, "survey": None})
             if priority is None and refuted:
                 priority = 0
-            parts = {"competence": spec.competences[r.competence].score, "affordability": self.affordability(r.cost, population),
-                     "time": self.time_fit(r.months)}
+            parts = {"competence": spec.competences[r.competence].score, "time": self.time_fit(r.months)}
             fw = w["feasibility"]
             model = hround(100 * jsum(fw[k] * parts[k] for k in parts))
             share = w["expert"]["feasibility_share"]

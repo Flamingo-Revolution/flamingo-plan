@@ -89,8 +89,6 @@ class Competence:
 class CostBand:
     band: int
     label: str
-    #: Affordability 0–1 by population: [(minimum population, score), ...], highest threshold first; last is the floor.
-    affordability: list[tuple[int, float]]
 
 
 @dataclass
@@ -119,7 +117,8 @@ class Recommendation:
     scope: str  # 'rural' | 'urban' | 'all'
     basis: str
     competence: str
-    cost: int
+    #: A band of `costs`, or None when there is no estimate worth giving.
+    cost: int | None
     months: int
     frameworks: list[str]
     principles: list[str]

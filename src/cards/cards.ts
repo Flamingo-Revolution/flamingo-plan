@@ -1,7 +1,7 @@
 /**
  * The share cards of a city: its profile cut into 1080 × 1350 images that can be posted as they are (Instagram,
- * Facebook, WhatsApp…). Grouped in rows: the city at a glance, what is missing, who governs. Each card is shown on
- * the city's page (src/components/CardGallery.astro) and built as /<city>/kartat/<id>.png
+ * Facebook, WhatsApp…). Grouped in rows: the city at a glance, what is missing, who governs. Each card is a material
+ * (src/materials/materials.ts), built as /<city>/kartat/<id>.png
  * (src/pages/[city]/kartat/[card].png.ts). A card appears only when there is data for it.
  */
 import { pillarKeys, pillars, type PillarKey } from '../data/treguesit/pillars.ts';

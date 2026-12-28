@@ -6,6 +6,7 @@
 import studiesCsv from '../../../data/sources/studimet/studimet.csv?raw';
 import sourcesCsv from '../../../scripts/local_elections/countries/albania/burimet.csv?raw';
 import evidenceCsv from '../../../scripts/local_elections/countries/albania/evidence.csv?raw';
+import { authors, backs } from '../../scoring.ts';
 import { newMapCities } from '../bashkite/cities.ts';
 import { csvRows } from '../csv.ts';
 import { measures } from './politikat.ts';
@@ -26,17 +27,20 @@ const titles = new Map(policyRows.map((p) => [p.id, p.title]));
 /** Only a policy with European proposals has an entry on /politikat/. */
 const listed = new Set(measures.filter((m) => m.policies.length).map((m) => m.recommendation ?? m.id));
 
-/** What a report does for a policy (`si` in evidence.csv), as adapt.py counts it: one that asks counts twice. */
-export const backs: Record<string, string> = { kerkon: 'E kërkon', mbeshtet: 'E mbështet' };
-/** The types of institution and the points a report of each gives a policy, the most first: burimet.csv. */
-export const reportTypes = csvRows(sourcesCsv, 'burimet.csv').map((r) => ({ id: r.lloji, name: r.emri, points: Number(r.pike), why: r.pse, institutions: list(r.institucionet) }));
+/** The types of institution and the points a report of each gives a policy when it supports it and when it asks for it (`si` in evidence.csv): burimet.csv. */
+export const reportTypes = csvRows(sourcesCsv, 'burimet.csv').map((r) => ({ id: r.lloji, name: r.emri, points: { mbeshtet: Number(r.mbeshtet), kerkon: Number(r.kerkon) }, why: r.pse, institutions: list(r.institucionet) }));
+// the browser counts with the same points, from src/scoring.ts
+for (const [id, { points }] of Object.entries(authors)) {
+  const own = reportTypes.find((t) => t.id === id)?.points;
+  if (own?.mbeshtet !== points.mbeshtet || own.kerkon !== points.kerkon) throw new Error(`burimet.csv: pikët e "${id}" nuk janë si te src/scoring.ts`);
+}
 
 export interface StudyPolicy { id: string; title: string; why: string[]; listed: boolean }
 const policiesOf = new Map<string, StudyPolicy[]>();
 for (const r of csvRows(evidenceCsv, 'evidence.csv')) {
   const title = titles.get(r.politika), own = policiesOf.get(r.id) ?? [], same = own.find((p) => p.id === r.politika);
   if (!title) throw new Error(`evidence.csv, rreshti ${r._line}: politika "${r.politika}" nuk njihet`);
-  const how = backs[r.si], why = `${how}: ${r.pse}`;
+  const how = (backs as Record<string, string>)[r.si], why = `${how}: ${r.pse}`;
   if (!how) throw new Error(`evidence.csv, rreshti ${r._line}: si "${r.si}" nuk njihet`);
   if (same) same.why.push(why); else own.push({ id: r.politika, title, why: [why], listed: listed.has(r.politika) });
   policiesOf.set(r.id, own);

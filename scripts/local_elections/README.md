@@ -9,7 +9,7 @@ computes nothing itself. `npm run data` and `npm run analysis` call it, and the 
 
 ```
 OpenStreetMap extract ──local-elections data──▶ data/generated/ + public/data/   (access per municipality and unit)
-spec (TOML) + data + sheets ──local-elections site──▶ data/generated/analysis/   (programme, swing, materials)
+spec (TOML) + data + sheets ──local-elections site──▶ data/generated/{layers,rules,adapt,analysis}/
                                                         └──▶ the site (Astro) only reads these
 ```
 
@@ -41,9 +41,9 @@ local-elections countries
 | --- | --- |
 | `country.toml` | name, language, names of the levels (region / municipality / unit); **sides** (parties by name prefix, one catch-all); **swing** settings (election cycles, years compared, council year, major sides, events since); **reform** (merged municipalities); **osm**: how to read the OpenStreetMap extract (admin levels, name prefixes, alphabet) |
 | `pillars.toml` | the services measured (*pillars*): OpenStreetMap tag rules, walking distance, whether in the access index; what counts as a home; per pillar, `extract` (its own OSM layers, e.g. street lamps and lit roads, a line reached along its length) and `in_priorities = false` (measured and shown, but not among what a place lacks most) |
-| `programme.toml` | scoring **weights**; competences; cost bands with affordability by population; time fit; **groups**; **frameworks** and **principles** (the gates: every point names at least one of each); the **recommendations** catalogue, or `catalogue`, the path of a CSV that holds it (Albania: `data/politikat.csv`, rows with `pikezohet = po`) |
+| `programme.toml` | scoring **weights**; competences; cost bands (shown, never scored); time fit; **groups**; **frameworks** and **principles** (the gates: every point names at least one of each); the **recommendations** catalogue, or `catalogue`, the path of a CSV that holds it (Albania: `data/politikat.csv`, rows with `pikezohet = po`) |
 | `layers.toml` | the **data layers**: variable dictionary, sources, CSV tables to read, problem rules (see below) |
-| `directions.toml` | optional: one programme per political direction: files, method, sensitivity runs, the core on clean government |
+| `profiles.toml` | optional, read by `rules.py` and `adapt.py`: files, size classes, what each kind of city asks for, the core on clean government |
 | `campaign.toml` | the **phases** of the plan, each step `ready` / `partial` / `missing`; the **materials** kit; the **text fields** materials are filled with (defaults may use `{name}`, `{lacks}`, `{proposals}`) |
 
 Albania is the first spec (`countries/albania/`): the site's pillars and catalogue are edited there, not in `src/`.
@@ -80,7 +80,6 @@ any source can be added without code: a census table, an OSM extract, a yearbook
 | population, social, services, infrastructure, governance | **facts**: numbers about a place | `facts.csv`, one row per number; the layer is the first part of the variable id |
 | problems | a fact that crosses a line, or a problem residents or experts report | `problems.csv`, linked to a variable |
 | recommendations | the catalogue: what a point does, and which variable it moves | `recommendations.csv` |
-| programme | the points chosen for a place, each naming the problem it answers | `programme.csv` |
 
 ```
 places.csv           id, level, name, parent, parts      country > region > municipality > unit
@@ -89,7 +88,6 @@ sources.csv          id, label, url, date
 facts.csv            place, variable, value, year, source, proxy
 problems.csv         id, place, variable, title, value, origin, source
 recommendations.csv  id, variable, domain, scope, title
-programme.csv        place, point, kind, tier, priority, feasibility, problem
 ```
 
 Place ids are the municipality slug (`tirane`), `<municipality>/<unit>` (`tirane/kashar`), `region:<id>` and the
@@ -120,21 +118,20 @@ Service (economic aid, disability payment) and the Social Insurance Institute (p
 ```sh
 local-elections data [<repo>] [--spec albania] [--pbf x.osm.pbf] [--cached] [--out <folder>]
                                                          # OSM extract → data/generated/ and public/data/
-local-elections site [<repo>] [--spec albania]           # the analysis the site renders → data/generated/analysis/
+local-elections site [<repo>] [--spec albania]           [--date YYYY-MM-DD]   # everything the site renders → data/generated/{layers,rules,adapt,analysis}/
 local-elections check <spec> [--data <dataset>]          # validate a spec, and a dataset against it
 local-elections new-country <folder>                     # copy the template spec
 local-elections access <spec> <units> <services> <buildings> <dataset>
 local-elections import plani-flamingo <repo> <dataset>   # this site → the standard dataset
 local-elections analyze <spec> <dataset> <out>
 local-elections layers <spec> <dataset> <out> [--root <repo>] [--problems <csv>]
-local-elections directions [<repo>] [--out <folder>]   # one programme per municipality and direction; the method is at the top of directions.py
 ```
 
-Drafts, run as modules (`PYTHONPATH=scripts python3 -m …`): `local_elections.rules` says which policies apply where, and writes the
-matrices of the site; `local_elections.adapt` starts from it and gives each municipality its own programme: its problems, one policy
+`local-elections site <repo>` (`npm run analysis`) runs every step the site needs, in order: `layers.py`, `rules.py`, `adapt.py`, `site.py`.
+`rules.py` says which policies apply where, and writes the matrices of the site; `adapt.py` starts from it and gives each municipality its own programme: its problems, one policy
 for each, where to begin, a target, open grants and evidence. The method is at the top of `adapt.py`; `evidence.csv` ties studies
 and dossier cases to policies, by hand: whether the report asks for the policy or supports it (`si`), and why; no city means the whole
-country. `burimet.csv` gives each type of institution its points, and one report helps choose at most `LIFTS` policies of a programme. It writes
+country. `burimet.csv` gives each type of institution its points, when it supports a policy and when it asks for it (the site repeats them in `src/scoring.ts`; the build checks they agree), and one report helps choose at most `LIFTS` policies of a programme. It writes
 `data/generated/adapt/programmes.json`, which the page of each city shows, and tables to check in `scripts/artifacts/<country>/adapt/`.
 
 `<spec>` is a built-in id (`albania`) or a folder.
@@ -202,9 +199,9 @@ All weights and thresholds are in the spec, none in the code.
 - **Swing index** (`swing.py`): how open a race looks for an independent, 0–100, the equal mean of four parts that
   have data: side changes over the cycles, closeness of the last council, seats outside the major sides, documented
   cases plus disruptions (capped). This is an indicator, not a forecast.
-- **Programme** (`programme.py`): each recommendation gets a **priority**, from the open-data need (the absolute gap
+- **Programme** (`programme.py`, only in the reports of `analyze`; the site shows the programmes of `adapt.py`): each recommendation gets a **priority**, from the open-data need (the absolute gap
   mixed with the municipality's percentile among all), the expert median (from 2 raters) and later a survey, and
-  a **feasibility**, from competence, affordability for its population and time to deliver. The two are never merged.
+  a **feasibility**, from competence and time to deliver. The two are never merged.
   A quadrant follows (start / prepare / verify / quick / later). The **musts** and **second** tiers are the top 3 + 3,
   ranked by need first and feasibility second, spread across domains. A gap that may be a hole in the map is used
   only as a filler.
@@ -216,9 +213,8 @@ All weights and thresholds are in the spec, none in the code.
 
 The package replaced the site's own computations (scripts/build-data.ts, the scoring, swing and merger code in
 `src/data/`). On the same input it gives the same files: the data build reproduces every file of `data/generated/`
-and `public/data/` byte for byte, and the built site is the same page for page. One change is on purpose: the
-affordability of a merged bashki uses the sum of its parts' census population (the TypeScript used OpenStreetMap's
-sum, out of date for Mat+ and missing for Librazhd+). Rounding is half up and sums are added left to right, as in
+and `public/data/` byte for byte, and the built site is the same page for page. One change is on purpose: cost no
+longer counts in the feasibility score. Rounding is half up and sums are added left to right, as in
 JavaScript (`territory.hround`, `territory.jsum`), so the last digit never differs.
 
 `local-elections analyze` ranks every bashki among the 46 of the 2027 map; the site ranks the 33 untouched bashki

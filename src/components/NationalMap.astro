@@ -1,13 +1,14 @@
 ---
+import { maleveSteps } from '../maleve.ts';
 /**
  * The 61 bashki on one map; a click opens the city. Loads public/data/albania.json. Always has the access index; pass
  * `modes` for more ways to colour it (who governs, scandals…), shown as buttons above the map, the first one selected.
  * Colours are CSS values or custom property names (`--g1`), resolved in the browser so they follow the theme.
- * `page` sends a click to that page of the city (`raporto` → /<city>/raporto/) instead of its own.
+ * `page` sends a click to that page of the city (`raporto` → /raporto/?bashkia=) instead of its own.
  * `newMap` draws the 46 bashki of the 2026 reform (data/albania-2027.json, Berat+ as one shape) instead of the 61 of today.
  * `protectedAreas` adds checkboxes that lay extra layers over the bashki: the protected areas (data/zonat-e-mbrojtura.geojson,
- * from OSM) and the bashki that declared Mountain Package zones (data/paketa-e-maleve.geojson; whole bashki, the zones
- * themselves are not mapped yet).
+ * from OSM) and the bashki with Mountain Package zones (data/paketa-e-maleve.geojson; whole bashki, coloured by hectares
+ * in zones, since the zones themselves are not mapped yet).
  * `indexFirst` opens on the access index and puts its button first; `indexHref` is where a click goes while it shows, before
  * the slug (`aksesi/?bashkia=`).
  * `noIndex` leaves the access index out. A city of a mode may have `badges`, small lettered dots drawn on it (/metodologjia/profilet/).
@@ -46,7 +47,13 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   {protectedAreas && (
     <div class="national-map__overlays" role="group" aria-label="Shtresa mbi hartë">
       <label><input type="checkbox" data-overlay="zonat-e-mbrojtura" /><i class="is-parks" aria-hidden="true"></i>Zonat e mbrojtura</label>
-      <label><input type="checkbox" data-overlay="paketa-e-maleve" /><i class="is-maleve" aria-hidden="true"></i>Paketa e Maleve (bashkitë me zona të shpallura)</label>
+      <label><input type="checkbox" data-overlay="paketa-e-maleve" /><i class="is-maleve" aria-hidden="true"></i>Paketa e Maleve (hektarë në zona të shpallura)</label>
+    </div>
+  )}
+  {protectedAreas && (
+    <div class="national-map__legend" data-overlay-legend="paketa-e-maleve" hidden>
+      <span>Paketa e Maleve: hektarë në zona të shpallura</span>
+      <ol>{maleveSteps.map((s) => <li><i style={`background:${s.color}`}></i>{s.label}</li>)}<li><i></i>pa vendim të gjetur</li></ol>
     </div>
   )}
   <div class="national-map__canvas" role="region" aria-label={label}><p class="national-map__loading">Po ngarkohet harta…</p></div>
@@ -61,6 +68,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
 <script>
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
   import L from 'leaflet';
+  import { maleveColor, maleveTip } from '../maleve.ts';
   import 'leaflet/dist/leaflet.css';
   type Entry = { color: string; tip: string; href?: string; tapLabel?: string; faded?: boolean; badges?: { color: string; letter: string }[] };
   type MapMode = { id: string; cities: Record<string, Entry> };
@@ -172,11 +180,14 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
         L.marker(at, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'map-badges', html, iconSize: list.length > 4 ? [54, 36] : [36, list.length > 2 ? 36 : 18] }) }).addTo(badges);
       }
     }
+    /** While the Mountain Package is shown the bashki go plain and lose their legend: its scale would mix with their colours. */
+    let plain = false;
+    const legends = () => root.querySelectorAll<HTMLElement>('[data-legend]').forEach((g) => (g.hidden = plain || g.dataset.legend !== mode));
     function paint() {
       paintBadges();
       layer.eachLayer((l: any) => {
         const p: Props = l.feature.properties;
-        const fill = mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(entry(p)?.color ?? '--surface-alt');
+        const fill = plain ? css('--surface-alt') : mode === 'indeksi' ? css(`--g${grade(p.index)}`) : color(entry(p)?.color ?? '--surface-alt');
         l.setStyle({ color: css('--ink'), weight: merged(p) ? 0 : 1.2, fillColor: fill, fillOpacity: entry(p)?.faded ? 0.15 : external ? 0.85 : 0.7 });
       });
       outers.forEach((o) => o.setStyle({ color: css('--ink'), weight: 1.2 }));
@@ -191,16 +202,16 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
       mode = b.dataset.mode!;
       root.querySelectorAll('[data-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-      root.querySelectorAll<HTMLElement>('[data-legend]').forEach((g) => (g.hidden = g.dataset.legend !== mode));
+      legends();
       paint();
     }));
     // Extra layers, each fetched on its first tick and drawn in its own pane above the bashki (the parks over the Mountain
     // Package, which mostly overlaps them). While shown they take the pointer with their own tooltip, so a click on a
     // bashki underneath needs the layer off.
-    const overlays: Record<string, { z: number; style: L.PathOptions; tip: (p: any) => string }> = {
+    const overlays: Record<string, { z: number; style: L.PathOptions | L.StyleFunction; tip: (p: any) => string }> = {
       'paketa-e-maleve': {
-        z: 440, style: { color: '#8a5a00', weight: 2.5, dashArray: '6 4', fillColor: '#8a5a00', fillOpacity: 0.15 },
-        tip: (p) => `<b>${p.name}</b><br>Paketa e Maleve: bashkia ka shpallur zona me përparësi zhvillimi`,
+        z: 440, style: (f) => ({ color: '#fff', weight: 1, fillColor: maleveColor(f!.properties.ha), fillOpacity: 0.85 }),
+        tip: (p) => `<b>${p.name}</b><br>${maleveTip(p)}`,
       },
       'zonat-e-mbrojtura': {
         z: 450, style: { color: '#14563a', weight: 1.2, fillColor: '#2f9e6b', fillOpacity: 0.45 },
@@ -210,6 +221,9 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
     const drawn = new Map<string, L.GeoJSON>();
     root.querySelectorAll<HTMLInputElement>('[data-overlay]').forEach((box) => box.addEventListener('change', async () => {
       const id = box.dataset.overlay!, o = overlays[id];
+      const key = root.querySelector<HTMLElement>(`[data-overlay-legend="${id}"]`);
+      const cover = (on: boolean) => { if (!key) return; key.hidden = !on; plain = on; legends(); paint(); };
+      cover(box.checked);
       if (!box.checked) { drawn.get(id)?.remove(); return; }
       if (!drawn.has(id)) {
         map.createPane(id).style.zIndex = String(o.z);
@@ -221,6 +235,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
           }));
         } catch {
           box.checked = false;
+          cover(false);
           box.parentElement!.title = 'Shtresa nuk u ngarkua. Provo përsëri.';
           return;
         }
@@ -249,7 +264,7 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   .national-map__overlays label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
   .national-map__overlays i { display: inline-block; width: 1rem; height: .8rem; border-radius: var(--radius); }
   .national-map__overlays .is-parks { border: 1.5px solid #14563a; background: rgb(47 158 107 / .55); }
-  .national-map__overlays .is-maleve { border: 2px dashed #8a5a00; background: rgb(138 90 0 / .15); }
+  .national-map__overlays .is-maleve { background: linear-gradient(90deg, #d8a64a, #935f10, #3f2502); }
   .national-map__canvas { height: min(80vh, 720px); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--surface-alt); z-index: 0; }
   .national-map__loading { display: grid; place-items: center; height: 100%; color: var(--muted); font-weight: 600; }
   .national-map__canvas :global(.leaflet-tile-pane) { filter: grayscale(.9) contrast(1.05) brightness(1.04); }
@@ -264,4 +279,5 @@ const swatch = (c: string) => (c.startsWith('--') ? `var(${c})` : c);
   .national-map__legend[hidden] { display: none; }
   .national-map__legend ol { display: flex; flex-wrap: wrap; gap: .3rem .9rem; padding: 0; margin: 0; list-style: none; }
   .national-map__legend i { display: inline-block; width: 1rem; height: .8rem; margin-right: .3rem; border: 1px solid var(--line); border-radius: var(--radius); vertical-align: -1px; }
+  @media (max-width: 640px) { .national-map__canvas { height: min(60vh, 30rem); } }
 </style>

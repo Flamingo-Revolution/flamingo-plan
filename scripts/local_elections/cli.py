@@ -8,11 +8,10 @@
                                                               measure access from GeoJSON into a new dataset
     local-elections analyze <spec> <dataset> <out>         analysis, recommendations and campaign outputs
     local-elections layers <spec> <dataset> <out> [--root <repo>] [--problems <csv>]
-                                                              the data layers (facts, problems, programme) as CSV
+                                                              the data layers (facts, problems, recommendations) as CSV
     local-elections data [<repo>] [--spec albania] [--pbf x.osm.pbf] [--cached]
                                                               the data build: OpenStreetMap extract → measured access
-    local-elections directions [<repo>] [--out <folder>]      one programme per municipality and political direction
-    local-elections site [<repo>]                             the analysis the Plani Flamingo site renders
+    local-elections site [<repo>]                             everything the site renders: layers, rules, programmes, analysis
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import access, dataset, directions, layers, opendata, osm, plani_flamingo, report, site, spec as specs
+from . import access, adapt, dataset, layers, opendata, osm, plani_flamingo, report, rules, site, spec as specs
 from .model import Dataset, Source
 
 
@@ -52,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("spec")
     p.add_argument("dataset")
     p.add_argument("out")
-    p = sub.add_parser("layers", help="write the data layers: places, facts, problems, recommendations, programme")
+    p = sub.add_parser("layers", help="write the data layers: places, facts, problems, recommendations")
     p.add_argument("spec")
     p.add_argument("dataset")
     p.add_argument("out")
@@ -65,14 +64,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cached", action="store_true", help="use the layers already in .cache/ without the extract")
     p.add_argument("--out", help="write under this folder instead of the repo (to compare)")
     p.add_argument("--fetched-at", help="date of the extract, when the cache's file dates are not it (YYYY-MM-DD)")
-    p = sub.add_parser("directions", help="one programme per municipality and political direction (data/generated/directions/)")
+    p = sub.add_parser("site", help="everything the Plani Flamingo site renders, in order: layers, rules, programmes, analysis (data/generated/)")
     p.add_argument("repo", nargs="?", default=".")
     p.add_argument("--spec", default="albania")
-    p.add_argument("--out", help="default: <repo>/data/generated/directions")
-    p = sub.add_parser("site", help="write the analysis the Plani Flamingo site renders (data/generated/analysis/)")
-    p.add_argument("repo", nargs="?", default=".")
-    p.add_argument("--spec", default="albania")
-    p.add_argument("--out", help="default: <repo>/data/generated/analysis")
+    p.add_argument("--date", default=date.today().isoformat(), help="grant calls with a deadline before this day are closed")
     args = ap.parse_args(argv)
 
     try:
@@ -123,8 +118,7 @@ def main(argv: list[str] | None = None) -> int:
             built = layers.build(s, ds, args.root, extra, warn=lambda m: print(f"  ! {m}", file=sys.stderr))
             _print_problems(layers.validate(built))
             layers.save(built, args.out)
-            print(f"Wrote {args.out}: {len(built.places)} places, {len(built.facts)} facts, {len(built.problems)} problems, "
-                  f"{len(built.programme)} programme points")
+            print(f"Wrote {args.out}: {len(built.places)} places, {len(built.facts)} facts, {len(built.problems)} problems")
             empty = [v for _, v, n in layers.coverage(built) if not n]
             if empty:
                 print(f"  no source yet for {len(empty)} variable(s): {', '.join(empty)}")
@@ -137,17 +131,18 @@ def main(argv: list[str] | None = None) -> int:
                 (out / ".cache").exists() or (out / ".cache").symlink_to((Path(args.repo) / ".cache").resolve())
             osm.build(s, out, plani_flamingo.service_edits(args.repo), Path(args.pbf) if args.pbf else None, use_cache=args.cached,
                       fetched_at=args.fetched_at)
-        elif args.cmd == "directions":
-            tables = directions.build(specs.load(args.spec), args.repo)
-            out = directions.save(tables, args.out or Path(args.repo) / "data/generated/directions")
-            print(f"Wrote {out}: " + ", ".join(f"{k}.csv ({len(v)})" for k, v in tables.items()))
         elif args.cmd == "site":
-            s = specs.load(args.spec)
-            ds = plani_flamingo.load(args.repo, warn=lambda m: print(f"  ! {m}", file=sys.stderr))
-            _print_problems(dataset.validate(ds, s))
-            out = Path(args.out or Path(args.repo) / "data/generated/analysis")
-            counts = site.export(s, ds, out)
-            counts |= opendata.export(s, args.repo, out, warn=lambda m: print(f"  ! {m}", file=sys.stderr))
+            s, root = specs.load(args.spec), Path(args.repo)
+            warn = lambda m: print(f"  ! {m}", file=sys.stderr)  # noqa: E731
+            read = lambda: plani_flamingo.load(root, warn=lambda m: None)  # noqa: E731  (each step adds the merged bashki to its own copy)
+            _print_problems(dataset.validate(plani_flamingo.load(root, warn=warn), s))
+            built = layers.build(s, read(), root, [], warn=warn)
+            _print_problems(layers.validate(built))
+            print(f"Wrote {layers.save(built, root / 'data/generated/layers')}: {len(built.facts)} facts, {len(built.problems)} problems")
+            rules.write(root, args.spec)
+            adapt.write(root, args.spec, args.date)
+            out = root / "data/generated/analysis"
+            counts = site.export(s, read(), out) | opendata.export(s, root, out, warn=warn)
             print(f"Wrote {out}: " + ", ".join(f"{k} ({n})" for k, n in counts.items()))
     except (specs.SpecError, FileNotFoundError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)

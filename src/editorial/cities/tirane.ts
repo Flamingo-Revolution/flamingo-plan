@@ -1,5 +1,5 @@
 /**
- * Editorial content for Tiranë that is not in the Google Sheet. The plan (program, extra commitments, unit notes and
+ * Editorial content for Tiranë that is not in the Google Sheet. The plan (program, unit notes and
  * interventions), candidates (with careers) and scandals are written in the team's Google Sheet instead
  * (see scripts/editorial.ts).
  * Copy this file to src/editorial/cities/<slug>.ts for another city (the slug is the

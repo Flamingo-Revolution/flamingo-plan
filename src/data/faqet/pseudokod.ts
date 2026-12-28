@@ -1,14 +1,12 @@
 /**
  * The method as pseudocode, one entry per step of /metodologjia/, mirroring scripts/local_elections/osm.py and
- * scripts/local_elections/programme.py. `concept` is the block of the page it belongs to.
+ * scripts/local_elections/adapt.py. `concept` is the block of the page it belongs to.
  */
 import { indexPillars } from '../treguesit/pillars.ts';
-import { tierLabels, weights } from '../politikat/recommendations.ts';
 import { reform } from '../bashkite/merger.ts';
 
 export interface Pseudo { id: string; num: string; title: string; file: string; concept: string; code: string; note?: string }
 /** The method as pseudocode, kept as strings so the template does not read the braces and arrows as markup. */
-const w = weights;
 const steps: Pseudo[] = [
   { id: 'kod-kufijte', num: '3.1', title: 'Kufijtë', file: 'scripts/local_elections/osm.py', concept: 'kufijte', code: `bashkitë ← kufij admin_level=7, emri fillon me "Bashkia"
 qarku(B) ← kufiri admin_level=6 që përmban një pikë të B
@@ -47,30 +45,24 @@ cilësia[k] ← Σ pesha × vlerësimi më i mirë brenda pragut / Σ pesha
   cilësia(R)[k]  ← mesatare e cilësia(Bᵢ)[k], me peshë sipërfaqen që arrin një shërbim të vlerësuar
   treguesi(R)    ← mesatarja e aksesi(R)[k], si më sipër
   popullsia(R)   ← Σ popullsia(Bᵢ)                       # Censusi 2023
-  renditja       ← mes ${reform.after} bashkive, jo ${reform.before}
-  prioriteti     ← relative mes ${reform.after} bashkive; njësitë e B₁ … Bₙ hyjnë si njësi të R` },
-  { id: 'kod-prioriteti', num: '4.1', title: 'Prioriteti', file: 'scripts/local_elections/programme.py', concept: 'prioriteti', code: `për çdo rekomandim R dhe bashki B:
-  N ← njësitë e B në fushëveprim të R, me ≥ 50 banesa
-  absolute ← Σ banesat(N) × max(0, (objektivi − aksesi(N)) / objektivi) / Σ banesat(N)
-  relative ← pjesa e 61 bashkive me absolute rreptësisht më të vogël
-  të_dhënat ← round(100 × (${w.need.absolute} × absolute + ${w.need.relative} × relative))
-  ekspertët ← (mesorja e notave 1–5 − 1) × 25    # vetëm me ≥ ${w.expert.minRaters} vlerësues
-  prioriteti ← (${w.priority.data} × të_dhënat + ${w.priority.expert} × ekspertët + ${w.priority.survey} × anketa)
-               / shuma e peshave të pjesëve që ekzistojnë
-  nëse asnjë shërbim k nuk është hartëzuar në N: shëno "?"   # mungesa mund të jetë e hartës`, note: 'Për rekomandimet e shënuara ranked në katalog (ato që janë vetë një renditje), prioriteti është vetëm round(100 × absolute), pa pjesën relative.' },
-  { id: 'kod-realizueshmeria', num: '4.3', title: 'Realizueshmëria dhe matrica', file: 'scripts/local_elections/programme.py', concept: 'realizueshmeria', code: `realizueshmëria(R, B) ← round(100 × (${w.feasibility.competence} × kompetenca(R)
-                                  + ${w.feasibility.affordability} × përballueshmëria(kostoja(R), popullsia(B))
-                                  + ${w.feasibility.time} × koha(R)))
-grupi ← matrica(prioriteti ≥ ${w.split.priority}, realizueshmëria ≥ ${w.split.feasibility}, "?")` },
-  { id: 'kod-programi', num: '4.4', title: 'Programi', file: 'scripts/local_elections/programme.py', concept: 'programi', code: `kandidatët ← R me prioritet ≥ ${w.tier.minPriority} dhe pa "?"
-zgjedhur ← []
-përsërit 6 herë:
-  për çdo R në kandidatët:
-    renditja(R) ← ${w.tier.priority} × prioriteti + ${w.tier.feasibility} × realizueshmëria
-                  − ${w.tier.domainPenalty} × (sa R në zgjedhur kanë të njëjtën fushë)
-  shto te zgjedhur R-në me renditjen më të lartë   # barazim: realizueshmëria
-nëse zgjedhur < 6: plotëso me pikat "?" dhe pastaj me ato të qeverisjes
-zgjedhur[0..2] → "${tierLabels.must.label}", zgjedhur[3..5] → "${tierLabels.second.label}"` },
+  renditja       ← mes ${reform.after} bashkive, jo ${reform.before}` },
+  { id: 'kod-programi', num: '4.1', title: 'Programi', file: 'scripts/local_elections/adapt.py', concept: 'programi', code: `për çdo bashki B:
+  problemet ← nevojat që tregojnë shifrat e B
+    të veçanta     nëse B është më keq se të paktën 75% e të tjerave
+    të përbashkëta nëse nevoja është e fortë këtu, por edhe në shumicën e tjera
+  për çdo problem:
+    politika ← e para që i plotëson kushtet këtu, sipas kësaj radhe:
+               ndihmon të gjithë, jo një grup · e mbështesin raporte për B · është për këtë lloj bashkie
+               e mbështesin raporte për vendin · ka grant të hapur · u përgjigjet pak problemeve të tjera
+  programi ← bërthama
+           + 10 vende:
+               politikat që ekipi i mban në B
+               deri në 5 për problemet e veçanta
+               ato që kërkon lloji i bashkisë
+               deri në 2 që i tregon vetëm një dokument
+               problemet e përbashkëta, pastaj të veçantat që mbetën
+  dy politika shumë të ngjashme zënë një vend
+  synimi ← gjysma e rrugës deri te kufiri ku fillon nevoja` },
 ];
 
 export const pseudo: Record<string, Pseudo> = Object.fromEntries(steps.map((s) => [s.concept, s]));

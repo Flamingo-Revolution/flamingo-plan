@@ -60,6 +60,8 @@ OSM = {
     'Hani i Elezit': 1332197, 'Kaçanik': 1332180, 'Deçan': 1332170, 'Tetovo': 2615182, 'Gostivar': 2615530, 'Čair (Skopje)': 2433521,
     'Karpoš (Skopje)': 2440380, 'Strumica': 2591087, 'Prilep': 2593112, 'Kavadarci': 2577610, 'Štip': 2580154, 'Negotino': 2577657,
     'Radoviš': 2588938, 'Pehčevo': 2583788, 'Krujë': 1249877, 'Kurbin': 1248920, 'Vorë': 7695870, 'Rrogozhinë': 7695869,
+    'Comacchio': 43410, 'Terracina': 41209, 'Butjadingen': 548618, 'Borkum': 932092, 'Norden': 898195, 'Langeoog': 1187509,
+    'Wilhelmshaven': 62444, 'Lochem': 416833, 'Vordingborg': 2171256, 'Norddjurs': 1926320, 'Olhão': 5404222,
 }
 # Where the race was not for one ordinary city municipality.
 ZONA = {

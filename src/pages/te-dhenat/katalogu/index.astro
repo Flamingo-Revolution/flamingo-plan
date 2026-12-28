@@ -217,4 +217,21 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
   @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .facets { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
   /* Phones: one filter under the other; a long list scrolls in place, so the results stay near the top. */
   @media (max-width: 640px) { .facets { grid-template-columns: minmax(0, 1fr); } .facets fieldset { max-height: 16rem; overflow-y: auto; } .facets label { padding-block: .15rem; } }
+  /* Phones: filters in two columns and two lines of each description; the page of the dataset has it whole. */
+  @media (max-width: 640px) {
+    .catalogue { padding-top: 1rem; }
+    .search-bar { gap: .6rem; margin-bottom: 1rem; }
+    .search-bar .field--grow { flex-basis: 100%; }
+    .views { margin-bottom: .8rem; }
+    .layout { gap: 1.1rem; }
+    .facets { gap: .8rem; }
+    .facets fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem 1rem; max-height: none; font-size: .9rem; line-height: 1.3; }
+    .facets legend { margin-bottom: .2rem; }
+    .results { gap: .5rem; }
+    .results li { padding: .75rem .9rem; }
+    .title { font-size: 1.05rem; }
+    .results p { margin-top: .3rem; }
+    .results p:not(.meta) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; }
+    .meta { gap: .2rem .7rem; font-size: .82rem; }
+  }
 </style>

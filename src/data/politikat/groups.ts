@@ -1,5 +1,5 @@
 /**
- * The three basics of the Flamingo plan, F1–F3. Every proposal (catalogue and local points) belongs to one of them:
+ * The three basics of the Flamingo plan, F1–F3. Every proposal belongs to one of them:
  * /politikat/#F1 lists the policies of one.
  */
 export type GroupKey = 'F1' | 'F2' | 'F3';

@@ -103,10 +103,10 @@ used_in = [["Kreu: harta e Shqipërisë", ""]]
 [[datasets]]
 id = "paketa-e-maleve"
 title = "Paketa e Maleve"
-description = "Bashkitë me zona të shpallura nga Paketa e Maleve, me burimin e secilës."
+description = "53 bashkitë me zona të shpallura nga Paketa e Maleve deri në dhjetor 2026: hektarët në zona, pjesa e bashkisë dhe vendimi i secilës."
 theme = "mjedisi"
 file = "data/sources/paketa-e-maleve/paketa-e-maleve.geojson"
-source_label = "Kufijtë: OpenStreetMap; zonat: Citizens Channel dhe media"
+source_label = "Kufijtë: OpenStreetMap; zonat: vendimet e Këshillit të Ministrave (Magjistrat.al), RTSH dhe ATSH"
 licence = "odbl"
 level = "municipality"
 place = "slug"
@@ -117,7 +117,7 @@ used_in = [["Kreu: harta e Shqipërisë", ""]]
 [[datasets]]
 id = "census-2023"
 title = "Regjistrimi i popullsisë 2023, sipas bashkisë"
-description = "Popullsia sipas moshës, arsimi, pajisjet e familjes, banesat me ujë dhe tualet, të kthyerit dhe personat me vështirësi, për 61 bashkitë. Shifrat u nxorën nga 12 botimet e qarqeve."
+description = "Popullsia sipas moshës, arsimi, pajisjet e familjes, banesat me ujë dhe tualet, banesat e pabanuara dhe në pallate, të kthyerit dhe personat me vështirësi, për 61 bashkitë. Shifrat u nxorën nga 12 botimet e qarqeve."
 theme = "popullsia"
 file = "data/sources/instat/census-2023-municipal.csv"
 source = "census-2023"
@@ -251,7 +251,7 @@ file = "data/sources/amvv/perdorimi.csv"
 source = "amvv-smp-2024"
 licence = "public"
 level = "country"
-used_in = [["Si ndërtohet programi", "metodologjia/programi/#treguesit"]]
+used_in = []
 [datasets.columns]
 tregues = "Identifikuesi i treguesit (si te smp-2024.csv)"
 roli = "nevoje · berthame · kapacitet · kontekst"
@@ -486,16 +486,51 @@ used_in = []
 
 [[datasets]]
 id = "programme"
-title = "Pikat e programit për çdo bashki"
-description = "Për çdo bashki: pikat e programit, nëse janë domosdoshmëri apo të dytat, përparësia, fizibiliteti dhe problemi që zgjidhin."
+title = "Programi i çdo bashkie"
+description = "Politikat që sugjerojmë për çdo bashki, sipas radhës: bërthama, që e ka çdo program, dhe politikat e zgjedhura për problemet e saj."
 theme = "analiza"
-file = "data/generated/layers/programme.csv"
-source_label = "Plani27 (scripts/local_elections/programme.py)"
+file = "data/generated/adapt/programmes.csv"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
 licence = "cc-by-osm"
-level = "mixed"
+level = "municipality"
 place = "place"
-lookup = { point = "recommendations" }
-used_in = []
+used_in = [["Harta e politikave të sugjeruara", ""]]
+
+[[datasets]]
+id = "piket"
+title = "Pikët e çdo politike në çdo bashki"
+description = "Sa pikë merr çdo politikë në çdo bashki dhe nga vijnë: profili, treguesit, problematikat dhe raportet."
+theme = "analiza"
+file = "data/generated/adapt/scores.csv"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "place"
+used_in = [["Testo politikën", "politikat/test/"]]
+
+[[datasets]]
+id = "nevojat"
+title = "Nevojat e çdo bashkie"
+description = "Sa e fortë është çdo nevojë në çdo bashki, nga 0 në 1, krahasuar me bashkitë e tjera, me shifrat që e tregojnë. Bosh kur nuk ka shifër."
+theme = "analiza"
+file = "data/generated/adapt/needs.csv"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "place"
+used_in = [["Testo politikën", "politikat/test/"]]
+
+[[datasets]]
+id = "deshmite"
+title = "Raportet që mbështesin politikat"
+description = "Cili raport e kërkon ose e mbështet çdo politikë, me pikët që i jep. Kur bashkia është bosh, raporti flet për gjithë vendin."
+theme = "analiza"
+file = "data/generated/adapt/evidence.csv"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by"
+level = "municipality"
+place = "place"
+used_in = [["Testo politikën", "politikat/test/"]]
 
 [[datasets]]
 id = "recommendations"
@@ -935,6 +970,24 @@ celesi = "Id e skemës, numri i projektit te keep.eu ose titulli i projektit"
 politikat = "Id e politikave te politikat.csv, të ndara me ;"
 
 [[datasets]]
+id = "te-dhenat-qe-duhen"
+title = "Të dhënat që mungojnë për politikat"
+description = "Një rresht për çdo të dhënë që duhet për t'i vlerësuar politikat në çdo bashki: cilat politika e duan, kush e ka dhe si merret."
+theme = "analiza"
+file = "data/sources/te-dhenat-qe-duhen/te-dhenat.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Të dhënat që mungojnë", "te-dhenat-qe-duhen/"]]
+[datasets.columns]
+politikat = "Politikat që e duan (kodet), të ndara me ;"
+nevojat = "Nevojat e rregullave që presin këtë të dhënë"
+tani = "Treguesit që e tregojnë pjesërisht sot; bosh: asnjë"
+si = "botuar, zone (vetëm për qarkun ose shoqërinë e ujit), kerkese (me kërkesë) ose terren (matet në terren)"
+kush = "Kush duhet ta ketë"
+hapi = "Hapi i parë"
+
+[[datasets]]
 id = "studimet-donatoreve"
 title = "Studime dhe raporte për bashkitë"
 description = "Një rresht për dokument, nga agjencitë, organizatat ndërkombëtare dhe institucionet shqiptare: kush e shkroi, për cilat bashki, çfarë gjen dhe lidhja. Lista nuk është e plotë; kolona i_lexuar tregon cilat i kemi hapur."
@@ -1067,7 +1120,7 @@ file = "data/politikat.csv"
 source_label = "Plani27; European Local Election Policies (tabelë e verifikuar, dhjetor 2026)"
 licence = "cc-by"
 level = "country"
-used_in = [["Politikat", "politikat/"], ["Programi sipas drejtimit", "metodologjia/programi/"], ["Partitë në Evropë", "politikat/partite/"], ["Harta e politikave", "politikat/harta/"]]
+used_in = [["Politikat", "politikat/"], ["Partitë në Evropë", "politikat/partite/"], ["Harta e politikave", "politikat/harta/"]]
 [datasets.columns]
 lloji = "plani27: politikë jona; tjeter: politikë e propozuar në Evropë, jo jona; evrope: propozim i një kandidati evropian"
 titulli = "Politika; për evropianet, propozimi në anglisht"
@@ -1078,7 +1131,7 @@ baza = "Baza e planit: F1, F2 ose F3"
 tema = "Tema (kodi)"
 parimet = "Parimet Flamingo, të ndara me ;"
 kornizat = "Kornizat evropiane, të ndara me ;"
-kosto = "1: nën 200 mijë €; 2: 200 mijë – 2 mln €; 3: mbi 2 mln €. Vlerësim i Plani27, i pakontrolluar"
+kosto = "1: nën 200 mijë €; 2: 200 mijë – 2 mln €; 3: mbi 2 mln €. Vlerësim i Plani27, i pakontrolluar; bosh kur nuk ka vlerësim"
 kompetenca = "Shërbimi: id-ja te kompetencat.csv"
 kompetenca_tjera = "Shërbime të tjera ku vepron njësoj"
 ndikimi = "Çfarë ndryshon: akses, cilesi, cmim ose qeverisje"
@@ -1134,7 +1187,7 @@ file = "data/sources/politikat/partite.csv"
 source_label = "Plani27"
 licence = "cc-by"
 level = "country"
-used_in = [["Programi sipas drejtimit", "metodologjia/programi/"]]
+used_in = [["Profilet e qyteteve", "metodologjia/profilet/"]]
 [datasets.columns]
 shteti = "Shteti"
 partia = "Partia ose lista"

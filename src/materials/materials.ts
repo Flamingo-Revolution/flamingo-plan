@@ -16,14 +16,15 @@ import { factsOf } from './facts.ts';
 import { designs, textDesigns } from './designs/index.ts';
 import { cardFile, cardHref, cardsOf } from '../cards/cards.ts';
 
-export type GroupKey = 'printo' | 'vari' | 'ndaj' | 'kartat' | 'tekste';
+export type GroupKey = 'printo' | 'vari' | 'anketa' | 'ndaj' | 'kartat' | 'tekste';
 /**
  * The groups of the catalogue. `extra`: kept aside in the editor, i.e. folded in the "Të gjitha" view and left out of
- * the ZIP until ticked (social posts, share cards, texts: the ZIP is mainly what goes to print).
+ * the ZIP until ticked (the survey, social posts, share cards, texts: the ZIP is mainly what goes to print).
  */
 export const groups: Record<GroupKey, { title: string; intro: string; extra?: boolean }> = {
   printo: { title: 'Printo', intro: 'PDF gati për shtypshkronjë: 300 dpi, 3 mm dalje (bleed) nga çdo anë dhe kuti prerjeje.' },
   vari: { title: 'Vari & ngjit', intro: 'Fletë A4 me vija prerjeje, që i printon kushdo dhe i pret me dorë ose me makinë.' },
+  anketa: { title: 'Anketa', intro: 'Pyet banorët për politikat e bashkisë, në letër. Përgjigjet i mban dhe i lexon grupi yt: faqja nuk i mbledh.', extra: true },
   ndaj: { title: 'Ndaj', intro: 'Imazhe për rrjetet sociale, me të dhënat e çdo bashkie.', extra: true },
   kartat: { title: 'Kartat', intro: 'Kartat e faqes së bashkisë, 1080 × 1350 PNG: mbulimi, çfarë mungon, kush qeveris. Janë gati me ngjyrat e Flamingo: tekstet dhe ngjyrat e këtushme nuk i ndryshojnë.', extra: true },
   tekste: { title: 'Tekste', intro: 'Tekste gati për t’u kopjuar: postime, mesazhe, skripte, njoftime. Ndryshoji direkt.', extra: true },
@@ -84,6 +85,13 @@ export const catalogue: MaterialDef[] = [
     how: 'Letër ngjitëse A4 (vinil ose mat), në 100%. Prit sipas vijës gri.', use: 'Laptopë, çanta, dritare; dy prej tyre me QR për faqen e bashkisë dhe për Raporto' },
   { id: 'regjistrimi-a4', group: 'vari', name: 'Fletë regjistrimi', size: 'Fletë A4 · 14 vullnetarë', design: designs['regjistrimi-a4'], paper: '80 g',
     how: 'Printohet në shtëpi, në 100%. Mbaje në stendë me një stilolaps; fotografoje në fund të ditës dhe hidhi emrat te ekipi, pastaj grije.', use: 'Stenda, takime, derë më derë' },
+  // Anketa ---------------------------------------------------------------------------------------------------------
+  { id: 'pyetesori-a4', group: 'anketa', name: 'Pyetësori', size: 'Fletë A4 · një për person', design: designs['pyetesori-a4'], paper: '80 g',
+    how: 'Printohet në shtëpi, në 100%, bardhë e zi mjafton. Politikat vijnë nga faqja e bashkisë: hiq ose shto te teksti para se ta printosh.', use: 'Derë më derë, stenda, takime' },
+  { id: 'permbledhja-a4', group: 'anketa', name: 'Përmbledhja e përgjigjeve', size: 'Fletë A4 · 20 veta', design: designs['permbledhja-a4'], paper: '80 g',
+    how: 'Printohet në shtëpi, në 100%. Një fletë për çdo 20 pyetësorë, me të njëjtat politika si pyetësori.', use: 'Pas anketës, për të numëruar përgjigjet' },
+  { id: 'si-pyetet', group: 'anketa', name: 'Si bëhet anketa', size: 'Tekst', text: textDesigns['si-pyetet'],
+    how: 'Dërgoja kujt do të pyesë, para daljes.', use: 'Vullnetarët që bëjnë anketën' },
   // Ndaj -----------------------------------------------------------------------------------------------------------
   { id: 'story', group: 'ndaj', name: 'Story', design: designs.story, how: 'PNG, 9:16. Shto linkun e bashkisë me ngjitësen “Link” të Instagramit.', use: 'Instagram, Facebook, WhatsApp status' },
   { id: 'takim-story', group: 'ndaj', name: 'Story për takimin', design: designs['takim-story'],
@@ -134,7 +142,7 @@ export const extOf = (m: MaterialDef) => (m.text ? 'txt' : formatOf(m)?.unit ===
 /** The editor's address, for a bashki and optionally a material. */
 export const editorHref = (slug?: string, id?: string) => {
   const q = new URLSearchParams({ ...(slug ? { bashkia: slug } : {}), ...(id ? { material: id } : {}) }).toString();
-  return `${base}fushata/materiale/${q ? `?${q}` : ''}`;
+  return `${base}fushata/materiale/${q ? `?${q}` : ''}#editori`;
 };
 
 /** What the editor's browser script needs: every material as plain data, and the facts of the 46 bashki. */

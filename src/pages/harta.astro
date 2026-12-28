@@ -212,9 +212,9 @@ const modes = [
     lines.push(s.o
       ? `<a href="https://www.openstreetmap.org/${s.o}" target="_blank" rel="noreferrer">Shiko / korrigjo në OSM ↗</a>`
       : 'Shtuar nga ekipi, mungon në OSM');
-    // Experts check a service on its own form, which feeds the index once the team has reviewed it.
-    const check = s.o ? `?osm=${encodeURIComponent(s.o)}` : `?at=${s.c[1].toFixed(5)},${s.c[0].toFixed(5)}`;
-    lines.push(`<a href="${baseUrl}/${city}/raporto/${check}#kontribuo-me-detaje">Kontrollo këtë shërbim (ekspertët) →</a>`);
+    // What is wrong with it goes to the correction form, which opens on this service.
+    const q = new URLSearchParams({ faqja: '/harta/', pjesa: s.o || `${s.c[1].toFixed(5)},${s.c[0].toFixed(5)}`, per: s.n ?? pillars[s.p].label });
+    lines.push(`<a href="${baseUrl}/raporto/?${esc(q.toString())}#korrigjo">Korrigjo këtë shërbim →</a>`);
     return lines.join('<br>');
   }
 
@@ -492,7 +492,7 @@ const modes = [
     }
 
     const reportLink = (slug: string, ll?: L.LatLng, unit?: string) =>
-      `/${slug}/raporto/${ll ? `?at=${ll.lat.toFixed(5)},${ll.lng.toFixed(5)}${unit ? `&njesia=${unit}` : ''}` : ''}`;
+      `${baseUrl}/raporto/?bashkia=${slug}${ll ? `&at=${ll.lat.toFixed(5)},${ll.lng.toFixed(5)}${unit ? `&njesia=${unit}` : ''}` : ''}`;
     /** A click on a place in the selected bashki: report there, with the njësi filled in when known. */
     function reportAt(ll: L.LatLng, slug: string, unit?: { slug: string }, head = '') {
       L.popup({ maxWidth: 280, className: 'rbubble-pop', ...popupPadding() })
@@ -544,7 +544,7 @@ const modes = [
       const done = shown.filter((r) => r.status === 'zgjidhur').length;
       const count = `<p class="rdlg__count"><b>${plural(shown.length)}</b>${done ? ` <span>· ${done} të zgjidhura</span>` : ''}${hidden ? ` <button type="button" class="rlink" data-show-all>+${hidden} të fshehura nga filtrat · shfaqi</button>` : ''}</p>`;
       const empty = c
-        ? `<p class="rdlg__empty">Ende asnjë raport në ${esc(c.name)}. <a href="${baseUrl}/${c.slug}/raporto/">Bëhu i pari që raporton →</a></p>`
+        ? `<p class="rdlg__empty">Ende asnjë raport në ${esc(c.name)}. <a href="${baseUrl}/raporto/?bashkia=${c.slug}">Bëhu i pari që raporton →</a></p>`
         : '<p class="rdlg__empty">Asnjë raport me këto filtra.</p>';
       return `${count}<div class="rdlg__list">${shown.map(reportCard).join('') || empty}</div>`;
     }
@@ -585,7 +585,7 @@ const modes = [
           <summary>Aksesi në këmbë <small>${c.units} njësi · ${c.homes.toLocaleString('sq-AL')} banesa</small></summary>
           <ul class="hp-bars">${bars}</ul>
         </details>
-        <p class="rdlg__actions"><a class="rcta" href="${baseUrl}/${c.slug}/raporto/">＋ Raporto në ${esc(c.name)}</a><button type="button" class="rlink" data-copy-map="${shareCity(c.slug)}">${copyIcon}<span>Kopjo lidhjen</span></button></p>`;
+        <p class="rdlg__actions"><a class="rcta" href="${baseUrl}/raporto/?bashkia=${c.slug}">＋ Raporto në ${esc(c.name)}</a><button type="button" class="rlink" data-copy-map="${shareCity(c.slug)}">${copyIcon}<span>Kopjo lidhjen</span></button></p>`;
     }
 
     // The dialog: one at a time, its content rebuilt when the filters change underneath it.
@@ -693,7 +693,7 @@ const modes = [
       const c = city ? cityBy.get(city) : undefined;
       $('[data-selected]').hidden = !c;
       $('[data-selected-name]').textContent = c?.name ?? '';
-      reportFab.href = c ? `${baseUrl}/${c.slug}/raporto/` : `${baseUrl}/raporto/`;
+      reportFab.href = c ? `${baseUrl}/raporto/?bashkia=${c.slug}` : `${baseUrl}/raporto/`;
       reportFab.lastChild!.textContent = c ? ` Raporto në ${c.name}` : ' Raporto një problem';
     }
 

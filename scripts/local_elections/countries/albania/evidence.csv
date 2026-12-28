@@ -35,7 +35,8 @@ studim,bb-klima-2024,puke;fushe-arrez;mirdite,zjarrfikes-sipas-ligjit,mbeshtet,B
 studim,klsh-performanca-2025,fier;lushnje;rrogozhine,pa-ujera-te-zeza,mbeshtet,KLSH: bashkia nuk ka impiant për ujërat e zeza,
 studim,klsh-performanca-2025,shkoder;durres;pogradec,aksesueshmeria,mbeshtet,KLSH: bashkia nuk ka plan për aksesin e personave me aftësi të kufizuara,
 studim,undp-sherbimet-sociale-2023,,kujdes-shtepiak,kerkon,"Vendit i duhen 384 shërbime sociale të reja, 25% prej tyre për të moshuarit",
-studim,bb-financat-2025,,kopsht-modular,kerkon,Vetëm 10% e fëmijëve nën tre vjeç janë në çerdhe publike; kërkon më shumë vende,
+studim,undp-sherbimet-sociale-2023,,te-moshuar-aktivitete,mbeshtet,"Vendit i duhen 384 shërbime sociale të reja, 25% prej tyre për të moshuarit",
+studim,bb-financat-2025,,vende-cerdhe,kerkon,Vetëm 10% e fëmijëve nën tre vjeç janë në çerdhe publike; kërkon më shumë vende,
 studim,isp-ligji139-2026,,konsultim-para-vendimit,kerkon,Kërkon konsultim me ndikim real te vendimet,
 studim,ke-raporti-2026,,konsultim-para-vendimit,mbeshtet,Konsultimi me publikun mbetet i kufizuar,
 studim,klsh-online,,bashki-dixhitale,mbeshtet,KLSH: të moshuarit kanë vështirësi me shërbimet vetëm online,
@@ -97,7 +98,7 @@ studim,amvv-smp-2024,,banesa-publike,mbeshtet,Bashkitë nuk plotësojnë më shu
 studim,amvv-smp-2024,,mbeturinat-ne-fshatra,mbeshtet,Në fshat mbetjet mblidhen vetëm në 65% të territorit,
 studim,amvv-smp-2024,,plan-per-pyjet,mbeshtet,Vetëm 26 bashki kanë plane për pyjet,
 studim,amvv-smp-2024,,kanalet-me-plan,mbeshtet,Sistemi i ujitjes punon vetëm në 50–65%,
-studim,amvv-smp-2024,,kopsht-modular,mbeshtet,Në çerdhe regjistrohen vetëm 12.5% e fëmijëve,
+studim,amvv-smp-2024,,vende-cerdhe,mbeshtet,Në çerdhe regjistrohen vetëm 12.5% e fëmijëve,
 studim,erru-2024,,uji-24-ore,mbeshtet,Uji vjen mesatarisht 17.4 orë në ditë dhe 61% e tij nuk sjell të ardhura,
 studim,akm-ujerat-2025,,pa-ujera-te-zeza,mbeshtet,Ujërat e zeza të patrajtuara janë ndër shkaqet kryesore të ndotjes së lumenjve,
 studim,mtm-mbetjet-2020,,mbeturinat-ne-fshatra,kerkon,Kërkon grumbullim për 90% të mbetjeve në fshat,
@@ -174,6 +175,7 @@ studim,korce-sociale-2019,korce,kujdes-shtepiak,kerkon,Plani social kërkon kujd
 studim,korce-sociale-2019,korce,qendra-komunitare,kerkon,Plani social kërkon qendra komunitare jashtë qytetit,
 studim,korce-sociale-2019,korce,dhuna-ne-familje,kerkon,Plani social kërkon strehë emergjente për viktimat e dhunës,
 studim,korce-sociale-2019,korce,kopsht-modular,mbeshtet,Plani social: duhen çerdhe dhe kopshte të reja,
+studim,korce-sociale-2019,korce,vende-cerdhe,mbeshtet,Plani social: duhen çerdhe dhe kopshte të reja,
 studim,korce-gjinore-2025,korce,dhuna-ne-familje,kerkon,Pjesa më e madhe e planit gjinor është për mbrojtjen nga dhuna,
 studim,divjake-gjinore-2025,divjake,dhuna-ne-familje,kerkon,Plani gjinor synon më shumë raste dhune të trajtuara,
 studim,tirane-bei-strehimi-2022,tirane,banesa-publike,kerkon,BEI financon përgatitjen e banesave të përballueshme,
@@ -231,6 +233,7 @@ studim,elbasan-neutraliteti-2030,elbasan,ndarja-mbetjeve,kerkon,Veprimi 27: ndar
 studim,shkoder-territori,shkoder,bashki-dixhitale,kerkon,"Portal dhe taksa online, përparësi e lartë",
 studim,shkoder-territori,shkoder,qendra-komunitare,kerkon,"Qendra shumëfunksionale në njësi, përparësi e lartë",
 studim,shkoder-territori,shkoder,kopsht-modular,kerkon,"Kopshte dhe çerdhe, përparësi e lartë",
+studim,shkoder-territori,shkoder,vende-cerdhe,kerkon,"Kopshte dhe çerdhe, përparësi e lartë",
 studim,shkoder-territori,shkoder,tregje-fermeret,kerkon,Treg rajonal dhe pika grumbullimi me dhoma ftohëse,
 studim,shkoder-territori,shkoder,aksesueshmeria,kerkon,"Institucione të përshtatura për aftësinë e kufizuar, përparësi shumë e lartë",
 studim,shkoder-territori,shkoder,korsi-bicikletash,kerkon,"Rrjet dhe vendparkime për biçikleta, përparësi e lartë",
@@ -283,6 +286,7 @@ studim,vlore-klima-2026,vlore,plane-permbytjesh,kerkon,"Argjinaturat, përparës
 studim,vlore-klima-2026,vlore,kanalet-me-plan,kerkon,Mirëmbajtja e kanaleve dhe dy hidrovore,
 studim,korce-gjinore-2025,korce,aksesueshmeria,kerkon,Përshtatja e kopshteve,
 studim,divjake-gjinore-2025,divjake,kopsht-modular,kerkon,Përmirësimi dhe shtimi i çerdheve dhe kopshteve,
+studim,divjake-gjinore-2025,divjake,vende-cerdhe,kerkon,Përmirësimi dhe shtimi i çerdheve dhe kopshteve,
 studim,divjake-gjinore-2025,divjake,biznes-i-vogel,kerkon,Mbështetje për bizneset e reja të grave dhe të rinjve,
 studim,korce-sociale-2019,korce,aksesueshmeria,kerkon,Vlerësimi i ndërtesave të institucioneve publike,
 studim,korce-sociale-2019,korce,banesa-publike,kerkon,Banesa për familjet në nevojë,
@@ -296,7 +300,7 @@ studim,korce-risku-2024,korce,plane-permbytjesh,kerkon,Paralajmërim i hershëm 
 studim,korce-risku-2024,korce,kanalet-me-plan,kerkon,Pastrimi i kanaleve kulluese dhe mirëmbajtja e digave,
 studim,amvv-integriteti-2025,berat;diber;finiq;malesi-e-madhe;vlore,etika-interesi,mbeshtet,Nën 40% e masave të planit të integritetit u zbatuan,
 studim,klsh-performanca-2025,vlore,kanalet-me-plan,mbeshtet,KLSH: hidrovori pa pompa rezervë dhe pa gjenerator,
-studim,klsh-performanca-2025,tirane,kujdes-shtepiak,mbeshtet,KLSH: qendrat për të moshuarit nuk mjaftojnë,
+studim,klsh-performanca-2025,tirane,te-moshuar-aktivitete,mbeshtet,KLSH: qendrat për të moshuarit nuk mjaftojnë,
 studim,klsh-kamez,kamez,pagesa-ne-afat,mbeshtet,"KLSH: 71,8 mln lekë të papaguara në fund të 2024",
 studim,klsh-kurbin,kurbin,pagesa-ne-afat,mbeshtet,KLSH: 56 mln lekë të papaguara në 2023,
 studim,klsh-kurbin,kurbin,prona-publike,mbeshtet,KLSH: 3 145 nga 3 309 prona nuk janë në llogari,
@@ -456,3 +460,22 @@ dosje,vau-dejes-pa-mjek-pasdite,vau-dejes,pike-shendetesore,mbeshtet,Banorët th
 dosje,malesi-pjetroshani,malesi-e-madhe,pike-shendetesore,mbeshtet,Pjetroshani mbeti pa mjek në vitin 2024,
 dosje,tropoje-mjeke-fshatra,tropoje,pike-shendetesore,mbeshtet,Banorët thonë se një mjeke mbulon deri në 15 fshatra,
 dosje,lezhe-spiteni,lezhe,pike-shendetesore,mbeshtet,Banorët e Spitenit protestuan se mbetën pa mjek,
+dosje,tirane-mjeket-pasdite,tirane,pike-shendetesore,mbeshtet,Gazetarët gjetën qendra shëndetësore pa staf në orarin e shpallur të pasdites,
+dosje,tirane-irfan-tomini,tirane,pike-shendetesore,mbeshtet,Pika 8/3 u mbyll dhe 15.957 banorë shkojnë në një pikë tjetër,
+dosje,fier-qendra-nr-2,fier,aksesueshmeria,mbeshtet,Qendra shëndetësore në katin e tretë pa ashensor,
+dosje,elbasan-zjarret-landfill,elbasan,ajri-i-paster,mbeshtet,Banorët protestuan për tymin e landfillit që digjet,
+dosje,kruje-landfilli,kruje,ajri-i-paster,mbeshtet,Banorët thonë se mbetjet u dogjën rreth dhjetë ditë,
+dosje,vlore-zjarret-mbetjet,vlore,ajri-i-paster,mbeshtet,Tre zjarre në fushën e plehrave janë në hetim,
+dosje,klsh-vore,vore,regjistri-kontratave,mbeshtet,KLSH: fondi i tenderit të pastrimit u llogarit gabim,KLSH
+dosje,klsh-vlore,vlore,prona-publike,mbeshtet,"KLSH: 2 milionë lekë aksione në llogari, kur vlera ishte 175,5 milionë",KLSH
+dosje,klsh-berat,berat,mbledhja-e-detyrimeve,mbeshtet,"KLSH: borxhe tatimore prej 175,3 dhe 165,2 milionë lekësh",KLSH
+dosje,klsh-vlore,vlore,mbledhja-e-detyrimeve,mbeshtet,"KLSH: 829,6 milionë lekë taksa dhe 402 milionë lekë gjoba të paarkëtuara",KLSH
+dosje,klsh-dimal,dimal,mbledhja-e-detyrimeve,mbeshtet,"KLSH: 119,8 milionë lekë taksa vendore të paarkëtuara",KLSH
+dosje,klsh-kamez,kamez,mbledhja-e-detyrimeve,mbeshtet,"KLSH: bashkisë i detyroheshin 867,5 milionë lekë në fund të 2024-s",KLSH
+dosje,klsh-vore,vore,mbledhja-e-detyrimeve,mbeshtet,"KLSH: 358,2 milionë lekë të ardhura të munguara deri në vitin 2022",KLSH
+dosje,klsh-tropoje,tropoje,mbledhja-e-detyrimeve,mbeshtet,KLSH: 28 milionë lekë detyrime të bizneseve,KLSH
+dosje,klsh-kurbin,kurbin,mbledhja-e-detyrimeve,mbeshtet,KLSH: 739.824 lekë tarifa të paarkëtuara në nëntë raste,KLSH
+dosje,klsh-fushe-arrez,fushe-arrez,mbledhja-e-detyrimeve,mbeshtet,"KLSH: 302,2 milionë lekë detyrime të paarkëtuara",KLSH
+dosje,gjirokaster-zona-muzeale,gjirokaster,mbrojtje-trashegimise,mbeshtet,Ndërhyrje pa leje në zonën muzeale; 1% e gjobave u paguan,
+studim,shkoder-parashkollor-2024,shkoder,grupe-parashkollore,mbeshtet,"Shumica e kopshteve publike janë brenda shkollave, por shumë kanë nevojë për tualete, rampa dhe rikonstruksion",
+studim,elbasan-parashkollor-2024,elbasan,grupe-parashkollore,mbeshtet,74 nga 108 kopshtet publike janë brenda shkollave,

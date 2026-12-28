@@ -9,20 +9,21 @@ import ScoreRing from './ScoreRing.astro';
 import { directionPart, most, scoreParts, type Score } from '../data/politikat/pershtatja.ts';
 import { PART } from '../scoring.ts';
 interface Props { scores: Score[] }
-const { scores } = Astro.props;
+const done = Astro.props.scores.filter((s) => s.done), scores = Astro.props.scores.filter((s) => !s.done);
 const SHOWN = 20;
 const groups = [scores.slice(0, SHOWN), scores.slice(SHOWN)];
 const parts = [...scoreParts, directionPart], settingsHref = `${import.meta.env.BASE_URL}cilesimet/`;
 const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
 ---
 <p class="sc__about" data-sc-standard>Çdo politikë merr deri në {PART} pikë për secilën nga katër pjesët, {most} gjithsej. Hap një rresht për të parë pse. <a href={settingsHref}>Ndrysho peshat</a></p>
+{done.length > 0 && <p class="sc__about">Kryer tashmë, prandaj jashtë listës: {done.map((s, n) => <>{n > 0 && "; "}{s.title} (<a href={s.done!.href} target="_blank" rel="noreferrer">burimi ↗</a>)</>)}.</p>}
 <p class="sc__about" data-sc-own hidden>Pikët e çdo pjese janë me peshat e tua: <span data-sc-weights></span>. <a href={settingsHref}>Ndrysho peshat</a></p>
 <script is:inline type="application/json" id="pikezimi" set:html={JSON.stringify(scores.map((s) => ({ id: s.id, points: s.points, open: s.fits && s.place !== 'berthame' })))} />
 <details class="fold fold--in sc__how">
   <summary>Si numërohen pikët</summary>
   <div class="fold__in">
     <dl>{parts.map((p) => <div><dt>{p.label}</dt><dd>{p.about}</dd></div>)}</dl>
-    <p>Me peshat standarde, programi nuk zgjidhet nga kjo shumë. Ai u jep përparësi problemeve të veçanta të bashkisë, merr një politikë për çdo problem dhe kufizon punët e mëdha. Prandaj një politikë me shumë pikë mund të mbetet jashtë. Kur i ndryshon peshat, zgjidhen politikat me më shumë pikë. Dy politika që përjashtojnë njëra-tjetrën nuk zgjidhen bashkë, dhe ato të ngjashme vlejnë sa thua ti. Peshat standarde i ka caktuar Plani27 dhe janë provizore; të tuat i vendos te <a href={settingsHref}>Cilësimet</a>.</p>
+    <p>Me peshat standarde, programi nuk zgjidhet nga kjo shumë. Ai u jep përparësi problemeve të veçanta të bashkisë dhe merr një politikë për çdo problem. Prandaj një politikë me shumë pikë mund të mbetet jashtë. Kur i ndryshon peshat, zgjidhen politikat me më shumë pikë. Dy politika që përjashtojnë njëra-tjetrën nuk zgjidhen bashkë, dhe ato të ngjashme vlejnë sa thua ti. Peshat standarde i ka caktuar Plani27 dhe janë provizore; të tuat i vendos te <a href={settingsHref}>Cilësimet</a>.</p>
   </div>
 </details>
 <div class="sc__head" aria-hidden="true"><span>Politika</span>{parts.map((p) => <span data-sc-part={p.key} hidden={p.key === 'direction'}>{p.label}</span>)}<span>Gjithsej</span></div>
@@ -71,7 +72,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
 })}
 
 <script>
-  import { choose, isDirected, isStandard, PART, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
+  import { choose, isDirected, isStandard, PART, say, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
   import { settings, STORE } from '../settings.ts';
   const all = <T extends HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
   const data = document.getElementById('pikezimi');
@@ -89,8 +90,10 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
     // the suggested policies: those of the programme, and the others, which only the visitor's weights bring in
     const areas = all('[data-sc-area]').map((el) => ({ el, list: el.querySelector<HTMLElement>('.folds')!, n: el.querySelector('h4 span')! }));
     const programme = areas.flatMap(({ list }) => [...list.children] as HTMLElement[]), waiting = document.querySelector<HTMLTemplateElement>('[data-sc-others]');
-    const cards = new Map([...programme, ...(waiting ? [...document.importNode(waiting.content, true).children] as HTMLElement[] : [])].map((el) => [el.id, el]));
-    const bar = document.querySelector<HTMLElement>('[data-sc-bar]');
+    // a policy that shares the place of another is inside its card: id → the one whose place it shares
+    const parts = all('[data-sc-parts] .pol__item').map((el) => ({ el, lead: el.parentElement!.closest<HTMLElement>('.pol__item')!.id }));
+    const cards = new Map([...programme, ...parts.map((x) => x.el), ...(waiting ? [...document.importNode(waiting.content, true).children] as HTMLElement[] : [])].map((el) => [el.id, el]));
+    // the areas change order above the template, which stays last
 
     const apply = (weights: Weights) => {
       const own = !isStandard(weights), directed = isDirected(weights);
@@ -112,18 +115,29 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
       for (const { el, size } of lists) el.append(...ranked.splice(0, size));
       // with the standard weights the programme, otherwise the policies with most points; by area, the one with most first
       const picked = own ? choose(points.filter((p) => p.open), weights, programme.length) : undefined;
-      const shown = picked ? picked.chosen.map(({ row }) => cards.get(row.id)!) : programme;
+      const shown = picked ? picked.chosen.filter((c) => !c.with).map(({ row }) => cards.get(row.id)!) : programme;
+      const under = picked ? picked.chosen.flatMap((c) => (c.with ? [{ el: cards.get(c.row.id)!, lead: c.with }] : [])) : parts;
+      // all out first: which of a group holds the place can change with the weights, and a card cannot go into one it still contains
+      for (const card of cards.values()) card.querySelector('[data-sc-parts] > .folds')!.replaceChildren();
+      for (const [id, card] of cards) {
+        const box = card.querySelector<HTMLElement>('[data-sc-parts]')!, items = under.filter((x) => x.lead === id).map((x) => x.el);
+        box.querySelector('.folds')!.replaceChildren(...items);
+        box.hidden = !items.length;
+        const line = card.querySelector<HTMLElement>('[data-sc-with]')!;
+        line.hidden = !items.length;
+        line.textContent = `+${items.length}`;
+      }
       const filled = areas.map((a) => ({ ...a, items: shown.filter((x) => x.dataset.area === a.el.dataset.scArea) })).sort((a, b) => b.items.length - a.items.length);
       for (const { el, list, n, items } of filled) {
         list.replaceChildren(...items);
         n.textContent = String(items.length);
         el.hidden = !items.length;
-        el.parentElement!.append(el);
+        waiting!.before(el);
       }
-      bar?.replaceChildren(...filled.filter((a) => a.items.length).map(({ el, items }) => Object.assign(document.createElement('span'), { style: `flex:${items.length};background:${el.dataset.color}` })));
-      const ids = new Set(shown.map((x) => x.id));
+      for (const el of all('[data-sc-count], #tab-per-kete-bashki small')) el.textContent = String(shown.length);
+      const ids = new Set(shown.flatMap((x) => [x, ...all('.pol__item', x)]).map((x) => x.id));
       for (const row of rows) { const el = row.querySelector<HTMLElement>('[data-sc-place]')!; if (el.dataset.scPlace !== 'berthame') {
-        const left = picked?.passed.get(row.dataset.scRow!), other = left && cards.get(left.id)!.querySelector('summary b')!.textContent;
+        const left = picked?.passed.get(row.dataset.scRow!), other = left && cards.get(left.id)!.dataset.korrigjo;
         el.textContent = ids.has(row.dataset.scRow!) ? (own ? ' · Sipas peshave të tua' : ' · Në program') : left ? ` · Mbeti jashtë: ${left.against ? 'përjashtohet me' : 'e ngjashme me'} “${other}”` : '';
       } }
       for (const el of [...cards.values()].flatMap((x) => all('[data-sc-need]', x))) el.hidden = el.dataset.scNeed !== results.get(el.closest('li[id]')!.id)!.from;
@@ -133,7 +147,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
         for (const p of all('[data-sc-n]', el)) p.textContent = whole(r.weighted[p.dataset.scN as Part]);
       }
       for (const el of [document, ...cards.values()].flatMap((x) => all('[data-sc-part="direction"]', x))) el.hidden = !directed;
-      document.querySelector('[data-sc-weights]')!.textContent = weightKeys.filter((k) => weights[k] !== standard[k]).map((k) => `${weightNames[k]} ${weights[k]}%`).join(', ');
+      document.querySelector('[data-sc-weights]')!.textContent = weightKeys.filter((k) => weights[k] !== standard[k]).map((k) => `${weightNames[k]} ${say(k, weights[k])}`).join(', ');
       for (const el of all('[data-sc-programme]')) el.hidden = !own;
       document.querySelector<HTMLElement>('[data-sc-standard]')!.hidden = own;
       document.querySelector<HTMLElement>('[data-sc-own]')!.hidden = !own;

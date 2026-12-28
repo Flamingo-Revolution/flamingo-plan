@@ -17,7 +17,7 @@ const groups = Object.entries(themes).map(([key, label]) => ({ label, needs: nee
   .map((g) => ({ ...g, count: g.needs.reduce((n, x) => n + x.policies.length, 0) + g.others.length })).filter((g) => g.count || g.cases.length);
 const measured = needs.filter((n) => n.figures.length);
 const unitOf = (i: Indicator) => (i.unit.startsWith('1 po') ? 'po ose jo' : i.unit);
-const roles = { kusht: 'Kusht', lloji: 'Vetëm për', sqaron: 'Sqaron', 'pa-te-dhena': 'Mungojnë të dhënat', zgjedhje: 'Zgjedhje politike' };
+const roles = { kusht: 'Kusht', lloji: 'Vetëm për', profili: 'Së pari për', sqaron: 'Sqaron', 'pa-te-dhena': 'Mungojnë të dhënat', zgjedhje: 'Zgjedhje politike' };
 const total = groups.reduce((n, g) => n + g.count, 0);
 const shareOf = (l: Limit) => (l.share === undefined ? '' : l.share === 50 ? 'mesi i bashkive' : `${l.share}% e bashkive janë më poshtë`);
 const side = (i: Indicator, l: Limit, up: boolean) => `nga ${show(i, l.value)} e ${up ? 'lart' : 'poshtë'}`;

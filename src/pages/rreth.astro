@@ -1,32 +1,19 @@
 ---
-/** Rreth Plani27: what the campaign is (a community campaign for the 2027 local elections), what it does, what happens to a citizen's report, its principles, how to help, FAQ. Where it came from is on /flamingot/. */
+/** Rreth Plani27: what the campaign is (a community campaign for the 2027 local elections), what happens to a citizen's report, its principles, FAQ. Where it came from is on /flamingot/. */
 import Base from '../layouts/Base.astro';
-import { country, fmt } from '../data/bashkite/cities.ts';
 import { contactEmail, contactHref } from '../contact.ts';
 ---
-<Base title="Rreth Plani27" description="Plani27 është një fushatë komunitare për të ngritur vëmendjen për problemet vendore dhe për të mbledhur zërin e qytetarëve para zgjedhjeve vendore 2027.">
+<Base title="Rreth Plani27" description="Plani27 ngre vëmendjen për problemet vendore dhe mbledh zërin e qytetarëve para zgjedhjeve vendore 2027.">
   <section class="hero">
     <p class="eyebrow eyebrow--display">Rreth Plani27</p>
     <h1><span>Një fushatë për </span><span class="pink">zgjedhjet vendore 2027</span></h1>
-    <p class="lead">Plani27 është një fushatë e komunitetit, jo një institucion: nuk jemi bashkia, as ndonjë zyrë shtetërore. Ngremë vëmendjen për problemet e çdo lagjeje dhe mbledhim zërin e banorëve, që në zgjedhjet vendore 2027 të votohet mbi fakte dhe nevoja reale.</p>
+    <p class="lead">Plani27 nuk është institucion: nuk jemi bashkia, as ndonjë zyrë shtetërore. Ngremë vëmendjen për problemet e çdo lagjeje dhe mbledhim zërin e banorëve, që në zgjedhjet vendore 2027 të votohet mbi fakte dhe nevoja reale.</p>
     <p class="origin">Plani27 lindi nga protestat e 2026 për Nartën dhe Zvërnecin. Historia dhe kërkesat e tyre janë te <a href={`${import.meta.env.BASE_URL}flamingot/`}>Flamingot</a>.</p>
     <p class="origin">Fushata frymëzohet nga fushatat evropiane për llogaridhënien publike, si <a href="https://publiccode.eu/" target="_blank" rel="noreferrer">Public Money, Public Code</a>: ajo që paguhet me para publike duhet të jetë e hapur dhe e kontrollueshme nga publiku.</p>
     <div class="actions">
       <a class="button button--primary" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto për lagjen tënde</a>
       <a class="button" href={`${import.meta.env.BASE_URL}flamingot/`}>Revolucioni Flamingo</a>
-      <a class="button button--ghost" href="#bashkohu">Si të bashkohesh →</a>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-heading">
-      <p class="eyebrow">Çfarë bëjmë</p>
-      <h2>Tri gjëra, në 61 bashki</h2>
-    </div>
-    <div class="grid-3 about">
-      <article class="card"><h3>1. Ngremë vëmendjen</h3><p class="muted">Matim me të dhëna të hapura çfarë mungon në secilën nga {fmt(country.units)} njësitë: kopshte, shkolla, shëndet, parqe, lojë, transport, kulturë. Tregojmë edhe kush qeveris dhe çfarë ka ndodhur që nga zgjedhjet e 2023.</p></article>
-      <article class="card card--pink"><h3>2. Mbledhim zërin e qytetarëve</h3><p class="muted">Banorët raportojnë atë që asnjë hartë nuk e sheh: një kopsht i mbyllur, një rrugë pa ndriçim, një ide për lagjen. Çdo raport lexohet nga ekipi i qytetit dhe lidhet me njësinë ku ndodh.</p></article>
-      <article class="card card--blue"><h3>3. I kthejmë në plan</h3><p class="muted">Shifrat dhe raportet bëhen Plani27 i çdo qyteti: angazhime të matshme për 2027–2031 dhe pyetje konkrete për kandidatët, që mund t'u kërkohen edhe pas votimit.</p></article>
+      <a class="button button--ghost" href={`${import.meta.env.BASE_URL}raporto/#bashkohu`}>Si të bashkohesh →</a>
     </div>
   </section>
 
@@ -42,14 +29,14 @@ import { contactEmail, contactHref } from '../contact.ts';
         <li><b>Hyn në Plani27.</b> Problemet që ngrenë shumë banorë bëhen prioritete në planin e qytetit dhe të njësisë.</li>
         <li><b>Bëhet pyetje për kandidatët.</b> Kërkojmë që kandidatët të përgjigjen publikisht për prioritetet e çdo qyteti para votimit.</li>
       </ol>
-      <p>Emri dhe kontakti yt nuk publikohen kurrë. Kontaktohesh vetëm nëse e kërkon vetë në formular. Për t’i parë ose fshirë të dhënat e tua, shkruaj te <a href={contactHref}>{contactEmail}</a>.</p>
+      <p>Emri dhe kontakti yt nuk publikohen kurrë. Raporti na vjen me email nga adresa jote, dhe e përdorim vetëm për të të kthyer përgjigje. Për t’i parë ose fshirë të dhënat e tua, shkruaj te <a href={contactHref}>{contactEmail}</a>.</p>
 
       <h2>Parimet tona</h2>
       <ul>
         <li><b>Fakte të kontrollueshme.</b> Çdo shifër llogaritet nga të dhëna të hapura me një metodë publike, që kushdo mund ta përsërisë. Shiko <a href={`${import.meta.env.BASE_URL}metodologjia/`}>Metodologjia</a>.</li>
         <li><b>Burim për çdo pohim.</b> Çdo pohim për persona dhe institucione publikohet vetëm me burim publik. Për çdo skandal shënohet faza: raportim, hetim, akuzë, gjykim apo vendim. Një akuzë nuk është dënim.</li>
         <li><b>Lagjja para sloganit.</b> Krahasojmë njësitë dhe bashkitë me të njëjtat rregulla, nga Tirana te bashkia më e vogël.</li>
-        <li><b>Gabimet korrigjohen.</b> Kur një shifër ose një pohim është i gabuar, e rregullojmë në burim dhe e tregojmë. Na e trego te <a href={`${import.meta.env.BASE_URL}raporto/`}>Raporto</a>.</li>
+        <li><b>Gabimet korrigjohen.</b> Kur një shifër ose një pohim është i gabuar, e rregullojmë në burim dhe e tregojmë. Na e trego te <a href={`${import.meta.env.BASE_URL}raporto/#korrigjo`}>Korrigjo</a>.</li>
       </ul>
 
       <h2>Çfarë nuk jemi</h2>
@@ -68,6 +55,9 @@ import { contactEmail, contactHref } from '../contact.ts';
         <li><b>Gabim ose diçka që keqkuptohet?</b> Shkruaj te <a href={contactHref}>{contactEmail}</a>. E rregullojmë faqen.</li>
       </ul>
 
+      <h2 id="licencat">Licencat</h2>
+      <p>Materialet, të dhënat dhe kodi kanë secili licencën e vet: <a href={`${import.meta.env.BASE_URL}licencat/`}>Licencat</a>.</p>
+
       <h2 id="kontakt">Kontakt</h2>
       <p>Një adresë për gjithçka: <a href={contactHref}><b>{contactEmail}</b></a>. Shkruaj aty për:</p>
       <ul>
@@ -81,23 +71,10 @@ import { contactEmail, contactHref } from '../contact.ts';
       <ul>
         <li><b>Një problem i lagjes:</b> <a href={`${import.meta.env.BASE_URL}raporto/`}>Raporto</a>, që e lexon ekipi i qytetit.</li>
         <li><b>Një shërbim që mungon në hartë:</b> shtoje në <a href={`${import.meta.env.BASE_URL}te-dhenat/openstreetmap/`}>OpenStreetMap</a>.</li>
-        <li><b>Të bëhesh vullnetar/e:</b> <a href={`${import.meta.env.BASE_URL}fushata/vullnetaret/`}>Vullnetarët</a>.</li>
+        <li><b>Të bëhesh vullnetar/e:</b> <a href={`${import.meta.env.BASE_URL}raporto/#bashkohu`}>Bashkohu me kontribuesit</a>.</li>
         <li><b>Rrezik i menjëhershëm:</b> telefono 112.</li>
       </ul>
     </div>
-  </section>
-
-  <section class="section" id="bashkohu">
-    <div class="section-heading">
-      <p class="eyebrow">Bashkohu</p>
-      <h2>Si të ndihmosh</h2>
-    </div>
-    <div class="grid-3 about">
-      <article class="card"><h3>Raporto</h3><p class="muted">Trego një problem, një mungesë ose një ide për lagjen tënde. Merr dy minuta.</p><a class="button button--primary" href={`${import.meta.env.BASE_URL}raporto/`}>Raporto →</a></article>
-      <article class="card"><h3>Plotëso hartën</h3><p class="muted">Punon me të dhëna, harta ose kod? Shto në OpenStreetMap shërbimet që mungojnë dhe kontrollo llogaritjen.</p><a class="button" href={`${import.meta.env.BASE_URL}te-dhenat/openstreetmap/`}>Kontribuo →</a></article>
-      <article class="card"><h3>Shpërndaje</h3><p class="muted">Dërgoja fqinjëve, grupit të lagjes, prindërve të shkollës. Sa më shumë zëra nga një njësi, aq më e fortë pyetja për kandidatët.</p><a class="button button--ghost" href={`${import.meta.env.BASE_URL}`}>Hap faqen kryesore →</a></article>
-    </div>
-    <p class="experts-cta">Je mësues, mjek, urbanist, ekonomist apo jurist? <a href={`${import.meta.env.BASE_URL}fushata/vullnetaret/#ekspertet`}>Bashkohu si ekspert në Programin e Plani27 →</a></p>
   </section>
 
   <section class="section section--cool">
@@ -114,13 +91,6 @@ import { contactEmail, contactHref } from '../contact.ts';
 <style>
   .origin { margin-top: 1rem; color: var(--muted); }
   .origin a { color: var(--secondary); font-weight: 600; }
-  .about .card { display: grid; align-content: start; gap: .6rem; }
-  .about .card--pink { background: var(--primary-soft); }
-  .about .card--blue { background: var(--secondary-soft); }
-  .about p { line-height: 1.55; }
-  .about .button { justify-self: start; margin-top: .4rem; }
-  .experts-cta { margin-top: 1.5rem; font-weight: 500; }
-  .experts-cta a { color: var(--secondary); font-weight: 600; }
   .faq details { padding: 1rem 0; border-bottom: 1px solid var(--line); }
   .faq summary { font-weight: 600; cursor: pointer; }
   .faq details p { margin-top: .6rem; }

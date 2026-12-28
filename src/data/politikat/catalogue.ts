@@ -3,8 +3,7 @@
  * principles and the expertise they need. The interventions are the rows of data/politikat.csv with pikezohet = po, the rest is in
  * scripts/local_elections/countries/albania/programme.toml; both are exported by `npm run analysis` to
  * data/generated/analysis/spec.json: edit those, not this file. This file only gives it types.
- * How each recommendation is scored for a city (in Python, scripts/local_elections/programme.py) is read by
- * ./recommendations.ts.
+ * Which policies each city gets is decided by scripts/local_elections/adapt.py and read by ./pershtatja.ts.
  */
 import spec from '../../../data/generated/analysis/spec.json' with { type: 'json' };
 import type { PillarKey } from '../treguesit/pillars.ts';
@@ -38,13 +37,13 @@ export const frameworkKeys = Object.keys(frameworks) as FrameworkKey[];
 
 /**
  * The kind of expertise a point needs before it makes sense: who can judge its need, cost and design. Shown as tags on
- * every point, so an expert finds the points they can assess (the Vlerësimet tab, /fushata/vullnetaret/#ekspertet).
+ * every point, so an expert finds the points they can assess (the Vlerësimet tab).
  */
 export type ExpertiseKey =
   | 'arsim' | 'shendetesi' | 'urbanistike' | 'arkitekture' | 'inxhinieri' | 'hidraulike' | 'transport' | 'mjedis'
   | 'kulture' | 'sociale' | 'financa' | 'prokurim' | 'auditim' | 'juridik' | 'administrate' | 'te-dhena' | 'pjesemarrje' | 'ekonomi';
 export const expertiseAreas = spec.expertiseAreas as Record<ExpertiseKey, string>;
-export const expertiseKeys = Object.keys(expertiseAreas) as ExpertiseKey[];
+
 
 // ---------------------------------------------------------------------------------------------- catalogue
 
@@ -52,13 +51,13 @@ export const expertiseKeys = Object.keys(expertiseAreas) as ExpertiseKey[];
 export type Competence = 'vendore' | 'e-ndarë' | 'qendrore';
 export const competences = spec.competences as Record<Competence, { label: string; score: number }>;
 
-/** Order of magnitude of the investment: 1 under €200k, 2 €200k–2M, 3 over €2M. Rough bands, to be costed by experts. */
+/** Order of magnitude of the investment: 1 under €200k, 2 €200k–2M, 3 over €2M. Rough bands, to be costed by experts; optional everywhere. */
 export type CostBand = 1 | 2 | 3;
 export const costLabels = spec.costLabels as unknown as Record<CostBand, string>;
+/** The band of a `kosto` cell in words; empty when there is no estimate. */
+export const costOf = (band: string | number | undefined) => costLabels[Number(band) as CostBand] ?? '';
 
 export type Domain = PillarKey | 'qeverisja' | 'ekonomia';
-/** Domains that are not a service on the map, so no coverage gap is measured for them. */
-export const mapless = (d: Domain): d is 'qeverisja' | 'ekonomia' => (spec.mapless as string[]).includes(d);
 
 export interface Recommendation {
   id: string;
@@ -78,7 +77,7 @@ export interface Recommendation {
   /** What the open-data need is based on, in words. */
   basis: string;
   competence: Competence;
-  cost: CostBand;
+  cost?: CostBand;
   /** Months from decision to a working service. */
   months: number;
   frameworks: FrameworkKey[];

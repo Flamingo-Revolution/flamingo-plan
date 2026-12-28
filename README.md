@@ -10,9 +10,9 @@ navbar to that city's "app": its name (a dropdown to switch to any other bashki)
 It uses the method of [Locals](../locals) and the design language of
 [Revolucioni Flamingo](../flamingo-revolution-site/DESIGN.md).
 
-The landing navbar is **Qytetet**, **Shtresat**, **Fushata**, **Info** and the Bashkohu button. **Shtresat** (layers) holds
-every statewide page with data or a map: Profilet, Ekonomia, Grantet, Shërbimet, Problematikat, Zgjedhjet and Politikat.
-**Info** holds the pages that explain: Projekti, Metodologjia, Kompetencat and Të dhënat e hapura. One main concept per page, all
+The landing navbar is **Qytetet**, **Shtresat**, **Fushata**, **Info** and the Raporto button. **Shtresat** (layers) holds
+every statewide page with data or a map: Profilet, Ekonomia, Grantet, Shërbimet, Problematikat, Politikat and Zgjedhjet.
+**Info** holds the pages that explain: Projekti, Metodologjia, Kompetencat and Të dhënat e hapura (with Të dhënat që mungojnë). One main concept per page, all
 of them in the dropdowns, one section per family. The list is
 `src/data/faqet/shtresat.ts`; the dropdowns and the strip under each page's title (`src/components/LayerNav.astro`) both read it. A
 link to a part that became a page of its own is sent on by `src/components/OldAnchors.astro`.
@@ -24,17 +24,16 @@ A new page with data or a map goes under Shtresat, one that only explains under 
 | Route | Content |
 | --- | --- |
 | `/` | Landing: what Plani Flamingo is; who governs each bashki; a timeline of scandals and events; all 61 cities by county (filterable); ranking; **Mbështetësit** (`#mbeshtetesit`): the parties and movements invited to take the plan into their programme, each "E ftuar" until it accepts (edit `src/data/faqet/endorsers.ts`: set `accepted` and `source`) |
-| `/cilesimet/` | **Cilësimet** (the sliders icon in the navbar): the visitor's weights, bashki and level of detail, kept in their browser only (`src/settings.ts`). The weights (Profili, Treguesit, Problematikat, Raportet, what each is made of, such as OpenStreetMap, the status of a case or who wrote a report, and the political directions) all start at 100% and can only be turned down; directions that weigh the same are neutral. Once one is changed, the policies suggested on the landing map (`/data/pikezimi.json`) and on /<city>/ are those with most points (`choose` in `src/scoring.ts`; policies for the same service or need count less as `similar` goes down, and two that contradict each other never go together), instead of the programme of `adapt.py`; the memo, the workbooks and the campaign materials keep that programme; a direction scores a policy by how many of its party lists propose it in Europe, and the one that weighs most also lists its own measures first on /politikat/ and opens /metodologjia/programi/ on it. The bashki opens the tools and materials on it. Mark a part `data-detaj` to leave it out of the simple view |
-| `/<city>/` | **The one page of a bashki**. On top the policies suggested for it (`src/components/CityPolicies.astro`, `src/data/politikat/pershtatja.ts`, from `data/generated/adapt/programmes.json`): why here, where to start, the 2031 target, the money, which sides of the political spectrum propose it in Europe with examples (`PolicyElsewhere.astro`; the bar on the closed row, as on /politikat/: `SpectrumBar.astro`), the full reasoning, residents' votes; in a tab per kind (`#te-vecanta`, `#sipas-llojit`, `#te-perbashketa`, `#nga-ekipi`, `#berthama`, `#jashte`). Below, one section with a tab per layer: `#profili`, `#ekonomia`, `#grantet`, `#raportet`, `#sherbimet` (`#harta`, `#renditja`), `#performanca`, `#problematikat` (`#skandalet`), `#zgjedhjet` (candidates `#k-<id>`, `#historia`, `#keshilli`), `#treguesit`. A link to anything inside a tab opens it. An old bashki that merges points to the merged one for its policies |
+| `/cilesimet/` | **Cilësimet** (the sliders icon in the navbar): the visitor's weights, bashki and level of detail, kept in their browser only (`src/settings.ts`). The weights (Profili, Treguesit, Problematikat, Raportet, what each is made of, such as OpenStreetMap, the status of a case or who wrote a report, and the political directions) all start at 100% and can only be turned down; directions that weigh the same are neutral. Once one is changed, the policies suggested on the landing map (`/data/pikezimi.json`) and on /<city>/ are those with most points (`choose` in `src/scoring.ts`; policies for the same service or need count less as `similar` goes down, and two that contradict each other never go together), instead of the programme of `adapt.py`; the memo, the Excel of a bashki and the campaign materials keep that programme; a direction scores a policy by how many of its party lists propose it in Europe, and the one that weighs most also lists its own measures first on /politikat/. The bashki opens the tools and materials on it. Mark a part `data-detaj` to leave it out of the simple view |
+| `/<city>/` | **The one page of a bashki**. On top the policies suggested for it (`src/components/CityPolicies.astro`, `src/data/politikat/pershtatja.ts`, from `data/generated/adapt/programmes.json`): why here, where to start, the 2031 target, the money, which sides of the political spectrum propose it in Europe with examples (`PolicyElsewhere.astro`; the bar on the closed row, as on /politikat/: `SpectrumBar.astro`), the full reasoning, residents' votes; in a tab per kind (`#te-vecanta`, `#sipas-llojit`, `#te-perbashketa`, `#berthama`, `#jashte`). Below, one section with a tab per layer: `#profili`, `#kompetencat` (treemap of what the bashki holds or shares, coloured by our figures: `CityCompetences.astro`, links in `scripts/local_elections/countries/albania/competences.csv`), `#ekonomia`, `#grantet`, `#raportet`, `#sherbimet` (`#harta`, `#renditja`), `#performanca`, `#problematikat` (`#skandalet`), `#zgjedhjet` (candidates `#k-<id>`, `#historia`, `#keshilli`), `#treguesit`. A link to anything inside a tab opens it. An old bashki that merges points to the merged one for its policies |
 | `/<city>/kartat/<id>.png` | One share card, 1080 × 1350 (Instagram 4:5), built at build time from the same tree as the HTML card (`src/cards/`); the cover card is the city's `og:image` |
-| `/<city>/kandidatet/`, `/<city>/programi/` | Moved into `/<city>/`: they send visitors on with their anchor; `/<city>/programi/#drejtimi` goes to `/metodologjia/programi/` |
-| `/<city>/memo/` | **Memo**: the programme of one city on one A4 page, for the candidate (Tirana first; the list is `ready` in `src/pages/[city]/memo.astro`): needs, ten measures with today's figure and the 2031 aim, the core, what the municipality can afford, limits. The direction and the detail come from the visitor's settings; without a direction, need alone decides |
+| `/<city>/kandidatet/`, `/<city>/programi/` | Moved into `/<city>/`: they send visitors on with their anchor |
+| `/<city>/memo/` | **Memo**: the programme of one city on one A4 page, for the candidate (Tirana first; the list is `ready` in `src/pages/[city]/memo.astro`): the programme of `/<city>/` (`adapt.py`): each policy with why it is there, today's figure and the 2031 aim, the core, what the municipality can afford, limits. The detail comes from the visitor's settings |
 | `/<city>/programi/<unit>/` | One unit (njësi): planned interventions, priorities from the data, profile, focused map, peers |
-| `/<city>/raporto/` | Four forms, quickest first. **Raporto** (open): a box of text, an optional place and location. **Raporto me detaje** (`#raporto-me-detaje`, folded): categories, unit, map pin, description, link, optional contact; `?at=lat,lon` / `?njesia=` from /harta/ open it. Residents' reports are published on /harta/ after review. **Kontribuo** (`#kontribuo`, folded), for experts: a fact and its source, with name, email and role (never published). **Kontribuo me detaje** (`#kontribuo-me-detaje`, folded): check a service (state, quality, date, how verified, source) or add general information (scandal, event, mandate, promise, problem, correction; source required); changes the data and the indices after review. `?osm=<id>` opens it on a service, as linked from service pins on /harta/ |
-| `/<city>/kontribuo/` | Redirects to `/<city>/raporto/#kontribuo-me-detaje`, keeping `?osm=` / `?at=` |
 | `/performanca/` | **Performanca** (Shtresat menu, Shërbimet): the 61 bashki compared on AMVV's SMP indicators, table and map (`src/components/CompareBars.astro`) |
 | `/zgjedhjet/` … | **Zgjedhjet** (one component, `src/components/Elections.astro`, with a `view` per page): `/zgjedhjet/` who governs today, on the map; `perditesimet/` the updates; `bashkite/` all 61 races and who held them since 2015; `lekundja/` the swing index (`src/data/zgjedhjet/swing.ts`); `historiku/` every cycle since 2000; `historiku/bashkite/` each bashki cycle by cycle |
 | `/politikat/#shqiperia` | **Çfarë i duhet më shumë çdo bashkie** (a part of Politikat): the 46 bashki of the new map by the first policy of their programme, or by how many policies have a high need; a click opens the programme |
+| `/politikat/test/` | **Testo politikën** (Shtresat menu, Politikat): pick a bashki and one of our policies (`?bashkia=`, `?politika=`) and see whether it applies there and is a good suggestion, in a 2×2: kind of bashki with the conditions, the problem it answers (how bad, and beside the other bashki), cases and reports, place in the programme; then the rules that acted on the pair (limits, figure here, effect) and the sum. The policies are listed with their answer, with a search and filters by answer and by what supports them (indicators, reports, documented cases, profile). The answer follows the rules of `rules.py` and `adapt.py` (`state`, `holds` in `scores.csv`), not the points or the visitor's weights; it is put together in `src/data/politikat/testi.ts` and fetched per bashki from `/data/testi/<slug>.json` |
 | `/politikat/harta/` | **Në hartën e Evropës** (`src/components/PolicyMap.astro`): the European proposals on a MapLibre map, by area, service, side and year. Each race is drawn over the area it was for (`data/sources/politikat/zonat.geojson`) |
 | `/politikat/partite/` | **Sipas krahut politik** (`src/components/PolicyParties.astro`): which services left, green, centre and right lists speak about in local campaigns, over all cities or in one (`?qyteti=`, `?sherbimi=`), with the proposals |
 | `/politikat/` | **Politikat** (Shtresat menu; `/rekomandimet/` redirects here): our policies that candidates in European cities proposed too, in one list (`data/politikat.csv`), the most proposed first. A row is only the policy, the sides whose party lists proposed it, as colours, and the number of proposals; 🦩 marks the few that carry a demand of the protest itself (`demandedPolicies` in `src/data/faqet/methodology.ts`). `#F1`–`#F3` show one basic of the plan. The proposals that support none of our policies are in the same list, one row per public service, marked as not ours yet. Policies of ours without a European proposal (`mbeshtet`) are not listed; they stay in the data and in the city programmes. A row opens a popup with everything we have on the policy: its Flamingo principles, the parties, the proposals linked to their source (`#<id>` opens one); the pink of its left edge is stronger the more often it was proposed. One search, which also finds European cities and parties, a row of filters (`?lloji=`, `?tema=`, `?parimi=`, `?mbeshtet=`: the side that proposes it clearly more often; `tjeter` is independents, local lists and parties without a clear side) and a sort (`?rendit=`). Below, folded: all the European proposals by side and on a map. Residents vote on each city's Programi page, not here |
@@ -44,19 +43,19 @@ A new page with data or a map goes under Shtresat, one that only explains under 
 | `/ekonomia/` … | **Ekonomia** (Shtresat menu): the 46 bashki side by side, a map and a sortable table per page. `/ekonomia/`: active enterprises, per 1,000 residents and since 2021 (INSTAT); `/ekonomia/bizneset/`: the business mix and what each bashki has more of than the country (OpenStreetMap, shares only); `/ekonomia/ndertimi/`: building permits 2023–2025 (INSTAT); `/ekonomia/puna/`: age, education and returns per bashki (Census 2023) and the labour market per qark; `/ekonomia/ndryshimi/`: change since 2021 (INSTAT); `/ekonomia/financat/`: own revenue, transfers, investment and unpaid bills (AMVV 2024, weighted for merged bashki in `src/data/treguesit/financat.ts`). INSTAT's GeoData Hub tables (wages, farming) are linked from `/ekonomia/#instat`, not copied: CC BY-NC-ND. A click opens the Ekonomia section of the city page. Data: `data/sources/ekonomia/` and `data/sources/pikat/`, joined in `src/data/treguesit/ekonomia.ts` and `src/data/treguesit/ekonomia-harta.ts` |
 | `/grantet/`, `/grantet/politikat/`, `/grantet/treguesit/`, `/grantet/skemat/` | **Grantet**: where the money went, a map and a table by bashki, field or policy (`#tirane`); our policies with their need indicators, projects and schemes; projects against need, per bashki; and the schemes a bashki can apply to with their rules, open ones first. Data: `data/sources/grantet/` (see its README), read by `src/data/politikat/grantet.ts` |
 | `/studimet/` | **Studimet** (Shtresat menu): studies, plans, audits and reports on the bashki by development agencies, international organisations and Albanian institutions. A map of how many name each bashki, and one table with what each document finds and which of our policies it supports, grouped by institution, field or kind (`#tirane`, `?institucioni=KLSH`; `src/components/StudyTable.astro`). Data: `data/sources/studimet/` (see its README), read by `src/data/politikat/studimet.ts` |
-| `/fushata/plani/` | **Udhëzuesi i fushatës** (Fushata menu; `/fushata/` redirects here): the guide for candidates and campaigners, a start page with the tools of one bashki and one short page per part, listed in `src/data/faqet/udhezuesi.ts`: `kandidati/`, `afatet/` (legal deadlines with the days left, from `src/data/faqet/afatet.ts`), `fushatuesi/`, `rregullat/`, `pyetjet/`, `gatishmeria/` (seven phases marked Gati / Pjesërisht / Mungon: the `phases` array in `src/components/CampaignPlan.astro`). Old anchors (`#kandidati`) lead to their pages |
-| `/fushata/vullnetaret/` | **Bashkohu** (Fushata menu): the call for volunteers and, at `#ekspertet`, for experts who check and write the Programi; says Plani27 is a community effort, lists the roles, and sends people to the Flamingo Discord to join |
-| `/fushata/materiale/` | **Materiale** (Fushata menu): the materials editor (`src/components/MaterialEditor.astro`, `material-editor.ts`). 1. pick a bashki of the 2027 map, 2. pick a material of `catalogue` (`src/materials/materials.ts`), 3. change its texts, 4. download. The preview and the file (PDF for print, 300 dpi with 3 mm bleed and TrimBox / BleedBox; PNG for screens) are drawn in the browser by `src/materials/client.ts`. The choice is kept in the address (`?bashkia=<slug>&material=<id>`); edits are kept in the browser, per bashki. Below: the identity (logos, colours, fonts) |
+| `/te-dhenat-qe-duhen/` | **Të dhënat që mungojnë** (Info menu, Të dhënat e hapura): the figures still needed to judge the policies in each bashki: which policies wait for each, how many bashki have it today, who holds it and how to get it (`?bashkia=tirane`, `?tema=`, `?si=`). Data: `data/sources/te-dhenat-qe-duhen/` (see its README), read by `src/data/politikat/duhen.ts` |
+| `/fushata/materiale/` | **Materiale** (Fushata menu; `/fushata/` and the old `/fushata/plani/` redirect here, `/fushata/vullnetaret/` to `/raporto/#bashkohu`): the materials editor (`src/components/MaterialEditor.astro`, `material-editor.ts`). 1. pick a bashki of the 2027 map, 2. pick a material of `catalogue` (`src/materials/materials.ts`), 3. pick its policies (menu Politikat: the whole list, each with the problem it answers in that bashki, from `src/materials/politikat.ts` as `/data/materiale/<slug>.json`) and change its texts, 4. download. The preview and the file (PDF for print, 300 dpi with 3 mm bleed and TrimBox / BleedBox; PNG for screens) are drawn in the browser by `src/materials/client.ts`. The choice is kept in the address (`?bashkia=<slug>&material=<id>`); edits are kept in the browser, per bashki. The Anketa group is a paper survey on the policies of the bashki (`designs/anketa.ts`: questionnaire, tally sheet, how to ask), folded and out of the ZIP until ticked; the site collects no answers. Below: the identity (logos, colours, fonts) |
 | `/<city>/materialet/` | Redirects to the editor with that bashki chosen |
 | `/rreth/` | **Rreth Plani27** (Info menu): a community campaign for the 2027 local elections; what it does, what happens to reports, principles, how to help, FAQ |
-| `/raporto/` | **Raporto** (Problematikat): residents pick their city and report; `#ekspertet` sends experts to their city's Kontribuo forms |
+| `/licencat/` | **Licencat** (Info menu and footer): the full licence of the campaign materials, then the licences of the data, code and photos; from `src/licencat.ts` |
+| `/raporto/` | **Raporto** (the navbar button): one page, two short forms, each of which writes an email the visitor copies and sends, and a closing call. `#problem`: a problem of a bashki (`?bashkia=`, else the one in Cilësimet), with an optional topic, place, location and link; `?at=lat,lon` / `?njesia=` bring the place picked on /harta/; published on /harta/ after review. `#korrigjo`: what is wrong on the site, about a policy, a block or any information (`CorrectionForm.astro`): the link of the page is an open field, and the text starts with what it is about (“Për: …”), both filled from the page and part the visitor came from (`src/korrigjo.ts`); links to it are on each policy, after each list of policies, on each documented case, service of Kompetencat and of /harta/, data page and data tab of a city. `#bashkohu`: the call to join |
 | `/te-dhenat/katalogu/` | **Katalogu i të dhënave** (Info menu): every dataset, and the source PDFs in a second tab (`?pamja=dokumentet`, `&te=<dataset>` for one dataset's), with one search and bashki filter |
 | Old addresses | `/ekspertet/`, `/metodologjia/koncepti/`, `/metodologjia/detaje-teknike/`, `/zgjedhjet/te-ndryshueshem/` and `/te-dhenat/dokumentet/` send visitors on with their `?params` and `#anchor` (`src/components/Moved.astro`); `/programet/` is a redirect in `astro.config.mjs` |
 | `/metodologjia/` | **Si llogaritet** (Info menu): the method and its limits, step by step. Each step has its pseudocode folded under it (`src/data/faqet/pseudokod.ts`); then the tag rules, how to reproduce it and the protocols |
-| `/metodologjia/profilet/` | **Profilet e qyteteve** (Shtresat menu, Profilet): a map (`#harta`: colour = settlement, letters = sea, river, industry, border, mountain, tourism, university; or one profile at a time) and a matrix with a row per bashki and a column per profile (metropolis, city, town, rural areas, sea and port, river, industry, border, mountain, tourism, university); a bashki can have several. Each profile's header opens the policy matrix with its policies (`src/data/bashkite/matrica.ts`). The draft programmes by direction still use one size per bashki, and its kinds (`[profiles]` in `directions.toml`); the priority scores use neither |
+| `/metodologjia/profilet/` | **Profilet e qyteteve** (Shtresat menu, Profilet): a map (`#harta`: colour = settlement, letters = sea, river, industry, border, mountain, tourism, university; or one profile at a time) and a matrix with a row per bashki and a column per profile (metropolis, city, town, rural areas, sea and port, river, industry, border, mountain, tourism, university); a bashki can have several. Each profile's header opens the policy matrix with its policies (`src/data/bashkite/matrica.ts`). The programmes use one size per bashki, and its kinds (`[profiles]` in `profiles.toml`) |
 | `/metodologjia/matrica/politikat/`, `/metodologjia/matrica/bashkite/` | **Politikat dhe treguesit**, **Bashkitë dhe treguesit** (Shtresat menu, Treguesit): columns are indicators under their group's name, rows are policies (a mark: shows the need, condition, or only clarifies how or where) or bashki (every indicator we have), with their profiles as badges. One component draws both, with the same filters, kept in the address (`src/components/Matrix.astro`). Rules in `scripts/local_elections/countries/albania/` (`indicators.csv`, `needs.csv`, `rules.csv`), computed by `python3 -m local_elections.rules`, read by `src/data/politikat/rregullat.ts`. Draft: the programmes do not use them |
 | `/metodologjia/profilet/njesite/` | **Profili i çdo njësie** (Shtresat menu, Profilet): the built form of each administrative unit, Tirana only for now. The city in 200 m cells of six types, on a map; per unit (`#<unit>`) its mix and five figures against similar units. Computed by `python3 scripts/local_elections/morphology.py` (not part of `npm run analysis`; needs GDAL, shapely, numpy) into `data/generated/morphology/`, read by `src/data/bashkite/morfologjia.ts`. Draft: nothing else uses it |
-| `/metodologjia/programi/` | **Si ndërtohet programi** (Info menu, Metodologjia): how a municipality's draft programme is built, interactive (`?bashkia=`, `?drejtimi=`): needs, red lines and limits, the measures, the four directions side by side, both agendas. Drawn from `data/generated/directions/` through `src/data/politikat/directions.ts` |
+| `/metodologjia/programi/` | **Si ndërtohet programi** (Info menu, Metodologjia): the five steps of `adapt.py`, then the programme of any bashki as problem → policy → reason (`?bashkia=`) |
 | `/te-dhenat/` … | **Të dhënat e hapura** (Info menu): the sources and how to reuse them; `openstreetmap/` how to improve the map and where it is thin (`/kontribuo/` redirects here) |
 | `/harta/` | **Harta**: everything on one full-screen workspace map (as flamingo-map). The bashki coloured by who governs, scandals and events, or the access index; citizen reports as a bubble per bashki (count, coloured by status) and pins when zoomed in; for the selected bashki, its njësi and its services. A floating panel holds the layers, the profile of the selected bashki (mayor, index per pillar, scandals and events, links) and the feed of reports. Street, satellite (Esri), satellite with labels and topographic base maps. `?bashkia=<slug>` opens one bashki, `#r-<id>` one report. Last item of the navbar's **Motivimi** menu |
 | `/flamingot/` | **Flamingot** (Motivimi): the 2026 Flamingo Revolution that Plani27 grew out of, on one page: the protests day by day with coverage (`src/data/faqet/protests.ts`, `#protestat`); the demands, kept in step with flamingo-revolution-site (`#kerkesat`); every documented scandal in the 61 bashki, newest first, with counts by stage and by bashki (`#skandalet`); and the bridge to Plani27 (`#plani27`). `/protestat/` and `/skandalet/` redirect to their section |
@@ -78,23 +77,13 @@ The old Tirana27 addresses (`/njesite/…`, `/programi/`) redirect to `/tirane/�
 
 Nothing is built per city. To add a material (a new leaflet, a sticker sheet, a story…): draw it in `designs/`, list it in `designs/index.ts`, add an entry to `catalogue`. It shows as *Prova* until you set `checked: true` after checking it on paper. An entry without `design` or `text` is listed as *Në përgatitje*.
 
-## Two workbooks per city (`data/qytetet/`)
+## The profile of a city in Excel (`/<city>/profili.xlsx`)
 
-| File | What it is | Who writes it |
-|---|---|---|
-| `<slug>-standard.xlsx` | Everything we know, each row with an `id` (frameworks, services, measures, figures, units, problems, profiles), and the results: Programi, Problemet, Materialet | The script, anew on every run. Nobody edits it |
-| `<slug>-ekipi.xlsx` | What the team decides and adds: Qyteti, Problemet, Politikat, Shifrat, Profilet, Tekstet | The team. Made once, empty, and never written again |
-
-```sh
-node scripts/workbook.ts tirane   # data + the team's file → the standard and tirane-paketa.json (--all: 46 municipalities)
-```
-
-In the team's file a row with an `id` of the standard (tab `Id` lists them all) changes that thing; a row without one, with a
-`teksti`, is something new, and enters with `po` or a number in `renditja`. Unknown ids, wrong numbers and missing principles
-are listed on the standard's first tab, with the tab and row. `tirane-paketa.json` holds the texts for the editor:
-/fushata/materiale/ → Paketa → open. The problems and policies are those of `/<city>/` and of the materials (`local_elections adapt`), so with an empty team file the
-package changes nothing; only a `drejtimi` set by the team takes them from `local_elections directions`. A figure changed by the team
-shows here but does not choose them again. `--dir=<folder>` works in another folder.
+One file per bashki of the new map, built with the site from the same data as its page: Selection, City, Settings, Policies, Problems, Indicators,
+Reports, Rules, Units, Texts and Materials. Change it, then import it on /fushata/materiale/ (the box above the editor): every material is made from it, in
+the browser, ready as a ZIP. Selection says, by id, which policies are in, in which order, the problem each answers, and the materials of the ZIP; the other sheets are the data; the pink sheets reach the materials, the grey ones are
+for deciding. The sheets, columns and reader are in `src/materials/profili.ts`, the writer in `src/pages/[city]/profili.xlsx.ts`. A page
+from an uploaded file does not exist yet; `formati` in City says which version of the format a file has.
 
 ## Planifikojmë (planning board)
 
@@ -124,7 +113,7 @@ The data drives the access index, the map, the "main problems" cards and each un
 | Layer | Where | Who writes it | What it holds |
 | --- | --- | --- | --- |
 | 1. Index | OpenStreetMap, processed beforehand by `npm run data` | nobody: computed | every service, building and unit; the access figures |
-| 2. Reports | **reports workbook**, a private Google Sheet that the Apps Script creates | the open forms on `/<city>/raporto/`; the team reviews each row | Raportimet (residents), Kontributet (experts) |
+| 2. Reports | **reports workbook**, a private Google Sheet that the Apps Script creates | the team, from the emails sent through `/raporto/` | Raportimet (residents), Kontributet (experts) |
 | 3. Data | **data workbook**, the Google Sheet you import, with `scripts/apps-script.gs` in it | the team (admin) only | Programi, Kandidatët, Skandalet… and Shërbimet, the team's own service corrections |
 
 `npm run editorial` merges them into `data/editorial/sheets.json`. For a service, each field is taken from the last
@@ -137,7 +126,7 @@ with the city slug on every tab; the Udhëzime tab explains it in Albanian). It 
 
 - **Programi**: each city's own commitments, one row per pillar, pre-filled with the national text (`src/data/politikat/program.ts`)
   as a starting point, next to the measured access and the units to start with. A row without a title falls back to the
-  national text. Rows with a new id in `shtylla` (and a label in `etiketa`) add commitments beyond the seven pillars.
+  national text.
 - **Ndërhyrjet**: concrete interventions per unit. **Njësitë**: every unit and its slug, with an optional note.
 - **Kandidatët**: the mayor in office and everyone running (`krahu`: `i yni`, `në detyrë`, `tjetër`), with an `id` that
   ties them to the rest, and former mayors and past candidates (`ish-kryetar`), kept for the history and not shown in
@@ -153,7 +142,7 @@ with the city slug on every tab; the Udhëzime tab explains it in Albanian). It 
   and what became of it (`rezultati`: `mbajtur`, `pjesërisht`, `pa mbajtur`, `në proces`), shown on Kandidatët, only
   with a source URL.
 - **Problemet**: the documented problems of each city, shown on Situata, optionally tied to `njësitë` (unit slugs,
-  comma-separated) and a `shtylla`. Many come from experts through `/<city>/raporto/#kontribuo-me-detaje`.
+  comma-separated) and a `shtylla`. Some came from experts, as accepted rows of Kontributet.
 - **Shërbimet**: the team's corrections to the services OpenStreetMap has, one row per service that differs (`osm`: the id,
   or the "Shiko në OSM" link of the service's pin on /harta/). It overrides OSM and rates quality, and also overrides an accepted
   contribution about the same service. `gjendja`: blank or `funksionon`; `nuk funksionon` (closed or unusable: not counted as access,
@@ -167,17 +156,9 @@ with the city slug on every tab; the Udhëzime tab explains it in Albanian). It 
   only for a gap measured on the map, after a field check), a required `shënimi` (shown on the site), date and source.
   `vlerësuesi` is a code or role, never a name: the data tabs are served publicly. Only `final` rows count, and a score
   only once `weights.expert.minRaters` (2) experts have given one; the median becomes the expert part of the priority on
-  `/<city>/programi/`, with the spread and any disagreement shown. Scoring in `src/data/politikat/recommendations.ts`, rules on
-  /metodologjia/#ekspertet-pike. The tab is optional while the live sheet lacks it: the update warns and reads it as
+  a recommendation. The scores do not enter the programmes (`adapt.py`) and the site does not show them yet; the protocol is on
+  /metodologjia/#vleresimi-ekspert. The tab is optional while the live sheet lacks it: the update warns and reads it as
   empty. Run `setup` in the Apps Script to add it.
-- **Pikat vendore**: the points of the programme only one city has (Durrës: the floods, the port), next to the standard
-  points of the catalogue that apply to all 61. One row per point: `id`, title, what we do, `situata` (today, with
-  figures and who says so), target, units, competence, cost band, months, `kornizat` (EU frameworks) and `flamingo`
-  (principles, `flamingoPrinciples` in `src/data/politikat/catalogue.ts`, drawn from the demands on /flamingot/), up to four
-  sources. Published only with a source URL, at least one framework and one principle. Shown on the city's Programi page
-  (*Vetëm në …*) and voted on at /politikat/; not ranked against other cities. Points can also be written in
-  `src/editorial/cities/<slug>.ts` (`local`), as Durrës's are; `--template` copies them into the tab, and once the tab
-  has rows for a city they replace the file. Optional like Vlerësimet: run `setup` in the Apps Script to add it.
 
 **Every candidate inherits the record of their party** in their own bashki: the mandates it held there and the
 documented cases about its other mayors and candidates, plus a count of its cases elsewhere. A case counts against the
@@ -235,18 +216,24 @@ Use `status: 'draft'` (shown as a "Draft" tag) until the text is agreed.
 
 ## Reports and expert contributions
 
-The site is static, so the forms POST JSON to `PUBLIC_REPORT_ENDPOINT`: the web app of `scripts/apps-script.gs`, which
-adds one row per submission to the private reports workbook, with an `id`, the time it arrived (`marrë`) and the status
-"në shqyrtim". (Any other service that accepts JSON will do if it fills a workbook with the same tabs; to an Apps Script
-URL the forms send `text/plain`, to avoid a CORS preflight.) `type` tells the tabs apart. The script's GET serves only
-reviewed rows and drops every column marked `(privat)`: names, emails, contacts and the team's notes never leave the
-workbook.
+The two forms of `/raporto/` send nothing themselves and need no Apps Script. Each writes an email to `contactEmail` (`src/contact.ts`) from
+what was filled in and shows it in a dialog (`src/email.ts`, `src/components/EmailDialog.astro`): the visitor copies the address, subject and
+message, or opens them in their email program, and sends it from their own address, as on the mentoring site. The team receives it in the inbox;
+to publish a problem on /harta/ it adds the row to Raportimet by hand.
 
-Without the variable, the form says it is not connected yet and cannot be submitted.
+`scripts/apps-script.gs` still collects the votes on policies and serves the workbooks to `scripts/editorial.ts`. It also still accepts the
+JSON submissions described below, which the site no longer sends.
+
+### Corrections: Korrigjimet, for the team only
+
+`/raporto/#korrigjo`, `type: "korrigjim"`: `{ page, about, part, title, kind, text, source, contact, createdAt }`, with `about` one of `politike`,
+`bllok`, `rast`, `sherbim`, `info`, `faqe`, `tjeter` and `kind` one of `pasakte`, `perfaqesim`, `rregullim`, `mendim`. The script creates the Korrigjimet tab on the first one
+(no need to run `setup` again, only to deploy the new version of the script). Nothing in it is served or published, and nothing is applied
+by itself: the team fixes the page or the data and sets `statusi` (`në shqyrtim`, `rregulluar`, `nuk pranohet`).
 
 ### Residents: Raportimet, published on /harta/
 
-`/<city>/raporto/`, `type: "banor"`. The quick form sends `simple: true` with empty `categories` and no contact. A
+`/raporto/`, `type: "banor"`. The quick form sends `simple: true` with empty `categories` and no contact. A
 resident's report changes no figure: once read, it is published on /harta/.
 
 ```json
@@ -274,7 +261,8 @@ without one gets an id from its city, date and text.
 
 ### Experts: Kontributet, applied to the data
 
-`/<city>/raporto/#kontribuo…`, `type: "ekspert"`. The short form sends `kind: "shkurt"` with
+The forms for experts were removed on 2026-12-28; the script still accepts `type: "ekspert"` and reviewed rows are still applied.
+The short form sent `kind: "shkurt"` with
 `contribution: { tab: null, përmbledhja, burimi }` and `field: null`. The detailed one sends, in `contribution`, the
 tab of the data workbook it belongs to and that tab's columns:
 
@@ -325,9 +313,8 @@ reproducing the method in another country). The site only renders what they writ
 
 - `data/generated/national.json`: all cities and the country (build time)
 - `data/generated/cities/<slug>.json`: the units of one city (build time)
-- `data/generated/adapt/programmes.json`: the policies suggested for each municipality of the new map, with the reasons (`PYTHONPATH=scripts python3 -m local_elections.adapt .`, run by `npm run analysis`; shown on `/<city>/`)
-- `data/generated/directions/`: a draft programme per municipality of the new map and political direction, with its needs, targets and the city's profile
-  (`PYTHONPATH=scripts python3 -m local_elections directions .`, run by `npm run analysis`; shown on `/<city>/memo/` and `/metodologjia/programi/`)
+- `data/generated/adapt/`: the one programme of each bashki of the new map (`adapt.py`, run by `npm run analysis`). `programmes.csv` is the plain table;
+  `scores.csv`, `needs.csv` and `evidence.csv` hold the score of every policy and what it rests on; the two JSON files the reasons and the texts of the materials
 - `public/data/albania.json`: municipality outlines for the national map (runtime)
 - `public/data/cities/<slug>.json`: one city's unit outlines, services and 250 m gap grid, fetched by its map (runtime)
 
@@ -336,9 +323,10 @@ Njësia 1–11, Kamëz). A unit counts as urban when it belongs to such a split,
 `place=town|city`. Which admin levels, name prefixes and alphabet these are is set in the `[osm]` table of
 `scripts/local_elections/countries/albania/country.toml`.
 
-`npm run analysis` (run by `npm run build` and `npm run data`) writes `data/generated/analysis/`: the country spec
-(pillars, catalogue, weights), the merged bashki, the scored programme of every city, the swing index and the material
-facts. The pillars are edited in the TOML files of the spec, and every policy, scored or not, in `data/politikat.csv` (see `data/sources/politikat/README.md`), not in `src/`.
+`npm run analysis` (run by `npm run build` and `npm run data`) is one command, `local_elections site`. In order, it writes `data/generated/layers/`,
+`rules/`, `adapt/` and `analysis/`. The last holds the country spec
+(pillars, catalogue), the merged bashki, and the swing
+index. The pillars are edited in the TOML files of the spec, and every policy, scored or not, in `data/politikat.csv` (see `data/sources/politikat/README.md`), not in `src/`.
 
 ### Code that reads the data (`src/data/`)
 
@@ -381,8 +369,18 @@ the last two as repository variables.
 
 `.github/workflows/deploy.yml` builds the site and publishes it on GitHub Pages on every push to `main` and after each
 editorial update. Once, in the repository: Settings → Pages → Source: **GitHub Actions**, and set the repository variable
-`PUBLIC_REPORT_ENDPOINT` (the Apps Script web app URL) so the report forms work.
+`PUBLIC_REPORT_ENDPOINT` (the Apps Script web app URL) so votes and the editorial update work. The forms of `/raporto/` do not need it.
 
-## Licence
+## Licences
 
-Data © OpenStreetMap contributors, ODbL 1.0: every page credits it.
+Each kind of thing has its own; the site says them on `/licencat/`, from `src/licencat.ts`.
+
+| What | Licence |
+|---|---|
+| Campaign materials | Our own "Licenca e materialeve Plani27" 1.0, full text on `/licencat/` (`clauses` in `src/licencat.ts`): non-commercial, credit Plani27, share alike, with conditions modelled on CC BY-NC 4.0 in our own words. Not Creative Commons, which cannot leave anyone out. Political parties and their affiliates (candidates, coalitions, forums, foundations, anyone working for them or on their behalf) need written permission from the contributors (info@flamingorevolution.eu) |
+| Data from OpenStreetMap | © OpenStreetMap contributors, ODbL 1.0: every page credits it |
+| Data Plani27 compiles (analysis, election records) | CC BY 4.0; values from OpenStreetMap stay ODbL |
+| Data of institutions | Public data, name the source; per dataset in `countries/albania/datasets.toml` and on `/te-dhenat/katalogu/` |
+| Analysis code (`scripts/local_elections/`) | AGPL-3.0 with a non-commercial term: [LICENSE](scripts/local_elections/LICENSE) |
+| Photos and reports by others | Their authors' |
+| Code of the site | Not decided yet |

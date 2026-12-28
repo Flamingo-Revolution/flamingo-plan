@@ -3,23 +3,24 @@
  * Politikat: our policies that candidates in European cities proposed too, in one list, each with the Flamingo principles
  * it serves (pink when a demand of the protest stands behind it, outlined when Plani27 added it) and with who proposed it in a European local election (data/politikat.csv, `mbeshtet`), linked to the
  * source. The list starts with the most proposed. The proposals that support none of our policies are in the same list, grouped by the policy they
- * propose (`otherPolicies`, a statement each, never a service) and marked as not ours yet; those that name no measure are one last row, so every proposal is there. A policy of ours without a European reference is not listed; it stays in the data and in the programmes of the bashki. A row
+ * propose (`otherPolicies`, a statement each, never a service) and marked as ideas from Europe, not adapted yet (a difference in the work done on them, not in how useful they are); those that name no measure are one last row, so every proposal is there. A policy of ours without a European reference is not listed; it stays in the data and in the programmes of the bashki. A row
  * opens a popup (#<id>) with everything we have on it; its proposals are written from `europeJson` then. The more often a
  * policy was proposed, the stronger the pink of its left edge. A row is only
  * the policy, the size of municipality it applies to (`madhesia`) and the kind of city it matters most to (`profili`), the sides whose party lists proposed it, as colours, and the number of proposals; the popup has the rest. One search (it also finds European cities and
  * parties), a row of filters (?lloji=, ?tema=, ?madhesia=, ?profili=, ?parimi=, ?mbeshtet=) each with several choices, whose counts follow the other filters (Profili holds two: size and kind of city; choices of one filter widen it, filters narrow each other), and a sort (?rendit=). #F1–#F3 (the landing page's cards) show the policies of one basic of the plan.
  *
- * Local points (Pikat vendore) are not listed here: they stay on their city's Programi page, where residents also vote.
  *
  * All the European proposals, also those behind no policy of ours, have pages of their own: on a map (/politikat/harta/)
  * and by side (/politikat/partite/).
  */
 import Base from '../layouts/Base.astro';
 import LayerNav from '../components/LayerNav.astro';
+import PolicyStats from '../components/PolicyStats.astro';
 import { europeJson } from '../data/politikat/evropa.ts';
-import { cities, cityHref, newMapCities } from '../data/bashkite/cities.ts';
+import { cityHref, newMapCities } from '../data/bashkite/cities.ts';
 import { costLabels, flamingoKeys } from '../data/politikat/catalogue.ts';
-import { flamingoPrinciples, frameworks, recommendations, scoreCity, type FlamingoKey, type FrameworkKey } from '../data/politikat/recommendations.ts';
+import { flamingoPrinciples, frameworks, recommendations, type FlamingoKey, type FrameworkKey } from '../data/politikat/catalogue.ts';
+import { suggestedIn } from '../data/politikat/pershtatja.ts';
 import { directionKeys, directions, listTotals, marks, marksUnaligned, unalignedShare, effects, measures, otherPolicies, policies, profileKeys, profiles, profilesById, profilesOf, sizeKeys, sizeOf, sizes, sizesById, ruralFirst, themes, type Direction, type Measure, type Policy } from '../data/politikat/politikat.ts';
 import { levels, type PublicService } from '../data/politikat/kompetencat.ts';
 import { groupKeys, groups, type GroupKey } from '../data/politikat/groups.ts';
@@ -29,7 +30,7 @@ const b = import.meta.env.BASE_URL;
 interface Row {
   key: string; title: string; body: string; group: GroupKey; theme: string;
   frameworks: FrameworkKey[]; flamingo: FlamingoKey[];
-  /** Bashki it applies to; undefined when it is not scored per city. */
+  /** Bashki that have it in their programme; undefined when it is not a policy of ours. */
   cities?: number;
   europe: Measure;
   draft?: boolean;
@@ -37,17 +38,16 @@ interface Row {
   other?: 'politike' | 'pergjithshme';
 }
 
-const inScope = new Map<string, number>();
-for (const c of cities) for (const s of scoreCity(c)) inScope.set(s.rec.id, (inScope.get(s.rec.id) ?? 0) + 1);
-
+/** In how many programmes it is, of the bashki of the new map. */
+const programmesWith = (id: string) => suggestedIn.get(id)?.length ?? 0;
 const sameAs = new Map(measures.filter((m) => m.recommendation).map((m) => [m.recommendation, m]));
 const proposals = (r: Row) => r.europe.policies;
 const rows: Row[] = [
   ...recommendations.filter((r) => sameAs.has(r.id)).map((r): Row => ({
     key: r.id, title: r.title, body: r.body, group: r.group, theme: sameAs.get(r.id)!.theme,
-    frameworks: r.frameworks, flamingo: r.flamingo, cities: inScope.get(r.id) ?? 0, europe: sameAs.get(r.id)!, draft: r.draft,
+    frameworks: r.frameworks, flamingo: r.flamingo, cities: programmesWith(r.id), europe: sameAs.get(r.id)!, draft: r.draft,
   })),
-  ...measures.filter((m) => !m.recommendation).map((m): Row => ({ key: m.id, title: m.title, body: m.body, group: m.group, theme: m.theme, frameworks: m.frameworks, flamingo: m.flamingo, europe: m, draft: true })),
+  ...measures.filter((m) => !m.recommendation).map((m): Row => ({ key: m.id, title: m.title, body: m.body, group: m.group, theme: m.theme, frameworks: m.frameworks, flamingo: m.flamingo, cities: programmesWith(m.id), europe: m, draft: true })),
 ].filter((r) => proposals(r).length).sort((x, y) => proposals(y).length - proposals(x).length || (y.cities ?? -1) - (x.cities ?? -1) || x.title.localeCompare(y.title, 'sq'));
 for (const r of rows) if (!(r.theme in themes)) throw new Error(`politikat: "${r.key}" nuk ka temë`);
 
@@ -140,15 +140,11 @@ const most = Math.max(...entries.map((r) => proposals(r).length));
 const heat = (n: number) => Math.round(100 * (n / most) ** .65);
 const recOf = new Map(recommendations.map((r) => [r.id, r]));
 const titleOf = new Map(rows.map((r) => [r.key, r.title]));
-/** The bashki of the new map that need each policy most, by its priority there. */
-const neediest = new Map<string, { city: (typeof newMapCities)[number]; priority: number }[]>();
-for (const city of newMapCities) for (const s of scoreCity(city)) if (s.priority != null) neediest.set(s.rec.id, [...(neediest.get(s.rec.id) ?? []), { city, priority: s.priority }]);
-for (const list of neediest.values()) list.sort((x, y) => y.priority - x.priority);
 const listData = JSON.stringify({ rows: rowData, costs: costLabels, basics: Object.fromEntries(groupKeys.map((k) => [k, `${groups[k].yes}, jo ${groups[k].no}`])) }).replace(/</g, '\\u003c');
 interface Filter { key: string; label?: string; options: string[][] }
 /** A dropdown holds one filter, or several under their own headings. */
 const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
-  { label: 'Lloji', filters: [{ key: 'lloji', options: [['tona', 'Politikat tona'], ['kerkese', '🦩 Kërkesë e protestës'], ['tjera', 'Ende pa politikë tonë']] }] },
+  { label: 'Lloji', hint: '“Të përshtatura” janë ato që Plani27 i ka shkruar për bashkitë shqiptare. Idetë nga Evropa nuk i kemi përshtatur ende; kjo nuk do të thotë se vlejnë më pak.', filters: [{ key: 'lloji', options: [['tona', 'Të përshtatura për Shqipërinë'], ['kerkese', '🦩 Kërkesë e protestës'], ['tjera', 'Ide nga Evropa']] }] },
   { label: 'Tema', filters: [{ key: 'tema', options: Object.entries(themes) }] },
   { label: 'Profili', hint: 'Lloji i qytetit tregon politikat që u duhen sidomos atyre qyteteve; të tjerat vlejnë njësoj për të gjitha.', filters: [
     { key: 'madhesia', label: 'Madhësia', options: sizeKeys.map((k) => [k, `${sizes[k].label}, ${sizes[k].range}`]) },
@@ -162,7 +158,7 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
   <section class="hero hero--compact">
     <p class="eyebrow eyebrow--display">Politikat · 2027–2031</p>
     <h1><span>Çfarë</span> <span class="pink">propozojmë</span></h1>
-    <p class="lead">{rows.length} politika për bashkitë, dhe {policies.length} propozimet e kandidatëve në qytete të Evropës pas tyre: hap një rresht për të parë kush, ku dhe me cilin burim.</p>
+    <p class="lead">{rows.length} politika të përshtatura për Shqipërinë dhe {otherPolicies.length} ide nga Evropa, nga {policies.length} propozime të kandidatëve në zgjedhje vendore: hap një rresht për të parë kush, ku dhe me cilin burim.</p>
   </section>
   <LayerNav family="politikat" />
 
@@ -197,7 +193,7 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
             <optgroup label="Për bashkinë">
               <option value="flamingo">↓ Më shumë parime Flamingo</option>
               <option value="kosto">↓ Kostoja më e ulët</option>
-              <option value="bashki">↓ Vlen për më shumë bashki</option>
+              <option value="bashki">↓ Në më shumë programe</option>
             </optgroup>
             <option value="titulli">↓ Sipas alfabetit</option>
           </select>
@@ -210,24 +206,25 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
 
     <div class="list" id="lista">
       {entries.map((r) => (
-        <article class="policy" style={`--heat:${heat(proposals(r).length)}%`} id={r.key.replace(':', '-')} data-row data-tema={r.theme} data-lloji={r.other ? 'tjera' : demandedPolicies[r.key] ? 'tona kerkese' : 'tona'} data-baza={r.other ? '' : r.group} data-madhesia={sizesOf(r).join(' ')} data-profili={profilesFor(r).join(' ')} data-parimi={r.flamingo.join(' ')} data-mbeshtet={[...(r.europe.common ? ['gjithe'] : []), ...ownOf(r)].join(' ')} data-text={textOf(r)}>
+        <article class="policy" style={`--heat:${heat(proposals(r).length)}%`} id={r.key.replace(':', '-')} data-korrigjo={r.title} data-row data-tema={r.theme} data-lloji={r.other ? 'tjera' : demandedPolicies[r.key] ? 'tona kerkese' : 'tona'} data-baza={r.other ? '' : r.group} data-madhesia={sizesOf(r).join(' ')} data-profili={profilesFor(r).join(' ')} data-parimi={r.flamingo.join(' ')} data-mbeshtet={[...(r.europe.common ? ['gjithe'] : []), ...ownOf(r)].join(' ')} data-text={textOf(r)}>
           <h3><a href={`#${r.key.replace(':', '-')}`} aria-haspopup="dialog">{r.title}</a>{demandedPolicies[r.key] && <span class="flamingo" role="img" aria-label="Kërkesë e Revolucionit Flamingo" title="Kërkesë e Revolucionit Flamingo">🦩</span>}{noteOf(r) && <small class="where"><span class="sr-only">Ku vlen: </span>{noteOf(r)}</small>}</h3>
           <div class="policy__bar" aria-hidden="true">{compositionOf(r).map((c) => <i style={`--c:${c.color};flex-grow:${c.n}`} title={`${c.label}: ${c.n}`}></i>)}</div>
           <b class="policy__n">{proposals(r).length}<span class="sr-only"> propozime në Evropë</span></b>
           <small class="policy__sorted" data-sorted></small>
           <template>
-            <p class="tags">{r.other ? <span class="tag tag--none">Ende pa politikë tonë</span> : <span class="sr-only">Parimet Flamingo: </span>}{principlesOf(r).map((f) => <><span class:list={['tag', !demanded(f) && 'tag--added']}>{flamingoPrinciples[f].label}</span>{' '}</>)}</p>
+            <p class="tags">{r.other ? <span class="tag tag--none">Ide nga Evropa</span> : <><span class="tag tag--none">E përshtatur për Shqipërinë</span>{' '}<span class="sr-only">Parimet Flamingo: </span></>}{principlesOf(r).map((f) => <><span class:list={['tag', !demanded(f) && 'tag--added']}>{flamingoPrinciples[f].label}</span>{' '}</>)}</p>
             <p class="ref"><b>{counted(proposals(r).length)} në Evropë</b> · {backed(r)}</p>
             <div class="mix">
               <p class="mix__title">{listCount(proposals(r))} lista partish</p>
               <div class="mix__bar" aria-hidden="true">{compositionOf(r).map((c) => <i style={`--c:${c.color};flex-grow:${c.n}`} title={`${c.label}: ${c.n}`}></i>)}</div>
               <p class="mix__key">{compositionOf(r).map((c) => <span><i style={`--c:${c.color}`} aria-hidden="true"></i>{c.short} <b>{c.n}</b></span>)}</p>
             </div>
-            {r.other === 'politike' && <p class="pop__lead">E propozuan kandidatë në Evropë, por nuk është te politikat tona. Mund të jetë jashtë kompetencave të bashkisë ose kundër asaj që propozojmë. Propozimet i ka grupuar Plani27.</p>}
-            {r.other === 'pergjithshme' && <p class="pop__lead">Këto propozime thonë çfarë duhet përmirësuar, por jo si. Prandaj nuk i kemi vendosur te asnjë politikë.</p>}
+            {r.other === 'politike' && <p class="pop__lead">E propozuan kandidatë në Evropë. Nuk e kemi përshtatur ende për Shqipërinë: nuk kemi caktuar si zbatohet dhe si matet. Propozimet i ka grupuar Plani27.</p>}
+            {r.other === 'politike' && <dl class="pop__facts"><div><dt>Kush vendos</dt><dd>{levels[r.europe.service.level].label}</dd></div></dl>}
+            {r.other === 'pergjithshme' && <p class="pop__lead">Këto propozime thonë çfarë duhet përmirësuar, por jo si. Prandaj nuk i kemi lidhur me asnjë politikë.</p>}
             {!r.other && <><p class="pop__lead">{r.body}</p>
             <dl class="pop__facts">
-              <div><dt>Kosto</dt><dd>{costLabels[r.europe.cost]}</dd></div>
+              {r.europe.cost && <div><dt>Kosto</dt><dd>{costLabels[r.europe.cost]}</dd></div>}
               {recOf.get(r.key) && <div><dt>Koha</dt><dd>{recOf.get(r.key)!.months} muaj</dd></div>}
               <div><dt>Ndryshon</dt><dd>{r.europe.effects.map((e) => effects[e].toLowerCase()).join(', ')}</dd></div>
               <div><dt>Kush vendos</dt><dd>{levels[r.europe.service.level].label}</dd></div>
@@ -261,9 +258,9 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
               <h4>Çfarë duhet kontrolluar para premtimit</h4>
               <ul class="why"><li><b>Ekspertët.</b> {recOf.get(r.key)!.evidence.expert}</li><li><b>Banorët.</b> {recOf.get(r.key)!.evidence.survey}</li></ul>
             </>}
-            {neediest.has(r.key) && <>
-              <h4>Ku duhet më shumë në Shqipëri</h4>
-              <p>{neediest.get(r.key)!.slice(0, 6).map((n, i) => <>{i > 0 && ', '}<a href={cityHref(n.city.slug)}>{n.city.name}</a></>)}. <small>Sipas të dhënave të hapura; kontrolloje në terren.</small></p>
+            {!!r.cities && <>
+              <h4>Ku e sugjerojmë</h4>
+              <p>{r.cities === newMapCities.length ? 'Në çdo bashki: është pjesë e bërthamës, që e ka çdo program.' : <>{suggestedIn.get(r.key)!.slice(0, 6).map((c, i) => <>{i > 0 && ', '}<a href={cityHref(c.slug)}>{c.name}</a></>)}{r.cities > 6 && ` dhe ${r.cities - 6} të tjera`}. <small>Sipas të dhënave të hapura; kontrolloje në terren.</small></>}</p>
             </>}
             {r.europe.excludes && titleOf.has(r.europe.excludes) && <><h4>Nuk shkon bashkë me</h4><p><a href={`#${r.europe.excludes}`}>{titleOf.get(r.europe.excludes)}</a></p></>}
             {sizesOf(r).length > 0 && <><h4>Ku vlen</h4>
@@ -275,8 +272,9 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
               <li>Plani: {groups[r.group].yes}, jo {groups[r.group].no}</li>
               <li>Evropa: {r.frameworks.map((f, i) => <>{i > 0 && ', '}<a href={frameworks[f].url} target="_blank" rel="noreferrer">{frameworks[f].name}</a></>)}</li>
               <li>Kosto dhe koha janë vlerësime të Planit27, pa kontroll nga ekspertët.</li>
-              <li>{r.cities === undefined ? 'Draft: ende pa vlerësim për çdo bashki dhe jo në votim.' : `Vlen për ${r.cities} nga ${cities.length} bashkitë e sotme.${r.draft ? ' Draft.' : ''}`}</li>
+              <li>{r.cities ? `Në programin e ${r.cities} nga ${newMapCities.length} bashkive të hartës së re.` : 'Tani nuk është në programin e asnjë bashkie.'}{r.draft && ' Draft.'}</li>
             </ul></>}
+            <p class="sides"><a href={`${b}raporto/#korrigjo`} data-korrigjo-lidhja={r.key.replace(':', '-')}>Korrigjo këtë politikë</a></p>
           </template>
         </article>
       ))}
@@ -292,6 +290,7 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
     </dialog>
     <p class="foot">Banorët votojnë te faqja e bashkisë së tyre. <a href={`${b}metodologjia/kornizat/`}>Kornizat dhe parimet</a> · <a href={`${b}raporto/`}>Dërgo një ide</a></p>
   </section>
+  <PolicyStats />
 
   <script type="application/json" id="evropa-data" set:html={europeJson} />
   <script type="application/json" id="lista-data" set:html={listData} />
@@ -334,7 +333,7 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
     majtas: percent, gjelber: percent, qender: percent, djathtas: percent,
     tjeter: (r) => `${Math.round(data[r.id].tjeter)}% e listave të pavarura dhe të tjera`,
     kosto: (r) => (costs[data[r.id].kosto] ? `kosto ${costs[data[r.id].kosto]}` : ''),
-    bashki: (r) => (data[r.id].bashki < 0 ? 'ende pa vlerësim për bashkitë' : `vlen për ${data[r.id].bashki} bashki`),
+    bashki: (r) => (data[r.id].bashki < 0 ? 'ide nga Evropa, në asnjë program' : data[r.id].bashki ? `në programin e ${data[r.id].bashki} ${data[r.id].bashki === 1 ? 'bashkie' : 'bashkive'}` : 'në asnjë program'),
   };
   const order = () => {
     const by = sort.value, up = by === 'kosto' ? -1 : 1;
@@ -343,10 +342,10 @@ const dropdowns: { label: string; hint?: string; filters: Filter[] }[] = [
     for (const r of rows) $('[data-sorted]', r).textContent = shown[by]?.(r) ? shown[by](r) : '';
     $('[data-own-note]').hidden = !camp || !!by;
   };
-  /** How many of our policies and of the European proposals the choices leave; a proposal behind two policies counts once. */
+  /** How many adapted policies, ideas from Europe and European proposals the choices leave; a proposal behind two policies counts once. */
   const found = (match: Set<HTMLElement>) => {
     const all = [...match], tona = all.filter((r) => has(r, 'lloji', ['tona'])).length, seen = new Set(all.flatMap((r) => positions.get(r)!));
-    return [tona && `${tona} ${tona === 1 ? 'politikë jona' : 'politika tona'}`, all.length - tona && `${all.length - tona} ${all.length - tona === 1 ? 'tjetër' : 'të tjera'} nga Evropa`, `${seen.size} nga ${europe.length} propozime`].filter(Boolean).join(' · ');
+    return [tona && `${tona} ${tona === 1 ? 'politikë e përshtatur' : 'politika të përshtatura'}`, all.length - tona && `${all.length - tona} ide nga Evropa`, `${seen.size} nga ${europe.length} propozime`].filter(Boolean).join(' · ');
   };
   const positions = new Map(rows.map((r) => [r, $<HTMLTemplateElement>('template', r).content.querySelector<HTMLElement>('[data-proposals]')!.dataset.proposals!.split(' ')]));
   const remember = () => {

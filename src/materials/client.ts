@@ -95,7 +95,7 @@ async function svgOf(format: Format, el: El, colors: Map<string, string>, editab
 const pagesOf = (id: string, facts: CityFacts, texts: Texts, opts: Options, scheme: Scheme) => {
   const d = designs[id];
   if (!d) throw new Error(`No design ${id}`);
-  return { format: d.format, pages: d.build(facts, texts, opts), colors: colorMap(scheme) };
+  return { format: d.format, pages: d.build(facts, opts.pergjegjesia ? texts : { ...texts, pergjegjesia: '' }, opts), colors: colorMap(scheme) };
 };
 
 /** One SVG per page, for the preview. */

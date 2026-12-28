@@ -1,8 +1,8 @@
 ---
-/** The programme is now the top of the city's page (CityPolicies.astro). The view by political direction is at /metodologjia/programi/. */
+/** The programme is now the top of the city's page (CityPolicies.astro). How it is put together is at /metodologjia/programi/. */
 import Moved from '../../../components/Moved.astro';
 import { allCities } from '../../../data/bashkite/cities.ts';
 export const getStaticPaths = () => allCities.map((c) => ({ params: { city: c.slug } }));
 const { city } = Astro.params;
 ---
-<Moved to={`${city}/#politikat`} anchors={{ drejtimi: `metodologjia/programi/?bashkia=${city}`, njesite: `${city}/#renditja` }} />
+<Moved to={`${city}/#politikat`} anchors={{ drejtimi: `${city}/#politikat`, njesite: `${city}/#renditja` }} />

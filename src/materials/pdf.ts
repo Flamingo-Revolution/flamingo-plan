@@ -5,6 +5,7 @@
  */
 import { PDFDocument, rgb } from 'pdf-lib';
 import { BLEED, type Format } from './kit.ts';
+import { MATERIAL_LICENCE, partyTerms } from '../licencat.ts';
 
 const pt = (mm: number) => (mm * 72) / 25.4;
 /** Space around the bleed for the marks, and the marks' length; they start 1 mm outside the bleed. */
@@ -15,6 +16,7 @@ export async function assemblePdf(title: string, f: Format, pngs: Uint8Array[], 
   const doc = await PDFDocument.create();
   doc.setTitle(`${title} · Plani27`);
   doc.setCreator('Plani27');
+  doc.setSubject(`Licenca: ${MATERIAL_LICENCE.name} ${MATERIAL_LICENCE.version}. ${partyTerms}`);
   const b = f.bleed ? BLEED : 0;
   const m = marks && b ? MARGIN : 0;
   const W = pt(f.w + 2 * b), H = pt(f.h + 2 * b);

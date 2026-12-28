@@ -81,7 +81,6 @@ export const offeredUnder = (s: PublicService) => offered.filter((o) => o.compet
 
 /** Services on e-Albania per institution in 2023; `gjithsej` is the total, so the institutions not named are the rest. */
 const scaleRows = csvRows(scaleCsv, 'shkalla.csv').map((r) => ({ id: r.institucioni, name: r.emri, count: Number(r.sherbime) }));
-export const scaleTotal = scaleRows.find((r) => r.id === 'gjithsej')!.count;
 export const scale = scaleRows.filter((r) => r.id !== 'gjithsej');
 
 /** `mungon`: the function was not in the law yet. */

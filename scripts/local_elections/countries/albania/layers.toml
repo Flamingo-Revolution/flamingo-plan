@@ -233,6 +233,14 @@ unit = "% e banesave të banuara"
 label = "Banesa me tualet brenda banesës"
 unit = "% e banesave të banuara"
 
+[variables."infrastructure.vacant_homes_share"]
+label = "Banesa të pabanuara"
+unit = "% e banesave"
+
+[variables."infrastructure.apartment_share"]
+label = "Banesa në pallate"
+unit = "% e banesave të banuara"
+
 # Governance: how the bashki is run. Only what a source records for every bashki, or says "unknown" for.
 [variables."governance.ppv_approved"]
 label = "Plan i Përgjithshëm Vendor i miratuar"
@@ -394,6 +402,8 @@ households = "population.households"
 "social.air_conditioner_share" = [["hh_air_conditioner"], "households"]
 "infrastructure.piped_water_share" = [["dwellings_piped_water"], "dwellings_inhabited"]
 "infrastructure.flush_toilet_share" = [["dwellings_flush_toilet"], "dwellings_inhabited"]
+"infrastructure.vacant_homes_share" = [["dwellings_vacant"], "dwellings"]
+"infrastructure.apartment_share" = [["blocks_inhabited"], "dwellings_inhabited"]
 
 # Work by qark (labour force survey 2025): there is no figure by bashki, so the qark's stands in (proxy).
 [[tables]]
@@ -569,7 +579,5 @@ tregje-fermeret = "social.agriculture_jobs_share"
 agroturizem = "social.agriculture_jobs_share"
 praktika-me-page = "social.unemployment_rate"
 zyra-kthimit = "population.returned_share"
-bursa-kthimit = "population.returned_share"
-keshill-diaspores = "population.returned_share"
 banesa-profesionistet = "population.returned_share"
 qender-pune-distance = "population.returned_share"

@@ -14,7 +14,6 @@ import PseudoCode from '../../components/PseudoCode.astro';
 import '../../styles/metodologjia.css';
 import { indexPillars, pillarKeys, pillars } from '../../data/treguesit/pillars.ts';
 import { cities, country, fetchedLabel, fmt } from '../../data/bashkite/cities.ts';
-import { competences, costLabels, quadrants, recommendations, tierLabels, weights } from '../../data/politikat/recommendations.ts';
 import { caseCities, methodHref, refHref, refNo, repo, repoName, sourcedCases } from '../../data/faqet/methodology.ts';
 import { absorbedBy, listSq, receivers, reform } from '../../data/bashkite/merger.ts';
 
@@ -27,25 +26,22 @@ git diff --stat data/generated   # bosh = të njëjtat shifra si tonat`;
 /** Anchors of the single page this section once was, now elsewhere. */
 const elsewhere: Record<string, string> = {
   cfare: '#riprodhimi', pergatitja: '#riprodhimi', hyrjet: '#riprodhimi', daljet: '#riprodhimi', verifikimi: '#riprodhimi', pseudokodi: '#llogaritjet',
-  'pikat-vendore': '#standarde-vendore', katalogu: `${base}politikat/`,
+  katalogu: `${base}politikat/`, prioriteti: '#programi', 'ekspertet-pike': '#programi', realizueshmeria: '#programi', matrica: '#programi',
   ...Object.fromEntries(['referencat', 'burimet', 'korniza', 'parimet'].map((x) => [x, methodHref('kornizat', x)])),
 };
 
-const w = weights;
-/** A weight as a share: 0.4 → "40%". */
-const pc = (x: number) => `${Math.round(x * 100)}%`;
 const indexLabels = indexPillars.map((k) => pillars[k].label.toLowerCase());
 
 const parts = [
   { id: 'ideja', label: 'Ideja' },
   { id: 'rregullat', label: 'Rregullat' },
   { id: 'llogaritjet', label: 'Nga harta te përqindjet' },
-  { id: 'nderhyrjet', label: 'Nga përqindjet te programi' },
+  { id: 'nderhyrjet', label: 'Nga shifrat te programi' },
   { id: 'riprodhimi', label: 'Riprodhoje vetë' },
   { id: 'procesi', label: 'Protokollet' },
 ];
 ---
-<Base title="Metodologjia · Plani27" description="Metoda e Plani27 me fjalë: si nga harta e hapur dalin përqindjet e aksesit, prioritetet dhe programi i çdo bashkie, me arsyen e çdo zgjedhjeje.">
+<Base title="Metodologjia · Plani27" description="Metoda e Plani27 me fjalë: si nga harta e hapur dalin përqindjet e aksesit, dhe programi i çdo bashkie, me arsyen e çdo zgjedhjeje.">
   <section class="hero">
     <p class="eyebrow eyebrow--display">Metodologjia</p>
     <h1><span>Si llogaritet</span><span class="pink">çdo shifër</span></h1>
@@ -64,16 +60,16 @@ const parts = [
     <div class="section-heading">
       <p class="eyebrow">1 · Ideja</p>
       <h2>Nga profili te politikat</h2>
-      <p>Vlerësimi i një bashkie ka katër fusha: shërbimet, aksesi, cilësia dhe integriteti. Prej tyre nxjerrim prioritetet dhe programin.</p>
+      <p>Vlerësimi i një bashkie ka katër fusha: shërbimet, aksesi, cilësia dhe integriteti. Prej tyre nxjerrim problemet dhe programin.</p>
     </div>
     <ol class="prose">
-      <li><b>Profili.</b> Fillojmë nga çfarë është bashkia: qytet, qytezë a zonë rurale, dhe a ka lumë, det, industri apo kufi. Mund të jetë disa njëherësh. <a href={methodHref('profilet')}>Matrica e profileve</a> tregon profilet e çdo bashkie, çfarë kërkon secili dhe cilat politika i shkojnë. Draftet e programeve sipas drejtimit e ndjekin; prioritetet e pikave jo.</li>
+      <li><b>Profili.</b> Fillojmë nga çfarë është bashkia: qytet, qytezë a zonë rurale, dhe a ka lumë, det, industri apo kufi. Mund të jetë disa njëherësh. <a href={methodHref('profilet')}>Matrica e profileve</a> tregon profilet e çdo bashkie, çfarë kërkon secili dhe cilat politika i shkojnë. Programi i ndjek.</li>
       <li><b>Kufijtë.</b> Për çdo bashki marrim njësitë e saj administrative dhe i ndajmë në qytet dhe fshat.</li>
       <li><b>Shërbimet.</b> Nga harta e hapur, me korrigjimet e ekspertëve dhe banorëve, nxjerrim ku janë kopshtet, shkollat, qendrat shëndetësore, parqet e të tjera.</li>
       <li><b>Banesat.</b> Numërojmë ndërtesat e banimit, dhe një pallat peshon më shumë se një shtëpi.</li>
       <li><b>Aksesi.</b> Për çdo kategori, sa nga banesat kanë një shërbim afër.</li>
-      <li><b>Dy pikë.</b> Çdo pikë e programit që kalon <a href={methodHref('kornizat')}>dy portat</a> merr një prioritet dhe një realizueshmëri, pa u shkrirë në një.</li>
-      <li><b>Programi.</b> Gjashtë pikat e bashkisë zgjidhen nga këto dy pikë, një nga një.</li>
+      <li><b>Problemet.</b> Shifrat dhe dokumentet tregojnë çfarë mungon në bashki, dhe çfarë është më keq se te të tjerat.</li>
+      <li><b>Programi.</b> Për çdo problem zgjedhim një politikë që ka kaluar <a href={methodHref('kornizat')}>dy portat</a>. Një bërthamë e përbashkët hyn në çdo bashki.</li>
     </ol>
     <div class="keypoints">
       <div class="callout callout--pink">
@@ -161,7 +157,7 @@ const parts = [
         <summary><span class="num">3.4</span><span><h3>Aksesi, cilësia dhe treguesi</h3><p>Formulat që japin përqindjet në faqe.</p></span></summary>
         <div class="method-block__body prose">
           <p>Një banesë <b>arrin</b> një kategori kur një shërbim i asaj kategorie është brenda pragut, në vijë ajrore. <b>Aksesi</b> i një kategorie është pjesa e sipërfaqes së banimit që e arrin, në përqindje. <b>Treguesi</b> (Mbulimi) është mesatarja e aksesit në {indexLabels.length} kategori: {listSq(indexLabels)}. <b>Cilësia</b>, aty ku shërbimet janë vlerësuar, është vlerësimi më i mirë që arrin çdo banesë, mesatarisht; kur asnjë shërbim i arritshëm nuk është vlerësuar, mbetet bosh, jo zero.</p>
-          <p class="why"><b>Pse kështu.</b> Treguesi është mesatare e thjeshtë, pa pesha mes kategorive: çdo peshë do të ishte gjykim ynë për çfarë vlen më shumë, dhe atë e lëmë për prioritetet, ku duket hapur.</p>
+          <p class="why"><b>Pse kështu.</b> Treguesi është mesatare e thjeshtë, pa pesha mes kategorive: çdo peshë do të ishte gjykim ynë për çfarë vlen më shumë.</p>
           <p class="limit"><b>Kufiri.</b> Distanca nuk ndjek rrugët: lumi, pjerrësia, trotuari dhe hyrjet e mbyllura mund ta zgjasin udhëtimin real. Prania në hartë nuk tregon kapacitet, orar ose nëse shërbimi funksionon, përveç kur ka korrigjim.</p>
           <PseudoCode step="aksesi" />
         </div>
@@ -179,7 +175,7 @@ const parts = [
             <li>Njësitë e bashkive të vjetra kalojnë të plota te bashkia e re, pa u rillogaritur.</li>
             <li>Banesat, sipërfaqja e banimit dhe popullsia (Censusi 2023) mblidhen.</li>
             <li>Aksesi rillogaritet nga sipërfaqja me dhe pa akses e të gjitha pjesëve; treguesi del prej tij si më sipër.</li>
-            <li>Renditja dhe krahasimi për prioritetin bëhen mes {reform.after} bashkive, jo {reform.before}.</li>
+            <li>Renditja dhe krahasimi bëhen mes {reform.after} bashkive, jo {reform.before}.</li>
           </ul>
           <p class="why"><b>Pse kështu.</b> Reforma i zhvendos njësitë administrative të plota, pa ndarë asnjë, ndaj bashkia e re është shuma e saktë e të vjetrave. Aksesi nuk mund të jetë mesatarja e thjeshtë e dy përqindjeve: një bashki e madhe me shumë banesa duhet të peshojë më shumë se një e vogël, ndaj mblidhen sipërfaqet e banimit me dhe pa akses, si në çdo hap tjetër. Shërbimet afër kufirit janë numëruar tashmë për fqinjin (hapi 3.2), ndaj bashkimi nuk e ndryshon aksesin e asnjë banese: ndryshojnë vetëm totalet dhe renditja.</p>
           <p class="why"><b>Si shfaqet.</b> Zgjedhjet e 2027 mbahen me hartën e re, ndaj tabela kryesore, menuja e qyteteve dhe indeksi i lëkundjes tregojnë {reform.after} bashkitë e saj. Secila nga {receivers.length} bashkitë e bashkuara shënohet me një + pas emrit (p.sh. <a href={`${import.meta.env.BASE_URL}kavaje-plus/`}>Kavajë+</a> = Kavajë + Rrogozhinë) dhe llogaritet si më sipër. Faqet e {reform.before} bashkive të sotme mbeten, sepse ato qeverisin deri në 2027 dhe kanë kryetarët, skandalet dhe raportimet e tyre: hapen nga shiriti i reformës në krye të faqes së bashkisë së bashkuar. Skandalet, raportimet dhe korrigjimet e hartës së bashkisë së bashkuar janë ato të pjesëve të saj; kandidatët e 2027 do të shtohen kur të njihen.</p>
@@ -194,83 +190,30 @@ const parts = [
   <!-- 4 · Percentages to the programme -->
   <section class="section part" id="nderhyrjet">
     <div class="section-heading">
-      <p class="eyebrow">4 · Nga përqindjet te programi</p>
-      <h2>Dy pikë që nuk shkrihen</h2>
-      <p>Llogariten gjatë ndërtimit të faqes. Çdo pikë që ka kaluar <a href={methodHref('kornizat')}>dy portat</a> merr për çdo bashki dy pikë 0–100: <b>prioritetin</b> (sa ka nevojë bashkia) dhe <b>realizueshmërinë</b> (sa realiste brenda mandatit). Nuk i bashkojmë në një notë, sepse një nevojë e madhe që kërkon dhjetë vjet dhe një punë e vogël që bëhet nesër janë vendime të ndryshme.</p>
+      <p class="eyebrow">4 · Nga shifrat te programi</p>
+      <h2>Një program për çdo bashki</h2>
+      <p>Programi nis nga problemet e bashkisë, jo nga një listë e gatshme. Është i njëjti te faqja e bashkisë, te harta e kreut, te memoja dhe te materialet e fushatës.</p>
     </div>
 
     <div class="blocks">
-      <details class="method-block" id="prioriteti">
-        <summary><span class="num">4.1</span><span><h3>Prioriteti</h3><p>Mungesa absolute, mungesa relative, ekspertët dhe shenja “?”.</p></span></summary>
-        <div class="method-block__body prose">
-          <p>Për çdo rekomandim shohim njësitë e bashkisë ku ai vlen (qytet, fshat ose të gjitha), me të paktën 50 banesa.</p>
-          <ul>
-            <li><b>Mungesa absolute:</b> sa larg objektivit 2031 janë banesat e këtyre njësive, mesatarisht.</li>
-            <li><b>Mungesa relative:</b> sa nga bashkitë e tjera kanë mungesë më të vogël.</li>
-            <li><b>Pjesa e të dhënave</b> është {pc(w.need.absolute)} mungesa absolute dhe {pc(w.need.relative)} ajo relative, 0–100.</li>
-            <li><b>Pjesa e ekspertëve:</b> nota mesore 1–5, e kthyer në 0–100.</li>
-            <li><b>Prioriteti</b> është mesatarja e të dhënave ({pc(w.priority.data)}), ekspertëve ({pc(w.priority.expert)}) dhe anketës ({pc(w.priority.survey)}), duke llogaritur vetëm pjesët që ekzistojnë.</li>
-          </ul>
-          <p class="why"><b>Pse dy mungesa.</b> Mungesa absolute mat sa larg është bashkia nga objektivi 2031. Por OSM është e paplotë: pa mungesën relative, pothuajse çdo bashki do të dilte me nevojë maksimale për kopshte. Për rekomandimet që janë vetë një renditje, prioriteti është vetëm mungesa absolute. Disa rekomandime kanë matje tjetër, p.sh. madhësia e klasës nga INSTAT.<sup><a href={refHref('instat')}>[{refNo.instat}]</a></sup></p>
-          <p class="why"><b>Pse “?”.</b> Kur në asnjë njësi nuk është hartëzuar asnjë shërbim i asaj kategorie, ka më shumë gjasa që mungon harta sesa shërbimi. Pika shkon te “Verifiko së pari”, jo te “Fillo”. Qeverisja e mirë nuk ka ende tregues të krahasueshëm: prioritetin e merr vetëm nga ekspertët.</p>
-          <PseudoCode step="prioriteti" />
-        </div>
-      </details>
-
-      <details class="method-block" id="ekspertet-pike">
-        <summary><span class="num">4.2</span><span><h3>Pjesa e ekspertëve</h3><p>Notat 1–5, mesorja, mospajtimi dhe verifikimi në terren.</p></span></summary>
-        <div class="method-block__body prose">
-          <p>Llogariten vetëm vlerësimet e rishikuara, me të paktën {weights.expert.minRaters} vlerësues. Përdorim mesoren, që një notë e skajshme të mos e zhvendosë rezultatin; kur ekspertët nuk pajtohen, faqja e shënon. Verifikimi në terren zgjidh shenjën “?”.</p>
-          <p>Si mblidhen këto vlerësime, e gjen te <a href="#vleresimi-ekspert">Protokollet</a>.</p>
-        </div>
-      </details>
-
-      <details class="method-block" id="realizueshmeria">
-        <summary><span class="num">4.3</span><span><h3>Realizueshmëria dhe matrica</h3><p>Kompetenca, përballueshmëria, koha dhe pesë grupet.</p></span></summary>
-        <div class="method-block__body prose">
-          <p>Realizueshmëria, 0–100, ka tri pjesë: <b>kompetenca</b> ({pc(w.feasibility.competence)}), sa e ka në dorë bashkia; <b>përballueshmëria</b> ({pc(w.feasibility.affordability)}), kostoja krahasuar me madhësinë e bashkisë; dhe <b>koha</b> ({pc(w.feasibility.time)}), nëse bëhet brenda mandatit. Bashkë me prioritetin, ajo e vendos pikën në një nga grupet e matricës: kufiri është {w.split.priority} për prioritetin dhe {w.split.feasibility} për realizueshmërinë.</p>
-          <h4>Kompetenca</h4>
-          <ul>{Object.values(competences).map((c) => <li>{c.label}: <b>{c.score}</b></li>)}</ul>
-          <p>Nga Ligji 139/2015; shiko <a href={methodHref('kornizat', 'ligji')}>kornizat vendore</a>.</p>
-          <p>Përballueshmëria krahason brezin e kostos ({costLabels[1]} deri {costLabels[3]}) me popullsinë e Censusit 2023; koha jep pikë të plota për një punë deri në 12 muaj dhe një të pestën për një punë mbi 48 muaj.</p>
-          <h4 id="matrica">Matrica e vendimit</h4>
-          <ul class="quadrants">
-            {Object.entries(quadrants).map(([k, q]) => <li class={`q q--${k}`}><b>{q.label}</b><span>{q.hint}</span></li>)}
-          </ul>
-          <PseudoCode step="realizueshmeria" />
-        </div>
-      </details>
-
       <details class="method-block" id="programi">
-        <summary><span class="num">4.4</span><span><h3>Programi: si zgjidhen gjashtë të parat</h3><p>Algoritmi, pa zgjedhje me dorë.</p></span></summary>
+        <summary><span class="num">4.1</span><span><h3>Programi: si zgjidhen politikat</h3><p>Nga problemi te politika, me të njëjtat rregulla kudo.</p></span></summary>
         <div class="method-block__body prose">
-          <ol>
-            <li>Kandidatët janë pikat me prioritet të paktën {w.tier.minPriority} dhe pa shenjën “?”.</li>
-            <li>Gjashtë herë radhazi zgjidhet pika me renditjen më të lartë: {pc(w.tier.priority)} prioriteti, {pc(w.tier.feasibility)} realizueshmëria, minus {w.tier.domainPenalty} pikë për çdo pikë të zgjedhur më parë në të njëjtën fushë. Në barazim fiton më e realizueshmja.</li>
-            <li>Nëse nuk mjaftojnë, plotësohet me pikat “?” dhe pastaj me ato të qeverisjes.</li>
-            <li>Tri të parat janë “{tierLabels.must.label}”, tri të tjerat “{tierLabels.second.label}”.</li>
-          </ol>
-          <p class="why"><b>Pse penaltia.</b> Pa të, programi i një bashkie me shumë mungesa në arsim do të ishte gjashtë pika arsimi. Penaltia e shtrin programin në fusha të ndryshme, por është mjaft e vogël sa një nevojë e dobët të mos e kalojë një nevojë të fortë.</p>
+          <p>Shohim ku bashkia është më keq se të tjerat dhe ku ka nevojë të fortë si shumica. Për çdo problem zgjedhim një politikë, dhe më të rëndësishmet zënë dhjetë vende. Asnjë krah politik dhe asnjë kosto nuk ndikon në zgjedhje. <a href={methodHref('programi')}>Hapat dhe një shembull për çdo bashki</a></p>
+          <p class="why"><b>Pse kështu.</b> Disa nevoja janë të forta pothuajse kudo. Po t’i rendisnim vetëm sipas forcës, çdo bashki do të kishte të njëjtin program. Prandaj problemet e veçanta kanë vendet e tyre.</p>
           <PseudoCode step="programi" />
         </div>
       </details>
 
-      <details class="method-block" id="standarde-vendore">
-        <summary><span class="num">4.5</span><span><h3>Pikat standarde dhe pikat vendore</h3><p>Çfarë vlen për të 61 bashkitë dhe çfarë vetëm për një.</p></span></summary>
-        <div class="method-block__body prose">
-          <p>Programi i çdo bashkie ka dy pjesë që nuk përzihen. <b>Pikat standarde</b> janë {recommendations.length} rekomandimet e katalogut, me të njëjtin tekst kudo: krahasohen mes 61 bashkive dhe renditen si më sipër. <b>Pikat vendore</b> i ka vetëm një qytet (në Durrës: përmbytjet dhe porti). Nuk ka me çfarë t'i krahasosh, ndaj nuk renditen: shfaqen te Programi i qytetit, ku banorët votojnë sa i përshtatet. Pikat që i kanë propozuar edhe kandidatë në qytete të Evropës janë te <a href={`${import.meta.env.BASE_URL}politikat/`}>Politikat</a>; si shkruhet një pikë vendore, te <a href="#pike-vendore">Protokollet</a>.</p>
-        </div>
-      </details>
-
       <details class="method-block" id="raportet">
-        <summary><span class="num">4.6</span><span><h3>Raportet: cilat politika kërkojnë ose mbështesin</h3><p>Sa peshon një raport sipas institucionit që e ka shkruar.</p></span></summary>
+        <summary><span class="num">4.2</span><span><h3>Raportet: cilat politika kërkojnë ose mbështesin</h3><p>Sa peshon një raport sipas institucionit që e ka shkruar.</p></span></summary>
         <div class="method-block__body prose">
           <p>Te faqja e çdo bashkie, politikat zgjidhen sipas nevojave që tregojnë shifrat. Raportet ndihmojnë të vendoset cili problem vjen i pari dhe cila politikë i përgjigjet më mirë. Një raport e <b>kërkon</b> politikën kur e propozon ose e ka ndër përparësitë, dhe e <b>mbështet</b> kur gjen problemin që ajo zgjidh ose e ka provuar.</p>
           <table>
             <thead><tr><th scope="col">Kush e ka shkruar</th><th scope="col">E mbështet</th><th scope="col">E kërkon</th><th scope="col">Pse</th></tr></thead>
-            <tbody>{reportTypes.map((t) => <tr><th scope="row">{t.name}{t.institutions.length > 0 && <><br /><small>{t.institutions.join(', ')}</small></>}</th><td>{t.points}</td><td>{2 * t.points}</td><td>{t.why}</td></tr>)}</tbody>
+            <tbody>{reportTypes.map((t) => <tr><th scope="row">{t.name}{t.institutions.length > 0 && <><br /><small>{t.institutions.join(', ')}</small></>}</th><td>{t.points.mbeshtet}</td><td>{t.points.kerkon}</td><td>{t.why}</td></tr>)}</tbody>
           </table>
-          <p>Më shumë peshon KLSH-ja, pastaj institucionet dhe institutet shqiptare, pastaj ato ndërkombëtare. Kush kërkon një politikë jep dyfishin e pikëve, ndaj një raport ndërkombëtar që e kërkon mund të peshojë sa një gjetje e KLSH-së.</p>
+          <p>Kush kërkon një politikë jep më shumë pikë se kush e mbështet. Më shumë peshon KLSH-ja kur e kërkon, dhe më pak bankat. Te <a href={`${import.meta.env.BASE_URL}cilesimet/#pikat-e-raporteve`}>Cilësimet</a> mund të vendosësh pikët e tua.</p>
           <ul>
             <li>Pikët e institucioneve mblidhen. Çdo institucion numërohet një herë për politikë, sado raporte të ketë shkruar; një raport i përbashkët numërohet për institucionin e parë.</li>
             <li>Raportet për bashkinë shihen para atyre për gjithë vendin. Një raport për gjithë vendin e ngre një politikë, por nuk e fut vetëm në program.</li>
@@ -282,7 +225,7 @@ const parts = [
         </div>
       </details>
       <details class="method-block" id="problematikat">
-        <summary><span class="num">4.7</span><span><h3>Problematikat: si hyjnë çështjet e dokumentuara</h3><p>Çfarë bën një çështje për politikat e bashkisë ku ndodhi.</p></span></summary>
+        <summary><span class="num">4.3</span><span><h3>Problematikat: si hyjnë çështjet e dokumentuara</h3><p>Çfarë bën një çështje për politikat e bashkisë ku ndodhi.</p></span></summary>
         <div class="method-block__body prose">
           <p>Te <a href={`${import.meta.env.BASE_URL}problemet/`}>Problematikat</a> kemi {cases.length} çështje me burim. {linkedCases} prej tyre lidhen me politikën që u përgjigjet. Hyjnë në dy mënyra:</p>
           <ul>
@@ -324,10 +267,10 @@ const parts = [
         <div class="method-block__body prose">
           <ol>
             <li>Çfarë u pa, u mat ose u lexua, ku, kur dhe me çfarë burimi. Pa këto, nuk llogaritet.</li>
-            <li>Për një rekomandim: notë 1–5 për nevojën dhe realizueshmërinë, në fletën <b>Vlerësimet</b>, me kod ose rol, jo me emër.</li>
-            <li>Ekipi kontrollon burimin; një ekspert i dytë e rishikon kur ndikon te pikët.</li>
+            <li>Për një rekomandim: notë 1–5 për nevojën dhe realizueshmërinë, në fletën <b>Vlerësimet</b>, me kod ose rol, jo me emër. Notat ende nuk hyjnë në zgjedhjen e politikave.</li>
+            <li>Ekipi kontrollon burimin; një ekspert i dytë e rishikon kur ndikon te programi.</li>
           </ol>
-          <p>Formularët: <a href={`${base}raporto/#ekspertet`}>Problemet → Për ekspertët</a>.</p>
+          <p>Formulari: <a href={`${base}raporto/#korrigjo`}>Raporto → Korrigjo Plani27</a>.</p>
         </div>
       </details>
 
@@ -349,18 +292,6 @@ const parts = [
             <li>Pa të paktën një burim publik me URL, rasti nuk publikohet.</li>
             <li>Çdo rast ka fazën e vet (raportim, hetim, akuzë, gjykim, vendim); një akuzë nuk paraqitet si fajësi.</li>
             <li>Numri i rasteve nuk është “indeks korrupsioni”.</li>
-          </ol>
-        </div>
-      </details>
-
-      <details class="method-block" id="pike-vendore">
-        <summary><span class="num">D</span><span><h3>Një pikë vendore</h3><p>Nga problemi i një qyteti te programi.</p></span></summary>
-        <div class="method-block__body prose">
-          <ol>
-            <li>Situata: vetëm atë që thonë burimet, me URL.</li>
-            <li>Dy portat: një kornizë evropiane dhe një parim i Flamingos (<a href={methodHref('kornizat')}>Kornizat</a>).</li>
-            <li>Kompetenca, kostoja, koha dhe një objektiv i matshëm për 2031.</li>
-            <li>Mbetet “në shqyrtim” derisa ta rishikojnë ekipi dhe ekspertët.</li>
           </ol>
         </div>
       </details>

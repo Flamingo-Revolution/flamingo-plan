@@ -21,6 +21,7 @@ export const leafletA5: Design = {
       pairs[0]?.value && h('div', { flexDirection: 'column', gap: 10 },
         big(120, c.ink, pairs[0].value),
         h('div', { fontSize: 25, fontWeight: 700, lineHeight: 1.2 }, pairs[0].text)),
+      !pairs[0]?.value && pairs[0]?.text && big(52, c.ink, pairs[0].text, { lineHeight: 1.1 }),
       h('div', { justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', background: c.white, border: `4px solid ${c.ink}` },
         brand(o, o.logo ? 44 : 56),
         h('div', { fontFamily: display, fontSize: 30, fontWeight: 700 }, 'Plani27')),

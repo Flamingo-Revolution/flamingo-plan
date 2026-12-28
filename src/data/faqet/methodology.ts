@@ -50,7 +50,7 @@ export const coreFrameworks: { key: FrameworkKey; about: string }[] = [
 /** Which of our fields each EU framework informs, and what we take from it. */
 export const frameworkUse: { key: FrameworkKey; fields: string; take: string; not: string }[] = [
   { key: 'coe12', fields: 'Të gjitha', take: 'Kornizën e përgjithshme: çdo tregues dhe çdo rekomandim lidhet me një ose më shumë nga 12 parimet. Metodën e benchmark-ut ELoGE (vetëvlerësim, prova, zëri i banorëve dhe i këshilltarëve).', not: 'Nuk pretendojmë se bashkitë kanë marrë etiketën ELoGE.' },
-  { key: 'charter', fields: 'Shërbimet · Qeverisja', take: 'Ndarjen e kompetencave dhe parimin e subsidiaritetit: realizueshmëria e një ndërhyrjeje varet nga kush e ka kompetencën.', not: 'Nuk vlerëson bashki të veçanta.' },
+  { key: 'charter', fields: 'Shërbimet · Qeverisja', take: 'Ndarjen e kompetencave dhe parimin e subsidiaritetit: për çdo politikë themi kush e ka kompetencën.', not: 'Nuk vlerëson bashki të veçanta.' },
   { key: 'eqi', fields: 'Cilësia · Integriteti', take: 'Dimensionet (cilësia, paanshmëria, korrupsioni) dhe tipin e pyetjeve për përvojën e qytetarëve me shërbimet publike.', not: 'Është anketë rajonale e BE-së; nuk transferojmë pikë.' },
   { key: 'qol', fields: 'Aksesi · Cilësia', take: 'Pyetjet për kënaqësinë me shërbimet, transportin, gjelbërimin dhe administratën; rregullat e kampionimit.', not: 'Rezultatet e qyteteve të anketuara nuk vlejnë për bashkitë e tjera.' },
   { key: 'eurostat', fields: 'Shërbimet · Aksesi', take: 'Përkufizimet e përbashkëta të qytetit dhe zonës urbane/rurale; fjalorin e treguesve.', not: 'Nuk mbulon bashkitë rurale shqiptare.' },
@@ -58,9 +58,9 @@ export const frameworkUse: { key: FrameworkKey; fields: string; take: string; no
   { key: 'procurement', fields: 'Integriteti', take: 'Sinjalet e matshme të prokurimit: ofertues i vetëm, procedura pa thirrje.', not: 'Pamje e pjesshme; nuk provon korrupsion.' },
   { key: 'oecd', fields: 'Integriteti', take: 'Kriteret për sistemet e integritetit: konflikti i interesit, auditimi, qasja në informacion.', not: 'Kryesisht në nivel vendi.' },
   { key: 'ecReport', fields: 'Qeverisja', take: 'Kontekstin kombëtar për reformën e administratës, decentralizimin dhe antikorrupsionin.', not: 'Nuk vlerëson secilën bashki.' },
-  { key: 'floods', fields: 'Pikat vendore · Mjedisi', take: 'Hartat e rrezikut dhe planet e menaxhimit të përmbytjeve si detyrim publik; standardin për pikat vendore për përmbytjet.', not: 'Zbatimi në Shqipëri është i pjesshëm; nuk e masim.' },
-  { key: 'eia', fields: 'Pikat vendore · Integriteti', take: 'Kur një projekt i madh kërkon vlerësim ndikimi në mjedis dhe çfarë duhet publikuar para vendimit.', not: 'Nuk gjykojmë cilësinë e një VNM-je të veçantë.' },
-  { key: 'nature', fields: 'Mjedisi · Pikat vendore', take: 'Si mbrohen zonat natyrore dhe shpendët (si laguna e Nartës): asnjë projekt që i dëmton pa vlerësim të posaçëm.', not: 'Shqipëria nuk është në BE; e marrim si standard, jo si detyrim.' },
+  { key: 'floods', fields: 'Mjedisi', take: 'Hartat e rrezikut dhe planet e menaxhimit të përmbytjeve si detyrim publik.', not: 'Zbatimi në Shqipëri është i pjesshëm; nuk e masim.' },
+  { key: 'eia', fields: 'Integriteti', take: 'Kur një projekt i madh kërkon vlerësim ndikimi në mjedis dhe çfarë duhet publikuar para vendimit.', not: 'Nuk gjykojmë cilësinë e një VNM-je të veçantë.' },
+  { key: 'nature', fields: 'Mjedisi', take: 'Si mbrohen zonat natyrore dhe shpendët (si laguna e Nartës): asnjë projekt që i dëmton pa vlerësim të posaçëm.', not: 'Shqipëria nuk është në BE; e marrim si standard, jo si detyrim.' },
   { key: 'bern', fields: 'Mjedisi', take: 'Detyrimin e Shqipërisë, si palë, për të ruajtur habitatet dhe speciet e mbrojtura.', not: 'Detyrim i shtetit; bashkia e zbaton në planet dhe lejet e veta.' },
   { key: 'aarhus', fields: 'Qeverisja · Pjesëmarrja', take: 'Të drejtën e banorëve për informacion, pjesëmarrje para vendimit dhe ankim në çështjet mjedisore.', not: 'Detyrim i shtetit; bashkia e zbaton aty ku vendos.' },
 ];
@@ -102,6 +102,11 @@ export const demandedPolicies: Record<string, string> = {
   referendum: 'Ndryshime Kushtetuese […] si dhe miratimin e saj me referendum popullor',
   'konsultim-para-vendimit': 'Kontrata e re sociale mes qytetarëve dhe shtetit do të përpilohet pas konsultimit me intelektualë, ekspertë teknikë dhe qytetarë apartiakë',
   'stop-ndertim-gjelber': 'Anulimin e ndryshimeve të bëra në ligjin për ‘Zonat e Mbrojtura’',
+  'mbrojtje-zone-e-mbrojtur': 'Anulimin e ndryshimeve të bëra në ligjin për ‘Zonat e Mbrojtura’',
+  'park-natyror-bashkiak': 'Anulimin e ndryshimeve të bëra në ligjin për ‘Zonat e Mbrojtura’',
+  'pa-resorte-breg': 'Shfuqizimin e statusit dhe të kuadrit ligjor për ‘Investimet Strategjike’',
+  'mbrojtje-trashegimise': 'Anulimin e ndryshimeve të bëra në ligjin për “Trashëgiminë kulturore”',
+  'paketa-e-maleve-me-degjese': 'Shfuqizimin e paketës ligjore të njohur si “Paketa e Maleve”',
 };
 /** Principles no demand asks for: added by Plani27, and said so. */
 export const addedPrinciples: FlamingoKey[] = ['sherbimet'];
@@ -111,7 +116,7 @@ export const contestedLaws: { law: string; can: string }[] = [
   { law: 'Ligji nr. 81/2017 “Për zonat e mbrojtura” dhe ndryshimet e tij', can: 'Nuk propozon dhe nuk mbështet ndërtim në zona të mbrojtura; publikon çdo kërkesë për leje atje.' },
   { law: 'Ligji nr. 27/2018 “Për trashëgiminë kulturore dhe muzetë” dhe ndryshimet e tij', can: 'Ruan monumentet dhe qendrat historike në planin e vet; kundërshton publikisht prishjet.' },
   { law: 'Ligji nr. 55/2015 “Për investimet strategjike”', can: 'Publikon çdo projekt “strategjik” në territorin e vet dhe mban dëgjesë para çdo mendimi që jep.' },
-  { law: '“Paketa e Maleve”', can: 'Këshilli bashkiak merr qëndrim publik; lejet në zonat malore kalojnë në konsultim.' },
+  { law: '“Paketa e Maleve”', can: 'Nuk kërkon zona të reja pa dëgjesë publike dhe publikon kush kërkon tokë shtetërore; lejet i jep Këshilli Kombëtar i Territorit dhe Ujit.' },
 ];
 
 /** The other Albanian laws the points rest on, beyond 139/2015. */

@@ -1,0 +1,12 @@
+---
+/** The line that asks for corrections to data: on every data page (src/layouts/Base.astro) on each data tab of /<city>/ and in each documented case and service. `part`: the id it is about, empty for the page; `label`: what the link says. */
+interface Props { part?: string; label?: string }
+const { part = '', label = 'Korrigjo këto të dhëna' } = Astro.props;
+---
+<p class="fix-data">Diçka nuk është e saktë ose nuk është përfaqësuese? <a href={`${import.meta.env.BASE_URL}raporto/#korrigjo`} data-korrigjo-lidhja={part}>{label}</a></p>
+
+<style>
+  .fix-data { margin: 1.4rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  .fix-data a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-underline-offset: .18em; }
+  :global(main) > .fix-data { padding: 0 var(--gutter) 1.8rem; }
+</style>
