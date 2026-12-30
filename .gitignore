@@ -8,11 +8,8 @@ node_modules/
 dist/
 .astro/
 
-# Downloads and working files of npm run data / npm run editorial: large, rebuilt on demand.
-# raportimet.xlsx holds unreviewed resident reports and must never be committed.
+# Downloads and working files of npm run data: large, rebuilt on demand.
 .cache/*
-# The template of the editorial Google Sheet (node scripts/editorial.ts --template), kept in git.
-!.cache/plani-flamingo.xlsx
 
 # Python helpers in scripts/
 __pycache__/

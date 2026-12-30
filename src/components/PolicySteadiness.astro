@@ -1,0 +1,31 @@
+---
+/**
+ * "Qëndrueshmëria", folded under every policy of the programme on /<city>/: whether it stays when the limits, the settings and the figures change a
+ * little, and what moves it most. From the test of /metodologjia/qendrueshmeria/; nothing when the programme has changed since the test.
+ */
+import { methodHref } from '../data/faqet/methodology.ts';
+import { steadinessOf, summary, type Kind } from '../data/politikat/qendrueshmeria.ts';
+interface Props { slug: string; id: string }
+const { slug, id } = Astro.props;
+const s = steadinessOf(slug, id);
+const about = {
+  po: 'Mbetet në program edhe kur pragjet dhe shifrat ndryshojnë pak.',
+  mes: 'Zakonisht mbetet në program, por jo gjithmonë kur pragjet dhe shifrat ndryshojnë pak.',
+  jo: 'Varet nga hollësitë e llogaritjes: një ndryshim i vogël mund ta nxjerrë nga programi. Kontrolloje në vend para se ta mbështesësh.',
+} as Record<string, string>;
+const movers: Partial<Record<Kind, string>> = { rendi: 'renditja kur dy politika janë baras', vendimet: 'pragjet dhe pikët që kemi vendosur vetë', shifrat: 'gabimet e mundshme në shifra', kufijte: 'kufiri ku nis nevoja' };
+---
+{s && (
+  <details class="fold fold--in">
+    <summary>Qëndrueshmëria</summary>
+    <div class="fold__in">
+      <p><b>{s.label}.</b> {about[s.key]}</p>
+      <p>Mbeti në {Math.round(100 * s.kept)}% të {summary.runs['te-gjitha']} provave, me peshat standarde.{s.mover && ` Më shumë e lëviz: ${movers[s.mover]}.`} <a href={`${methodHref('qendrueshmeria')}?bashkia=${slug}#bashkite`}>Si u bë prova</a></p>
+    </div>
+  </details>
+)}
+
+<style>
+  p { max-width: 66ch; margin: 0 0 .5rem; line-height: 1.55; }
+  a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+</style>

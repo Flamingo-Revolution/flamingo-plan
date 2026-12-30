@@ -1,0 +1,9 @@
+---
+/** What the popup of one policy shows, fetched when it opens (PolicyList.astro). */
+import PolicyList from '../../../components/PolicyList.astro';
+import { entries, rowId, type Row } from '../../../data/politikat/lista.ts';
+export const partial = true;
+export const getStaticPaths = () => entries.map((r) => ({ params: { id: rowId(r) }, props: { detail: r } }));
+const { detail } = Astro.props as { detail: Row };
+---
+<PolicyList detail={detail} />

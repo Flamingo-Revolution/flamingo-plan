@@ -1,6 +1,6 @@
 # AGENTS.md
 
-How to work with the project's task and idea lists. Read this before adding or changing either file.
+How to work with the project's task and idea lists, and with its code. Read this before changing either.
 
 ## Two lists, two purposes
 
@@ -36,3 +36,11 @@ Columns: `id,area,idea,project_fit,comparable_project,reference_url,priority`
 3. Starting work → set `status` to `doing`.
 4. Finished → set `status` to `done`; if it changed the site, note where in `details`.
 5. Keep both files valid CSV: quote any field containing a comma.
+
+## Code
+
+Before writing or changing code or data, read [code-standards.md](code-standards.md) and follow it. The three rules that matter most:
+
+1. Python computes, the site renders: one implementation of each calculation.
+2. A restructuring changes no output: compare the generated files before and after.
+3. Never invent a figure, a source or an example. A gap stays empty, or is marked as an estimate.

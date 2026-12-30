@@ -1,7 +1,6 @@
 /**
  * Citizen reports: what a resident can report about (the form on /raporto/) and where a report stands once the
- * team has read it (the Raportimet tab of the private reports workbook, shown on /harta/). Shared by the form, the map and
- * scripts/editorial.ts so a category or a status means the same thing everywhere.
+ * team has read it (`reports` of a city in data/editorial/sheets.json, shown on /harta/). Shared by the form and the map, so a category or a status means the same thing everywhere.
  */
 import { pillarKeys, pillars, type PillarKey } from '../treguesit/pillars.ts';
 import type { GroupKey } from '../politikat/groups.ts';
@@ -31,11 +30,9 @@ export const reportCategories: ReportCategory[] = [
  * Colours are CSS values or custom property names, resolved in the browser so they follow the theme.
  */
 export type ReportStatus = 'hapur' | 'ne-proces' | 'zgjidhur';
-export const reportStatuses: Record<ReportStatus, { label: string; plural: string; sheet: string; color: string; hint: string }> = {
-  hapur: { label: 'I hapur', plural: 'Të hapura', sheet: 'i hapur', color: '--primary', hint: 'I verifikuar, pret zgjidhje.' },
-  'ne-proces': { label: 'Në proces', plural: 'Në proces', sheet: 'në proces', color: '--secondary', hint: 'Ekipi ose bashkia po merret me të.' },
-  zgjidhur: { label: 'I zgjidhur', plural: 'Të zgjidhura', sheet: 'i zgjidhur', color: '#3f9b6b', hint: 'Problemi u zgjidh, sipas banorëve ose ekipit.' },
+export const reportStatuses: Record<ReportStatus, { label: string; plural: string; color: string; hint: string }> = {
+  hapur: { label: 'I hapur', plural: 'Të hapura', color: '--primary', hint: 'I verifikuar, pret zgjidhje.' },
+  'ne-proces': { label: 'Në proces', plural: 'Në proces', color: '--secondary', hint: 'Ekipi ose bashkia po merret me të.' },
+  zgjidhur: { label: 'I zgjidhur', plural: 'Të zgjidhura', color: '#3f9b6b', hint: 'Problemi u zgjidh, sipas banorëve ose ekipit.' },
 };
 export const reportStatusKeys = Object.keys(reportStatuses) as ReportStatus[];
-/** Sheet values that keep a row off the site. */
-export const unpublishedSheet = ['në shqyrtim', 'nuk publikohet'];

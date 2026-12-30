@@ -12,15 +12,19 @@ proposed. Edit it by hand, in a spreadsheet or a text editor; a bad value stops 
   - Scored per bashki and part of the programmes when `pikezohet = po`; then also fill `fusha`, `vlen_per`, `niveli`, `muaj` (`kosto` is optional),
     `arsyeja`, `parimet_e_qeverisjes`, `ekspertiza`, `prova_eksperti`, `prova_banoret` (and `objektivi` or `nevoja`). This **changes
     the programmes of every city**, and `tema` may stay empty.
+  - `burimi`, optional: where something similar is done already, as `emri | https://…`, several with `;`. Shown on /politikat/; not counted in any score.
   - A measure of the directions when `ndikimi` is filled in or a European proposal supports it; then also fill the columns below.
 - `tjeter`: a policy proposed in Europe that is not ours. `titulli` is a statement of what would be done ("Transport publik edhe
   natën"), never a topic or a service ("Transporti publik"); opposite positions are separate rows. It needs `id`, `titulli`, `tema`,
   `kompetenca` and `madhesia`. It is only listed on /politikat/, never scored. To adopt it, add a `plani27` row and
   move its proposals from `politika_tjeter` to `mbeshtet`, then delete the `tjeter` row. Keep its `id`, so that links to it still work. Then give it a rule in
   `scripts/local_elections/countries/albania/rules.csv` and, when no need opens it, the problem it answers in `src/materials/problemet.ts`; run `npm run build`, which stops if one is missing.
+- `tema`, two that are easily mixed up: `mjedisi` is nature and health outdoors (parks, trees, forests, coast, protected areas, farmland, air, noise,
+  heat, animals); `infrastruktura` is what is built and serviced (water, sewers, storm drains, waste and cleaning, energy, public and historic buildings).
+  Roads and parking stay in `rruget`. The needs, the indicators and `te-dhenat-qe-duhen` use the same themes.
 - `evrope`: one proposal of one candidate, in English. `mbeshtet` names the policies of ours it supports (several with `;`), and
   `kompetenca` / `kompetenca_tjera` the service it is about. A proposal that supports none of ours names its `tjeter` row in
-  `politika_tjeter`; with both empty it is listed under "Premtime pa masë konkrete", so give new imported rows one of the two. `perdoret = jo` (10 rows: not to be cited, or satire) is never counted.
+  `politika_tjeter`; with both empty it is listed under "Premtime ende pa politikë", so give new imported rows one of the two. `perdoret = jo` (10 rows: not to be cited, or satire) is never counted.
   `python3 data/sources/politikat/import.py <workbook.xlsx>` adds the new rows of a workbook and leaves the others as they are.
 
 Extra columns are allowed: the site ignores the ones it does not know. Never reuse or rename an `id`: votes, links and `mbeshtet` use it.
@@ -59,8 +63,55 @@ limits are Claude's. `brendshme` has no column. The draft programmes and the fil
 
 `scripts/local_elections/countries/albania/kryera.csv` lists what a bashki already does: `bashkia` (as in the new map), `politika`, `pse` in one sentence, `burimi` (a link).
 The policy is then left out of that bashki's programmes and suggestions, and the test says why; elsewhere nothing changes. Core policies cannot be listed.
-`mbajtur.csv` beside it lists what the maintainer keeps in the programme of a bashki (`bashkia`, `politika`, `pse`): it is placed first on the city page, and the last of the
-other policies gives way. It must answer a problem the bashki has.
+No policy is kept by hand in one bashki. The same rule holds everywhere: the policies with most points come first (`scoring.py`), and a case or report about
+that very bashki gives points. To make it count, tie the case or report in `evidence.csv`.
+
+## Who was elected
+
+`garat.csv`: one row per candidate or list of the `evrope` rows, tied to them by `shteti`, `viti`, `qyteti`, `kandidati` and `partia` as written there. `fitoi`: `po` when the
+candidate became mayor, or headed the city government, in that election; `jo` when someone else did; empty when there was no such race (a list for the council, a mayor the state
+appoints) or no source was found: never fill it from memory, `burimi` is required. `deri`: the year they left office, when known. A new proposal from a new candidate needs a row; the build names
+how many are missing and counts them as unknown. First filled on 29 December 2026: Albania 2023 from KQZ, earlier Albanian elections from Wikipedia and the Mandatet sheet, Kosovo from
+the trackers (they follow only elected mayors), the rest from Wikidata and Wikipedia, matched by name and not checked by a second person.
+/politikat/ shows how many candidates were elected out of those whose result is known (26/67), one per race; the list stays in order of proposals. The sort `?rendit=mire` multiplies the two, proposals × elected candidates, so a policy needs many of both to come first.
+
+`premtimet-faktoje.csv`: one row per verdict in Faktoje's three reports (40 each, four per bashki; the counts match the reports' tables). 18 verdicts were replaced by a later report, so a ratio
+counts only `i_fundit = po` (102 promises, 98 of them by elected mayors). `propozimi` ties a verdict to its `evrope` rows; the build stops when the mayor or the last verdict differs from `politikat.csv`. A new report
+means new rows here, `i_fundit = jo` on those it replaces, and the new finding in `shenime`. The 2022 report follows the mayors in office then: in Shkodër, Vorë, Dibër, Lushnjë, Rrogozhinë and Durrës those elected on 6 March 2022,
+corrected on 29 December 2026. Himarë's four count for nobody elected: Goro lost in 2023 but governed, since Beleri never took office. Faktoje picked the promises, so a ratio is of a small sample.
+
+For Albania, `src/data/politikat/premtimet.ts` adds what came of the promise. Two signs, kept apart: what Faktoje found (`shenime`), and whether the need the policy
+answers (`needs.csv`, `rules.csv`) was still strong, by the limits of the programmes, in a figure measured after the year of the election and before the mayor left. Only figures an institution
+measured, for the bashki the mayor governed, and that a bashki can change; never the map, age or poverty. A strong need is a sign, not proof of bad work.
+
+## Which social groups come first
+
+`grupet.csv`: one row per `plani27` and `tjeter` policy, one column per social group, `po` or `jo`. Tied to `politikat.csv` by `id`; `titulli` is only there to read the row, the site does not use it.
+`po` when the policy names the group, is a service made for it (irrigation for farmers), or answers something the group clearly needs or uses more than other residents (street lighting
+and childcare for women, a doctor nearby for older people); widened to this last case at the maintainer's request on 29 December 2026. A benefit that reaches the group only like everyone else is `jo`, so a policy with `jo` everywhere is for all residents alike. A policy that takes something from a group is `jo` too.
+Claude's judgement from the titles and descriptions, 29 December 2026, unchecked. On 30 December 2026 the marks were compared across alike policies and with the full descriptions, and the missing ones added (Claude, unchecked). A new policy needs a row here: the build names those missing and those no longer in
+`politikat.csv`, and stops only on a value other than `po` or `jo`. A new group is a new column plus its name in `socialGroups` of `src/scoring.ts`.
+Read as `socialGroupsById`: the filter Përparësia on /politikat/ (`?grupet=`), the page /politikat/grupet/, and the groups a visitor puts first on /cilesimet/, which give a policy points for each one it puts first, up to 10. The programmes of `adapt.py` do not use it.
+
+`prek` says whom the policy reaches, for the votes and the households: `te-gjithe`, groups joined by `;` (with `banore-fshatra` only those in the villages), an indicator in %, or `pa-shifer`; the full list is in `scripts/local_elections/households.py`. Empty: the groups marked `po`.
+It differs from the marks because these say who gains more, and the filter needs that: street lighting is `po` for women but reaches everyone. A policy open to all residents is `te-gjithe`; one with conditions names only who can receive it (rent help: tenants).
+Claude's judgement, 30 December 2026, unchecked.
+
+`votat` narrows this for the votes only: `industria` when a policy is only for workers of industry and construction, or the ages of the children it is for (`3-5` for a kindergarten), so that only their parents count. Empty for the rest. The ages are Claude's reading of the titles, unchecked.
+
+`grupet-treguesit.csv`: one figure per group that says how large it is in a bashki. Points of a chosen group = 2.5 × its figure here ÷ the figure of the median bashki, with the ratio kept between 0.5 and 1.5
+and the result rounded to one decimal, so from 1.3 to 3.8 (`groupPoints` in `src/scoring.ts`). `treguesi` is an id of `data/generated/rules/indicators.csv`; `ana` is `vlera`, or `pjesa-tjeter` for 100 minus a percentage
+(residents outside the city); `emri` is what the site writes; `pse` says how close the figure is to the group. A group not listed is worth 2.5 everywhere, and the site says there is no figure.
+Six figures are by qark, the same for all its bashki (unemployment, jobs in agriculture, jobs in industry, tenants, Roma and Egyptians, households with migrants).
+Higher education (15+) stands in for young professionals: across the 12 qarks it goes with the share of graduates aged 25–39 (correlation 0.995, census Tab. 1.15). Two groups have no figure:
+artists (INSTAT counts them only for the whole country) and LGBTQ+ people (nobody counts them, and no stand-in should be made up). The voters' list was not used for the diaspora: `indicators.csv` keeps it out of choosing policies. The size of a group is not its need: the floor of 0.5 keeps small groups in. The choice of figures and the limits are provisional.
+
+`grupet-familjet.csv`: how each group becomes households, for `scripts/local_elections/households.py`, which writes `data/generated/adapt/households.csv`: the households each policy affects in each bashki (`households`, `share` in %,
+`unknown` for the groups nobody counts). The census has no households by the age of their members, so shares of residents are divided by how many of the group live together (`per_familje`). `pse` says which of these are only Claude's estimate
+(29 December 2026, unchecked). `njerez` and `kush` say how the people of the group are counted and who they are, for `data/generated/adapt/groups.csv`: people and households of each group in each bashki, on `/<city>/#grupet`; the score does not use them. Its column `imputed` marks values a bashki has no figure for: artists are the national count spread by residents with higher education; any other gap gets the share of the other bashki together. LGBTQ+ people stay empty, because no bashki has a figure to go by. `everyone` is `po` for a policy no group narrows.
+The share of the households gave the fifth part of the score on 29 December 2026; since 30 December neither they nor the votes do: the standard score has four parts, out of 40. The households are kept for a part on conservative voting, not active yet: until it is made, voter conservatism is taken as 0 (maintainer, 30 December 2026).
+
+`votues` says how many people of a group can vote, for the columns `voters` and `votes_share` of both generated files. The votes are the voters × the turnout, which the visitor sets on /cilesimet/, 60% of the residents of 18 or more at the start (`TURNOUT` in `src/settings.ts`; maintainer, 30 December 2026); it moves no points. Families with children count the parents of the children aged 0 to 14, two per household; pupils are 0, and their parents are not counted (both: maintainer, 30 December 2026). `vota` counts the workers from all the employed, not only those in industry and construction (maintainer, same day); the households still use `treguesi`. The diaspora is 0: voting from abroad was introduced for parliamentary elections only (https://www.idea.int/data-tools/country-view/47/52), and its figure counts relatives who live here. Check again if the Electoral Code changes before May 2027. Turnout by group is not published, so every group is taken to vote as much as its bashki; this says how many voters a policy speaks to, not how many votes it wins. `votes_share` gives one point for each 10% of the votes, so 10 for a policy for everyone, but only once a visitor raises Votat on /cilesimet/, which starts at 0 (maintainer, 30 December 2026); the programmes of `adapt.py` do not use it. `votes_share` − `share` is the proxy planned for conservative voting. The values of `votues` are provisional.
 
 ## Columns of a measure
 
@@ -140,14 +191,17 @@ a low-emission zone counts under air quality.
     programme was read in full; other candidates come from news.
   - North Macedonia: Levica (2017, 2025) and VMRO-DPMNE Pehčevo are the parties' own programmes. Levica's 2025 programmes share a
     template and name the same promises in several towns. The Albanian parties there (Tetovo, Gostivar, Čair) come from news.
-  - Albania 2019: from Faktoje's 2022 report, which checks promises of the 2019–2023 term. Many are about rebuilding after the
-    earthquake and not all were made in the campaign. Only Socialist mayors: the opposition boycotted that election. Shkodër is left out,
-    because its mayor changed. Lushnjë, Rrogozhinë and Dibër name no person for the same reason.
+  - Albania 2019 and 2022: from Faktoje's 2022 report, which checks promises of the mayors then in office. Many are about rebuilding after the
+    earthquake and not all were made in the campaign. In six bashki the mayor was elected in the by-elections of March 2022, not in 2019.
+    `eu-4210`–`eu-4221` (12 rows) complete Faktoje's reports: eight left out of 2022, and Himarë 2023.
   - Mayors with many short lists in one country weigh on the count of lists: Kosovo alone brings most of the new ones.
 - `eu-4172`–`eu-4188` (17 rows, 13 places, 2021–2026) are about protected nature and the coast. They were added for `park-natyror-bashkiak`,
   `mbrojtje-zone-e-mbrojtur`, `pa-resorte-breg` and `akses-ne-plazh`, so they were looked for on that subject: most lists are green or left, and they say
   nothing of how common the subject is in Europe.
+- `eu-4189`–`eu-4207` (19 rows, 9 places, 2020–2027) were looked for on hospitals, for `kushtet-ne-spital`, so they say nothing of how common the subject is.
+  In Poland and Romania the city can own or fund the hospital; in Albania it cannot without the state. Asti votes in 2027: first proposals only.
+- `eu-4208` (Leśna) and `eu-4209` (Massy) come from the same programmes, for `shtepia-e-prodhimeve` and `paga-sipas-pjesemarrjes`.
 - `paketa-e-maleve-me-degjese` rests on one European proposal (`eu-4042`, no sale of state or municipal land), which is close to it but not the same claim.
 - Which proposals support which measure was read and matched by hand, once, from the English summaries, not from the original programmes (except `eu-1526` on).
-  1,527 proposals match no measure of ours: 1,362 are grouped into 317 `tjeter` policies, by hand, once, and 165 name no measure (28 Dec 2026).
+  1,279 proposals match no measure of ours: 1,152 are grouped into 288 `tjeter` policies, by hand, once, and 127 name no measure (30 Dec 2026).
 - The Albanian texts are Plani27's wording for a bashki, not translations of one proposal.

@@ -1,0 +1,10 @@
+---
+/** The points of every policy and the cards of those outside the programme, fetched by the page of the bashki only with weights of the visitor's own (CityScores.astro). */
+import CityPolicies from '../../../components/CityPolicies.astro';
+import { allCities, cityData } from '../../../data/bashkite/cities.ts';
+import { programmeOf, scoresOf } from '../../../data/politikat/pershtatja.ts';
+export const partial = true;
+export const getStaticPaths = () => allCities.filter((c) => scoresOf(c.slug).length).map((c) => ({ params: { city: c.slug } }));
+const { city, units } = cityData(Astro.params.city!);
+---
+<CityPolicies city={city} units={units} programme={programmeOf(city.slug)} part="te-tjera" />

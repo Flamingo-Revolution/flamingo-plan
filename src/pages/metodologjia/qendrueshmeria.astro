@@ -1,0 +1,150 @@
+---
+/**
+ * Metodologjia · Qëndrueshmëria: how much the programmes change when the limits, the settings and the figures do, what moves them most, which
+ * policies of each bashki hold (`?bashkia=`), and the gaps this shows. The figures are those of `npm run sensitivity`
+ * (src/data/politikat/qendrueshmeria.ts); the gaps are written by hand: read them again after a new run.
+ */
+import Base from '../../layouts/Base.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import '../../styles/metodologjia.css';
+import { cityHref, newMapCities } from '../../data/bashkite/cities.ts';
+import { methodHref } from '../../data/faqet/methodology.ts';
+import { cities, found, groups, kinds, stateOf, summary, tests, type Kind } from '../../data/politikat/qendrueshmeria.ts';
+import { sources } from '../../data/politikat/rregullat.ts';
+
+const base = import.meta.env.BASE_URL;
+const parts = [
+  { id: 'pergjigjja', label: 'Përgjigjja' },
+  { id: 'levizin', label: 'Çfarë e ndryshon' },
+  { id: 'bashkite', label: 'Bashki për bashki' },
+  { id: 'boshlleqet', label: 'Boshllëqet' },
+  { id: 'prova', label: 'Si u bë prova' },
+];
+const pct = (x: number) => `${Math.round(100 * x)}%`;
+const { steady, shaky } = summary;
+const order = (Object.keys(kinds) as Kind[]).sort((a, b) => summary.kept[b] - summary.kept[a]);
+const lost = Object.values(summary.lost).reduce((a, b) => a + b, 0);
+const kept = (id: string, group: string) => tests.find((t) => t.group === group && t.name === id)!;
+const census = kept(sources['census-2023'], 'burim'), smp = kept('Performanca e bashkive (SMP 2024)', 'burim'), noReports = kept('Pa raporte dhe raste', 'raporte');
+const TOP = 12, FEW = 3, first = 'tirane';
+const nameOf = new Map(newMapCities.map((c) => [c.slug, c.name]));
+const stopped = Object.entries(summary.stopped.places).map(([slug]) => nameOf.get(slug)).join(', ');
+const ranked = [...cities].sort((a, b) => a.kept - b.kept);
+---
+<Base title="Sa i qëndrueshëm është programi · Metodologjia · Plani27" description="Sa ndryshojnë programet e bashkive kur ndryshojnë pragjet, vendimet tona dhe shifrat, dhe ku metoda është e dobët.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Metodologjia · Qëndrueshmëria</p>
+    <h1><span>Sa i qëndrueshëm</span><span class="pink">është programi</span></h1>
+    <p class="lead">Pragjet i kemi vendosur vetë dhe shifrat kanë gabime. Prandaj i ndryshuam pak, shumë herë, dhe pamë cilat politika mbeten në program.</p>
+    <p class="hero__note"><span class="tag tag--draft">Provizor</span> Prova e datës {summary.date.split('-').reverse().join('.')}. Nuk e ndryshon programin e asnjë bashkie.</p>
+  </section>
+
+  <MethodNav parts={parts} />
+
+  <section class="section part" id="pergjigjja">
+    <div class="section-heading">
+      <h2>Mbeten rreth {Math.round(10 * summary.kept['te-gjitha'])} nga 10 politika</h2>
+      <p>Kur ndryshojnë të gjitha bashkë, mesatarisht {pct(summary.kept['te-gjitha'])} e programit mbetet. Nga {summary.policies.all} politikat e zgjedhura për {cities.length} bashki, {summary.policies.steady} janë të qëndrueshme dhe {summary.policies.shaky} të lëkundshme.</p>
+    </div>
+    <div class="table-wrap table-card"><table>
+      <thead><tr><th scope="col">Çfarë ndryshuam</th><th scope="col">Sa mbetet nga programi</th></tr></thead>
+      <tbody>{order.map((k) => <tr><th scope="row">{kinds[k].label}<br /><small>{kinds[k].say}</small></th><td><span class="kept"><span class="bar"><i style={`width:${100 * summary.kept[k]}%`}></i></span>{pct(summary.kept[k])}</span></td></tr>)}</tbody>
+    </table></div>
+    <p class="note"><b>E qëndrueshme</b>: mbetet në të paktën {pct(steady)} të provave. <b>E lëkundshme</b>: mbetet në më pak se {pct(shaky)}. Bërthama është e njëjtë kudo dhe nuk numërohet.</p>
+  </section>
+
+  <section class="section part" id="levizin">
+    <div class="section-heading">
+      <h2>Çfarë e ndryshon më shumë</h2>
+      <p>Një ndryshim i vetëm çdo herë, me gjithë të tjerat siç janë. Asnjë kufi nevoje nuk e ndryshon shumë programin i vetëm; e ndryshojnë më shumë burimet e mëdha dhe raportet.</p>
+    </div>
+    {[tests.slice(0, TOP), tests.slice(TOP).filter((t) => t.cities >= FEW)].map((list, n) => {
+      const Wrap = n ? 'details' : 'div';
+      return <Wrap class={n ? 'split' : undefined}>
+        {n > 0 && <summary>Edhe {list.length} ndryshime me ndikim më të vogël</summary>}
+        <div class="table-wrap table-card"><table>
+          <thead><tr><th scope="col">Ndryshimi</th><th scope="col">Lloji</th><th scope="col">Bashki që ndryshojnë</th><th scope="col">Sa mbetet</th></tr></thead>
+          <tbody>{list.map((t) => <tr><th scope="row">{t.name}{t.change && <><br /><small>{t.change}</small></>}</th><td>{groups[t.group]}</td><td>{t.cities} nga {cities.length}</td><td><span class="kept"><span class="bar"><i style={`width:${100 * t.kept}%`}></i></span>{pct(t.kept)}</span></td></tr>)}</tbody>
+        </table></div>
+      </Wrap>;
+    })}
+    <p class="note">{tests.slice(TOP).filter((t) => t.cities < FEW).length} ndryshime të tjera prekën më së shumti dy bashki, dhe {tests.filter((t) => !t.cities).length} prej tyre asnjë.</p>
+  </section>
+
+  <section class="section part" id="bashkite">
+    <div class="section-heading"><h2>Cilat politika mbeten te bashkia jote</h2></div>
+    <p class="pick"><label for="bashkia">Bashkia</label> <select id="bashkia">{cities.map((c) => <option value={c.city.slug} selected={c.city.slug === first}>{c.city.name}</option>)}</select></p>
+    {cities.map((c) => (
+      <div data-city={c.city.slug} hidden={c.city.slug !== first}>
+        {!c.current && <p class="limit">Programi i kësaj bashkie ka ndryshuar pas provës. Shifrat më poshtë janë për programin e mëparshëm.</p>}
+        <div class="table-wrap table-card"><table>
+          <thead><tr><th scope="col">Politika</th><th scope="col">Gjendja</th><th scope="col">Në sa prova mbetet</th></tr></thead>
+          <tbody>{c.program.map((p) => <tr><th scope="row">{p.title}</th><td><span class:list={['state', `state--${stateOf(p.kept).key}`]}>{stateOf(p.kept).label}</span></td><td><span class="kept"><span class="bar"><i style={`width:${100 * p.kept}%`}></i></span>{pct(p.kept)}</span></td></tr>)}</tbody>
+        </table></div>
+        {c.waiting.length > 0 && <p class="note"><b>Hyjnë më shpesh në vend të tyre:</b> {c.waiting.map((p) => `${p.title} (${pct(p.kept)})`).join('; ')}.</p>}
+        <p class="note"><a href={cityHref(c.city.slug)}>Programi i plotë: {c.city.name}</a></p>
+      </div>
+    ))}
+    <details class="split"><summary>Të gjitha bashkitë, nga më e lëkundshmja</summary>
+      <div class="table-wrap table-card"><table>
+        <thead><tr><th scope="col">Bashkia</th><th scope="col">Sa mbetet</th><th scope="col">Politika të lëkundshme</th></tr></thead>
+        <tbody>{ranked.map((c) => <tr><th scope="row">{c.city.name}</th><td><span class="kept"><span class="bar"><i style={`width:${100 * c.kept}%`}></i></span>{pct(c.kept)}</span></td><td>{c.program.filter((p) => p.kept < shaky).length} nga {c.program.length}</td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section class="section part" id="boshlleqet">
+    <div class="section-heading">
+      <h2>Ku metoda është e dobët</h2>
+      <p>Tri boshllëqe që tregoi prova. Zgjidhjet e propozuara nuk janë zbatuar ende.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Varemi shumë nga tre burime.</b> Pa censusin mbetet {pct(census.kept)} e programit. Pa të dhënat e performancës (SMP 2024) mbetet {pct(smp.kept)} e programit, dhe pa raportet {pct(noReports.kept)}. Lidhjet e raporteve me politikat i kemi bërë me dorë dhe kjo provë nuk i kontrollon. <i>Propozim: një person i dytë t’i lexojë lidhjet, dhe të gjejmë një burim të dytë për nevojat që i tregon vetëm SMP-ja.</i></li>
+      <li><b>Harta e vetme jep përgjigje të pasigurta.</b> Politikat që i tregon vetëm OpenStreetMap mbeten në {pct(found.mapped)} të provave, të tjerat që nisin nga një shifër në {pct(found.measured)}. <i>Propozim: këto të kontrollohen në vend para se të hyjnë në një program.</i></li>
+      <li><b>Kur janë baras, vendos alfabeti.</b> {found.byAlphabet} nga {summary.policies.all} politikat dalin nga programi në disa prova vetëm sepse ndryshon renditja e të barabartave. <i>Propozim: një rregull i shkruar për barazimet, ose të tregohen të dyja.</i></li>
+    </ol>
+    <h3 class="part__sub">Çfarë u ndreq më 29 dhjetor 2026</h3>
+    <ul class="prose">
+      <li><b>Cilësimet.</b> Më parë, sapo lëvizte një peshë, faqja zgjidhte me një rregull tjetër dhe mbetej vetëm 52% e programit. Tani nisemi gjithmonë nga programi, dhe një politikë ngjitet ose zbret sipas pikëve që fiton ose humb me peshat e tua.</li>
+      <li><b>Vija e problemeve të veçanta.</b> Më parë hynin të parat problemet ku bashkia ishte më keq se 75% e të tjerave, dhe një lëvizje e vogël e vijës ndryshonte shumë programe. Vija u hoq: tani vlen largësia nga synimi dhe vendosin pikët.</li>
+      <li><b>Vendi për llojin e bashkisë.</b> Në rreth një në dhjetë prova, dhjetë vendet mbusheshin para se një bashki të merrte politikën që kërkon lloji i saj, dhe llogaritja ndalej. Tani vendi ruhet që në fillim. {summary.stopped.draws ? `Mbetet në ${summary.stopped.draws} nga ${summary.stopped.of} provat (${stopped}).` : `Në ${summary.stopped.of} provat e reja nuk ndodhi asnjëherë.`}</li>
+    </ul>
+  </section>
+
+  <section class="section part" id="prova">
+    <div class="section-heading"><h2>Si u bë prova</h2></div>
+    <ul class="prose">
+      <li>I njëjti kod që ndërton programet u ekzekutua {tests.length} herë me një ndryshim të vetëm dhe {summary.stopped.of} herë me ndryshime të rastit. {summary.runs['te-gjitha']} prej tyre i ndryshojnë të gjitha bashkë: këto tregojnë sa e qëndrueshme është çdo politikë.</li>
+      <li>Kur një politikë del nga programi, {pct(summary.lost['problemi-doli'] / lost)} e herëve ka dalë vetë problemi. Në {pct(summary.lost['tjeter-politike'] / lost)} problemi mbetet, por i përgjigjet një politikë tjetër. Për të tjerat politika nuk kishte një problem të matur.</li>
+      <li>Nuk ndryshuam madhësinë dhe llojin e bashkive, as cila politikë i përgjigjet cilës nevojë. Këto janë gjykime dhe duhen lexuar nga një ekspert.</li>
+      <li>Sa larg i lëvizëm shifrat e pragjet e kemi zgjedhur vetë. Me ndryshime më të mëdha do të mbeteshin më pak politika. Një politikë e qëndrueshme nuk është domosdo e drejtë: do të thotë vetëm që nuk varet nga hollësitë.</li>
+    </ul>
+    <p class="note">Për ta përsëritur: <code>npm run sensitivity</code>. <a href={methodHref('programi')}>Si ndërtohet programi</a></p>
+  </section>
+</Base>
+
+<script>
+  import { settings } from '../../settings.ts';
+  const pick = document.querySelector<HTMLSelectElement>('#bashkia')!, tables = [...document.querySelectorAll<HTMLElement>('[data-city]')];
+  const show = () => { for (const t of tables) t.hidden = t.dataset.city !== pick.value; };
+  const asked = new URLSearchParams(location.search).get('bashkia') ?? settings().bashkia ?? '';
+  if (tables.some((t) => t.dataset.city === asked)) pick.value = asked;
+  show();
+  pick.addEventListener('change', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('bashkia', pick.value);
+    history.replaceState(null, '', url);
+    show();
+  });
+</script>
+
+<style>
+  .pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+  .pick select { min-height: 2.75rem; padding: 0 .9rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; }
+  tbody th { font-weight: 600; text-align: start; }
+  tbody th small { color: var(--muted); font-weight: 400; }
+  .kept { display: grid; grid-template-columns: minmax(5rem, 12rem) 3rem; gap: .75rem; align-items: center; font-variant-numeric: tabular-nums; }
+  .state--mes { background: var(--accent-soft); }
+  .steps i { display: block; margin-top: .3rem; color: var(--muted); font-style: normal; }
+  details.split { margin-top: 1.25rem; }
+</style>

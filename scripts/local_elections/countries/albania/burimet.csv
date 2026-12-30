@@ -1,8 +1,8 @@
 lloji,emri,mbeshtet,kerkon,pse,institucionet
-klsh,Kontrolli i Lartë i Shtetit,4,8,"Kontrollon nga afër paratë dhe punën e vetë institucioneve, dhe nuk varet nga qeveria apo bashkia",KLSH
-institucion-vendas,Institucion shqiptar ose ministri,3,6,"Ka të dhënat zyrtare dhe përgjegjësinë, por është pjesë e shtetit",Avokati i Popullit;Ministria e Financave;AMVV;FSHZH;ERRU;Bashkitë;AKM;AKMC;DPSHTRR;INSTAT;Banka e Shqipërisë;Shërbimi Social Shtetëror;Komisioneri për të Drejtën e Informimit;Ministria e Arsimit;Ministria e Bujqësisë;Ministria e Infrastrukturës;Ministria e Shëndetësisë;Ministria e Turizmit dhe Mjedisit;Ministria e Zhvillimit Urban
-institut-vendas,Institut shqiptar,3,6,"I pavarur dhe afër vendit, por me më pak mjete",ISP;Co-PLAN;Këshilli i Investimeve;Faktoje
-institut-nderkombetar,Institut ose organizatë ndërkombëtare,4,6,"E vlerëson vendin nga jashtë, me të njëjtat kritere si vendet e tjera",Bashkimi Evropian;Këshilli i Evropës;OECD;OSBE/ODIHR;NALAS
-organizate-zhvillimi,Organizatë ndërkombëtare zhvillimi,2,4,"E njeh vendin nga projektet, por shpesh vlerëson punën e vet","UNDP;OKB (agjenci të tjera);GIZ;JICA;Italia (AICS);Austria (ADA);USAID;Zvicra (SDC, SECO);Fondi i Përshtatjes"
-banke,Bankë,1,2,"Ka analizë të fortë, por mund të japë hua për atë që propozon",Banka Botërore;KfW;BEI;BERZH
-rast,Rast i dokumentuar pa raport,1,2,"Tregon një problem, jo sa i përhapur është",
+klsh,Kontrolli i Lartë i Shtetit,1.5,3,"Kontrollon nga afër paratë dhe punën e vetë institucioneve, dhe nuk varet nga qeveria apo bashkia",KLSH
+institucion-vendas,Institucion shqiptar ose ministri,1,2,"Ka të dhënat zyrtare dhe përgjegjësinë, por është pjesë e shtetit",Avokati i Popullit;Ministria e Financave;AMVV;FSHZH;ERRU;Bashkitë;AKM;AKMC;DPSHTRR;INSTAT;Banka e Shqipërisë;Shërbimi Social Shtetëror;Komisioneri për të Drejtën e Informimit;Ministria e Arsimit;Ministria e Bujqësisë;Ministria e Infrastrukturës;Ministria e Shëndetësisë;Ministria e Turizmit dhe Mjedisit;Ministria e Zhvillimit Urban
+institut-vendas,Institut shqiptar,1,2,"I pavarur dhe afër vendit, por me më pak mjete",ISP;Co-PLAN;Këshilli i Investimeve;Faktoje;IKESH
+institut-nderkombetar,Institut ose organizatë ndërkombëtare,1.5,2,"E vlerëson vendin nga jashtë, me të njëjtat kritere si vendet e tjera",Bashkimi Evropian;Këshilli i Evropës;OECD;OSBE/ODIHR;NALAS
+organizate-zhvillimi,Organizatë ndërkombëtare zhvillimi,0.5,1.5,"E njeh vendin nga projektet, por shpesh vlerëson punën e vet","UNDP;OKB (agjenci të tjera);GIZ;JICA;Italia (AICS);Austria (ADA);USAID;Zvicra (SDC, SECO);Fondi i Përshtatjes"
+banke,Bankë,0.5,1,"Ka analizë të fortë, por mund të japë hua për atë që propozon",Banka Botërore;KfW;BEI;BERZH
+rast,Rast i dokumentuar pa raport,0.5,1,"Tregon një problem, jo sa i përhapur është",

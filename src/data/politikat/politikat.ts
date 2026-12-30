@@ -5,6 +5,8 @@
  */
 import policiesCsv from '../../../data/politikat.csv?raw';
 import partiesCsv from '../../../data/sources/politikat/partite.csv?raw';
+import racesCsv from '../../../data/sources/politikat/garat.csv?raw';
+import socialCsv from '../../../data/sources/politikat/grupet.csv?raw';
 import profilesCsv from '../../../data/sources/politikat/profilet-bashkive.csv?raw';
 import unitsCsv from '../../../data/sources/politikat/njesite-urbanizimi.csv?raw';
 import smpCsv from '../../../data/sources/amvv/smp-2024.csv?raw';
@@ -12,6 +14,7 @@ import variablesCsv from '../../../data/generated/layers/variables.csv?raw';
 import { costLabels, flamingoKeys, frameworkKeys, type CostBand, type FlamingoKey, type FrameworkKey } from './catalogue.ts';
 import { groupKeys, type GroupKey } from './groups.ts';
 import { csvRows } from '../csv.ts';
+import { socialGroupKeys } from '../../scoring.ts';
 import { censusPopulation2023 } from '../bashkite/population.ts';
 import { publicServices, type PublicService } from './kompetencat.ts';
 
@@ -27,10 +30,14 @@ export const directionKeys = Object.keys(directions) as Direction[];
 
 export const themes: Record<string, string> = {
   transporti: 'Transporti publik', rruget: 'Rrugët dhe parkimi', strehimi: 'Strehimi', familja: 'Familja, shkolla dhe shëndeti',
-  siguria: 'Siguria', mjedisi: 'Mjedisi dhe pastërtia', ekonomia: 'Taksat dhe ekonomia', qeverisja: 'Qeverisja dhe lagjja',
+  siguria: 'Siguria', mjedisi: 'Mjedisi dhe gjelbërimi', infrastruktura: 'Infrastruktura dhe pastërtia', ekonomia: 'Taksat dhe ekonomia', qeverisja: 'Qeverisja dhe lagjja',
 };
 
-export interface Policy { id: string; city: string; country: string; year: string; candidate: string; party: string; family: string; camps: Direction[]; text: string; url: string; services: PublicService[] }
+export interface Policy { id: string; city: string; country: string; year: string; candidate: string; party: string; family: string; camps: Direction[]; text: string; url: string; services: PublicService[];
+  /** Whether the candidate became mayor (or headed the city government) in that election (garat.csv); undefined: no such race, or no source found. */
+  won?: boolean; /** The year they left office, when known. */ until?: number; /** Where the result comes from. */ result?: string; raceNote?: string;
+  /** What a promise tracker found (Faktoje, Instituti GAP, Democracy Plus), read from `shenime`. */ kept?: Kept; keptBy?: string }
+export type Kept = 'po' | 'pjeserisht' | 'jo';
 
 const split = (s: string) => s.split(';').map((x) => x.trim()).filter(Boolean);
 const parties = new Map(csvRows(partiesCsv, 'partite.csv').map((r) => {
@@ -49,13 +56,42 @@ for (const r of all) {
 }
 const ours = all.filter((r) => r.lloji === 'plani27');
 
+/** Race → its result, one row per candidate or list. */
+const races = new Map<string, Record<string, string>>();
+for (const r of csvRows(racesCsv, 'garat.csv')) {
+  const fail = (what: string): never => { throw new Error(`garat.csv, rreshti ${r._line}: ${what}`); }, key = [r.shteti, r.viti, r.qyteti, r.kandidati, r.partia].join('|');
+  if (!['po', 'jo', ''].includes(r.fitoi)) fail(`fitoi "${r.fitoi}" duhet po, jo ose bosh`);
+  if (r.fitoi && !/^https?:/.test(r.burimi)) fail('rezultati duhet të ketë burim');
+  if (r.deri && !/^\d{4}$/.test(r.deri)) fail(`deri "${r.deri}" duhet një vit`);
+  if (races.has(key)) fail('kandidati përsëritet');
+  races.set(key, r);
+}
+const raceless = new Set<string>();
+const raceOf = (r: Record<string, string>) => {
+  const key = [r.shteti, r.viti, r.qyteti, r.kandidati, r.partia].join('|'), own = races.get(key);
+  if (!own) raceless.add(key);
+  return { won: own?.fitoi ? own.fitoi === 'po' : undefined, until: own?.deri ? Number(own.deri) : undefined, result: own?.burimi || undefined, raceNote: own?.shenim || undefined };
+};
+/** The trackers' own words, the negative ones first: "e pambajtur" and "nuk ka filluar" contain the others. */
+const keptOf = (note: string): Pick<Policy, 'kept' | 'keptBy'> => {
+  if (!/Gjendja/.test(note)) return {};
+  const kept = /e pambajtur|nuk ka filluar/.test(note) ? 'jo' : /pjesërisht|gjysmë|e filluar/.test(note) ? 'pjeserisht' : /e mbajtur|e përfunduar/.test(note) ? 'po' : undefined;
+  return kept ? { kept, keptBy: note.match(/Gjendja sipas ([^:]+):/)?.[1] ?? 'Instituti GAP' } : {};
+};
+
 /** Rows the workbook itself says not to cite, and satire, are left out (`perdoret` = jo). */
 export const policies: Policy[] = all.filter((r) => r.lloji === 'evrope' && r.perdoret === 'po').map((r) => {
   const party = parties.get(`${r.shteti}|${r.partia}`);
   if (!party) throw new Error(`politikat.csv, rreshti ${r._line}: partia "${r.partia}" (${r.shteti}) mungon te partite.csv`);
   const services = [r.kompetenca, ...split(r.kompetenca_tjera)].map((id) => publicServices.find((s) => s.id === id) ?? (() => { throw new Error(`politikat.csv, rreshti ${r._line} (${r.id}): kompetenca "${id}" mungon te kompetencat.csv`); })());
-  return { id: r.id, services, city: r.qyteti, country: r.shteti, year: r.viti, candidate: r.kandidati, party: r.partia, ...party, text: r.titulli, url: r.burimi };
+  return { id: r.id, services, city: r.qyteti, country: r.shteti, year: r.viti, candidate: r.kandidati, party: r.partia, ...party, text: r.titulli, url: r.burimi, ...raceOf(r), ...keptOf(r.shenime) };
 });
+if (raceless.size) console.warn(`garat.csv: mungojnë ${raceless.size} kandidatë, p.sh. ${[...raceless].slice(0, 5).join('; ')}`);
+/** The elected candidates among these proposals: one per race, however many proposals they made. */
+const candidatesIn = (rows: Policy[]) => new Set(rows.map((p) => `${p.country}|${p.city}|${p.year}|${p.candidate || p.party}`)).size;
+export const electedAmong = (rows: Policy[]) => candidatesIn(rows.filter((p) => p.won));
+/** What they are out of: the candidates whose result we know. */
+export const knownAmong = (rows: Policy[]) => candidatesIn(rows.filter((p) => p.won !== undefined));
 const policyById = new Map(policies.map((p) => [p.id, p]));
 /** Our policy → the European proposals that support it (`mbeshtet`). */
 const support = new Map<string, Policy[]>();
@@ -150,6 +186,20 @@ export const profilesById = new Map(all.filter((r) => r.lloji !== 'evrope').map(
 /** `rural` in the same column is not a kind of city but a size: these matter most where most people live in rural areas. */
 export const ruralFirst = new Set(all.filter((r) => split(r.profili).includes('rural')).map((r) => r.id));
 
+/** Policy of ours or of Europe only → the groups it puts first; empty: for everyone alike. Undefined: not judged yet, with no row in grupet.csv. */
+export const socialGroupsById = new Map(csvRows(socialCsv, 'grupet.csv').map((r) => {
+  for (const k of socialGroupKeys) if (r[k] !== 'po' && r[k] !== 'jo') throw new Error(`grupet.csv, rreshti ${r._line} (${r.id}): ${k} "${r[k] ?? ''}" duhet po ose jo`);
+  return [r.id, socialGroupKeys.filter((k) => r[k] === 'po')];
+}));
+if (socialGroupsById.size !== csvRows(socialCsv, 'grupet.csv').length) throw new Error('grupet.csv: një id përsëritet');
+{
+  // policies come and go in politikat.csv: a gap here is reported, it does not stop the build
+  const listed = new Set(all.filter((r) => r.lloji !== 'evrope').map((r) => r.id));
+  const missing = [...listed].filter((id) => !socialGroupsById.has(id)), gone = [...socialGroupsById.keys()].filter((id) => !listed.has(id));
+  if (missing.length) console.warn(`grupet.csv: mungojnë ${missing.join(', ')}`);
+  if (gone.length) console.warn(`grupet.csv: nuk janë më te politikat.csv ${gone.join(', ')}`);
+}
+
 /** A policy candidates in Europe proposed and we do not have: a statement of what would be done, with the proposals that say it (`politika_tjeter`). */
 export interface OtherPolicy { id: string; title: string; theme: string; service: PublicService; policies: Policy[] }
 const otherRows = all.filter((r) => r.lloji === 'tjeter');
@@ -203,6 +253,8 @@ export interface Measure {
   indicators: { id: string; target: string }[];
   /** What the municipality counts and publishes every year. */
   metric: string;
+  /** Where something similar is done already (`burimi`, "label | url" pairs separated by `;`); empty for most. */
+  examples: { label: string; url: string }[];
   flamingo: FlamingoKey[]; frameworks: FrameworkKey[];
   /** Its own id when the row is also scored per city (pikezohet), i.e. a point of the standard catalogue. */
   recommendation?: string;
@@ -252,12 +304,16 @@ export const measures: Measure[] = rows.map((r) => {
   if (!r.matja) fail('mungon matja');
   const serviceOf = (id: string) => publicServices.find((s) => s.id === id) ?? fail(`kompetenca "${id}" mungon te kompetencat.csv`);
   const evidence = support.get(r.id) ?? [];
+  const examples = split(r.burimi).map((x) => {
+    const [label, url] = x.split(' | ');
+    return label && /^https?:\/\//.test(url ?? '') ? { label, url } : fail(`burimi "${x}" duhet "emri | https://…"`);
+  });
   const lists = Object.fromEntries(directionKeys.map((d) => [d, listsOf(evidence, d)])) as Record<Direction, number>;
   return {
     id: r.id, theme: r.tema, title: r.titulli, body: r.pershkrimi, group, flamingo, frameworks,
     service: serviceOf(r.kompetenca), otherServices: split(r.kompetenca_tjera).map(serviceOf),
     effects: does, cost: r.kosto ? Number(r.kosto) as CostBand : undefined, minPopulation: Number(r.popullsia_min),
-    indicators: ids.map((id, i) => ({ id, target: targets[i] })), metric: r.matja,
+    indicators: ids.map((id, i) => ({ id, target: targets[i] })), metric: r.matja, examples,
     recommendation: r.pikezohet === 'po' ? r.id : undefined, excludes: r.perjashton || undefined, policies: evidence, lists,
     share: Object.fromEntries(directionKeys.map((d) => [d, (100 * lists[d]) / listTotals[d]])) as Record<Direction, number>,
     common: directionKeys.every((d) => lists[d] >= MIN),

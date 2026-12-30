@@ -2,31 +2,24 @@
 /**
  * The score of every policy in one city, the highest first, with its area and colour: four parts of ten points (profile, indicators, documented problems, reports),
  * and what each part rests on when the row opens. From scoresOf() in src/data/politikat/pershtatja.ts. The scores do not choose the programme.
- * With weights of the visitor's own (/cilesimet/) the script below counts and orders again here, and chooses the suggested policies of CityPolicies.astro;
- * a fifth part, the direction, shows once they do not all weigh the same.
+ * The rows are not in the page: they come when the tab opens, or at once with weights of the visitor's own.
+ * With weights of the visitor's own (/cilesimet/, or for this bashki alone: CitySettings.astro) the script below counts and orders again here, and chooses the suggested policies of CityPolicies.astro;
+ * four more parts show once asked for: the votes and the promises, when they are given a weight, the direction, when they do not all weigh the same, and the social group, when one is put first.
  */
+import LazyPart from './LazyPart.astro';
 import ScoreRing from './ScoreRing.astro';
-import { directionPart, most, scoreParts, type Score } from '../data/politikat/pershtatja.ts';
-import { PART } from '../scoring.ts';
-interface Props { scores: Score[] }
+import { directionPart, groupPart, most, scoreParts, votesPart, promisesPart, type Score } from '../data/politikat/pershtatja.ts';
+import { isExtra, PART } from '../scoring.ts';
+/** `rreshtat`: only the rows, for the file that the tab fetches when it opens (src/pages/[city]/pjese/vleresimi.astro). */
+interface Props { scores: Score[]; slug: string; part?: 'rreshtat' }
+const { slug, part } = Astro.props, here = `${import.meta.env.BASE_URL}${slug}/pjese/`;
 const done = Astro.props.scores.filter((s) => s.done), scores = Astro.props.scores.filter((s) => !s.done);
 const SHOWN = 20;
 const groups = [scores.slice(0, SHOWN), scores.slice(SHOWN)];
-const parts = [...scoreParts, directionPart], settingsHref = `${import.meta.env.BASE_URL}cilesimet/`;
+const parts = [...scoreParts, votesPart, promisesPart, directionPart, groupPart], settingsHref = `${import.meta.env.BASE_URL}cilesimet/`;
 const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
 ---
-<p class="sc__about" data-sc-standard>Çdo politikë merr deri në {PART} pikë për secilën nga katër pjesët, {most} gjithsej. Hap një rresht për të parë pse. <a href={settingsHref}>Ndrysho peshat</a></p>
-{done.length > 0 && <p class="sc__about">Kryer tashmë, prandaj jashtë listës: {done.map((s, n) => <>{n > 0 && "; "}{s.title} (<a href={s.done!.href} target="_blank" rel="noreferrer">burimi ↗</a>)</>)}.</p>}
-<p class="sc__about" data-sc-own hidden>Pikët e çdo pjese janë me peshat e tua: <span data-sc-weights></span>. <a href={settingsHref}>Ndrysho peshat</a></p>
-<script is:inline type="application/json" id="pikezimi" set:html={JSON.stringify(scores.map((s) => ({ id: s.id, points: s.points, open: s.fits && s.place !== 'berthame' })))} />
-<details class="fold fold--in sc__how">
-  <summary>Si numërohen pikët</summary>
-  <div class="fold__in">
-    <dl>{parts.map((p) => <div><dt>{p.label}</dt><dd>{p.about}</dd></div>)}</dl>
-    <p>Me peshat standarde, programi nuk zgjidhet nga kjo shumë. Ai u jep përparësi problemeve të veçanta të bashkisë dhe merr një politikë për çdo problem. Prandaj një politikë me shumë pikë mund të mbetet jashtë. Kur i ndryshon peshat, zgjidhen politikat me më shumë pikë. Dy politika që përjashtojnë njëra-tjetrën nuk zgjidhen bashkë, dhe ato të ngjashme vlejnë sa thua ti. Peshat standarde i ka caktuar Plani27 dhe janë provizore; të tuat i vendos te <a href={settingsHref}>Cilësimet</a>.</p>
-  </div>
-</details>
-<div class="sc__head" aria-hidden="true"><span>Politika</span>{parts.map((p) => <span data-sc-part={p.key} hidden={p.key === 'direction'}>{p.label}</span>)}<span>Gjithsej</span></div>
+{part === 'rreshtat' ? <>
 {groups.map((rows, n) => {
   const Box = n ? 'details' : 'div';
   return rows.length > 0 && (
@@ -39,23 +32,27 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
             <summary>
               <span class="fold__t"><b>{s.title}</b><small><i class="sc__dot" aria-hidden="true"></i>{s.theme.label}<span data-sc-place={s.place}>{s.place && ` · ${places[s.place]}`}</span></small></span>
               <span class="sc__parts">
-                {s.parts.map((p) => <span class="sc__part" data-sc-part={p.key} hidden={p.key === 'direction'}><ScoreRing points={p.points} max={PART} /><span class="sc__l">{p.label}</span></span>)}
+                {s.parts.map((p) => <span class="sc__part" data-sc-part={p.key} hidden={isExtra(p.key)}><ScoreRing points={p.points} max={PART} /><span class="sc__l">{p.label}</span></span>)}
               </span>
               <span class="sc__total"><ScoreRing points={s.total} max={most} total /></span>
             </summary>
             <div class="fold__in">
               <dl class="sc__why">
                 {s.parts.map((p) => (
-                  <div data-sc-part={p.key} hidden={p.key === 'direction'}>
+                  <div data-sc-part={p.key} hidden={isExtra(p.key)}>
                     <dt>{p.label} <b>{p.points ?? '–'}</b></dt>
                     <dd>
                       {p.why && <p>{p.why}</p>}
                       {p.key === 'indicators' && s.needs.map((n) => (
                         <div data-sc-need={n.from} hidden={!n.shown}>
                           <p>{n.why}</p>
-                          {n.figures.length > 0 && <ul>{n.figures.map((f) => <li>{f.name}: <b>{f.now}</b>{f.median && <small> (mesi i bashkive {f.median})</small>}</li>)}</ul>}
+                          {n.figures.length > 0 && <ul>{n.figures.map((f) => <li>{f.name}: <b>{f.now}</b>{(f.aim || f.median) && <small> ({f.aim ? `synimi ${f.aim}` : `mesi i bashkive ${f.median}`})</small>}</li>)}</ul>}
                         </div>
                       ))}
+                      {p.key === 'group' && s.groups.length > 0 && <>
+                        <ul>{s.groups.map((g) => <li data-sc-group={g.key}>{g.say}</li>)}</ul>
+                        <p data-sc-no-group hidden>Nuk u jep përparësi grupeve që ke zgjedhur.</p>
+                      </>}
                       {p.links.length > 0 && <ul>{p.links.map((l) => <li>{l.say && `${l.say}. `}<a href={l.href} target="_blank" rel="noreferrer">{l.label}{l.state && `, ${l.state}`} ↗</a></li>)}</ul>}
                     </dd>
                   </div>
@@ -70,33 +67,94 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
     </Box>
   );
 })}
+</> : <>
+<p class="sc__about" data-sc-standard>Çdo politikë merr deri në {PART} pikë për secilën nga katër pjesët, {most} gjithsej. Hap një rresht për të parë pse. <a href={settingsHref} data-city-settings>Ndrysho peshat</a></p>
+{done.length > 0 && <p class="sc__about">Kryer tashmë, prandaj jashtë listës: {done.map((s, n) => <>{n > 0 && "; "}{s.title} (<a href={s.done!.href} target="_blank" rel="noreferrer">burimi ↗</a>)</>)}.</p>}
+<p class="sc__about" data-sc-own hidden>Pikët e çdo pjese janë me peshat e tua: <span data-sc-weights></span>. <a href={settingsHref} data-city-settings>Ndrysho peshat</a></p>
+<details class="fold fold--in sc__how">
+  <summary>Si numërohen pikët</summary>
+  <div class="fold__in">
+    <dl>{parts.map((p) => <div><dt>{p.label}</dt><dd>{p.about}</dd></div>)}</dl>
+    <p>Programi merr politikat me më shumë pikë, por një për çdo problem, asnjë që kundërshton një tjetër, dhe ruan vend për çfarë kërkon lloji i bashkisë. Prandaj një politikë me shumë pikë mund të mbetet jashtë kur problemit i përgjigjet tashmë një tjetër. Kur i ndryshon peshat, nisemi nga i njëjti program, dhe çdo politikë ngjitet ose zbret sipas pikëve që fiton ose humb. Politikat e ngjashme vlejnë sa thua ti. Peshat standarde i ka caktuar Plani27 dhe janë provizore; të tuat i vendos te <a href={settingsHref} data-city-settings>Cilësimet</a>.</p>
+  </div>
+</details>
+<div class="sc__head" aria-hidden="true"><span>Politika</span>{parts.map((p) => <span data-sc-part={p.key} hidden={isExtra(p.key)}>{p.label}</span>)}<span>Gjithsej</span></div>
+<LazyPart src={`${here}vleresimi/`} ids="pike-" />
+{/* Only for weights of the visitor's own: the points of every policy and the cards of those outside the programme. */}
+<div data-sc-more={`${here}te-tjera/`} data-sc-city={slug} hidden></div>
+</>}
 
 <script>
-  import { choose, isDirected, isStandard, PART, say, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
-  import { settings, STORE } from '../settings.ts';
+  import { choose, chosenGroups, isDirected, isStandard, PART, say, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
+  import { load, part } from '../lazy.ts';
+  import { CHANGED, settings, STORE, weightsFor } from '../settings.ts';
   const all = <T extends HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
-  const data = document.getElementById('pikezimi');
-  if (data) {
+  const more = document.querySelector<HTMLElement>('[data-sc-more]');
+  /** One list without areas, by the score shown on each row, if the visitor chose it; `false` puts every policy back in its area. */
+  const arrange = (flat: boolean) => {
+    const list = document.querySelector<HTMLElement>('[data-sc-flat]');
+    if (!list) return;
+    const areas = all('[data-sc-area]').map((el) => ({ el, folds: el.querySelector<HTMLElement>('.folds')! }));
+    for (const li of [...list.children] as HTMLElement[]) {
+      li.style.removeProperty('--tema');
+      areas.find((a) => a.el.dataset.scArea === li.dataset.area)!.folds.append(li);
+    }
+    if (flat) {
+      const points = (li: HTMLElement) => Number(li.querySelector('[data-sc-score] b')!.textContent!.replace(',', '.').replace('−', '-'));
+      const items = areas.flatMap(({ el, folds }) => ([...folds.children] as HTMLElement[]).map((li) => { li.style.setProperty('--tema', el.dataset.color!); return li; }));
+      list.append(...items.sort((a, b) => points(b) - points(a)));
+    }
+    list.hidden = !flat;
+    document.querySelector<HTMLElement>('[data-sc-bar]')!.hidden = flat;
+    for (const { el, folds } of areas) el.hidden = !folds.children.length;
+  };
+  // the policies that the programme would take next, which a button opens (CityPolicies.astro)
+  const NEXT = 10, nextBox = document.querySelector<HTMLElement>('[data-sc-next]'), nextButton = document.querySelector<HTMLButtonElement>('[data-sc-next-open]');
+  let nextOpen = false;
+  const showNext = (cards: HTMLElement[]) => {
+    if (!nextBox || !nextButton) return;
+    const list = nextBox.querySelector<HTMLElement>('.folds')!;
+    for (const li of [...list.children] as HTMLElement[]) li.style.removeProperty('--tema');
+    for (const li of cards) li.style.setProperty('--tema', document.querySelector<HTMLElement>(`[data-sc-area="${li.dataset.area}"]`)!.dataset.color!);
+    list.replaceChildren(...cards);
+    nextBox.querySelector('h4 span')!.textContent = String(cards.length);
+    nextBox.hidden = !nextOpen;
+    nextButton.setAttribute('aria-expanded', String(nextOpen));
+    nextButton.textContent = nextOpen ? 'Fshih politikat e radhës' : nextLabel;
+  };
+  const nextLabel = nextButton?.textContent ?? '';
+  const chosenOrder = () => arrange(settings().renditja === 'pike');
+  /** Counts and orders with the visitor's weights. Built the first time it is needed, once the rows and the other policies are here. */
+  const start = async () => {
+    const list = document.querySelector<HTMLElement>('#vleresimi [data-lazy]');
+    [more!.innerHTML] = await Promise.all([part(more!.dataset.scMore!), list && load(list)]);
+    const data = document.getElementById('pikezimi')!;
     const points: { id: string; points: Points; open: boolean }[] = JSON.parse(data.textContent!);
-    const whole = (n: number | null) => (n === null ? '–' : String(Math.round(n * 10) / 10).replace('.', ','));
+    const whole = (n: number | null) => (n === null ? '–' : String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−'));
     const ring = (el: HTMLElement, n: number | null, max: number) => {
-      el.style.setProperty('--p', String(max ? (n ?? 0) / max : 0));
+      el.style.setProperty('--p', String(max ? Math.max(0, n ?? 0) / max : 0));
       el.querySelector('span')!.textContent = whole(n);
       const top = el.querySelector('[data-max]');
       if (top) top.textContent = whole(max);
     };
+    arrange(false);
     // as the page was built: the standard order, which level policies keep
     const rows = all('[data-sc-row]'), lists = all('[data-sc-list]').map((el) => ({ el, size: el.children.length }));
     // the suggested policies: those of the programme, and the others, which only the visitor's weights bring in
     const areas = all('[data-sc-area]').map((el) => ({ el, list: el.querySelector<HTMLElement>('.folds')!, n: el.querySelector('h4 span')! }));
-    const programme = areas.flatMap(({ list }) => [...list.children] as HTMLElement[]), waiting = document.querySelector<HTMLTemplateElement>('[data-sc-others]');
+    const programme = areas.flatMap(({ list }) => [...list.children] as HTMLElement[]), waiting = document.querySelector<HTMLElement>('[data-sc-others]');
     // a policy that shares the place of another is inside its card: id → the one whose place it shares
     const parts = all('[data-sc-parts] .pol__item').map((el) => ({ el, lead: el.parentElement!.closest<HTMLElement>('.pol__item')!.id }));
-    const cards = new Map([...programme, ...parts.map((x) => x.el), ...(waiting ? [...document.importNode(waiting.content, true).children] as HTMLElement[] : [])].map((el) => [el.id, el]));
-    // the areas change order above the template, which stays last
+    const cards = new Map([...programme, ...parts.map((x) => x.el), ...(waiting ? [...waiting.children] as HTMLElement[] : [])].map((el) => [el.id, el]));
+    // the core stays whole with any weights: only its points and its order change
+    const coreList = document.querySelector<HTMLElement>('[data-sc-core]'), core = coreList ? [...coreList.children] as HTMLElement[] : [];
+    const scored = [...cards.values(), ...core];
+    // out of the page until the weights bring them in
+    waiting?.remove();
+    const bar = document.querySelector<HTMLElement>('[data-sc-bar]');
 
     const apply = (weights: Weights) => {
-      const own = !isStandard(weights), directed = isDirected(weights);
+      const own = !isStandard(weights), directed = isDirected(weights), first = chosenGroups(weights);
       const results = new Map(points.map((p) => [p.id, score(p.points, weights)]));
       const sorted = (from: HTMLElement[], id: (x: HTMLElement) => string) => [...from].sort((a, b) => results.get(id(b))!.total - results.get(id(a))!.total);
       for (const row of rows) {
@@ -108,12 +166,16 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
           else el.querySelector('dt b')!.textContent = whole(n) + (n !== null && r.share[k] !== 100 ? ` (${whole(r.parts[k])} × ${r.share[k]}%)` : '');
         }
         for (const el of all('[data-sc-need]', row)) el.hidden = el.dataset.scNeed !== r.from;
+        // of the groups it puts first, only those the visitor chose
+        const groups = all('[data-sc-group]', row), none = row.querySelector<HTMLElement>('[data-sc-no-group]');
+        for (const el of groups) el.hidden = !(first as string[]).includes(el.dataset.scGroup!);
+        if (none) none.hidden = groups.some((el) => !el.hidden);
         ring(row.querySelector<HTMLElement>('.ring--total')!, r.total, r.max);
       }
       // the lists keep their lengths: the first stays open, the rest folds
       const ranked = sorted(rows, (x) => x.dataset.scRow!);
       for (const { el, size } of lists) el.append(...ranked.splice(0, size));
-      // with the standard weights the programme, otherwise the policies with most points; by area, the one with most first
+      // with the standard weights the programme, otherwise the programme moved by the points each policy gains or loses; by area, the one with most points together first
       const picked = own ? choose(points.filter((p) => p.open), weights, programme.length) : undefined;
       const shown = picked ? picked.chosen.filter((c) => !c.with).map(({ row }) => cards.get(row.id)!) : programme;
       const under = picked ? picked.chosen.flatMap((c) => (c.with ? [{ el: cards.get(c.row.id)!, lead: c.with }] : [])) : parts;
@@ -127,13 +189,15 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
         line.hidden = !items.length;
         line.textContent = `+${items.length}`;
       }
-      const filled = areas.map((a) => ({ ...a, items: shown.filter((x) => x.dataset.area === a.el.dataset.scArea) })).sort((a, b) => b.items.length - a.items.length);
+      const worth = (items: HTMLElement[]) => items.reduce((n, x) => n + results.get(x.id)!.total, 0);
+      const filled = areas.map((a) => ({ ...a, items: shown.filter((x) => x.dataset.area === a.el.dataset.scArea) })).sort((a, b) => worth(b.items) - worth(a.items));
       for (const { el, list, n, items } of filled) {
         list.replaceChildren(...items);
         n.textContent = String(items.length);
         el.hidden = !items.length;
-        waiting!.before(el);
+        el.parentElement!.append(el);
       }
+      bar?.replaceChildren(...filled.filter((a) => a.items.length).map(({ el, items }) => Object.assign(document.createElement('span'), { style: `flex:${items.length};background:${el.dataset.color}` })));
       for (const el of all('[data-sc-count], #tab-per-kete-bashki small')) el.textContent = String(shown.length);
       const ids = new Set(shown.flatMap((x) => [x, ...all('.pol__item', x)]).map((x) => x.id));
       for (const row of rows) { const el = row.querySelector<HTMLElement>('[data-sc-place]')!; if (el.dataset.scPlace !== 'berthame') {
@@ -141,25 +205,62 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
         el.textContent = ids.has(row.dataset.scRow!) ? (own ? ' · Sipas peshave të tua' : ' · Në program') : left ? ` · Mbeti jashtë: ${left.against ? 'përjashtohet me' : 'e ngjashme me'} “${other}”` : '';
       } }
       for (const el of [...cards.values()].flatMap((x) => all('[data-sc-need]', x))) el.hidden = el.dataset.scNeed !== results.get(el.closest('li[id]')!.id)!.from;
-      for (const el of [...cards.values()].flatMap((x) => all('[data-sc-sum]', x))) {
+      coreList?.append(...sorted(core, (x) => x.id));
+      for (const el of scored.flatMap((x) => all('[data-sc-sum]', x))) {
         const r = results.get(el.dataset.scSum!)!;
         el.querySelector('[data-sc-total]')!.textContent = `${whole(r.total)} nga ${whole(r.max)} pikë${own ? ', me peshat e tua' : ''}`;
         for (const p of all('[data-sc-n]', el)) p.textContent = whole(r.weighted[p.dataset.scN as Part]);
       }
+      for (const el of scored.flatMap((x) => all('[data-sc-score]', x))) {
+        const r = results.get(el.dataset.scScore!)!;
+        el.querySelector('b')!.textContent = whole(r.total);
+        el.querySelector('[data-max]')!.textContent = whole(r.max);
+      }
+      for (const el of [document, ...cards.values()].flatMap((x) => all('[data-sc-part="promises"]', x))) el.hidden = !weights.promises;
+      for (const el of [document, ...cards.values()].flatMap((x) => all('[data-sc-part="votes"]', x))) el.hidden = !weights.votes;
       for (const el of [document, ...cards.values()].flatMap((x) => all('[data-sc-part="direction"]', x))) el.hidden = !directed;
-      document.querySelector('[data-sc-weights]')!.textContent = weightKeys.filter((k) => weights[k] !== standard[k]).map((k) => `${weightNames[k]} ${say(k, weights[k])}`).join(', ');
+      for (const el of [document, ...cards.values()].flatMap((x) => all('[data-sc-part="group"]', x))) el.hidden = !first.length;
+      document.querySelector('[data-sc-weights]')!.textContent = weightKeys.filter((k) => weights[k] !== standard[k]).map((k) => `${weightNames[k]} ${say(k, weights)}`.trim()).join(', ');
       for (const el of all('[data-sc-programme]')) el.hidden = !own;
       document.querySelector<HTMLElement>('[data-sc-standard]')!.hidden = own;
       document.querySelector<HTMLElement>('[data-sc-own]')!.hidden = !own;
+      for (const card of cards.values()) for (const el of all('[data-sc-kind]', card)) el.textContent = ids.has(el.closest('li[id]')!.id) ? 'Sipas peshave të tua' : 'Jashtë programit';
+      // what the same steps would take next, if the programme had more places
+      return choose(points.filter((p) => p.open), weights, programme.length + NEXT).chosen.filter((c) => !ids.has(c.row.id)).slice(0, NEXT).map((c) => cards.get(c.row.id)!);
     };
-    const now = settings().peshat;
-    if (!isStandard(now)) {
-      apply(now);
-      // what the address points to may have come only now: Tabs.astro opens it
-      if (location.hash) dispatchEvent(new HashChangeEvent('hashchange'));
+    return apply;
+  };
+  if (more) {
+    const slug = more.dataset.scCity!;
+    let ready: ReturnType<typeof start> | undefined;
+    const follow = async () => {
+      try {
+        const apply = await (ready ??= start());
+        arrange(false); // it works on the areas
+        showNext([]);
+        const after = apply(weightsFor(slug));
+        if (nextOpen) showNext(after);
+        return true;
+      } catch (e) { ready = undefined; console.error(e); return false; } finally { chosenOrder(); }
+    };
+    nextButton?.addEventListener('click', async () => {
+      nextOpen = !nextOpen;
+      if (!nextOpen) return showNext([]);
+      nextButton.disabled = true;
+      nextButton.textContent = 'Po ngarkohen…';
+      if (!(await follow())) { nextOpen = false; showNext([]); nextButton.textContent = 'Nuk u ngarkuan. Provo përsëri'; }
+      nextButton.disabled = false;
+      nextButton.focus({ preventScroll: true });
+    });
+    if (settings().renditja === 'pike') {
+      chosenOrder();
+      if (location.hash) dispatchEvent(new HashChangeEvent('hashchange')); // its row has moved
     }
-    // changed in another tab: this one follows at once
-    addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) apply(settings().peshat); });
+    // what the address points to may have come only now: Tabs.astro opens it
+    if (!isStandard(weightsFor(slug))) follow().then((ok) => { if (ok && location.hash) dispatchEvent(new HashChangeEvent('hashchange')); });
+    // changed in another tab, or in the popup of this page: the policies follow at once
+    addEventListener(CHANGED, () => { follow(); });
+    addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) follow(); });
   }
 </script>
 
@@ -197,7 +298,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
   .sc__why a, .sc__more a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
   .sc__why a:hover, .sc__more a:hover { text-decoration-color: currentColor; }
   .sc__more { margin: 1rem 0 0; }
-  @media (max-width: 820px) {
+  @media (max-width: 980px) {
     .sc__head { display: none; }
     .sc__l { display: block; }
     .sc__parts { order: 3; flex: 1 0 100%; gap: .6rem; }

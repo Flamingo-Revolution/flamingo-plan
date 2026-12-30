@@ -4,17 +4,14 @@
  * (src/data/problemet/dosja.ts), in one list that works as /politikat/ does: a row is only the title, where and when, and the status; the
  * edge has the colour of the topic. Convictions come first, then open cases, audit findings last (?rendit= changes it), and only the first
  * 15 are listed. Filters (?bashkia=, ?tema=, ?statusi=, ?koha=) take several choices, and their counts follow the other filters. A
- * row opens the whole case with its sources in a popup (#<id>). The map on top counts, by bashki, the cases the filters
+ * row opens the whole case with its sources in a popup (#<id>), which comes then from a file of its own (problemet/pjese/[id].astro). The map on top counts, by bashki, the cases the filters
  * leave; with some bashki chosen the others fade but keep their figures. A click on a bashki ticks or unticks it. Residents' reports are on /harta/, once there are any.
  */
 import Base from '../layouts/Base.astro';
-import { caseLinks } from '../data/problemet/rastet.ts';
-import FixData from '../components/FixData.astro';
 import LayerNav from '../components/LayerNav.astro';
 import NationalMap from '../components/NationalMap.astro';
 import OldAnchors from '../components/OldAnchors.astro';
-import { cityHref } from '../data/bashkite/cities.ts';
-import { cases, caseStatuses, caseTopics, dossierCount, localCount, statusOrder, type Case } from '../data/problemet/dosja.ts';
+import { cases, caseStatuses, caseTopics, dossierCount, localCount, statusOrder, whereOf, type Case } from '../data/problemet/dosja.ts';
 
 /** A case belongs to the period its year falls in. */
 const periods: [string, string, (y: number) => boolean][] = [
@@ -38,10 +35,6 @@ const filters: { key: string; label: string; options: [string, string][] }[] = [
 const rows = [...cases].sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || b.year.localeCompare(a.year));
 /** The fewest cases of each step, light to dark; the number itself is written on the bashki. */
 const scale: [string, string, number][] = [['#e6e8ec', '0', 0], ['#fde3c8', '1', 1], ['#fbc38d', '2', 2], ['#f59a5f', '3', 3], ['#e66f4b', '4', 4], ['#cb4447', '5–6', 5], ['#a01f4a', '7–9', 7], ['#6a1245', '10+', 10]];
-const whereOf = (c: Case) => (c.cities.length ? c.cities.map((x) => x.name).join(', ') : c.places.join(', ') || 'Kombëtare');
-/** The dossier marks bold as **text**: the odd parts. */
-const bold = (p: string) => p.split('**');
-const answers = Map.groupBy(caseLinks, (l) => l.case.id);
 ---
 <Base title="Çështjet · Problematikat · Plani27" description="Çështjet e dokumentuara nga Dosja Flamingo, prokuroritë, KLSH-ja dhe mediat, sipas bashkisë, temës dhe statusit, me burimet e secilës.">
   <section class="hero hero--compact">
@@ -49,7 +42,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
     <h1><span>Çështjet</span> <span class="pink">e dokumentuara</span></h1>
     <p class="lead">{cases.length} çështje me burimet e secilës: {dossierCount} nga <a href="https://flamingo-revolution.github.io/flamingo-dossier/" target="_blank" rel="noreferrer">Dosja Flamingo ↗</a> dhe {localCount} vendore, nga auditimet e KLSH-së, Avokati i Popullit dhe mediat që ndjekin prokuroritë dhe ankesat e banorëve. Bashkia tregon ku ndodhi, jo kush e ka përgjegjësinë.</p>
   </section>
-  <OldAnchors to={{ harta: 'problemet/harta/', raporto: 'raporto/#problem', ekspertet: 'raporto/#korrigjo', 'r-*': 'harta/' }} />
+  <OldAnchors to={{ raporto: 'raporto/#problem', ekspertet: 'raporto/#korrigjo', 'r-*': 'harta/' }} />
   <LayerNav family="problemet" />
 
   <section class="section section--tight">
@@ -89,21 +82,6 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
         <article class="case" id={c.id} data-korrigjo-rasti={c.title} data-row data-bashkia={values.bashkia(c).join(' ')} data-tema={c.topic} data-statusi={c.status} data-koha={values.koha(c).join(' ')} data-viti={c.year} data-vendi={whereOf(c)} data-text={`${c.title} ${c.summary} ${c.places.join(' ')} ${whereOf(c)} ${caseTopics[c.topic].label}`.toLowerCase()} style={`--dom:${caseTopics[c.topic].color}`}>
           <h3><a href={`#${c.id}`} aria-haspopup="dialog">{c.title}</a><small class="where">{whereOf(c)}{c.year && ` · ${c.year}`}<span class="sr-only"> · {caseTopics[c.topic].label}</span></small></h3>
           <span class="state" style={`--c:${caseStatuses[c.status].color}`}><i aria-hidden="true"></i>{caseStatuses[c.status].label}</span>
-          <template>
-            <p class="pop__lead">{c.summary}</p>
-            <dl class="pop__facts">
-              <div><dt>Statusi</dt><dd>{caseStatuses[c.status].label}</dd></div>
-              <div><dt>Bashkia</dt><dd>{c.cities.length ? c.cities.map((x, i) => <>{i > 0 && ', '}<a href={cityHref(x.slug)}>{x.name}</a></>) : whereOf(c)}</dd></div>
-              <div><dt>Tema</dt><dd>{caseTopics[c.topic].label}</dd></div>
-              {(c.period || c.year) && <div><dt>Koha</dt><dd>{c.period || c.year}</dd></div>}
-              {c.cost && <div class="wide"><dt>Shuma</dt><dd>{c.cost}</dd></div>}
-            </dl>
-            {c.paragraphs.map((p) => <p class="pop__text">{bold(p).map((x, i) => (i % 2 ? <b>{x}</b> : x))}</p>)}
-            {answers.has(c.id) && <><h4>Politika që i përgjigjet</h4><ul class="sources">{answers.get(c.id)!.map((l) => <li><a href={`${import.meta.env.BASE_URL}metodologjia/matrica/rregullat/#${l.theme}`}>{l.title}</a></li>)}</ul></>}
-            <h4>Burimet</h4>
-            <ul class="sources">{c.sources.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul>
-            <FixData part={c.id} label="Korrigjo këtë çështje" />
-          </template>
         </article>
       ))}
     </div>
@@ -121,6 +99,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
 </Base>
 
 <script>
+  import { fillPopup } from '../lazy.ts';
   const $ = <T extends HTMLElement>(s: string, from: ParentNode = document) => from.querySelector<T>(s)!;
   const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')], list = $('[data-list]'), more = $<HTMLButtonElement>('[data-more]');
   const search = $<HTMLInputElement>('[data-search]'), sort = $<HTMLSelectElement>('[data-sort]');
@@ -244,7 +223,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
     search.focus({ preventScroll: true });
   });
 
-  // The popup: the row's title, then the rest from its template. Its address is the case's (#id).
+  // The popup: the row's title, then the rest from the case's own file. Its address is the case's (#id).
   const pop = $<HTMLDialogElement>('[data-pop]'), body = $('[data-pop-body]', pop);
   let current: HTMLElement | undefined;
   /** The rows the filters leave, in the order shown, also those behind "Shfaq edhe". */
@@ -254,7 +233,7 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
     const title = document.createElement('h2');
     title.id = 'pop-title';
     title.textContent = titleOf(r);
-    body.replaceChildren(title, $<HTMLTemplateElement>('template', r).content.cloneNode(true));
+    fillPopup(body, title, `${import.meta.env.BASE_URL}problemet/pjese/${r.id}/`, () => current === r);
     pop.style.setProperty('--dom', r.style.getPropertyValue('--dom'));
     const all = around(), i = all.indexOf(r);
     $('[data-pop-count]', pop).textContent = `${i + 1} nga ${all.length}`;
@@ -311,10 +290,10 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
   #lista { scroll-margin-top: 6rem; }
   .state { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .88rem; }
   .state i { flex: none; width: .6rem; height: .6rem; border-radius: 999px; background: var(--c); }
-  .pop__facts .wide { grid-column: 1 / -1; }
-  .pop__facts a, .foot a, .sources a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-  .pop__body .pop__text { margin-top: 1rem; }
-  .sources { display: grid; gap: .3rem; padding: 0; margin: 0; list-style: none; font-size: .92rem; overflow-wrap: anywhere; }
+  .pop__body :global(.pop__facts .wide) { grid-column: 1 / -1; }
+  .foot a, .pop__body :global(.pop__facts a), .pop__body :global(.sources a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  .pop__body :global(.pop__text) { margin-top: 1rem; }
+  .pop__body :global(.sources) { display: grid; gap: .3rem; padding: 0; margin: 0; list-style: none; font-size: .92rem; overflow-wrap: anywhere; }
 
   .tools { display: grid; gap: .5rem; max-width: 60rem; }
   .search { width: 100%; min-width: 0; padding: .7rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
@@ -386,13 +365,14 @@ const answers = Map.groupBy(caseLinks, (l) => l.case.id);
   .pop__head button:disabled { opacity: .3; cursor: default; }
   .pop__body { min-height: 0; padding: 1.3rem 1.6rem 2rem; overflow: auto; overscroll-behavior: contain; outline: none; }
   .pop__body :global(h2) { font-size: clamp(1.4rem, 3vw, 1.8rem); }
-  .pop__body p { margin: 0; line-height: 1.55; }
-  .pop__body .pop__lead { margin-top: 1.2rem; font-size: 1.1rem; }
-  .pop__body h4 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
-  .pop__body p a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
-  .pop__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem 1.2rem; padding: .9rem 0; margin: 1.1rem 0 0; border-block: 1px solid var(--line); }
-  .pop__facts dt { color: var(--muted); font-size: .82rem; }
-  .pop__facts dd { margin: 0; font-weight: 600; }
+  /* The body comes from another file (pjese/), so its styles are global inside the popup; the correction line has its own. */
+  .pop__body :global(p:where(:not(.fix-data))) { margin: 0; line-height: 1.55; }
+  .pop__body :global(.pop__lead) { margin-top: 1.2rem; font-size: 1.1rem; }
+  .pop__body :global(h4) { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+  .pop__body :global(p:where(:not(.fix-data)) a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  .pop__body :global(.pop__facts) { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem 1.2rem; padding: .9rem 0; margin: 1.1rem 0 0; border-block: 1px solid var(--line); }
+  .pop__body :global(.pop__facts dt) { color: var(--muted); font-size: .82rem; }
+  .pop__body :global(.pop__facts dd) { margin: 0; font-weight: 600; }
 
 
   .foot { max-width: 60rem; margin: 1.5rem 0 0; color: var(--muted); font-size: .9rem; }

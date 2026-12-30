@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import LayerNav from '../../components/LayerNav.astro';
 import PolicyMap from '../../components/PolicyMap.astro';
-import { europeCities, europeJson } from '../../data/politikat/evropa.ts';
+import { europeCities } from '../../data/politikat/evropa.ts';
 import { policies } from '../../data/politikat/politikat.ts';
 ---
 <Base title="Politikat në hartën e Evropës · Plani27" description="Çfarë propozuan kandidatët në zgjedhjet vendore të Evropës, në hartë: sipas qytetit, shërbimit, krahut dhe vitit, me burimin e secilit propozim.">
@@ -14,7 +14,7 @@ import { policies } from '../../data/politikat/politikat.ts';
   </section>
   <LayerNav family="politikat" />
 
-  <script type="application/json" id="evropa-data" set:html={europeJson} />
+  <link rel="preload" href={`${import.meta.env.BASE_URL}data/evropa.json`} as="fetch" crossorigin="anonymous" />
   <section class="section section--tight">
     <PolicyMap />
   </section>

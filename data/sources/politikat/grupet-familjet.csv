@@ -1,0 +1,21 @@
+grupi,treguesi,baza,per_familje,njerez,votues,vota,kush,pse
+familje-me-femije,population.age_0_14_share,banore,1.6,,prinder:0-14,,Fëmijë 0–14 vjeç,"1,6 fëmijë për familje me fëmijë: afërsisht mesatarja e Tab. 2.19 të censit, që numëron fëmijë të çdo moshe"
+nxenes,population.age_0_14_share,banore,1.6,services.pupils_9_year+services.pupils_upper_secondary,0,,"Nxënës të 9-vjeçares dhe të mesmes, 2023–2024","E njëjta shifër si familjet me fëmijë, prandaj nuk numërohen dy herë; të mesmes i mungon grupmosha"
+prinder-te-vetem,population.lone_parent_share,familje,1,population.lone_parents,te-gjithe,,"Prindër që jetojnë vetëm me fëmijët, një për familje",Numërim i censit 2023 (Tab. 2.19): një familje për çdo bërthamë me një prind; edhe kur fëmijët janë të rritur
+te-rinj,population.age_15_29_share,banore,1.4,,0.8,,Banorë 15–29 vjeç,"1,4 të rinj për familje me të rinj: vlerësim i yni"
+profesioniste-te-rinj,population.age_15_29_share*social.tertiary_share,banore,1.2,,0.8,,Banorë 15–29 vjeç me arsim të lartë,"Të rinjtë 15–29 sipas pjesës me arsim të lartë te të gjithë 15+; 1,2 për familje: vlerësim i yni"
+te-moshuar,population.age_65_plus_share,banore,1.4,,te-gjithe,,Banorë 65 vjeç e lart,"1,4 të moshuar për familje me të moshuar, sepse shumë jetojnë në çift: vlerësim i yni"
+aftesi-te-kufizuar,social.difficulty_share,banore,1.2,,te-rritur,,"Kush deklaroi vështirësi në census, 5 vjeç e lart","Kush deklaroi vështirësi në census; 1,2 për familje: vlerësim i yni"
+familje-ne-nevoje,smp:ndihma_ekonomike_perfitues_per_1000_njef|social.economic_aid_share,familje,1,gjithe,te-rritur,,Banorë në familje që marrin ndihmë ekonomike,"Kush e merr ndihmën, jo kush e ka nevojë; kur mungon shifra e bashkisë, ajo e qarkut"
+rome-egjiptiane,population.roma_egyptian_share,familje,1,gjithe,te-rritur,,Kush e deklaroi përkatësinë në census,"Pjesa e banorëve, e marrë si pjesë e familjeve; shifër e qarkut, shumë nuk u përgjigjën"
+te-papune,social.participation_rate*social.unemployment_rate,mbi15,1.2,,mbi15,,Të papunë 15 vjeç e lart,"Shifra të qarkut; 1,2 të papunë për familje: vlerësim i yni"
+punetore,social.employment_rate*economy.industry_jobs_share,mbi15,1.2,,mbi15,social.employment_rate,Të punësuar në industri dhe ndërtim,"Vetëm industria dhe ndërtimi, shifra të qarkut; 1,2 për familje: vlerësim i yni"
+fermere,social.employment_rate*social.agriculture_jobs_share,mbi15,1.6,,mbi15,,Të punësuar në bujqësi,"Shifra të qarkut; 1,6 për familje, sepse në fermë punon shpesh çifti: vlerësim i yni"
+qiramarres,population.tenant_share,familje,1,gjithe,te-rritur,,Banorë në familje me qira,Shifër e qarkut
+te-kthyer,population.returned_share,banore,1.6,,te-rritur,,Banorë të kthyer pas 2011,"1,6 të kthyer për familje: vlerësim i yni"
+diaspora,population.migrant_household_share,familje,1,gjithe,0,,"Banorë këtu, në familje me anëtarë në emigracion",Familjet këtu me anëtarë jashtë; shifër e qarkut
+biznese-te-vogla,economy.enterprises_per_1000,banore,1,,te-gjithe,,"Ndërmarrje aktive, një pronar për secilën",Një familje për çdo ndërmarrje aktive
+banore-fshatra,population.urban_share,jashte-qytetit,1,,te-rritur,,Banorë jashtë qyteteve,"Banorët jashtë qytetit, të marrë si pjesë e familjeve"
+gra,population.women_share,te-gjitha,1,,te-rritur,,Gra dhe vajza,"Pothuajse çdo familje ka gra: grupi nuk e ngushton numrin, prandaj vlejnë grupet e tjera të politikës"
+artiste,,pa-shifer,1.2,7459~social.tertiary_share,te-gjithe,,"Artistë, autorë, gazetarë dhe gjuhëtarë të punësuar","INSTAT i numëron vetëm për gjithë vendin: 7.459 në 2025 (Statistika të Kulturës 2025, Tab. 12, ISCO 264 dhe 265, https://www.instat.gov.al/media/laab30wv/statistika-te-kultures-2026-anglisht.pdf). Për bashkitë i ndajmë sipas banorëve me arsim të lartë: vlerë e imputuar, jashtë pikëve; 1,2 për familje: vlerësim i yni"
+lgbtq-diversiteti,,pa-shifer,1,,,,,Askush nuk i numëron

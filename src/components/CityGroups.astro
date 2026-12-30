@@ -1,0 +1,40 @@
+---
+/**
+ * The tab Grupet of a city's page: how many people each social group has here and how many households have someone of it, the largest first.
+ * Estimates from data/generated/adapt/groups.csv (scripts/local_elections/households.py); a group nobody counts is named below the table.
+ */
+import { groupSizesOf } from '../data/politikat/pershtatja.ts';
+import { fmt } from '../data/bashkite/cities.ts';
+interface Props { slug: string }
+const all = groupSizesOf(Astro.props.slug), base = import.meta.env.BASE_URL;
+const rows = all.filter((g) => g.people !== undefined).sort((a, b) => b.people! - a.people!), unknown = all.filter((g) => g.people === undefined);
+/** Rounded to the ten, a handful would read as nobody. */
+const count = (n: number) => (n ? fmt(n) : 'nën 10');
+const share = (v: number) => `${fmt(v, 1).replace(/,0$/, '')}%`;
+---
+<div class="groups">
+  <table>
+    <thead><tr><th scope="col">Grupi</th><th scope="col">Njerëz</th><th scope="col">Familje</th></tr></thead>
+    <tbody>{rows.map((g) => (
+      <tr>
+        <th scope="row"><a href={`${base}politikat/grupet/?grupet=${g.key}`}>{g.label}</a><small>{g.who}{g.regional && ' · sipas shifrës së qarkut'}{g.imputed && <> · <b class="imputed">e imputuar</b></>}</small></th>
+        <td>{count(g.people!)}<small>{share(g.peopleShare)}</small></td>
+        <td>{count(g.households!)}<small>{share(g.householdsShare)}</small></td>
+      </tr>
+    ))}</tbody>
+  </table>
+</div>
+<p class="note">Vlerësime të Plani27, kryesisht mbi censin 2023. Familje janë ato që kanë të paktën një njeri të grupit: censi nuk i jep, prandaj i nxjerrim nga sa veta të grupit jetojnë zakonisht bashkë. Një njeri ose një familje mund të jetë në disa grupe, prandaj shifrat nuk mblidhen.{rows.some((g) => g.imputed) && ' E imputuar: bashkia nuk ka shifër të vetën, prandaj e nxjerrim në përpjesëtim me bashkitë e tjera; artistët i ndajmë nga numri i gjithë vendit sipas banorëve me arsim të lartë.'}{unknown.length > 0 && ` Pa shifër për bashkinë: ${unknown.map((g) => g.label).join(', ')}.`}</p>
+
+<style>
+  .groups { overflow-x: auto; }
+  table { width: 100%; max-width: 44rem; border-collapse: collapse; }
+  th, td { padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { color: var(--muted); font-size: .86rem; }
+  tbody th { font-weight: 600; }
+  td, thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .imputed { padding: .05rem .35rem; border-radius: 4px; background: var(--primary-soft); color: var(--text); font-weight: 600; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+  a:hover { text-decoration-color: currentColor; }
+</style>

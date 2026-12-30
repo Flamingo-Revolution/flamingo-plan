@@ -49,8 +49,8 @@ const nav: (Link | Drop)[] = [
 const current = (n: Link) => [n.href, ...(n.also ?? [])].some((h) => path.startsWith(h) && !h.includes('#'));
 /** In a dropdown only the page itself (and its `also`) is current: /zgjedhjet/ is not current on /zgjedhjet/historiku/. */
 const here = (n: Link) => path.replace(/\/?$/, '/') === n.href || (n.also ?? []).some((h) => path.startsWith(h));
-/** The pages of Shtresat and Info, and those of a njësi, ask for corrections to their data at the end; the forms and the full-screen map do not. */
-const dataPage = !['/raporto/', '/harta/'].includes(path) && (!!city && /^\/[^/]+\/programi\/[^/]+/.test(path)
+/** The pages of Shtresat and Info, and those of a njësi, ask for corrections to their data at the end; the full-screen map does not. */
+const dataPage = path !== '/harta/' && (!!city && /^\/[^/]+\/programi\/[^/]+/.test(path)
   || [...familiesIn('shtresat'), ...familiesIn('info')].some((f) => f.pages.some((p) => (p.under ? path.startsWith(p.href) : path === p.href))));
 import { contactEmail, contactHref } from '../contact.ts';
 import { MATERIAL_LICENCE } from '../licencat.ts';
@@ -100,9 +100,10 @@ import { STORE } from '../settings.ts';
       <header class="topbar">
         <div class="topbar__start">
           <a class="brand" href={`${import.meta.env.BASE_URL}`} aria-label="Plani27, kreu">
+            {/* Small pictures made from the .svg beside them, which weigh 290 KB each; lazy, so only the one of the theme is fetched. */}
             <span class="brand__mark">
-              <img class="brand__logo brand__logo--light" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-light.svg`} alt="Flamingo Revolution .eu" width="426" height="187" />
-              <img class="brand__logo brand__logo--dark" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-dark.svg`} alt="" width="426" height="187" aria-hidden="true" />
+              <img class="brand__logo brand__logo--light" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-light.webp`} alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
+              <img class="brand__logo brand__logo--dark" src={`${import.meta.env.BASE_URL}images/flamingo-wordmark-dark.webp`} alt="" width="426" height="187" loading="lazy" aria-hidden="true" />
             </span>
             <span class="brand__sub">Plani27</span>
           </a>
@@ -143,7 +144,7 @@ import { STORE } from '../settings.ts';
         <div class="footer__top">
           <div class="footer__about">
             <a class="brand footer__brand" href={baseUrl} aria-label="Plani27, kreu">
-              <img class="footer__logo" src={`${baseUrl}images/flamingo-wordmark-dark.svg`} alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
+              <img class="footer__logo" src={`${baseUrl}images/flamingo-wordmark-dark.webp`} alt="Flamingo Revolution .eu" width="426" height="187" loading="lazy" />
               <span class="brand__sub">Plani27</span>
             </a>
             <p>Të dhëna të hapura, probleme të dokumentuara dhe politika për çdo bashki, për zgjedhjet vendore 2027.</p>

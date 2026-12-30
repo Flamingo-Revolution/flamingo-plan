@@ -1,25 +1,42 @@
 ---
 /**
- * Cilësimet: how much each part of a policy's score weighs (src/scoring.ts), the points of the reports, the visitor's bashki and how much detail they want
+ * Cilësimet: how much each part of a policy's score weighs (src/scoring.ts), the points of the reports, the social groups to put first, the turnout and the votes of the groups that come of it, conservative voting (not active yet), what came of earlier promises, the visitor's bashki, how its policies are listed and how much detail they want
  * (src/settings.ts says what changes where). Every choice is kept at once, in this browser only.
+ * Three headed sections: the scoring, what optimises it for the elections (the parts that give no points until asked for: isExtra in scoring.ts), and the view.
+ * Each group folds (SettingsGroup.astro); its closed row says what is chosen now.
  */
 import Base from '../layouts/Base.astro';
+import Group from '../components/SettingsGroup.astro';
+import Fields from '../components/WeightFields.astro';
 import Slider from '../components/WeightSlider.astro';
-import { newCounties } from '../data/bashkite/cities.ts';
-import { directions, type Direction } from '../data/politikat/politikat.ts';
-import { authors, backs, leaningKeys, leanings, PART, weightNames, type Back, type Weight } from '../scoring.ts';
-import { details } from '../settings.ts';
+import '../styles/city.css';
+import { fmt, newCounties, newMapCities } from '../data/bashkite/cities.ts';
+import { GROUP_RANGE, groupPoints, PART, PER_GROUP, PER_REPORT, PROMISE, socialGroupKeys, socialGroups, weightNames, inPoints, isExtra, shares, standard, type Part, type SocialGroup, type Weight } from '../scoring.ts';
+import { groupSizesOf, promiseMoves, votersOf, voteless } from '../data/politikat/pershtatja.ts';
+import { figures } from '../data/politikat/rregullat.ts';
+import { details, orders, TURNOUT } from '../settings.ts';
+import { isPlus, partsOf } from '../data/bashkite/reform.ts';
+import { csvRows } from '../data/csv.ts';
+import turnoutCsv from '../../data/sources/kqz/pjesemarrja-2023.csv?raw';
 
 const base = import.meta.env.BASE_URL;
-interface Row { id: Weight; hint: string }
-/** The four parts, each with what it is made of; `osm` stays in view, the rest folds. */
-const parts: (Row & { shown?: Row[]; inside?: Row[] })[] = [
-  { id: 'profile', hint: 'Sa i shkon politika llojit të bashkisë', inside: [{ id: 'general', hint: 'Politikat që nuk janë për një lloj bashkie. Ule për të nxjerrë ato të bëra për vendin' }] },
-  { id: 'indicators', hint: 'Sa e fortë është nevoja sipas shifrave', shown: [{ id: 'osm', hint: 'Nevojat që i tregon vetëm harta. Me 100% vlejnë gjysmën e një shifre nga institucionet' }] },
-  { id: 'problems', hint: 'Rastet e dokumentuara në bashki', inside: [{ id: 'convicted', hint: '' }, { id: 'investigation', hint: 'Ende pa vendim përfundimtar' }, { id: 'audit', hint: 'Nuk është vendim gjykate' }, { id: 'no-process', hint: '' }] },
-  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin', inside: [{ id: 'national', hint: 'Me 100% vlejnë gjysmën e një raporti për bashkinë' }] },
-];
-const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === 'tjeter' ? 'Lista të pavarura dhe pa krah të qartë' : '', color: directions[id as Direction]?.color ?? 'var(--muted)' }));
+const points = (n: number) => String(n).replace('.', ',');
+/** The most points of each part, always in view above the groups. The parts nobody asked for stay out, except the votes, which have their slider here. */
+const start = Object.entries(shares(standard)).map(([id, n]) => ({ id: id as Part, label: id === 'direction' ? 'Drejtimi' : id === 'group' ? 'Përparësitë' : weightNames[id as Weight], most: (PART * n) / 100, hidden: isExtra(id as Part) && id !== 'votes' }));
+const residents = (slug: string) => figures.get('population.total')!.get(slug)!.value;
+/** The residents of 18 or more of each group and of everyone (`gjithsej`), and all its people (`b:` before it), per bashki, and in the whole country under ''; `2023` is how many voted then. A group without a figure is left out. */
+const votes: Record<string, Record<string, number>> = { '': {} };
+const cast = new Map(csvRows(turnoutCsv, 'pjesemarrja-2023.csv').map((r) => [r.bashkia, Number(r.votues)]));
+for (const { slug } of newMapCities) {
+  const voted = (isPlus(slug) ? partsOf(slug) : [slug]).reduce((n, x) => n + (cast.get(x) ?? NaN), 0);
+  if (!voted) throw new Error(`pjesemarrja-2023.csv: mungon ${slug}`);
+  votes[slug] = { gjithsej: votersOf(slug), 'b:gjithsej': residents(slug), 2023: voted, ...Object.fromEntries(groupSizesOf(slug).flatMap((g) => (g.voters === undefined ? [] : [[g.key, g.voters], [`b:${g.key}`, g.votePeople!]]))) };
+  for (const [k, n] of Object.entries(votes[slug])) votes[''][k] = (votes[''][k] ?? 0) + n;
+}
+const voting = socialGroupKeys.filter((g) => votes[''][g] !== undefined).sort((a, b) => votes[''][b] - votes[''][a]), uncounted = socialGroupKeys.filter((g) => votes[''][g] === undefined);
+/** How many policies the promises move, per bashki, and in how many bashki they move any. */
+const moves = Object.fromEntries(newMapCities.map((c) => [c.slug, promiseMoves(c.slug)]));
+const moved = Object.values(moves).filter((m) => m.up || m.down).length;
 ---
 <Base title="Cilësimet · Plani27" description="Vendos sa peshon çdo pjesë e vlerësimit të politikave, bashkinë tënde dhe sa hollësi do të shohësh.">
   <section class="hero hero--compact">
@@ -31,57 +48,129 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
 
   <section class="section section--tight">
     <form class="settings" data-settings autocomplete="off">
-      <fieldset>
-        <legend>Sa peshon çdo pjesë</legend>
-        <p>Çdo politikë merr pikë nga katër pjesë. Të gjitha nisin me 100%: ul ato që për ty vlejnë më pak. 0% e lë pjesën jashtë.</p>
-        <div class="weights">{parts.map((p) => (
-          <>
-            <Slider id={p.id} label={weightNames[p.id]} hint={p.hint} />
-            {p.shown?.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}
-            {p.inside && <details class="more" data-more><summary>{weightNames[p.id]}, më hollësisht</summary>{p.inside.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}</details>}
-          </>
-        ))}</div>
-      </fieldset>
-
-      <fieldset id="pikat-e-raporteve">
-        <legend>Pikët e raporteve</legend>
-        <p>Sa pikë i jep një raport një politike, sipas institucionit që e ka shkruar: nga 0 në {PART}. E mbështet kur gjen problemin që ajo zgjidh, e kërkon kur e propozon vetë. Raportet bashkë japin deri në {PART} pikë. <a href={`${base}metodologjia/#raportet`}>Pse këto pikë</a></p>
-        <table class="points">
-          <thead><tr><th scope="col">Kush e ka shkruar</th>{Object.values(backs).map((b) => <th scope="col">{b}</th>)}</tr></thead>
-          <tbody>{Object.entries(authors).map(([a, { name, points }]) => <tr><th scope="row">{name}</th>{(Object.keys(backs) as Back[]).map((b) => <td><input type="number" name={`${a}:${b}`} min="0" max={PART} step="1" required value={points[b]} inputmode="numeric" aria-label={`${name}, ${backs[b].toLowerCase()}: pikë`} /></td>)}</tr>)}</tbody>
-        </table>
-      </fieldset>
-
-      <fieldset>
-        <legend>Drejtimi politik</legend>
-        <p>Kur të gjitha peshojnë njësoj, krahu nuk jep pikë: ky është standardi, neutral. Ul drejtimet që për ty vlejnë më pak. Atëherë një politikë merr më shumë pikë sa më shumë lista partish të drejtimeve që mbeten lart ta propozojnë në Evropë. Drejtimi që peshon më shumë del i pari edhe te Politikat dhe te “Si ndërtohet programi”.</p>
-        <div class="weights">{sides.map((w) => <Slider {...w} />)}</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Politika të ngjashme</legend>
-        <p>Dy politika janë të ngjashme kur janë për të njëjtin shërbim, p.sh. parkimin, ose për të njëjtin problem. Këtu vendos sa vlejnë pikët e së dytës: 100% e pranon njësoj, 0% mban vetëm një.</p>
-        <div class="weights"><Slider id="similar" label={weightNames.similar} hint="Ule për një listë më të larmishme" /></div>
-      </fieldset>
-
-      <p class="effect">Peshat vendosin cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë: ato me më shumë pikë. Me peshat dhe pikët e fillimit shfaqet programi standard. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
-
-      <fieldset>
-        <legend>Bashkia jote</legend>
-        <p>Mjetet dhe materialet hapen te kjo bashki.</p>
-        <select name="bashkia" class="button" aria-label="Bashkia jote">
-          <option value="">Pa zgjedhur</option>
-          {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
-        </select>
-      </fieldset>
-
-      <fieldset>
-        <legend>Sa hollësi?</legend>
-        <p>Pamja e thjeshtë thotë gjithmonë kur ka lënë diçka jashtë dhe e shfaq me një klikim.</p>
-        <div class="options">
-          {Object.entries(details).map(([k, d]) => <label class="option"><input type="radio" name="detaje" value={k === 'mesatare' ? '' : k} checked={k === 'mesatare'} /><span><b>{d.label}</b><small>{d.hint}</small></span></label>)}
+      <section class="part" id="vleresimi" aria-labelledby="vleresimi-t">
+        <header><h2 id="vleresimi-t">Vlerësimi i politikave</h2><p>Si numërohen pikët e çdo politike: sa peshojnë profili, nevoja, rastet, raportet dhe votat.</p></header>
+        <div class="sum" role="group" aria-label="Sa pikë jep më së shumti çdo pjesë">
+          <p>Një politikë merr deri në <b data-sum-all>{start.reduce((n, p) => n + p.most, 0)}</b> pikë</p>
+          <ul>{start.map((p) => <li data-sum={p.id} hidden={p.hidden} class:list={[!p.most && 'is-off']}><span>{p.label}</span><b>{inPoints(p.most)}</b><i aria-hidden="true"><i style={`width:${(100 * p.most) / PART}%`}></i></i></li>)}</ul>
         </div>
-      </fieldset>
+        <Group id="pesha" title="Sa peshon çdo pjesë" now="Standarde" open>
+          <p>Çdo pjesë jep deri në {PART} pikë. Katër të parat nisin me {PART}: ul ato që për ty vlejnë më pak. Votat nisin me 0: ngriji nëse do që të numërohen. 0 e lë pjesën jashtë.</p>
+          <Fields kind="parts" />
+        </Group>
+
+        <Group id="pikat-e-raporteve" title="Pikët e raporteve" now="Standarde">
+          <p>Sa pikë i jep një raport një politike, sipas institucionit që e ka shkruar: nga 0 në {PER_REPORT}. E mbështet kur gjen problemin që ajo zgjidh, e kërkon kur e propozon vetë. Raportet bashkë japin deri në {PART} pikë. <a href={`${base}metodologjia/#raportet`}>Pse këto pikë</a></p>
+          <Fields kind="reports" />
+        </Group>
+
+        <Group title="Politika të ngjashme" now="Standarde">
+          <p>Dy politika janë të ngjashme kur janë për të njëjtin shërbim, p.sh. parkimin, ose për të njëjtin problem. Këtu vendos sa vlejnë pikët e së dytës: 100% e pranon njësoj, 0% mban vetëm një.</p>
+          <div class="weights"><Slider id="similar" label={weightNames.similar} hint="Ule për një listë më të larmishme" /></div>
+        </Group>
+      </section>
+
+      <section class="part" id="zgjedhjet" aria-labelledby="zgjedhjet-t">
+        <header><h2 id="zgjedhjet-t">Optimizimi për zgjedhjet</h2><p>Me dëshirë. Në fillim asgjë këtu nuk jep pikë dhe programi mbetet ai standard. Përdore kur do që politikat të zgjidhen edhe sipas grupeve që u flasin, premtimeve të mëparshme dhe krahut politik.</p></header>
+        <Group id="grupet" title="Kujt i jep përparësi" now="Pa zgjedhur">
+          <p>Zgjidh një ose disa grupe. Një politikë merr rreth {points(PER_GROUP)} pikë për çdo grup të zgjedhur që e vë të parin, deri në {PART}. Aty ku grupi është më i madh se në mesin e bashkive merr më shumë, deri në {points(groupPoints(GROUP_RANGE[1], 1))}; aty ku është më i vogël merr më pak, por jo nën {points(groupPoints(0, 1))}. Poshtë çdo grupi shkruhet me cilën shifër matet; pa shifër, pikët janë njësoj kudo. Prandaj politikat për këto grupe sugjerohen më lehtë në çdo bashki, dhe dalin në krye te Politikat. Asnjë politikë nuk fshihet. Pa zgjedhur, grupi nuk jep pikë. <a href={`${base}politikat/`}>Shiko politikat</a></p>
+          <Fields kind="groups" />
+        </Group>
+
+        <Group id="votat" title="Pjesëmarrja dhe votat e grupeve" now={`Votojnë ${TURNOUT.start}%`}>
+          <p>Vendos sa nga 100 banorë 18 vjeç e lart mendon se do të votojnë. Tabela tregon sa vota ka atëherë çdo grup. Çdo grup merret sikur voton njësoj, prandaj pjesëmarrja ndryshon numrin e votave, por jo pjesën e grupit dhe as pikët.</p>
+          <div class="turn">
+            <label for="pjesemarrja"><b>Pjesëmarrja</b><small data-votes-2023></small></label>
+            <input type="range" id="pjesemarrja" name="pjesemarrja" min={TURNOUT.min} max={TURNOUT.max} step={TURNOUT.step} value={TURNOUT.start} />
+            <output for="pjesemarrja" data-turnout>{TURNOUT.start}%</output>
+          </div>
+          <div class="votes__head">
+            <h4 id="votat-t">Votat e pritshme sipas grupit</h4>
+            <select data-votes-city aria-label="Bashkia e tabelës">
+              <option value="">Gjithë vendi</option>
+              {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+            </select>
+          </div>
+          <table class="votes" aria-labelledby="votat-t">
+            <thead><tr><th scope="col">Grupi</th><th scope="col">Pjesa e votave</th><th scope="col">Vota</th><th scope="col">Banorë 18+</th><th scope="col">Banorë gjithsej</th></tr></thead>
+            <tbody>{['gjithsej', ...voting].map((g) => (
+              <tr class:list={[g === 'gjithsej' && 'votes__all', voteless.has(g) && 'votes__none']} data-votes-of={g}>
+                <th scope="row">{g === 'gjithsej' ? 'Të gjithë' : socialGroups[g as SocialGroup]}{voteless.has(g) && <small>{g === 'diaspora' ? 'nuk votojnë në vendoret' : 'fëmijët nuk votojnë'}</small>}{g === 'familje-me-femije' && <small>votat e prindërve</small>}</th>
+                <td><span class="votes__bar"><i aria-hidden="true"><i></i></i><b></b></span></td><td></td><td></td><td></td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <p class="votes__note">Një njeri mund të jetë në disa grupe, prandaj grupet nuk mblidhen. Shifrat tregojnë sa votues ka grupi, jo kë do të votonin.</p>
+          <details class="more"><summary>Si i numërojmë</summary>
+            <ul class="votes__how">
+              <li>Banorët vijnë nga censi 2023. Janë vlerësime, të rrumbullakosura.</li>
+              <li>Pjesëmarrja këtu numërohet mbi banorët 18+. Ajo zyrtare del më e ulët, sepse lista e zgjedhësve ka edhe ata që jetojnë jashtë.</li>
+              <li>Pjesëmarrja sipas grupit nuk botohet, prandaj e marrim njësoj për të gjithë.</li>
+              <li>Te familjet me fëmijë numërojmë prindërit e fëmijëve 0–14 vjeç, dy për familje. Nxënësit nuk votojnë, dhe te ky grup prindërit nuk numërohen.</li>
+              <li>Diaspora voton nga jashtë vetëm për Kuvendin. Shifra e saj tregon njerëzit që jetojnë këtu me dikë të familjes në emigracion.</li>
+              <li>Punëtorët janë të gjithë të punësuarit, sipas shkallës së punësimit të qarkut.</li>
+              {uncounted.length > 0 && <li>Pa shifër: {uncounted.map((g) => socialGroups[g]).join(', ')}.</li>}
+            </ul>
+          </details>
+          <p class="votes__note">Nga pjesa e votave dalin pikët e “Votat”: 1 pikë për çdo 10%. Sa peshon ajo vendoset te <a href="#pesha">“Sa peshon çdo pjesë”</a>.</p>
+          <script type="application/json" data-votes set:html={JSON.stringify(votes)} />
+        </Group>
+
+        <Group id="votimi-konservator" title="Votimi konservator" now="Ende jo aktiv">
+          <p>Më vonë kjo pjesë do të vlerësojë prirjen konservatore të votës, duke u nisur nga familjet që prek çdo politikë dhe jo nga votuesit një nga një. Për momentin e marrim si 0: nuk jep pikë dhe nuk ndryshon asnjë program.</p>
+        </Group>
+
+        <Group id="premtimet" title="Premtimet e të zgjedhurve" now="Fikur">
+          <p>Jep peshë këtu nëse do që programi të marrë parasysh çfarë u bë me premtimet e atyre që u zgjodhën në bashki. Një politikë që u premtua dhe nuk u bë fiton pikë; ajo që u bë humbet. Me 0 nuk ndryshon asgjë: ky është standardi. <a href={`${base}politikat/premtuar/`}>Shiko premtimet</a></p>
+          <div class="weights"><Slider id="promises" label={weightNames.promises} hint={`Me ${PART} vlejnë pikët e tabelës, me më pak ulen në përpjesëtim`} /></div>
+          <table class="points">
+            <thead><tr><th scope="col">Çfarë u bë me premtimin</th><th scope="col">Pikë</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nuk u mbajt</th><td>+{PROMISE.jo}</td></tr>
+              <tr><th scope="row">Pa kontroll, por nevoja mbeti e fortë gjatë mandatit</th><td>+{PROMISE.nevoja}</td></tr>
+              <tr><th scope="row">U mbajt pjesërisht</th><td>{PROMISE.pjeserisht}</td></tr>
+              <tr><th scope="row">U mbajt</th><td>−{-PROMISE.po}</td></tr>
+              <tr><th scope="row">Nuk dimë gjë, ose kandidati nuk u zgjodh</th><td>{0}</td></tr>
+            </tbody>
+          </table>
+          <p class="votes__note"><b data-moves-say>{`Ndryshojnë pikë në ${moved} nga ${newMapCities.length} bashki.`}</b> Verdiktet janë të Faktoje, që ka kontrolluar vetëm disa premtime. Nevoja e fortë është shenjë, jo provë, prandaj vlen gjysmën. Kur për një politikë ka disa premtime, merret mesatarja. Numërohen edhe premtimet në bashkitë që bashkohen me këtë.</p>
+          <script type="application/json" data-moves set:html={JSON.stringify(moves)} />
+        </Group>
+
+        <Group title="Drejtimi politik" now="Standarde">
+          <p>Kur të gjitha peshojnë njësoj, krahu nuk jep pikë: ky është standardi, neutral. Ul drejtimet që për ty vlejnë më pak. Atëherë një politikë merr më shumë pikë sa më shumë lista partish të drejtimeve që mbeten lart ta propozojnë në Evropë. Drejtimi që peshon më shumë del i pari edhe te Politikat dhe te “Si ndërtohet programi”.</p>
+          <Fields kind="sides" />
+        </Group>
+      </section>
+
+      <p class="effect">Vlerësimi dhe optimizimi vendosin bashkë cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë. Nisemi nga programi standard: një politikë ngjitet kur fiton pikë dhe zbret kur humb. Një ndryshim i vogël lëviz pak politika. Kur një politikë kalon me pikë atë që ka vendin për të njëjtin problem, ajo e merr vendin dhe të dyja hyjnë bashkë. Ajo që kërkon lloji i bashkisë mbetet gjithmonë. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
+
+      <section class="part" id="pamja" aria-labelledby="pamja-t">
+        <header><h2 id="pamja-t">Bashkia dhe pamja</h2><p>Çfarë hapet e para dhe si shfaqet. Këto nuk ndryshojnë pikët.</p></header>
+        <Group title="Bashkia jote" now="Pa zgjedhur">
+          <p>Mjetet dhe materialet hapen te kjo bashki.</p>
+          <select name="bashkia" class="button" aria-label="Bashkia jote">
+            <option value="">Pa zgjedhur</option>
+            {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+          </select>
+        </Group>
+
+        <Group id="renditja" title="Si renditen politikat" now={orders.tema.label}>
+          <p>Te faqja e bashkisë, në pjesën “Për këtë bashki”. Politikat mbeten të njëjtat, ndryshon vetëm radha.</p>
+          <div class="options">
+            {Object.entries(orders).map(([k, o]) => <label class="option"><input type="radio" name="renditja" value={k === 'tema' ? '' : k} checked={k === 'tema'} /><span><b>{o.label}</b><small>{o.hint}</small></span></label>)}
+          </div>
+        </Group>
+
+        <Group title="Sa hollësi?" now={details.mesatare.label}>
+          <p>Pamja e thjeshtë thotë gjithmonë kur ka lënë diçka jashtë dhe e shfaq me një klikim.</p>
+          <div class="options">
+            {Object.entries(details).map(([k, d]) => <label class="option"><input type="radio" name="detaje" value={k === 'mesatare' ? '' : k} checked={k === 'mesatare'} /><span><b>{d.label}</b><small>{d.hint}</small></span></label>)}
+          </div>
+        </Group>
+      </section>
+
+      <p class="effect" data-cities hidden>Cilësime të vetat, që vlejnë mbi këto, kanë: <span></span>. I ndryshon te faqja e bashkisë, me butonin pranë emrit.</p>
 
       <div class="end">
         <button type="button" class="button" data-reset>Kthe gjithçka si në fillim</button>
@@ -93,50 +182,126 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
 </Base>
 
 <script>
-  import { allowed, isPoints, standard, weightKeys, type Weights } from '../scoring.ts';
-  import { save, settings, type Detail } from '../settings.ts';
+  import { inPoints, isExtra, PART, say, shares, standard, type Part, type Weight } from '../scoring.ts';
+  import { clearCities, save, settings, STORE, TURNOUT, type Detail, type Order } from '../settings.ts';
+  import { BAD_POINTS, weightForm } from '../weight-form.ts';
   const form = document.querySelector<HTMLFormElement>('[data-settings]')!, status = form.querySelector<HTMLElement>('[data-status]')!;
   const field = (name: string) => form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement | HTMLInputElement;
   const link = form.querySelector<HTMLAnchorElement>('[data-result]')!, first = { href: link.href, text: link.textContent };
 
+  const fields = weightForm(form);
+
+  /** The votes of the groups with the visitor's turnout, in the bashki of the table or in the whole country, the most first; who does not vote comes last. */
+  const votes: Record<string, Record<string, number>> = JSON.parse(form.querySelector('[data-votes]')!.textContent!);
+  const turnout = field('pjesemarrja') as HTMLInputElement, votesCity = form.querySelector<HTMLSelectElement>('[data-votes-city]')!;
+  // as fmt() writes them: not every browser knows the Albanian way
+  const number = (n: number, digits = 0) => { const [whole, rest] = n.toFixed(digits).split('.'); return whole.replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (rest ? `,${rest}` : ''); };
+  /** Estimates, so to the ten under 1 000 and to the hundred above. */
+  const about = (n: number) => { const to = n < 1000 ? 10 : 100, x = Math.round(n / to) * to; return x || !n ? number(x) : 'nën 10'; };
+  const paintVotes = () => {
+    const here = votes[votesCity.value], rate = Number(turnout.value), then = Math.round((100 * here[2023]) / here.gjithsej);
+    form.querySelector('[data-turnout]')!.textContent = `${rate}%`;
+    turnout.setAttribute('aria-valuetext', `${rate}%`);
+    turnout.closest('.turn')!.classList.toggle('is-own', rate !== TURNOUT.start);
+    form.querySelector('[data-votes-2023]')!.textContent = `${votesCity.value ? `Bashkia ${votesCity.selectedOptions[0].text}` : 'Gjithë vendi'} më 2023: ${then > 100 ? 'votuan më shumë veta se banorët 18+ që numëroi censi' : `${then}% e banorëve 18+`}`;
+    const rows = [...form.querySelectorAll<HTMLElement>('[data-votes-of]')];
+    for (const row of rows) {
+      const g = row.dataset.votesOf!, n = here[g], people = here[`b:${g}`], [share, count, grown, all] = row.querySelectorAll('td');
+      const part = n === undefined ? 0 : (100 * n) / here.gjithsej;
+      share.querySelector<HTMLElement>('i i')!.style.width = `${Math.min(100, part)}%`;
+      share.querySelector('b')!.textContent = n === undefined ? '–' : `${number(part, part && part < 10 ? 1 : 0)}%`;
+      count.textContent = n === undefined ? '–' : about((n * rate) / 100);
+      grown.textContent = n === undefined ? '–' : about(n);
+      all.textContent = people === undefined ? '–' : about(people);
+    }
+    rows[0].parentElement!.append(...rows.sort((a, b) => (here[b.dataset.votesOf!] ?? -1) - (here[a.dataset.votesOf!] ?? -1)));
+  };
+
+  /** How many policies the promises move in the visitor's bashki, or in how many bashki they move any. */
+  const moves: Record<string, { up: number; down: number }> = JSON.parse(form.querySelector('[data-moves]')!.textContent!);
+  const movesSay = form.querySelector<HTMLElement>('[data-moves-say]')!, everywhere = movesSay.textContent;
+  const paintMoves = (city: HTMLSelectElement) => {
+    const m = moves[city.value], some = (n: number, one: string, more: string) => (n === 1 ? `1 politikë ${one}` : `${n} politika ${more}`);
+    movesSay.textContent = !m ? everywhere : `Në bashkinë ${city.selectedOptions[0].text}, ${m.up || m.down ? `${some(m.up, 'fiton', 'fitojnë')} pikë dhe ${some(m.down, 'humbet', 'humbin')}.` : 'asnjë politikë nuk ndryshon pikë.'}`;
+  };
+
   /** What each slider says, and the bashki the link leads to. */
   const paint = () => {
-    for (const k of weightKeys) {
-      const input = field(k) as HTMLInputElement, n = Number(input.value), text = `${n}%`;
-      if (isPoints(k)) { input.classList.toggle('is-own', n !== standard[k]); continue; }
-      form.querySelector(`[data-out="${k}"]`)!.textContent = text;
-      input.setAttribute('aria-valuetext', text);
-      input.closest('[data-weight]')!.classList.toggle('is-own', n !== standard[k]);
+    const now = fields.paint(standard);
+    // the points of each part, in view above the groups
+    const parts = Object.entries(shares(now)) as [Part, number][];
+    form.querySelector('[data-sum-all]')!.textContent = inPoints(parts.reduce((n, [, x]) => n + (PART * x) / 100, 0));
+    for (const [k, x] of parts) {
+      const el = form.querySelector<HTMLElement>(`[data-sum="${k}"]`)!;
+      el.hidden = isExtra(k) && k !== 'votes' && !x;
+      el.classList.toggle('is-off', !x);
+      el.querySelector('b')!.textContent = inPoints((PART * x) / 100);
+      el.querySelector<HTMLElement>('i i')!.style.width = `${x}%`;
+    }
+    // the closed row of each group: what is ticked or picked, otherwise how many weights are not the standard ones
+    for (const g of form.querySelectorAll<HTMLElement>('[data-group]')) {
+      if (g.id === 'votimi-konservator') continue; // nothing to choose there
+      if (g.id === 'votat') { const n = Number(turnout.value); g.querySelector('[data-now]')!.textContent = `Votojnë ${n}%`; g.classList.toggle('is-changed', n !== TURNOUT.start); continue; }
+      const select = g.querySelector('select'), inputs = [...g.querySelectorAll<HTMLInputElement>('.option input')], own = g.querySelectorAll('.is-own').length;
+      const picked = inputs.filter((x) => x.checked).map((x) => x.closest('.option')!.querySelector('b')!.textContent).join(', ');
+      g.querySelector('[data-now]')!.textContent = select ? select.selectedOptions[0].text : inputs.length ? picked || 'Pa zgjedhur' : own ? (own === 1 ? '1 e ndryshuar' : `${own} të ndryshuara`) : 'Standarde';
+      const optional = ({ premtimet: 'promises' } as Record<string, Weight>)[g.id];
+      if (optional) g.querySelector('[data-now]')!.textContent = now[optional] ? `Deri në ${say(optional, now)}` : 'Fikur';
+      g.classList.toggle('is-changed', select ? !!select.value : inputs.length ? inputs.some((x) => x.checked && (x.type === 'checkbox' || x.value)) : optional ? now[optional] > 0 : own > 0);
     }
     const city = field('bashkia') as HTMLSelectElement;
+    paintVotes();
+    paintMoves(city);
     link.href = city.value ? first.href.replace('/tirane/', `/${city.value}/`) : first.href;
     link.textContent = city.value ? `Shiko renditjen për bashkinë ${city.selectedOptions[0].text} →` : first.text;
   };
+  /** The bashki with settings of their own, each with a link to where they are changed. */
+  const paintCities = () => {
+    const line = form.querySelector<HTMLElement>('[data-cities]')!, own = settings().bashkite;
+    const links = [...(field('bashkia') as HTMLSelectElement).options].filter((o) => own[o.value]).map((o) => Object.assign(document.createElement('a'), { href: first.href.replace('/tirane/', `/${o.value}/`).replace(/#.*/, ''), textContent: o.text }));
+    line.hidden = !links.length;
+    line.querySelector('span')!.replaceChildren(...links.flatMap((a, n) => (n ? [', ', a] : [a])));
+  };
+  paintCities();
+  addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) paintCities(); });
   const s = settings();
   field('bashkia').value = s.bashkia ?? '';
   // „mesatare” is the site as it is: it is kept as no choice
   field('detaje').value = s.detaje === 'mesatare' ? '' : s.detaje ?? '';
-  for (const k of weightKeys) field(k).value = String(s.peshat[k]);
+  turnout.value = String(s.pjesemarrja ?? TURNOUT.start);
+  votesCity.value = votes[s.bashkia ?? ''] ? s.bashkia ?? '' : '';
+  field('renditja').value = s.renditja === 'tema' ? '' : s.renditja ?? '';
+  fields.fill(s.peshat);
   paint();
   // what the visitor changed is not left folded
   for (const d of form.querySelectorAll<HTMLDetailsElement>('[data-more]')) d.open = !!d.querySelector('.is-own');
 
+  // an address that points to a group opens it
+  const openTarget = () => {
+    const g = location.hash && document.getElementById(location.hash.slice(1));
+    if (g instanceof HTMLDetailsElement) { g.open = true; g.scrollIntoView(); }
+  };
+  openTarget();
+  addEventListener('hashchange', openTarget);
+
   const keep = (done: string) => {
-    // a number still being written, or out of range, is not kept: the last good one stays
-    const bad = weightKeys.some((k) => !field(k).value || !allowed(k, Number(field(k).value))), last = settings().peshat;
-    const peshat = Object.fromEntries(weightKeys.map((k) => { const v = field(k).value, n = Number(v); return [k, v && allowed(k, n) ? n : last[k]]; })) as Weights;
-    if (bad) done = 'Pikët janë numra të plotë nga 0 në 10. Të tjerat u ruajtën.';
-    status.textContent = save({ bashkia: field('bashkia').value || undefined, detaje: (field('detaje').value || undefined) as Detail | undefined, peshat })
+    const { weights: peshat, bad } = fields.read(settings().peshat);
+    if (bad) done = BAD_POINTS;
+    status.textContent = save({ bashkia: field('bashkia').value || undefined, detaje: (field('detaje').value || undefined) as Detail | undefined, renditja: (field('renditja').value || undefined) as Order | undefined, pjesemarrja: Number(turnout.value), peshat })
       ? done : 'Ky shfletues nuk lejon ruajtjen: zgjedhjet vlejnë vetëm në këtë faqe.';
   };
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', () => { paint(); keep('U ruajt.'); });
+  form.addEventListener('input', (e) => {
+    // the bashki of the table is only looked at; the visitor's own moves it along
+    if (e.target === votesCity) return paintVotes();
+    if (e.target === field('bashkia')) votesCity.value = (field('bashkia') as HTMLSelectElement).value;
+    paint(); keep('U ruajt.');
+  });
   // leaving a field with a number that was not kept brings back the one that is
   form.addEventListener('change', (e) => {
-    const input = e.target as HTMLInputElement, k = weightKeys.find((x) => x === input.name);
-    if (k && isPoints(k) && (!input.value || !allowed(k, Number(input.value)))) { input.value = String(settings().peshat[k]); paint(); }
+    if (fields.restore((e.target as HTMLInputElement).name, settings().peshat)) paint();
   });
-  form.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); paint(); keep('Gjithçka u kthye te standardi.'); });
+  form.querySelector('[data-reset]')!.addEventListener('click', () => { form.reset(); paint(); clearCities(); paintCities(); keep('Gjithçka u kthye te standardi.'); });
 </script>
 
 <style>
@@ -145,40 +310,62 @@ const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === '
   .hero--compact .lead { margin-top: .8rem; }
   .privacy { max-width: 62ch; margin: 1rem 0 0; color: var(--muted); font-size: .95rem; }
   .section--tight { padding-top: clamp(1.8rem, 4vw, 2.8rem); padding-bottom: clamp(1.8rem, 4vw, 2.8rem); }
-  .settings { display: grid; gap: clamp(1.8rem, 4vw, 2.6rem); max-width: 60rem; }
-  fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
-  legend { padding: 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
-  fieldset > p { max-width: 62ch; margin: .25rem 0 0; color: var(--muted); }
-  fieldset > :is(.options, select) { margin-top: .9rem; }
+  .settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.4rem; max-width: 60rem; }
+  .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; min-width: 0; scroll-margin-top: 6rem; }
+  .part > header { margin-bottom: .3rem; }
+  .part h2 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.7rem); }
+  .part > header p { max-width: 62ch; margin: .35rem 0 0; color: var(--muted); }
+  .sum { padding: 1rem 1.2rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+  .sum p { margin: 0; font-weight: 600; }
+  .sum p b { color: var(--primary); font-variant-numeric: tabular-nums; }
+  .sum ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .7rem 1.2rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+  .sum li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .5rem; font-size: .92rem; }
+  .sum li[hidden] { display: none; }
+  .sum li b { font-variant-numeric: tabular-nums; }
+  .sum li > i { grid-column: 1 / -1; height: .35rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+  .sum li > i > i { display: block; height: 100%; background: var(--primary); }
+  .sum .is-off :is(span, b) { color: var(--muted); font-weight: 400; }
   select { appearance: auto; min-width: min(20rem, 100%); }
-  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
-  .option { display: flex; align-items: start; gap: .65rem; padding: .8rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
-  .option:hover { border-color: var(--text); }
-  .option:has(:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-  .option:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-  .option input { flex: none; margin: .25rem 0 0; accent-color: var(--primary); }
-  .option span { display: grid; gap: .1rem; }
-  .option b { font-weight: 600; }
-  .weights { margin-top: .9rem; border-top: 1px solid var(--line); }
-  .more { border-bottom: 1px solid var(--line); }
-  .more summary { padding: .6rem 0 .6rem 1.4rem; color: var(--muted); font-size: .92rem; font-weight: 600; cursor: pointer; }
-  .more summary:hover { color: var(--text); }
-  .more summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-  .more > :global([data-weight]:last-child) { border-bottom: 0; }
-  #pikat-e-raporteve { scroll-margin-top: 6rem; }
-  #pikat-e-raporteve p a { color: var(--secondary); font-weight: 600; }
-  .points { width: 100%; margin-top: .9rem; border-collapse: collapse; }
-  .points :is(th, td) { padding: .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
-  .points thead th { color: var(--muted); font-size: .88rem; font-weight: 600; }
-  .points tbody th { padding-right: 1rem; font-weight: 600; }
-  .points :is(th, td):not(:first-child) { width: 6.5rem; text-align: right; }
-  .points input { width: 4.5rem; padding: .4rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
-  .points input.is-own { border-color: var(--primary); color: var(--text); font-weight: 600; }
-  .points input:invalid { border-color: var(--primary); }
-  .points input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 18rem) 5rem; align-items: center; gap: .3rem 1.4rem; margin-top: .9rem; padding: .8rem 0; border-block: 1px solid var(--line); }
+  .turn label { display: grid; gap: .1rem; }
+  .turn small { color: var(--muted); font-size: .88rem; }
+  .turn input { width: 100%; margin: 0; accent-color: var(--primary); cursor: pointer; }
+  .turn output { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .turn.is-own output { color: var(--primary); }
+  .votes__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; margin-top: 1.4rem; }
+  .votes__head h4 { margin: 0; font-size: 1.05rem; }
+  .votes__head select { min-width: min(14rem, 100%); padding: .45rem .7rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  .votes { width: 100%; margin-top: .7rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .votes :is(th, td) { padding: .5rem .6rem; border-bottom: 1px solid var(--line); text-align: right; }
+  .votes :is(th:first-child) { padding-left: .6rem; text-align: left; }
+  .votes thead th { color: var(--muted); font-size: .85rem; font-weight: 600; vertical-align: bottom; }
+  .votes thead th:nth-child(2) { text-align: left; }
+  .votes tbody th { font-weight: 600; }
+  .votes tbody th small { display: block; color: var(--muted); font-size: .84rem; font-weight: 400; }
+  .votes td:nth-child(2) { width: 34%; }
+  .votes td:nth-child(3) { font-weight: 700; }
+  .votes td:nth-child(n + 4) { color: var(--muted); }
+  .votes__bar { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem; align-items: center; gap: .6rem; }
+  .votes__bar > i { height: .6rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
+  .votes__bar > i > i { display: block; height: 100%; border-radius: 1rem; background: var(--primary); }
+  .votes__bar b { font-weight: 600; text-align: right; }
+  .votes__all > * { background: var(--primary-soft); }
+  .votes__none > * { color: var(--muted); }
+  .votes__how { max-width: 62ch; margin: 0; padding: 0 0 .8rem 2.6rem; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  @media (max-width: 640px) {
+    .turn { grid-template-columns: minmax(0, 1fr) auto; }
+    .turn input { grid-column: 1 / -1; grid-row: 2; }
+    .votes { font-size: .85rem; }
+    .votes :is(th, td), .votes :is(th:first-child) { padding: .45rem .25rem; }
+    .votes thead th { font-size: .76rem; }
+    .votes td:nth-child(2) { width: 24%; }
+    .votes__bar { grid-template-columns: 1fr; gap: .2rem; }
+    .votes__bar b { grid-row: 1; text-align: left; }
+    .votes :is(th, td):nth-child(5) { display: none; }
+  }
+  .settings p.votes__note { margin-top: .9rem; font-size: .92rem; }
   .effect { max-width: 62ch; margin: 0; line-height: 1.55; }
   .effect a { color: var(--secondary); font-weight: 600; }
-  .option small { color: var(--muted); font-size: .88rem; line-height: 1.4; }
   .end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
   .end p { margin: 0; color: var(--muted); }
 </style>

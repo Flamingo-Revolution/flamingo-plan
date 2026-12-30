@@ -1,0 +1,10 @@
+---
+/** The figures and policies of each service, fetched at the first click on the map of the tab Kompetencat (CityCompetences.astro). */
+import CityCompetences from '../../../components/CityCompetences.astro';
+import { allCities, cityData } from '../../../data/bashkite/cities.ts';
+import { programmeOf } from '../../../data/politikat/pershtatja.ts';
+export const partial = true;
+export const getStaticPaths = () => allCities.filter((c) => programmeOf(c.slug)).map((c) => ({ params: { city: c.slug } }));
+const { city } = cityData(Astro.params.city!);
+---
+<CityCompetences city={city} programme={programmeOf(city.slug)!} part="hollesite" />

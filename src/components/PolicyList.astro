@@ -1,0 +1,512 @@
+---
+/**
+ * The list of /politikat/ with its search, filters, sort and popup. The page has only the rows: what a popup shows comes from a file of its own
+ * (/politikat/pjese/<id>/, this component with `detail`) when it opens, and the texts of the search when somebody searches.
+ */
+import { cityHref, newMapCities } from '../data/bashkite/cities.ts';
+import { costLabels } from '../data/politikat/catalogue.ts';
+import { flamingoPrinciples, frameworks } from '../data/politikat/catalogue.ts';
+import { suggestedIn } from '../data/politikat/pershtatja.ts';
+import { listTotals, effects, profiles, sizeKeys, sizes, ruralFirst } from '../data/politikat/politikat.ts';
+import { socialGroups } from '../scoring.ts';
+import { levels } from '../data/politikat/kompetencat.ts';
+import { groups } from '../data/politikat/groups.ts';
+import { demandedPolicies } from '../data/faqet/methodology.ts';
+import { rowId, proposals, rows, listCount, entries, sizesOf, whereOf, profilesFor, groupsFor, mostFor, byProfile, noteOf, bySize, backed, won, known, before, counted, ownOf, demanded, principlesOf, sides, sideKeys, sideDirections, compositionOf, TOP, heat, recOf, titleOf, listData, dropdowns, proposalsJson, type Row } from '../data/politikat/lista.ts';
+/** `detail`: only what the popup of this policy shows. */
+interface Props { detail?: Row }
+const { detail: r } = Astro.props;
+const b = import.meta.env.BASE_URL;
+---
+{r ? <>
+            <p class="tags">{r.other ? <span class="tag tag--none">Ide nga Evropa</span> : <><span class="tag tag--none">E përshtatur për Shqipërinë</span>{' '}<span class="sr-only">Parimet Flamingo: </span></>}{principlesOf(r).map((f) => <><span class:list={['tag', !demanded(f) && 'tag--added']}>{flamingoPrinciples[f].label}</span>{' '}</>)}</p>
+            {!proposals(r).length && <p class="ref">Asnjë propozim nga kandidatët në Evropë; diçka e ngjashme bëhet tashmë gjetkë.</p>}
+            {proposals(r).length > 0 && <><p class="ref"><b>{counted(proposals(r).length)} në Evropë</b> · {backed(r)}</p>
+            {known(r) > 0 && <p class="ref"><b>{won(r)} nga {known(r)} {known(r) === 1 ? 'kandidat' : 'kandidatë'}</b> me këtë propozim {won(r) === 1 ? 'u zgjodh' : 'u zgjodhën'}, nga garat që u dimë rezultatin.{before(r) && <> <a href={`${b}politikat/premtuar/#${r.key}`}>Çfarë ndodhi në Shqipëri</a></>}</p>}
+            <div class="mix">
+              <p class="mix__title">{listCount(proposals(r))} lista partish</p>
+              <div class="mix__bar" aria-hidden="true">{compositionOf(r).map((c) => <i style={`--c:${c.color};flex-grow:${c.n}`} title={`${c.label}: ${c.n}`}></i>)}</div>
+              <p class="mix__key">{compositionOf(r).map((c) => <span><i style={`--c:${c.color}`} aria-hidden="true"></i>{c.short} <b>{c.n}</b></span>)}</p>
+            </div></>}
+            {r.other === 'politike' && <p class="pop__lead">E propozuan kandidatë në Evropë. Nuk e kemi përshtatur ende për Shqipërinë: nuk kemi caktuar si zbatohet dhe si matet. Propozimet i ka grupuar Plani27.</p>}
+            {r.other === 'politike' && <dl class="pop__facts"><div><dt>Kush vendos</dt><dd>{levels[r.europe.service.level].label}</dd></div></dl>}
+            {r.other === 'pergjithshme' && <p class="pop__lead">Këto propozime nuk i kemi lidhur ende me asnjë politikë. Disa thonë vetëm çfarë duhet përmirësuar, por jo si; të tjerat janë konkrete, por nuk u përshtaten politikave të listës.</p>}
+            {!r.other && <><p class="pop__lead">{r.body}</p>
+            <dl class="pop__facts">
+              {r.europe.cost && <div><dt>Kosto</dt><dd>{costLabels[r.europe.cost]}</dd></div>}
+              {recOf.get(r.key) && <div><dt>Koha</dt><dd>{recOf.get(r.key)!.months} muaj</dd></div>}
+              <div><dt>Ndryshon</dt><dd>{r.europe.effects.map((e) => effects[e].toLowerCase()).join(', ')}</dd></div>
+              <div><dt>Kush vendos</dt><dd>{levels[r.europe.service.level].label}</dd></div>
+            </dl>
+            <details class="fold fold--in" data-fold="flamingo"><summary>Pse është Flamingo</summary><div class="fold__in">
+            {demandedPolicies[r.key] && <p class="asked">🦩 <b>E kërkoi protesta:</b> “{demandedPolicies[r.key]}”. Kërkesa është kombëtare; kjo është pjesa që mund të bëjë bashkia. <a href={`${b}flamingot/#kerkesat`}>Të gjitha kërkesat</a></p>}
+            <ul class="why">
+              {principlesOf(r).map((f) => <li><b>{flamingoPrinciples[f].label}.</b> {flamingoPrinciples[f].hint}{!demanded(f) && ' (Shtuar nga Plani27.)'}</li>)}
+            </ul></div></details>
+            </>}
+            {proposals(r).length > 0 && <><details class="fold fold--in" data-fold="propozimet" open={!!r.other}><summary>Kush e propozoi në Evropë<small>{counted(proposals(r).length)}</small></summary><div class="fold__in">
+            <ul class="proposals" data-proposals></ul>
+            <script is:inline type="application/json" data-proposals-rows set:html={proposalsJson(r)} />
+            <button type="button" class="more" data-proposals-more hidden></button></div></details>
+            <details class="fold fold--in" data-fold="partite"><summary>Cilat parti e mbështetin<small>{listCount(proposals(r))} lista</small></summary><div class="fold__in">
+            <dl class="parties">
+              {compositionOf(r).sort((x, y) => y.n - x.n).map((c) => (
+                <div style={`--c:${c.color}`}>
+                  <dt>{c.label} <small>{c.side === 'tjeter' ? `${c.n} lista` : `${c.n} nga ${listTotals[c.side]} lista`}</small></dt>
+                  <dd>{c.parties.slice(0, TOP).map((x, i) => <>{i > 0 && ', '}<span lang="en">{x.name}</span>{x.n > 1 && ` ×${x.n}`}</>)}
+                    {c.parties.length > TOP && <details><summary>Shfaq edhe {c.parties.length - TOP} {c.parties.length - TOP === 1 ? 'parti' : 'parti të tjera'}</summary>{c.parties.slice(TOP).map((x, i) => <>{i > 0 && ', '}<span lang="en">{x.name}</span>{x.n > 1 && ` ×${x.n}`}</>)}</details>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p class="sides">Një listë është një parti në një garë. Listat e majta dhe të gjelbra bashkë numërohen te të dy krahët. Partitë liberale numërohen te qendra, përveç Venstre në Danimarkë, që numërohet te e djathta. Krahun e partive e ka caktuar Plani27 dhe pret kontroll. Janë premtime fushate, jo rezultate.</p></div></details></>}
+            {r.europe.service && <><details class="fold fold--in" data-fold="bashkia"><summary>Çfarë bën bashkia</summary><div class="fold__in">
+            <p><a href={`${b}qendrore-lokale/#${r.europe.service.id}`}>{r.europe.service.name}</a>. {r.europe.service.municipality}{r.europe.service.state && <> <b>Qeveria:</b> {r.europe.service.state}</>}</p></div></details></>}
+            {!r.other && <><details class="fold fold--in" data-fold="matja"><summary>Si do ta dimë nëse funksionoi</summary><div class="fold__in">
+            <p>Çdo vit bashkia numëron dhe publikon: {r.europe.metric.charAt(0).toLowerCase() + r.europe.metric.slice(1).replace(/\.$/, '')}.</p></div></details></>}
+            {!r.other && r.europe.examples.length > 0 && <><details class="fold fold--in" data-fold="shembuj"><summary>Ku bëhet diçka e ngjashme<small>{r.europe.examples.length}</small></summary><div class="fold__in">
+            <ul class="why">{r.europe.examples.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul></div></details></>}
+            {recOf.get(r.key) && <>
+              <details class="fold fold--in" data-fold="kontrolli"><summary>Çfarë duhet kontrolluar para premtimit</summary><div class="fold__in">
+              <ul class="why"><li><b>Ekspertët.</b> {recOf.get(r.key)!.evidence.expert}</li><li><b>Banorët.</b> {recOf.get(r.key)!.evidence.survey}</li></ul></div></details>
+            </>}
+            {!!r.cities && <>
+              <details class="fold fold--in" data-fold="sugjerimet"><summary>Ku e sugjerojmë<small>{r.cities} bashki</small></summary><div class="fold__in">
+              <p>{r.cities === newMapCities.length ? 'Në çdo bashki: është pjesë e bërthamës, që e ka çdo program.' : <>{suggestedIn.get(r.key)!.slice(0, 6).map((c, i) => <>{i > 0 && ', '}<a href={cityHref(c.slug)}>{c.name}</a></>)}{r.cities > 6 && ` dhe ${r.cities - 6} të tjera`}. <small>Sipas të dhënave të hapura; kontrolloje në terren.</small></>}</p></div></details>
+            </>}
+            {r.europe.excludes && titleOf.has(r.europe.excludes) && <><h4>Nuk shkon bashkë me</h4><p><a href={`#${r.europe.excludes}`}>{titleOf.get(r.europe.excludes)}</a></p></>}
+            {sizesOf(r).length > 0 && <><details class="fold fold--in" data-fold="ku-vlen"><summary>Ku vlen<small>{sizesOf(r).length === sizeKeys.length ? 'Kudo' : whereOf(r)}</small></summary><div class="fold__in">
+            <ul class="why">{sizesOf(r).map((k) => <li><b>{sizes[k].label}</b> ({sizes[k].range}): {bySize[k].length > 4 ? `${bySize[k].length} bashki` : bySize[k].map((c) => c.name).join(', ')}</li>)}</ul>
+            {mostFor(r) && <><p style="margin-top:.7rem">Sidomos për:</p><ul class="why">{profilesFor(r).map((k) => <li><b>{profiles[k].label}</b>: {byProfile[k].map((c) => c.name).join(', ')}</li>)}{ruralFirst.has(r.key) && <li><b>Bashki kryesisht rurale</b>: {bySize.rural.length}</li>}</ul></>}
+            <p class="sides">Madhësia sipas <a href={`${import.meta.env.BASE_URL}metodologjia/profilet/#madhesia`}>shkallës së urbanizimit</a> (INSTAT) dhe hartës së re. Ku vlen dhe profilet e qyteteve i ka vlerësuar Plani27, pa kontroll nga ekspertët.</p></div></details></>}
+            {!!groupsFor(r)?.length && <><details class="fold fold--in" data-fold="grupet"><summary>Kujt i jep përparësi<small>{groupsFor(r)!.length} {groupsFor(r)!.length === 1 ? 'grup' : 'grupe'}</small></summary><div class="fold__in"><p>{groupsFor(r)!.map((g, i) => <>{i > 0 && ', '}<a href={`${b}politikat/grupet/?grupet=${g}`}>{socialGroups[g]}</a></>)}. <small>Vlerësim i Planit27.</small></p></div></details></>}
+            {!r.other && <><details class="fold fold--in" data-fold="baza"><summary>Ku mbështetet</summary><div class="fold__in">
+            <ul class="basis">
+              <li>Plani: {groups[r.group].yes}, jo {groups[r.group].no}</li>
+              <li>Evropa: {r.frameworks.map((f, i) => <>{i > 0 && ', '}<a href={frameworks[f].url} target="_blank" rel="noreferrer">{frameworks[f].name}</a></>)}</li>
+              <li>Kosto dhe koha janë vlerësime të Planit27, pa kontroll nga ekspertët.</li>
+              <li>{r.cities ? `Në programin e ${r.cities} nga ${newMapCities.length} bashkive të hartës së re.` : 'Tani nuk është në programin e asnjë bashkie.'}{r.draft && ' Draft.'}</li>
+            </ul></div></details></>}
+            <p class="sides"><a href={`${b}raporto/#korrigjo`} data-korrigjo-lidhja={rowId(r)}>Korrigjo këtë politikë</a></p>
+</> : <>
+  <section class="section section--tight" id="propozimet">
+    <div class="tools" role="group" aria-label="Filtro politikat">
+      <div class="tools__top">
+        <input type="search" class="search" placeholder="Kërko një politikë, parti ose qytet, p.sh. Paris…" aria-label="Kërko një politikë, parti ose qytet" data-search />
+        {dropdowns.map((d) => (
+          <details class="drop" name="filtri" data-drop>
+            <summary class="pick" data-label={d.label}>{d.label}</summary>
+            <div class="drop__panel">
+              {d.filters.map((f) => (
+                <fieldset data-filter={f.key}>
+                  <legend class:list={[!f.label && 'sr-only']}>{f.label ?? d.label}</legend>
+                  {f.options.map(([k, label]) => <label><input type="checkbox" value={k} /><span>{label}</span><small></small></label>)}
+                </fieldset>
+              ))}
+              {d.hint && <p>{d.hint}</p>}
+            </div>
+          </details>
+        ))}
+          <select class="pick pick--sort" data-sort aria-label="Rendit">
+            <optgroup label="Mbështetja në Evropë">
+              <option value="" selected>↓ Më shumë propozime</option>
+              <option value="mire">↓ Shpesh të propozuara dhe të zgjedhura</option>
+              <option value="lista">↓ Më shumë lista partish</option>
+              <option value="zgjedhur">↓ Më shumë të zgjedhur</option>
+              <option value="qytete">↓ Më shumë qytete</option>
+              <option value="gjithe">↓ Nga të gjitha krahët</option>
+            </optgroup>
+            <optgroup label="Pesha te një krah">
+              {[...sideDirections, 'tjeter' as const].map((k) => <option value={k}>↓ {sides[k].label}</option>)}
+            </optgroup>
+            <optgroup label="Për bashkinë">
+              <option value="flamingo">↓ Më shumë parime Flamingo</option>
+              <option value="kosto">↓ Kostoja më e ulët</option>
+              <option value="bashki">↓ Në më shumë programe</option>
+            </optgroup>
+            <option value="titulli">↓ Sipas alfabetit</option>
+          </select>
+      </div>
+      <p class="status"><span aria-live="polite" data-status></span> <button type="button" data-clear hidden>Hiqi filtrat</button></p>
+      <p class="status" data-own-note hidden><span></span> <a href={`${b}cilesimet/`}>Ndrysho</a></p>
+    </div>
+
+    <p class="key"><span class="key__sides">{sideKeys.map((k) => <span><i style={`--c:${sides[k].color}`} aria-hidden="true"></i>{sides[k].label}</span>)}<span>🦩 Kërkesë e protestës</span><span><i class="before" aria-hidden="true"></i>Premtuar më parë në Shqipëri</span></span><span>Numrat: propozime në Evropë, pastaj sa kandidatë u zgjodhën nga ata që u dimë rezultatin (p.sh. 26/67)</span></p>
+
+    <div class="list" id="lista">
+      {entries.map((r) => (
+        <article class="policy" style={`--heat:${heat(proposals(r).length)}%`} id={rowId(r)} data-korrigjo={r.title} data-row data-tema={r.theme} data-lloji={r.other ? 'tjera' : demandedPolicies[r.key] ? 'tona kerkese' : 'tona'} data-baza={r.other ? '' : r.group} data-madhesia={sizesOf(r).join(' ')} data-profili={profilesFor(r).join(' ')} data-grupet={(groupsFor(r)?.length === 0 ? ['te-gjithe'] : groupsFor(r) ?? []).join(' ')} data-parimi={r.flamingo.join(' ')} data-mbeshtet={[...(r.europe.common ? ['gjithe'] : []), ...ownOf(r)].join(' ')}>
+          <h3><a href={`#${rowId(r)}`} aria-haspopup="dialog">{r.title}</a>{demandedPolicies[r.key] && <span class="flamingo" role="img" aria-label="Kërkesë e Revolucionit Flamingo" title="Kërkesë e Revolucionit Flamingo">🦩</span>}{before(r) && <span class="before" role="img" aria-label="Premtuar më parë në Shqipëri" title="Premtuar më parë në Shqipëri"></span>}{noteOf(r) && <small class="where"><span class="sr-only">Ku vlen: </span>{noteOf(r)}</small>}</h3>
+          <div class="policy__bar" aria-hidden="true">{compositionOf(r).map((c) => <i style={`--c:${c.color};flex-grow:${c.n}`} title={`${c.label}: ${c.n}`}></i>)}</div>
+          <b class="policy__n"><span>{proposals(r).length}<span class="sr-only"> propozime në Evropë, </span></span>{known(r) > 0 && <small title={`U zgjodhën ${won(r)} nga ${known(r)} kandidatët që e propozuan dhe që u dimë rezultatin`}>{won(r)}/{known(r)}<span class="sr-only"> të zgjedhur</span></small>}</b>
+          <small class="policy__sorted" data-sorted></small>
+        </article>
+      ))}
+    </div>
+    <button type="button" class="more" data-more aria-expanded="false" hidden></button>
+
+    <dialog class="pop" data-pop aria-labelledby="pop-title">
+      <header class="pop__head">
+        <p data-pop-count></p>
+        <div><button type="button" data-step="-1" aria-label="Politika e mëparshme">←</button><button type="button" data-step="1" aria-label="Politika tjetër">→</button><button type="button" data-close aria-label="Mbyll">×</button></div>
+      </header>
+      <div class="pop__body" data-pop-body tabindex="-1"></div>
+    </dialog>
+    <p class="foot">Banorët votojnë te faqja e bashkisë së tyre. <a href={`${b}metodologjia/kornizat/`}>Kornizat dhe parimet</a> · <a href={`${b}raporto/`}>Dërgo një ide</a></p>
+  </section>
+  <script is:inline type="application/json" id="lista-data" set:html={listData} />
+</>}
+
+<script>
+  import type { EuropeRow, camps as sides } from '../data/politikat/evropa.ts';
+  import { fillPopup, part } from '../lazy.ts';
+  import { settings } from '../settings.ts';
+  import { chosenGroups, groupInText } from '../scoring.ts';
+  const $ = <T extends HTMLElement>(s: string, from: ParentNode = document) => from.querySelector<T>(s)!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')], list = $('#lista'), more = $<HTMLButtonElement>('[data-more]');
+  const search = $<HTMLInputElement>('[data-search]'), sort = $<HTMLSelectElement>('[data-sort]');
+  const { rows: data, costs, basics, camps, proposals, total } = JSON.parse($('#lista-data').textContent!) as { rows: Record<string, Record<string, number>>; costs: Record<string, string>; basics: Record<string, string>; camps: typeof sides; proposals: Record<string, number[]>; total: number };
+  // Always the first 20, also in the advanced view: the list is long.
+  const TOP = 20;
+
+  // The visitor's social groups and direction (Cilësimet): the policies that put a group first, or set the direction apart, come first, those that do both before the others; none is hidden.
+  const { drejtimi, peshat } = settings(), chosen = chosenGroups(peshat), camp = camps.find((c) => c.key === drejtimi);
+  const suits = (r: HTMLElement) => Number(chosen.some((g) => r.dataset.grupet!.split(' ').includes(g))) + Number(!!camp && r.dataset.mbeshtet!.split(' ').includes(camp.key));
+  const byUse = [...rows].sort((x, y) => suits(y) - suits(x));
+  const firsts = [chosen.length && `u japin përparësi grupeve të tua (${chosen.map((g) => groupInText(g)).join(', ')})`, camp && `dallojnë drejtimin tënd (${camp.label})`].filter(Boolean);
+  $('[data-own-note] span').textContent = `Të parat dalin politikat që ${firsts.join(' ose ')}.`;
+
+  // Several choices per filter, kept in the address like the sort (?tema=siguria,mjedisi).
+  const params = new URLSearchParams(location.search);
+  const filters = [...document.querySelectorAll<HTMLElement>('fieldset[data-filter]')].map((el) => {
+    const key = el.dataset.filter!, asked = (params.get(key) ?? '').split(','), options = [...el.querySelectorAll('input')];
+    for (const x of options) x.checked = asked.includes(x.value);
+    return { key, options, values: options.filter((x) => x.checked).map((x) => x.value) };
+  });
+  const drops = [...document.querySelectorAll<HTMLDetailsElement>('[data-drop]')];
+  const has = (r: HTMLElement, key: string, values: string[]) => { const own = r.dataset[key]!.split(' '); return !values.length || values.some((v) => own.includes(v)); };
+  if ([...sort.options].some((o) => o.value === params.get('rendit'))) sort.value = params.get('rendit')!;
+
+  const percent = (r: HTMLElement) => `${Math.round(data[r.id][sort.value])}% e listave të këtij krahu`;
+  /** What a sort shows on each row, when the row does not say it already. */
+  const shown: Record<string, (r: HTMLElement) => string> = {
+    lista: (r) => `${data[r.id].lista} lista`,
+    qytete: (r) => `${data[r.id].qytete} ${data[r.id].qytete === 1 ? 'qytet' : 'qytete'}`,
+    gjithe: (r) => `të paktën ${Math.round(data[r.id].gjithe)}% e listave të çdo krahu`,
+    majtas: percent, gjelber: percent, qender: percent, djathtas: percent,
+    tjeter: (r) => `${Math.round(data[r.id].tjeter)}% e listave të pavarura dhe të tjera`,
+    kosto: (r) => (costs[data[r.id].kosto] ? `kosto ${costs[data[r.id].kosto]}` : ''),
+    bashki: (r) => (data[r.id].bashki < 0 ? 'ide nga Evropa, në asnjë program' : data[r.id].bashki ? `në programin e ${data[r.id].bashki} ${data[r.id].bashki === 1 ? 'bashkie' : 'bashkive'}` : 'në asnjë program'),
+  };
+  const order = () => {
+    const by = sort.value, up = by === 'kosto' ? -1 : 1;
+    const sorted = !by ? byUse : [...rows].sort((x, y) => (by === 'titulli' ? 0 : up * (data[y.id][by] - data[x.id][by]) || data[y.id].lista - data[x.id].lista) || $('h3 a', x).textContent!.localeCompare($('h3 a', y).textContent!, 'sq'));
+    list.append(...sorted, ...rows.filter((r) => r.id === 'pa-mase-konkrete'));
+    for (const r of rows) $('[data-sorted]', r).textContent = shown[by]?.(r) ? shown[by](r) : '';
+    $('[data-own-note]').hidden = !firsts.length || !!by;
+  };
+  /** How many adapted policies, ideas from Europe and European proposals the choices leave; a proposal behind two policies counts once. */
+  const found = (match: Set<HTMLElement>) => {
+    const all = [...match], tona = all.filter((r) => has(r, 'lloji', ['tona'])).length, seen = new Set(all.flatMap((r) => proposals[r.id]));
+    return [tona && `${tona} ${tona === 1 ? 'politikë e përshtatur' : 'politika të përshtatura'}`, all.length - tona && `${all.length - tona} ide nga Evropa`, `${seen.size} nga ${total} propozime`].filter(Boolean).join(' · ');
+  };
+  const remember = () => {
+    const url = new URL(location.href);
+    for (const [k, v] of [...filters.map((f) => [f.key, f.values.join(',')]), ['rendit', sort.value]]) if (v) url.searchParams.set(k, v); else url.searchParams.delete(k);
+    url.search = url.search.replaceAll('%2C', ',');
+    history.replaceState(null, '', url);
+  };
+
+  // The search looks in the titles until the longer texts (cities, parties, descriptions) are here.
+  let texts: Record<string, string> = {};
+  const inText = (r: HTMLElement, q: string) => (texts[r.id] ?? $('h3 a', r).textContent!.toLowerCase()).includes(q);
+  const searchable = () => part(`${import.meta.env.BASE_URL}data/politikat-kerkimi.json`).then((t) => { if (Object.keys(texts).length) return; texts = JSON.parse(t); if (search.value) apply(); }).catch(() => {});
+
+  let basic = '', open = false, matching = new Set<HTMLElement>();
+  const apply = () => {
+    const q = search.value.trim().toLowerCase();
+    const base = rows.filter((r) => (!basic || r.dataset.baza === basic) && (!q || inText(r, q)));
+    const match = matching = new Set(base.filter((r) => filters.every((f) => has(r, f.key, f.values))));
+    // Each count says what its option would leave, with the other filters as they are.
+    for (const f of filters) {
+      const rest = base.filter((r) => filters.every((o) => o === f || has(r, o.key, o.values)));
+      for (const x of f.options) {
+        const n = rest.filter((r) => has(r, f.key, [x.value])).length;
+        x.disabled = !n && !x.checked;
+        x.parentElement!.querySelector('small')!.textContent = String(n);
+      }
+    }
+    for (const d of drops) {
+      const label = $('summary', d), chosen = [...d.querySelectorAll('input:checked')].length;
+      label.textContent = label.dataset.label! + (chosen ? ` (${chosen})` : '');
+      label.classList.toggle('is-on', !!chosen);
+    }
+    let i = 0;
+    for (const r of list.querySelectorAll<HTMLElement>('[data-row]')) r.hidden = !match.has(r) || (i++ >= TOP && !open);
+    const n = match.size, filtered = !!q || !!basic || filters.some((f) => f.values.length);
+    list.hidden = !n;
+    more.hidden = n <= TOP;
+    more.textContent = open ? 'Shfaq më pak' : `Shfaq edhe ${n - TOP} nga ${n}`;
+    more.setAttribute('aria-expanded', String(open));
+    $('[data-status]').textContent = `${n ? found(match) : 'Asnjë politikë me këto zgjedhje'}${basic ? ` · ${basics[basic]}` : ''}.`;
+    $('[data-clear]').hidden = !filtered;
+  };
+  const clear = () => { search.value = ''; basic = ''; for (const f of filters) { f.values = []; for (const x of f.options) x.checked = false; } };
+  /** New choices start again from the first 20. */
+  const restart = () => { open = false; apply(); };
+  search.addEventListener('focus', searchable);
+  search.addEventListener('input', () => { searchable(); restart(); });
+  sort.addEventListener('change', () => { order(); remember(); restart(); });
+  for (const f of filters) for (const x of f.options) x.addEventListener('change', () => {
+    f.values = f.options.filter((o) => o.checked).map((o) => o.value);
+    remember();
+    restart();
+  });
+  document.addEventListener('click', (e) => { for (const d of drops) if (!d.contains(e.target as Node)) d.open = false; });
+  for (const d of drops) d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; $('summary', d).focus(); } });
+  more.addEventListener('click', () => {
+    open = !open;
+    apply();
+    if (!open) $('#propozimet').scrollIntoView({ block: 'start' });
+  });
+  $('[data-clear]').addEventListener('click', () => {
+    if (basic) history.replaceState(null, '', location.pathname + location.search);
+    clear();
+    remember();
+    restart();
+    search.focus({ preventScroll: true });
+  });
+
+  // The European proposals of a policy, each linked to its source: the first few when it opens, then all.
+  const item = ([city, year, candidate, party, , , text, url, won]: EuropeRow) => {
+    const li = document.createElement('li'), linked = /^https?:/.test(url), a = document.createElement(linked ? 'a' : 'span'), by = document.createElement('small');
+    if (a instanceof HTMLAnchorElement) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+    a.lang = 'en';
+    a.textContent = text;
+    by.textContent = [`${city} ${year}`, candidate, party, won && 'u zgjodh'].filter(Boolean).join(' · ');
+    li.append(by, a);
+    return li;
+  };
+  const fill = (r: HTMLElement) => {
+    const ul = r.querySelector<HTMLElement>('[data-proposals]');
+    if (!ul || ul.childElementCount) return;
+    const more = $('[data-proposals-more]', r), own: EuropeRow[] = JSON.parse($('[data-proposals-rows]', r).textContent!), FIRST = 20;
+    ul.append(...own.slice(0, FIRST).map(item));
+    more.hidden = own.length <= FIRST;
+    more.textContent = `Shfaq edhe ${own.length - FIRST} ${own.length - FIRST === 1 ? 'propozim' : 'propozime'}`;
+    more.addEventListener('click', () => {
+      const rest = own.slice(FIRST).map(item);
+      ul.append(...rest);
+      more.hidden = true;
+      rest[0]?.querySelector('a')?.focus({ preventScroll: true });
+    });
+  };
+
+  // The popup: the row's own summary, then the rest from its template. Its address is the policy's (#id).
+  const pop = $<HTMLDialogElement>('[data-pop]'), body = $('[data-pop-body]', pop);
+  let current: HTMLElement | undefined;
+  const parts = new Map<string, boolean>();
+  /** The rows the filters leave, in the order shown, also those behind "Shfaq edhe". */
+  const around = () => { const all = [...list.querySelectorAll<HTMLElement>('[data-row]')], own = all.filter((r) => matching.has(r)); return current && !matching.has(current) ? all : own; };
+  const filled = () => {
+    // the parts the reader opened stay open on the next policy
+    for (const x of body.querySelectorAll<HTMLDetailsElement>('[data-fold]')) {
+      const key = x.dataset.fold!;
+      if (parts.has(key)) x.open = parts.get(key)!;
+      $('summary', x).addEventListener('click', () => parts.set(key, !x.open));
+    }
+    fill(body);
+  };
+  const show = (r: HTMLElement) => {
+    current = r;
+    const title = document.createElement('h2');
+    title.id = 'pop-title';
+    title.textContent = $('h3 a', r).textContent;
+    fillPopup(body, title, `${import.meta.env.BASE_URL}politikat/pjese/${r.id}/`, () => current === r, filled);
+    pop.style.setProperty('--heat', r.style.getPropertyValue('--heat'));
+    const all = around(), i = all.indexOf(r);
+    $('[data-pop-count]', pop).textContent = `${i + 1} nga ${all.length}`;
+    for (const x of pop.querySelectorAll<HTMLButtonElement>('[data-step]')) x.disabled = !all[i + Number(x.dataset.step)];
+    if (!pop.open) pop.showModal();
+    body.scrollTop = 0;
+    body.focus({ preventScroll: true });
+  };
+  const step = (by: number) => {
+    const all = around(), next = all[all.indexOf(current!) + by];
+    if (!next) return;
+    history.replaceState(null, '', `#${next.id}`);
+    show(next);
+  };
+  for (const r of rows) $('h3 a', r).addEventListener('click', (e) => {
+    const m = e as MouseEvent;
+    if (m.ctrlKey || m.metaKey || m.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    history.pushState(null, '', `#${r.id}`);
+    show(r);
+  });
+  for (const x of pop.querySelectorAll<HTMLButtonElement>('[data-step]')) x.addEventListener('click', () => step(Number(x.dataset.step)));
+  pop.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  $('[data-close]', pop).addEventListener('click', () => pop.close());
+  pop.addEventListener('click', (e) => { if (e.target === pop) pop.close(); });
+  pop.addEventListener('close', () => {
+    if (current && location.hash === `#${current.id}`) history.replaceState(null, '', location.pathname + location.search);
+    if (current && !current.hidden) $('h3 a', current).focus({ preventScroll: true });
+  });
+
+  // An address that names a policy or a basic of the plan shows it.
+  const reveal = (hash: string) => {
+    const id = hash.slice(1);
+    if (id in basics) {
+      clear(); basic = id;
+      apply();
+      $('#propozimet').scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
+    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (el?.matches('[data-row]')) return show(el);
+    if (pop.open) pop.close();
+  };
+  order();
+  apply();
+  if (search.value) searchable();
+  reveal(location.hash);
+  addEventListener('hashchange', () => reveal(location.hash));
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('main a[href^="#"]');
+    if (a && a.hash === location.hash) reveal(a.hash);
+  });
+</script>
+
+<style>
+  .section h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; }
+
+  #propozimet { scroll-margin-top: 4rem; }
+  .tools { display: grid; gap: .5rem; max-width: 60rem; }
+  .search { width: 100%; min-width: 0; padding: .7rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+  .tools__top { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .tools__top .pick--sort { width: 9.5rem; }
+  .tools__top .search { flex: 1 1 11rem; padding: .45rem 1rem; font-size: .92rem; }
+  .pick { flex: 0 0 auto; width: 6.6rem; min-width: 0; padding: .45rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; font-weight: 500; text-overflow: ellipsis; cursor: pointer; }
+  .drop { position: relative; }
+  .drop .pick { width: auto; list-style: none; white-space: nowrap; user-select: none; }
+  .drop .pick::-webkit-details-marker { display: none; }
+  .drop .pick::after { content: '▾'; margin-left: .4rem; font-size: .8em; }
+  .drop__panel { position: absolute; z-index: 20; top: calc(100% + .35rem); left: 0; width: max-content; max-width: min(23rem, calc(100vw - 2rem)); max-height: min(26rem, 65vh); padding: .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg); overflow: auto; }
+  .drop__panel fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .drop__panel fieldset + fieldset { margin-top: .5rem; }
+  .drop__panel legend:not(.sr-only) { padding: .2rem .5rem; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .drop__panel label { display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem; border-radius: .4rem; font-size: .92rem; line-height: 1.3; cursor: pointer; }
+  .drop__panel label:hover { background: var(--surface-alt); }
+  .drop__panel label:has(:disabled) { opacity: .45; cursor: default; }
+  .drop__panel input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); }
+  .drop__panel small { margin-left: auto; padding-left: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .drop__panel p { max-width: 20rem; margin: .4rem .5rem .2rem; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  @media (max-width: 1000px) {
+    .tools__top { position: relative; }
+    .drop { position: static; }
+    .drop__panel { right: 0; width: auto; max-width: 24rem; }
+  }
+  .pick:hover { border-color: var(--ink); }
+  .pick.is-on { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .pick option, .pick optgroup { background: var(--surface); color: var(--text); }
+  .more { padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .more:hover { border-color: var(--ink); }
+  .more { margin-top: .75rem; }
+  .more[hidden] { display: none; }
+  .status { margin: 0; color: var(--muted); font-size: .88rem; }
+  .status:empty, .status[hidden] { display: none; }
+  .status a, .foot a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+  .status button[hidden] { display: none; }
+  .status button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.5rem; max-width: 60rem; margin: .9rem 0 .5rem; color: var(--muted); font-size: .85rem; }
+  .policy .before, .key i.before { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: #d8412f; }
+  .policy .before { margin-left: .45rem; vertical-align: .08em; }
+  .key__sides { display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
+  .key i { display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: 2px; background: var(--c); }
+  .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 .35rem; }
+  .tag { display: inline-block; padding: .1rem .6rem; border: 1px solid transparent; border-radius: 999px; background: var(--flamingo-soft); color: var(--text); font-size: .8rem; font-weight: 600; line-height: 1.45; }
+  .tag--none { border: 1px dashed var(--line-strong); background: none; color: var(--muted); }
+  .tag--added { border-color: var(--line-strong); background: none; color: var(--muted); }
+  .list[hidden] { display: none; }
+  .list { max-width: 60rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+  .policy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 11rem 6rem; gap: .1rem 1.2rem; align-items: center; padding: .8rem 1.2rem .8rem 1.4rem; border-top: 1px solid var(--line); box-shadow: inset 6px 0 color-mix(in srgb, var(--flamingo) var(--heat), var(--surface)); scroll-margin-top: 5rem; }
+  .policy:first-child { border-top: 0; }
+  .policy[hidden] { display: none; }
+  .policy h3 a { color: inherit; text-decoration: none; }
+  .policy h3 a::before { content: ''; position: absolute; inset: 0; }
+  .policy h3 a:focus-visible { outline: none; }
+  .policy h3 a:focus-visible::before { outline: 3px solid var(--primary); outline-offset: -3px; }
+  .policy:hover h3 a { text-decoration: underline; text-underline-offset: .2em; }
+  .policy h3 { margin: 0; font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
+  .where { display: block; margin-top: .15rem; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .ref { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+  .ref b { color: var(--text); font-weight: 600; }
+  .flamingo { margin-left: .45rem; }
+  .pop__body .asked { padding: .7rem .9rem; margin-bottom: .7rem; border-radius: var(--radius); background: var(--primary-soft); }
+  .policy__bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+  .policy__bar i { flex: 1 0 3px; background: var(--c); }
+  .policy__n { display: grid; grid-template-columns: 2.4rem 3.2rem; gap: .4rem; align-items: baseline; color: color-mix(in srgb, var(--muted) 78%, var(--surface)); font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .policy__n small { font-size: .88rem; font-weight: 500; white-space: nowrap; }
+  .policy__sorted { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
+  .policy__sorted:empty { display: none; }
+  .mix { display: grid; grid-template-columns: auto minmax(6rem, 1fr); gap: .3rem .8rem; align-items: center; max-width: 34rem; margin-top: .55rem; font-size: .82rem; }
+  .mix p { margin: 0; }
+  .mix__title { font-weight: 600; }
+  .mix__bar { display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden; }
+  .mix__bar i { flex: 1 0 3px; background: var(--c); }
+  .mix__key { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: .15rem .9rem; color: var(--muted); }
+  .mix__key b { color: var(--text); font-weight: 600; }
+  .mix__key i { display: inline-block; width: .6rem; height: .6rem; margin-right: .35rem; border-radius: 2px; background: var(--c); }
+  .parties { display: grid; gap: .7rem; margin: 0; }
+  .parties div { padding-left: .8rem; border-left: 3px solid var(--c); }
+  .parties summary { margin-top: .3rem; color: var(--text); font-weight: 600; cursor: pointer; }
+  .parties dt { font-weight: 600; }
+  .parties dt small { color: var(--muted); font-weight: 400; }
+  .parties dd { margin: .1rem 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  @media (max-width: 640px) {
+    .policy { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
+    .policy__bar { grid-row: 2; grid-column: 1 / -1; }
+    .tools__top { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tools__top .search { grid-column: 1 / -1; }
+    .drop, .pick--sort { grid-column: span 2; }
+    .drop .pick { overflow: hidden; }
+    .drop__panel { max-width: none; }
+    .tools__top .pick--sort { width: auto; }
+  }
+  .pop { width: min(46rem, calc(100vw - 2rem)); max-width: none; max-height: min(54rem, calc(100dvh - 2rem)); padding: 0; margin: auto; border: 0; border-top: .6rem solid color-mix(in srgb, var(--flamingo) var(--heat), var(--surface)); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden; }
+  .pop[open] { display: flex; flex-direction: column; }
+  .pop::backdrop { background: rgba(20, 20, 20, .5); }
+  :global(html:has(dialog[data-pop][open])) { overflow: hidden; }
+  .pop__head { display: flex; flex: none; justify-content: space-between; align-items: center; padding: .5rem .8rem .5rem 1.6rem; border-bottom: 1px solid var(--line); }
+  .pop__head p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .pop__head button { width: 2.6rem; height: 2.6rem; border: 0; border-radius: 999px; background: none; color: var(--text); font-size: 1.3rem; cursor: pointer; }
+  .pop__head button:hover:not(:disabled) { background: var(--surface-alt); }
+  .pop__head button:disabled { opacity: .3; cursor: default; }
+  .pop__body { min-height: 0; padding: 1.3rem 1.6rem 2rem; overflow: auto; overscroll-behavior: contain; outline: none; }
+  .pop__body :global(h2) { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+  .pop__body p { margin: 0; line-height: 1.55; }
+  .pop__body .pop__lead { margin-top: 1.2rem; font-size: 1.1rem; }
+  .pop__body .tags { margin: .7rem 0 .5rem; }
+  .pop__body h4 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+  .pop__body p a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  .pop__body small { color: var(--muted); }
+  .pop__body .fold summary small { margin-left: auto; font-weight: 400; text-align: right; }
+  .pop__body .fold summary:has(small)::after { margin-left: 0; }
+  .pop__facts + .fold { border-top: 0; }
+  .pop__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .8rem 1.2rem; padding: .9rem 0; margin: 1.1rem 0 0; border-block: 1px solid var(--line); }
+  .pop__facts dt { color: var(--muted); font-size: .82rem; }
+  .pop__facts dd { margin: 0; font-weight: 600; }
+
+
+  .why, .proposals, .basis { display: grid; gap: .7rem; padding: 0; margin: 0; list-style: none; line-height: 1.4; }
+  .proposals :global(li) { padding-left: .8rem; border-left: 3px solid var(--flamingo-soft); }
+  .proposals :global(small) { display: block; color: var(--muted); font-size: .82rem; }
+  .proposals :global(a) { color: var(--text); text-decoration: underline; text-underline-offset: .15em; }
+  .pop__body .sides { margin-top: .9rem; color: var(--muted); font-size: .85rem; }
+  .why { gap: .4rem; }
+  .basis { gap: .3rem; font-size: .92rem; }
+  .basis a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  .foot { margin: 1.5rem 0 0; color: var(--muted); font-size: .9rem; }
+</style>

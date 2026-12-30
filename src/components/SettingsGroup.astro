@@ -1,0 +1,14 @@
+---
+/** One group of /cilesimet/, folded: the closed row says what is chosen now, written by the page's script. An address with its `id` opens it. */
+interface Props { title: string; now: string; id?: string; open?: boolean }
+const { title, now, id, open } = Astro.props;
+---
+<details class="fold set" id={id} open={open} data-group>
+  <summary><span class="fold__t"><b role="heading" aria-level="3">{title}</b><small data-now>{now}</small></span></summary>
+  <div class="fold__in" role="group" aria-label={title}><slot /></div>
+</details>
+
+<style>
+  .set { scroll-margin-top: 6rem; }
+  .set.is-changed > summary small { color: var(--primary); font-weight: 600; }
+</style>

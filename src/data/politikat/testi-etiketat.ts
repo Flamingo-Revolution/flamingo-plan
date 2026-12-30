@@ -1,5 +1,5 @@
 /** The answers of /politikat/test/ and their shape, for the page and the build alike. Imports no data. */
-interface Figure { name: string; now: string; median: string }
+interface Figure { name: string; now: string; median: string; aim?: string }
 
 export const answers = {
   po: 'Po, është sugjerim i mirë',

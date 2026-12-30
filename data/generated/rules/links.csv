@@ -53,6 +53,7 @@ qendra-komunitare,nevoje,pa-kulture,services.kulture.access,Hap bibliotekë dhe 
 qendra-komunitare,sqaron,,budget.culture_per_resident,Sa shpenzon sot bashkia për kulturën
 hije-ne-rruge,nevoje,pa-park,units.gjelberim_without,Sjell hije e gjelbërim aty ku mungon
 hije-ne-rruge,kusht,,population.urban_share,"Vlen për lagje të dendura, jo për fshat"
+hije-ne-rruge,nevoje,vape,climate.summer_max,Hija e pemëve e bën më të lehtë ecjen në ditët e nxehta
 ndarja-mbetjeve,pa-te-dhena,,,Sa mbeturina riciklohen
 ndarja-mbetjeve,sqaron,,smp:mbetje_kg_per_banor,Tregon sa mbeturina mblidhen
 ndarja-mbetjeve,sqaron,,smp:mbetje_kosto_e_mbuluar_nga_tarifa,Tregon kush e paguan sot shërbimin
@@ -109,6 +110,7 @@ taksa-biznese-reja,nevoje,biznese-ulen,economy.growth,Ndihmon hapjen aty ku bizn
 taksa-biznese-reja,sqaron,,economy.legal_share,Personat fizikë dhe juridikë taksohen ndryshe
 zyra-kthimit,nevoje,kthim,population.returned_share,Ndihmon ata që kthehen
 zyra-kthimit,sqaron,,social.tertiary_share,"Ku ka pak njerëz me arsim të lartë, eksperti që kthehet vlen më shumë"
+zyra-kthimit,sqaron,,population.migrant_household_share,"Sa familje kanë njerëz në emigracion, sipas qarkut"
 banesa-profesionistet,nevoje,kthim,population.returned_share,U jep shtëpi atyre që kthehen për punë
 qender-pune-distance,nevoje,kthim,population.returned_share,U jep vend pune atyre që punojnë për jashtë
 qender-pune-distance,sqaron,,points.office_share,Tregon sa zyra e shërbime ka tashmë
@@ -172,6 +174,7 @@ banesa-bosh,nevoje,strehim,smp:strehimi_social_miratimi,I kthen banesat bosh në
 banesa-bosh,nevoje,banesa-pa-banore,infrastructure.vacant_homes_share,Banesat bosh kthehen në banesa me qira
 takse-bosh,nevoje,banesa-pa-banore,infrastructure.vacant_homes_share,Taksa i shtyn pronarët t’i japin me qira ose t’i shesin
 mbrojtja-qiramarresve,pa-te-dhena,,,Qiratë dhe numri i qiramarrësve
+mbrojtja-qiramarresve,sqaron,,population.tenant_share,"Sa familje jetojnë me qira, sipas qarkut"
 leje-te-shpejta-banesa,zgjedhje,,,Sa hapësirë i lihet privatit është zgjedhje politike
 leje-te-shpejta-banesa,sqaron,,infrastructure.vacant_homes_share,Sa banesa janë bosh para se të shtohen të reja
 pronesi-familjet,zgjedhje,,,Pronësi apo qira publike është zgjedhje politike
@@ -181,9 +184,11 @@ qira-ditore,pa-te-dhena,,,Sa apartamente jepen me qira ditore
 qira-ditore,sqaron,,points.lodging_share,"Tregon peshën e turizmit, jo apartamentet me qira ditore"
 qira-ditore,sqaron,,infrastructure.vacant_homes_share,Sa banesa nuk kanë banorë të përhershëm
 banesa-te-rinjte,nevoje,strehim,smp:strehimi_social_miratimi,Ruan një pjesë të banesave për të rinjtë
+banesa-te-rinjte,sqaron,,population.age_15_29_share,Tregon sa të rinj ka bashkia
 kopsht-falas,nevoje,varferi,smp:ndihma_ekonomike_perfitues_per_1000_njef,Heq tarifën për familjet në nevojë
 kopsht-falas,nevoje,varferi,social.economic_aid_share,Heq tarifën për familjet në nevojë
 kopsht-falas,nevoje,varferi,social.unemployment_rate,Heq tarifën për familjet në nevojë
+kopsht-falas,sqaron,,population.lone_parent_share,Tregon sa familje i mban një prind i vetëm
 dreke-shkolle,nevoje,varferi,smp:ndihma_ekonomike_perfitues_per_1000_njef,Një vakt i sigurt për fëmijët në nevojë
 dreke-shkolle,nevoje,varferi,social.economic_aid_share,Një vakt i sigurt për fëmijët në nevojë
 dreke-shkolle,nevoje,varferi,social.unemployment_rate,Një vakt i sigurt për fëmijët në nevojë
@@ -258,6 +263,7 @@ ajri-i-paster,nevoje,ajer-i-ndotur,,Mat ajrin dhe pakëson ndotjen
 ajri-i-paster,nevoje,shume-makina,social.car_share,Makinat janë një nga burimet e ndotjes që bashkia mund të kufizojë
 ndihme-qiraje,sqaron,,budget.housing_per_resident,Sa shpenzon sot bashkia për strehim
 ndihme-qiraje,nevoje,strehim,smp:strehimi_social_miratimi,Paguan një pjesë të qirasë kur nuk ka banesë sociale
+ndihme-qiraje,sqaron,,population.tenant_share,"Sa familje jetojnë me qira, sipas qarkut"
 godina-kunder-termetit,pa-te-dhena,,,"Viti, lloji i ndërtimit dhe gjendja e godinave, sipas njësisë"
 godina-kunder-termetit,sqaron,,infrastructure.apartment_share,Sa banesa janë në pallate dhe duhen kontrolluar bashkë
 rruge-te-sigurta-shkolle,nevoje,aksidente,,Mbron fëmijët në rrugën për në shkollë
@@ -279,19 +285,27 @@ pa-resorte-breg,sqaron,,infrastructure.vacant_homes_share,Sa banesa pushimi ose 
 mbledhja-e-detyrimeve,pa-te-dhena,,,"Sa taksa e tarifa vendore mbeten pa u mbledhur, sipas bashkisë"
 mbledhja-e-detyrimeve,sqaron,,smp:autonomia_vendore,Tregon sa varet bashkia nga paratë që mbledh vetë
 mbledhja-e-detyrimeve,sqaron,,smp:taksa_e_pasurise_ndaj_te_ardhurave_vendore,Tregon sa peshon taksa e pasurisë te të ardhurat vendore
+mbledhja-e-detyrimeve,sqaron,,smp:pesha_e_detyrimeve_te_papaguara,Tregon sa u ka borxh vetë bashkia të tjerëve
 mbrojtje-trashegimise,pa-te-dhena,,,Lista e ndërtesave dhe lagjeve historike të çdo bashkie dhe prishjet e tyre
 mbrojtje-trashegimise,sqaron,,economy.permit_value_per_resident,Tregon sa e fortë është trysnia e ndërtimit
 paketa-e-maleve-me-degjese,zgjedhje,,,"Nëse bashkia kërkon zona të Paketës së Maleve, është zgjedhje politike"
 nje-dere-sociale,nevoje,pa-mbeshtetje,smp:pak_me_mbeshtetje_sociale,I çon te shërbimi ata që sot nuk marrin mbështetje
 nje-dere-sociale,sqaron,,budget.social_per_resident,Sa shpenzon sot bashkia për kujdesin social
 vende-cerdhe,nevoje,cerdhe-pa-vend,smp:regjistrimi_cerdhe_publike,Shton vetë vendet që mungojnë në çerdhe
+vende-cerdhe,sqaron,,population.age_0_14_share,Tregon sa fëmijë ka bashkia
 te-moshuar-aktivitete,nevoje,te-moshuar,population.age_65_plus_share,"Sa më shumë të moshuar, aq më shumë duhet një vend ku takohen"
 te-moshuar-aktivitete,nevoje,te-moshuar,social.pensioners_share,"Sa më shumë të moshuar, aq më shumë duhet një vend ku takohen"
+te-moshuar-aktivitete,sqaron,,social.difficulty_65_share,Sa të moshuar kanë vështirësi dhe duan ndihmë për të ardhur
 qendra-rinore,nevoje,pa-kulture,services.kulture.access,Hap një vend për të rinjtë aty ku nuk ka ku të mblidhen
+qendra-rinore,sqaron,,population.age_15_29_share,Tregon sa të rinj mund ta përdorin qendrën
 keshilla-lagjesh,nevoje,pa-konsultim,smp:konsultimi_publik_i_akteve,I jep zonës një zë të rregullt para vendimeve
 autobus-me-thirrje,nevoje,pa-autobus,units.transport_without,Arrin njësitë pa stacion ku linja e rregullt nuk mbahet
+autobus-me-thirrje,sqaron,,budget.transport_per_resident,Sa shpenzon sot bashkia për transport
+autobus-me-thirrje,sqaron,,population.age_65_plus_share,Tregon sa të moshuar mund ta përdorin
 matje-cilesie,pa-te-dhena,,,Sa shërbime e matin cilësinë dhe e publikojnë
 mirembajtje-rrjeti,pa-te-dhena,,,"Gjendja e rrugëve, urave dhe kanalizimeve"
+mirembajtje-rrjeti,sqaron,,budget.roads_per_resident,Sa shpenzon sot bashkia për rrugët rurale
+mirembajtje-rrjeti,sqaron,,smp:pesha_e_investimeve,Tregon sa nga buxheti shkon sot për investime
 kryqezime-te-rrezikshme,nevoje,aksidente,,Rregullon pikat ku aksidentet përsëriten
 mensa-bashkiake,nevoje,varferi,smp:ndihma_ekonomike_perfitues_per_1000_njef,Jep çdo ditë një vakt aty ku ka më shumë familje të varfra
 mensa-bashkiake,nevoje,varferi,social.economic_aid_share,Jep çdo ditë një vakt aty ku ka më shumë familje të varfra
@@ -302,15 +316,21 @@ banesa-te-moshuar,nevoje,pa-strehe,smp:qendra_sociale_per_10000_banore,Shton nj�
 parqe-brigje,nevoje,pa-park,units.gjelberim_without,Hap gjelbërim pranë ujit aty ku mungojnë parqet
 parqe-brigje,lloji,,port;lumor;lumor-vogel,"Duhet një lumë, liqen ose det pranë qytetit"
 sportele-lagje,pa-te-dhena,,,Cilat shërbime kryhen sot në zyrën e çdo njësie dhe sa larg është qendra e bashkisë
+sportele-lagje,sqaron,,social.internet_share,"Kush nuk ka internet, do sportel afër"
+sportele-lagje,sqaron,,population.age_65_plus_share,Tregon sa të moshuar do ta kishin më afër sportelin
 rruge-fushe,pa-te-dhena,,,Kilometrat dhe gjendja e rrugëve të fushës
 rruge-fushe,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
 rruge-fushe,sqaron,,budget.roads_per_resident,Sa shpenzon sot bashkia për rrugët rurale
+rruge-fushe,kusht,,population.urban_share,Është për zonat rurale
 gati-per-kriza,pa-te-dhena,,,Cilat bashki kanë plan emergjencash në fuqi dhe kur e provuan
+gati-per-kriza,sqaron,,smp:automjete_zjarrfikese_per_10000_banore,Tregon me sa mjete niset ndihma
 kafshet-sherbim,pa-te-dhena,,,"Sa qen rruge ka, sa janë sterilizuar dhe sa kafshime raportohen"
 punesim-grupe,nevoje,varferi,smp:ndihma_ekonomike_perfitues_per_1000_njef,Papunësia është një nga provat e kësaj nevoje
 punesim-grupe,nevoje,varferi,social.economic_aid_share,Papunësia është një nga provat e kësaj nevoje
 punesim-grupe,nevoje,varferi,social.unemployment_rate,Papunësia është një nga provat e kësaj nevoje
 punesim-grupe,sqaron,,economy.ten_plus_share,Bizneset që mund të punësojnë me kontratë
+punesim-grupe,sqaron,,social.low_education_share,Tregon sa banorë mund të kenë nevojë për kurse para punës
+punesim-grupe,sqaron,,social.employment_rate,"Sa banorë punojnë, sipas qarkut"
 zona-industriale-rregullim,nevoje,ekonomi-e-dobet,economy.enterprises_per_1000,I bën të përdorshme zonat ku firmat mund të hapen
 zona-industriale-rregullim,nevoje,ekonomi-e-dobet,smp:te_ardhurat_e_veta_per_fryme,I bën të përdorshme zonat ku firmat mund të hapen
 zona-industriale-rregullim,lloji,,industrial,Duhet një zonë industriale që ekziston
@@ -323,11 +343,122 @@ zyre-fondesh-be,pa-te-dhena,,,Sa projekte dërgon bashkia çdo vit dhe kush i sh
 zyre-fondesh-be,sqaron,,grants.eu_projects,Përvoja me projektet ndërkufitare
 zyre-fondesh-be,sqaron,,smp:projekte_be_fituar_ndaj_aplikuar,Sa nga projektet e dërguara u fituan
 terminale-jashte-qendres,pa-te-dhena,,,Ku ndalojnë sot linjat ndërqytetase dhe sa udhëtarë kanë
+terminale-jashte-qendres,kusht,,population.urban_share,Ka kuptim aty ku ka një qendër qyteti për t’u çliruar nga autobusët
 trashegimi-plan,pa-te-dhena,,,Ndërtesat historike që rrezikojnë të shemben dhe gjendja e tyre
 trashegimi-plan,sqaron,,points.lodging_share,Tregon ku vizitorët mund të mbajnë gjallë ndërtesat e restauruara
 uje-per-thatesire,nevoje,ujitje,smp:kanale_ujitje_funksionale,"Kanalet nuk mbajnë ujë në verë, kur rezervuari është i dëmtuar"
 uje-per-thatesire,nevoje,ujitje,smp:kanale_kullimi_funksionale,"Kanalet nuk mbajnë ujë në verë, kur rezervuari është i dëmtuar"
 uje-per-thatesire,sqaron,,budget.irrigation_per_resident,Sa shpenzon sot bashkia për ujitjen
+uje-per-thatesire,sqaron,,smp:toke_bujqesore_me_kanale,Tregon sa tokë varet nga ujitja
 perpunim-vendor,nevoje,ekonomi-e-dobet,economy.enterprises_per_1000,E shton vlerën e prodhimit para se të shitet
 perpunim-vendor,nevoje,ekonomi-e-dobet,smp:te_ardhurat_e_veta_per_fryme,E shton vlerën e prodhimit para se të shitet
 perpunim-vendor,kusht,,population.urban_share,Është për zonat ku ka fermerë dhe peshkatarë
+perpunim-vendor,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
+infermier-ne-shtepi,nevoje,moshuar-veshtiresi,social.difficulty_65_share,Infermieri shkon te i moshuari që nuk del dot
+infermier-ne-shtepi,sqaron,,population.age_65_plus_share,Sa të moshuar ka gjithsej
+infermier-ne-shtepi,sqaron,,social.invalidity_pension_share,"Sa njerëz marrin pension invaliditeti, sipas qarkut"
+kushtet-ne-spital,sqaron,,units.transport_without,Sa njësi nuk kanë autobus për te mjeku
+kushtet-ne-spital,sqaron,,social.car_share,Sa familje kanë makinë për të shkuar vetë
+kushtet-ne-spital,sqaron,,social.difficulty_65_share,Sa të moshuar e kanë të vështirë udhëtimin
+kushtet-ne-spital,nevoje,spital-pa-mjeke,services.hospital_open_posts,I sëmuri duhet të shkojë në spitalin e një qyteti tjetër
+kushtet-ne-spital,nevoje,spital-pa-operacione,services.hospital_operations,Spitali ekziston por nuk punon sa duhet
+vizita-te-moshuarit,nevoje,te-moshuar,population.age_65_plus_share,"Sa më shumë të moshuar, aq më shumë vizita"
+vizita-te-moshuarit,nevoje,te-moshuar,social.pensioners_share,"Sa më shumë të moshuar, aq më shumë vizita"
+vizita-te-moshuarit,sqaron,,social.difficulty_65_share,Sa të moshuar kanë tashmë vështirësi
+qender-me-mjek-me-page,nevoje,pa-mjek,services.shendeti.access,E sjell mjekun aty ku është larg
+qender-me-mjek-me-page,sqaron,,population.age_65_plus_share,Të moshuarit shkojnë më shpesh te mjeku
+shendeti-mendor,pa-te-dhena,,,Sa njerëz kanë nevojë për ndihmë dhe sa e marrin
+shendeti-mendor,sqaron,,social.disability_payment_share,"Sa njerëz marrin pagesë për aftësi të kufizuar, sipas qarkut; jo vetëm për shëndetin mendor"
+paga-sipas-pjesemarrjes,pa-te-dhena,,,Sa mungojnë këshilltarët në mbledhje
+shtepia-e-prodhimeve,nevoje,ekonomi-e-dobet,economy.enterprises_per_1000,Prodhuesit e zonës shesin drejt te banorët dhe vizitorët
+shtepia-e-prodhimeve,nevoje,ekonomi-e-dobet,smp:te_ardhurat_e_veta_per_fryme,Prodhuesit e zonës shesin drejt te banorët dhe vizitorët
+shtepia-e-prodhimeve,sqaron,,points.lodging_share,Tregon ku ka tashmë vizitorë
+shtepia-e-prodhimeve,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
+pallat-kulture,nevoje,pa-kulture,services.kulture.access,Hap sallën e qytetit aty ku ka pak vende për kulturë
+pallat-kulture,sqaron,,budget.culture_per_resident,Sa shpenzon sot bashkia për kulturën
+dege-profesionale,nevoje,ekonomi-e-dobet,economy.enterprises_per_1000,Bizneset e zonës gjejnë njerëz me zanat
+dege-profesionale,nevoje,ekonomi-e-dobet,smp:te_ardhurat_e_veta_per_fryme,Bizneset e zonës gjejnë njerëz me zanat
+dege-profesionale,sqaron,,services.vocational_share,Sa nxënës ndjekin sot shkollën profesionale
+dege-profesionale,sqaron,,economy.industry_jobs_share,Tregon cilat zanate kërkohen
+toke-bujqesore-mbrojtje,nevoje,ndertim-shume,economy.permits_per_1000,Mbron tokën aty ku ndërtohet më shumë
+toke-bujqesore-mbrojtje,kusht,,population.urban_share,Vlen aty ku ka fshatra dhe fusha
+toke-bujqesore-mbrojtje,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
+pa-baraka,pa-te-dhena,,,Sa familje jetojnë në baraka dhe ku
+pa-baraka,sqaron,,budget.housing_per_resident,Sa shpenzon sot bashkia për strehim
+pa-baraka,sqaron,,smp:strehimi_social_miratimi,Sa kërkesa për banesë sociale marrin përgjigje
+plan-i-nxehti,sqaron,,population.age_65_plus_share,Të moshuarit rrezikohen më shumë
+plan-i-nxehti,sqaron,,social.air_conditioner_share,Sa familje mund ta freskojnë shtëpinë
+plan-i-nxehti,nevoje,vape,climate.summer_max,Mbron njerëzit aty ku vera është më e nxehtë
+plan-i-nxehti,sqaron,,units.gjelberim_without,Lagjet pa park nxehen më shumë
+kunder-erozionit,lloji,,port,Aty ku ka bregdet
+kunder-erozionit,pa-te-dhena,,,Sa metra bregu humbasin në vit dhe në cilat plazhe
+kunder-erozionit,sqaron,,territory.protected_share,Dunat dhe lagunat e mbrojtura e ruajnë bregun
+debora-trotuare,sqaron,,budget.roads_per_resident,Sa shpenzon sot bashkia për rrugët rurale
+debora-trotuare,nevoje,dimer-i-ashper,climate.high_village_min,Hap rrugët e fshatrave që bora i lë të izoluar
+debora-trotuare,kusht,,population.urban_share,Vlen aty ku ka fshatra
+godina-me-pak-energji,sqaron,,budget.education_per_resident,Sa shpenzon sot bashkia për shkollat dhe kopshtet
+godina-me-pak-energji,nevoje,klasa-ftohte,climate.winter_min,Ngroh klasat aty ku dimri është më i ftohtë
+grante-fermere,nevoje,ekonomi-e-dobet,economy.enterprises_per_1000,I jep fermerit mjete për të prodhuar dhe fituar më shumë
+grante-fermere,nevoje,ekonomi-e-dobet,smp:te_ardhurat_e_veta_per_fryme,I jep fermerit mjete për të prodhuar dhe fituar më shumë
+grante-fermere,kusht,,population.urban_share,Është për zonat rurale
+grante-fermere,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
+grante-fermere,sqaron,,budget.agriculture_per_resident,Sa shpenzon sot bashkia për bujqësinë
+uje-familje-nevoje,nevoje,varferi,smp:ndihma_ekonomike_perfitues_per_1000_njef,Ul faturën e ujit për familjet më të varfra
+uje-familje-nevoje,nevoje,varferi,social.economic_aid_share,Ul faturën e ujit për familjet më të varfra
+uje-familje-nevoje,nevoje,varferi,social.unemployment_rate,Ul faturën e ujit për familjet më të varfra
+uje-familje-nevoje,sqaron,,infrastructure.piped_water_share,"Sa banesa kanë ujësjellës, pra mund ta marrin këtë ndihmë"
+biblioteka-shkolle,nevoje,pa-kulture,services.kulture.access,Shkolla është afër edhe aty ku nuk ka bibliotekë tjetër
+cezma-publike,nevoje,vape,climate.summer_max,Uji i pijshëm në rrugë duhet më shumë aty ku vera është më e nxehtë
+transport-naten,pa-te-dhena,,,Sa njerëz punojnë me turne dhe kur niset autobusi i fundit
+transport-naten,sqaron,,budget.transport_per_resident,Sa shpenzon sot bashkia për transportin
+transport-naten,kusht,,population.total,Do mjaft udhëtarë edhe në mbrëmje
+transport-naten,sqaron,,economy.industry_jobs_share,"Tregon sa njerëz punojnë në industri, ku ka më shpesh turne"
+plan-transporti,nevoje,shume-makina,social.car_share,"Sa më shumë makina, aq më shumë duhet një plan që u lë vend edhe të tjerëve"
+sherbime-me-fqinjet,pa-te-dhena,,,Cilat marrëveshje ka sot bashkia me fqinjët dhe sa kushton çdo shërbim
+me-shume-para-kulture,pa-te-dhena,,,Sa grupe dhe artistë kërkojnë mbështetje dhe sa e marrin
+me-shume-para-kulture,sqaron,,budget.culture_per_resident,Sa shpenzon sot bashkia për kulturën
+informacion-vizitoret,pa-te-dhena,,,Sa vizitorë vijnë dhe ku marrin sot informacion
+informacion-vizitoret,sqaron,,points.lodging_share,Tregon ku ka tashmë vizitorë
+internet-falas,nevoje,pa-internet,social.internet_share,"Kush nuk ka internet në shtëpi, e gjen në bibliotekë ose në shesh"
+internet-ne-fshatra,nevoje,pa-internet,social.internet_share,E çon internetin fiks aty ku shumë familje nuk e kanë
+internet-ne-fshatra,kusht,,population.urban_share,Vlen aty ku ka fshatra
+pa-shembje,pa-te-dhena,,,Cilat godina publike janë jashtë përdorimit ose pritet të shemben
+pa-shembje,sqaron,,economy.permits_per_1000,Aty ku ndërtohet më shumë ka më shumë trysni për të shembur
+kooperativa-energjie,pa-te-dhena,,,Cilat çati publike janë të përshtatshme dhe sa familje duan të marrin pjesë
+kooperativa-energjie,sqaron,,infrastructure.apartment_share,Kush jeton në pallat rrallë ka çati të vetën për panele
+zhurma-rrugeve,nevoje,shume-makina,social.car_share,Makinat janë një nga burimet e zhurmës që bashkia mund të kufizojë
+zhurma-rrugeve,nevoje,ndertim-shume,economy.permits_per_1000,Kantieret bëjnë zhurmë pranë banesave
+port-peshkataresh,lloji,,port,Aty ku ka det ose skelë
+port-peshkataresh,pa-te-dhena,,,"Sa skela ka, kush i drejton dhe sa varka i përdorin"
+ish-zonat-industriale,pa-te-dhena,,,"Cilat troje janë lënë, kujt i përkasin dhe a janë të ndotura"
+ish-zonat-industriale,sqaron,,points.industrial_km2,Sa tokë industriale ka në hartë
+furnizim-me-orar,pa-te-dhena,,,Ku dhe në çfarë ore shkarkohen mallrat
+furnizim-me-orar,kusht,,population.urban_share,Vlen për rrugë tregtare në qytet
+furnizim-me-orar,sqaron,,points.trade_share,Sa e madhe është tregtia në qytet
+pishina-publike,pa-te-dhena,,,"Cilat pishina publike ka, a punojnë dhe sa kushton hyrja"
+pishina-publike,kusht,,population.total,Një pishinë do mjaft përdorues që të mbahet
+pishina-publike,sqaron,,population.age_0_14_share,Tregon sa fëmijë mund të mësojnë not
+pishina-publike,sqaron,,budget.sport_per_resident,Sa shpenzon sot bashkia për sportin
+ferma-te-qendrueshme,pa-te-dhena,,,Sa fermerë marrin këshillim dhe sa pesticide përdoren
+ferma-te-qendrueshme,kusht,,population.urban_share,Është për zonat rurale
+ferma-te-qendrueshme,sqaron,,social.agriculture_jobs_share,Tregon sa njerëz jetojnë nga bujqësia
+kunder-ngacmimit,pa-te-dhena,,,Sa raste ngacmimi njoftohen në shkolla dhe si mbyllen
+kunder-ngacmimit,sqaron,,population.age_0_14_share,Tregon sa fëmijë ka bashkia
+kampus-universitar,lloji,,universitar,Aty ku ka universitet publik
+kampus-universitar,pa-te-dhena,,,Në çfarë gjendjeje janë konviktet dhe hapësirat rreth universitetit
+kampus-universitar,sqaron,,population.age_15_29_share,Tregon sa të rinj ka bashkia
+keshill-te-rinjsh,pa-te-dhena,,,Cilat bashki kanë këshill të të rinjve dhe a mblidhet
+keshill-te-rinjsh,sqaron,,population.age_15_29_share,Tregon sa të rinj ka bashkia
+tranzit-jashte,pa-te-dhena,,,Sa kamionë dhe makina e përshkojnë qytetin pa ndaluar
+tranzit-jashte,sqaron,,social.car_share,"Sa makina ka, jo sa kalojnë tranzit"
+shendet-ne-shkolle,pa-te-dhena,,,Cilat shkolla kanë infermier dhe sa fëmijë kontrollohen
+shendet-ne-shkolle,sqaron,,population.age_0_14_share,Tregon sa fëmijë ka bashkia
+sende-te-medha,pa-te-dhena,,,Sa sende të mëdha lihen në rrugë dhe kush i merr sot
+sende-te-medha,sqaron,,budget.waste_per_resident,Sa shpenzon sot bashkia për mbeturinat
+te-dhena-te-hapura,pa-te-dhena,,,Cilat të dhëna publikon sot bashkia dhe sa shpesh i përditëson
+te-dhena-te-hapura,sqaron,,smp:publikimi_vendimeve_kb,Sa nga vendimet e këshillit publikohen sot
+punime-koordinuara,pa-te-dhena,,,Sa rrugë hapen dy herë dhe sa zgjasin punimet
+punime-koordinuara,sqaron,,budget.roads_per_resident,Sa shpenzon sot bashkia për rrugët rurale
+kopsht-orar-fleksibel,pa-te-dhena,,,Sa prindër punojnë me turne dhe cili orar u duhet
+kopsht-orar-fleksibel,sqaron,,economy.industry_jobs_share,"Tregon sa njerëz punojnë në industri, ku ka më shpesh turne"
+kopsht-orar-fleksibel,sqaron,,smp:femije_per_mesues_kopshte_publike,Tregon a ka mjaft edukatore për orë shtesë

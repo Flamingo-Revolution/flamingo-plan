@@ -1,13 +1,13 @@
 ---
-/** One weight of /cilesimet/, in %: it starts whole and can only be turned down. The page's script writes the value beside it. */
-import { standard, STEP, type Weight } from '../scoring.ts';
+/** One weight of /cilesimet/, kept in % and written in the points it can give, where it gives points: it starts whole and can only be turned down, except the votes and the promises, which start at 0. The page's script writes the value beside it. */
+import { say, standard, STEP, type Weight } from '../scoring.ts';
 interface Props { id: Weight; label: string; hint?: string; color?: string; /** Part of the one above it. */ inside?: boolean }
 const { id, label, hint, color, inside } = Astro.props;
 ---
 <div class:list={['w', inside && 'w--in']} data-weight>
   <label for={`w-${id}`}><b>{color && <i style={`background:${color}`} aria-hidden="true"></i>}{label}</b>{hint && <small>{hint}</small>}</label>
   <input type="range" id={`w-${id}`} name={id} min="0" max="100" step={STEP} value={standard[id]} />
-  <output for={`w-${id}`} data-out={id}>{standard[id]}%</output>
+  <output for={`w-${id}`} data-out={id}>{say(id, standard)}</output>
 </div>
 
 <style>

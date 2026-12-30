@@ -7,14 +7,35 @@
 import type { City } from '../data/bashkite/cities.ts';
 import { competencesOf, states, type State } from '../data/politikat/kompetencat-bashkia.ts';
 import type { Programme } from '../data/politikat/pershtatja.ts';
-interface Props { city: City; programme: Programme }
-const { city, programme } = Astro.props;
+/** `hollesite`: only what the box shows for each service, for the file fetched at the first click (src/pages/[city]/pjese/kompetencat.astro). */
+interface Props { city: City; programme: Programme; part?: 'hollesite' }
+const { city, programme, part } = Astro.props;
 const groups = competencesOf(city.slug, programme), all = groups.flatMap((g) => g.items);
 const base = import.meta.env.BASE_URL;
 const weak = all.filter((x) => x.state === 'dobet');
 const count = (s: State) => all.filter((x) => x.state === s).length;
 ---
-<div class="comp" data-comp>
+{part === 'hollesite' ? <>
+  {all.map((s) => (
+    <div data-comp-detail={s.id}>
+      <h4>{s.name}</h4>
+      <p class="comp__state"><i data-state={s.state} aria-hidden="true"></i><span><b>{states[s.state].label}</b>: {states[s.state].about}.{s.shared && ' Përgjegjësia ndahet me qeverinë, prandaj një shifër e dobët nuk varet vetëm nga bashkia.'}</span></p>
+      {[{ title: 'Si ecën shërbimi', rows: s.rows.filter((r) => r.state) }, { title: 'Për kontekst, pa vlerësim', rows: s.rows.filter((r) => !r.state) }].filter((t) => t.rows.length).map((t) => (
+        <div class="comp__scroll"><table>
+          <thead><tr><th scope="col">{t.title}</th><th scope="col">Këtu</th><th scope="col">Mesi</th></tr></thead>
+          <tbody>{t.rows.map((r) => <tr><th scope="row">{r.name}<small>{r.why}.{r.limits && ` ${r.limits}`}</small><small>{r.unit}{r.regional && ', shifër e qarkut'} · {r.source}</small></th><td><b>{r.value}</b>{r.state && <span class="comp__verdict"><i data-state={r.state} aria-hidden="true"></i>{states[r.state].label}</span>}</td><td>{r.median || '–'}</td></tr>)}</tbody>
+        </table></div>
+      ))}
+      <dl>
+        {s.does && <><dt>Puna e bashkisë</dt><dd>{s.does}</dd></>}
+        {s.promise && <><dt>Çfarë mund të premtosh</dt><dd>{s.promise}</dd></>}
+        {s.policies.length > 0 && <><dt>Politikat e sugjeruara këtu</dt><dd><ul>{s.policies.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}</ul></dd></>}
+      </dl>
+      <p><a href={`${base}qendrore-lokale/#${s.id}`}>Ligji, institucionet dhe shërbimet →</a></p>
+    </div>
+  ))}
+</> :
+<div class="comp" data-comp={`${base}${city.slug}/pjese/kompetencat/`}>
   <p class="comp__lead">Si ecin në {city.name} shërbimet që bashkia i ka vetë ose i ndan me qeverinë.</p>
   {weak.length > 0 && <p class="comp__weak"><b>Më të dobëtat:</b> {weak.map((s, i) => <>{i > 0 && ', '}<button type="button" data-comp-go={s.id}>{s.name}</button></>)}</p>}
   <div class="comp__bar">
@@ -40,28 +61,11 @@ const count = (s: State) => all.filter((x) => x.state === s).length;
     <button type="button" class="comp__close" data-comp-close aria-label="Mbyll">×</button>
     <div data-comp-body></div>
   </div>
-  {all.map((s) => (
-    <template data-comp-detail={s.id}>
-      <h4>{s.name}</h4>
-      <p class="comp__state"><i data-state={s.state} aria-hidden="true"></i><span><b>{states[s.state].label}</b>: {states[s.state].about}.{s.shared && ' Përgjegjësia ndahet me qeverinë, prandaj një shifër e dobët nuk varet vetëm nga bashkia.'}</span></p>
-      {[{ title: 'Si ecën shërbimi', rows: s.rows.filter((r) => r.state) }, { title: 'Për kontekst, pa vlerësim', rows: s.rows.filter((r) => !r.state) }].filter((t) => t.rows.length).map((t) => (
-        <div class="comp__scroll"><table>
-          <thead><tr><th scope="col">{t.title}</th><th scope="col">Këtu</th><th scope="col">Mesi</th></tr></thead>
-          <tbody>{t.rows.map((r) => <tr><th scope="row">{r.name}<small>{r.why}.{r.limits && ` ${r.limits}`}</small><small>{r.unit}{r.regional && ', shifër e qarkut'} · {r.source}</small></th><td><b>{r.value}</b>{r.state && <span class="comp__verdict"><i data-state={r.state} aria-hidden="true"></i>{states[r.state].label}</span>}</td><td>{r.median || '–'}</td></tr>)}</tbody>
-        </table></div>
-      ))}
-      <dl>
-        {s.does && <><dt>Puna e bashkisë</dt><dd>{s.does}</dd></>}
-        {s.promise && <><dt>Çfarë mund të premtosh</dt><dd>{s.promise}</dd></>}
-        {s.policies.length > 0 && <><dt>Politikat e sugjeruara këtu</dt><dd><ul>{s.policies.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}</ul></dd></>}
-      </dl>
-      <p><a href={`${base}qendrore-lokale/#${s.id}`}>Ligji, institucionet dhe shërbimet →</a></p>
-    </template>
-  ))}
   <p class="note">Madhësia e kutisë vjen nga numri i shërbimeve që mund të kërkojnë njerëzit, njësoj në çdo bashki; nuk tregon buxhet. Kur një shërbim ka disa shifra, ngjyra është mesatarja e tyre. Kufijtë janë ata të <a href={`${base}metodologjia/matrica/rregullat/`}>rregullave</a>. Mesi është shifra e bashkisë që qëndron në mes të listës.</p>
-</div>
+</div>}
 
 <script>
+  import { failed, part } from '../lazy.ts';
   import { layout, place } from '../treemap.ts';
   for (const root of document.querySelectorAll<HTMLElement>('[data-comp]')) {
     const map = root.querySelector<HTMLElement>('[data-comp-map]')!;
@@ -96,11 +100,21 @@ const count = (s: State) => all.filter((x) => x.state === s).length;
     draw();
 
     const box = root.querySelector<HTMLElement>('[data-comp-box]')!, body = box.querySelector<HTMLElement>('[data-comp-body]')!;
-    const details = new Map([...root.querySelectorAll<HTMLTemplateElement>('template[data-comp-detail]')].map((t) => [t.dataset.compDetail!, t]));
+    const details = document.createElement('div');
+    const fill = async (tile: HTMLElement) => {
+      const id = tile.dataset.compOpen!, still = () => tile.getAttribute('aria-pressed') === 'true';
+      if (!details.childElementCount) {
+        body.textContent = 'Po ngarkohet…';
+        try { details.innerHTML = await part(root.dataset.comp!); } catch { if (still()) body.replaceChildren(failed(() => fill(tile))); return; }
+      }
+      if (!still()) return; // another was chosen meanwhile
+      body.replaceChildren(...details.querySelector(`[data-comp-detail="${CSS.escape(id)}"]`)!.cloneNode(true).childNodes);
+      box.scrollTop = 0;
+    };
     const choose = (tile?: HTMLElement) => {
       for (const t of tiles) t.setAttribute('aria-pressed', String(t === tile));
       box.hidden = !tile;
-      if (tile) { body.replaceChildren(details.get(tile.dataset.compOpen!)!.content.cloneNode(true)); box.scrollTop = 0; }
+      if (tile) fill(tile);
     };
     for (const t of tiles) t.addEventListener('click', () => choose(t.getAttribute('aria-pressed') === 'true' ? undefined : t));
     for (const b of root.querySelectorAll<HTMLElement>('[data-comp-go]')) b.addEventListener('click', () => {

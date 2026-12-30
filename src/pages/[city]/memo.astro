@@ -42,7 +42,7 @@ const can = [['buxheti_per_fryme', 'buxhet për banor'], ['investime_per_fryme',
     <header>
       <p class="memo__kicker">Memo për kandidatin · {city.name} · 2027–2031 <span class="tag tag--draft">Provizor</span></p>
       <h1>Memo për <span class="pink">{city.name}</span></h1>
-      <p class="memo__lead">Programi nis nga këto probleme: {top.map((n, i) => <>{i > 0 && (i === top.length - 1 ? ' dhe ' : ', ')}<b>{lower(n)}</b></>)}. Ka <b>{policies.length}</b> politika mbi një bërthamë prej {core.length} pikash.</p>
+      <p class="memo__lead">Programi nis nga këto probleme: {top.map((n, i) => <>{i > 0 && (i === top.length - 1 ? ' dhe ' : ', ')}<b>{lower(n)}</b></>)}. Ka <b>{policies.length}</b> politika, dhe {core.length} politika administrative që janë njësoj në çdo bashki.</p>
     </header>
 
     <h2>Çfarë premton</h2>
@@ -64,7 +64,7 @@ const can = [['buxheti_per_fryme', 'buxhet për banor'], ['investime_per_fryme',
 
     <div class="memo__two">
       <div>
-        <h2>Bërthama: çdo kandidat Flamingo</h2>
+        <h2>Politika administrative: çdo kandidat Flamingo</h2>
         <ul>{core.map((c) => <li>{c.title}</li>)}</ul>
       </div>
       <div>
@@ -131,7 +131,7 @@ const can = [['buxheti_per_fryme', 'buxhet për banor'], ['investime_per_fryme',
     .memo h2 { margin: 7pt 0 2pt; font-size: 9.5pt; }
     thead { display: table-header-group; }
     tbody tr { display: table-row; padding: 0; }
-    tbody :is(th, td) { padding: 2.2pt 8pt 2.2pt 0; border-bottom: 1px solid #e6e5de; }
+    tbody :is(th, td) { padding: 1.5pt 8pt 1.5pt 0; border-bottom: 1px solid #e6e5de; }
     tbody th { width: 44%; }
     tbody th p, small, .memo footer, thead th, .memo__kicker { font-size: 7.2pt; }
     .memo__two { grid-template-columns: 1.35fr 1fr; }

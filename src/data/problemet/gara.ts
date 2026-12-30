@@ -1,11 +1,10 @@
 /**
- * What the 2027 race is about, for the map of /problemet/harta/ and the programmes: where each bashki hurts.
+ * What the 2027 race is about, for Kompetencat and the programmes: where each bashki hurts.
  * The problems come from data/generated/layers/ (a fact past the line set in layers.toml), tied here to the services that
  * can fix them.
  */
 import problemsCsv from '../../../data/generated/layers/problems.csv?raw';
 import factsCsv from '../../../data/generated/layers/facts.csv?raw';
-import type { MapMode } from '../../components/NationalMap.astro';
 import { newMapCities } from '../bashkite/cities.ts';
 import { csvRows } from '../csv.ts';
 import { publicServices, type PublicService } from '../politikat/kompetencat.ts';
@@ -56,14 +55,3 @@ export const measures: Measure[] = Object.entries(measured).map(([id, { on, ...m
     median: sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2,
   };
 }).sort((a, b) => b.problems.length - a.problems.length);
-
-/** The bashki by how many of the things measured there are a problem; a click opens its page. */
-export const painMap: MapMode = {
-  id: 'problemet', label: 'Sa probleme',
-  legend: [['#d9dde3', '0–4'], ['#f4b942', '5–6'], ['#e67e45', '7'], ['#c83e58', '8+']].map(([color, label]) => ({ color, label })),
-  cities: Object.fromEntries(newMapCities.map((c) => {
-    const own = measures.filter((m) => m.problems.includes(c.slug)), n = own.length;
-    const color = n < 5 ? '#d9dde3' : n < 7 ? '#f4b942' : n < 8 ? '#e67e45' : '#c83e58';
-    return [c.slug, { color, tip: [`${n} nga ${measures.filter((m) => m.values[c.slug] !== undefined).length} matje dalin problem`, ...own.map((m) => `· ${m.label}`)].join('<br>'), tapLabel: 'Hap faqen e bashkisë', href: `${import.meta.env.BASE_URL}${c.slug}/` }];
-  })),
-};

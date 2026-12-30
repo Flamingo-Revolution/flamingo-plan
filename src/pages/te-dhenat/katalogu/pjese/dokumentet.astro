@@ -1,0 +1,19 @@
+---
+/** The list of the source PDFs, fetched by the catalogue when that view opens (src/lazy.ts); the styles are there. */
+import { datasetHref, datasets, documents, placeNames } from '../../../../data/treguesit/datasets.ts';
+export const partial = true;
+const titleOf = Object.fromEntries(datasets.map((d) => [d.id, d.title]));
+const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((p) => placeNames[p] ?? p).join(', ');
+---
+{documents.map((doc) => (
+  <li data-item data-datasets={doc.datasets.join(' ')} data-cities={(doc.cities ?? []).join(' ')} data-national={doc.places ? '' : '1'}
+    data-text={[doc.title, doc.publisher, placeLabel(doc), ...doc.datasets.map((id) => titleOf[id])].join(' ').toLowerCase()}>
+    <a class="title" href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a>
+    <p class="meta">
+      <span class="badge badge--pdf">PDF</span>
+      <span>{doc.publisher}</span>
+      <span>{doc.places ? placeLabel(doc) : 'Kombëtare'}</span>
+      <span>Te: {doc.datasets.map((id, i) => <>{i > 0 && ', '}<a href={datasetHref(id)} data-link>{titleOf[id]}</a></>)}</span>
+    </p>
+  </li>
+))}

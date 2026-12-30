@@ -5,14 +5,14 @@
  */
 import FixData from './FixData.astro';
 import { cityHref, type City } from '../data/bashkite/cities.ts';
-import { cases, caseStatuses, caseTopics, onNewMap, statusOrder } from '../data/problemet/dosja.ts';
+import { casesOf, caseStatuses, caseTopics, onNewMap, statusOrder } from '../data/problemet/dosja.ts';
 import { peopleOf, scandalsOf, stageLabels } from '../editorial/index.ts';
 interface Props { city: City }
 const { city } = Astro.props;
 const base = import.meta.env.BASE_URL, ext = { target: '_blank', rel: 'noreferrer' };
 /** The dossier follows the new map: an old bashki that merges shows the cases of the merged one. */
 const row = city.plus ? city : onNewMap(city.slug);
-const own = cases.filter((c) => c.cities.some((x) => x.slug === row.slug)).sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || b.year.localeCompare(a.year));
+const own = casesOf(city).sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || b.year.localeCompare(a.year));
 const scandals = scandalsOf(city.slug), byId = new Map(peopleOf(city.slug).map((c) => [c.id, c]));
 const date = (iso: string) => (iso.length === 4 ? iso : new Date(iso).toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' }));
 const parts = (text: string) => text.split('**');

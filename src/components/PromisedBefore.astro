@@ -1,0 +1,22 @@
+---
+/** A policy already promised in this bashki by an earlier candidate (premtimet.ts). `dot`: the red dot on its closed row; otherwise the promises, open, above "Arsyetimi i plotë". Nothing when it was not. */
+import PromiseList from './PromiseList.astro';
+import type { PastPromise } from '../data/politikat/premtimet.ts';
+interface Props { id: string; promises: PastPromise[]; dot?: boolean }
+const { id, promises, dot } = Astro.props;
+const said = 'Premtuar më parë këtu';
+---
+{promises.length > 0 && (dot
+  ? <span class="before__dot" role="img" aria-label={said} title={said}></span>
+  : <div class="before">
+      <h4><span class="before__dot" aria-hidden="true"></span> {said}</h4>
+      <PromiseList promises={promises} />
+      <p><a href={`${import.meta.env.BASE_URL}politikat/premtuar/#${id}`}>Në të gjitha bashkitë →</a></p>
+    </div>)}
+
+<style>
+  .before { max-width: 60rem; padding: .9rem 0; }
+  .before h4 { margin: 0 0 .6rem; font-size: .95rem; }
+  .before p { margin: .6rem 0 0; }
+  .before__dot { display: inline-block; width: .55rem; height: .55rem; margin: 0 .15rem; border-radius: 50%; background: #d8412f; vertical-align: .08em; }
+</style>

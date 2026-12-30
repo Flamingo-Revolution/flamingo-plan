@@ -29,8 +29,9 @@ metropolitan = 500000   # people; a city this large is a metropolis (OECD)
 must_serve = ["port", "lumor", "lumor-vogel", "industrial", "kufitar", "brendshme", "rural"]
 
 # Not `lumor-vogel`: a small river (basin under 100 km²) does not call for a flood plan by itself, only reports on the city do.
-# For these kinds only, but not enough to be the one policy for them: a promenade does not stand in for sewage treatment.
-extra = ["parqe-brigje"]
+# For these kinds only, but not enough to be the one policy for them: a promenade does not stand in for sewage treatment,
+# nor a list of abandoned sites, with no figure yet, for a policy that a figure or a report supports.
+extra = ["parqe-brigje", "ish-zonat-industriale"]
 
 # Policies every programme of that kind of city has by name. They come on top: another policy still has to be the one for the kind.
 [profiles.always]
@@ -42,6 +43,6 @@ lumor = ["plane-permbytjesh"]
 # Policies every programme has, never up for choice: clean government, and no building on green
 # space, the demand the protest began with. `if_cases` only where a case is documented.
 [core]
-always = ["buxhet-i-hapur", "regjistri-kontratave", "prona-publike", "punesim-me-konkurs", "konsultim-para-vendimit", "stop-ndertim-gjelber"]
+always = ["buxhet-i-hapur", "regjistri-kontratave", "prona-publike", "punesim-me-konkurs", "konsultim-para-vendimit", "paga-sipas-pjesemarrjes", "stop-ndertim-gjelber"]
 if_cases = ["ndjekja-auditimit", "etika-interesi"]
 cases = "governance.documented_cases"

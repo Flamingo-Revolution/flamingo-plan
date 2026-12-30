@@ -1,29 +1,28 @@
 ---
 /**
- * The map of the landing page: the policies suggested for each bashki of the new map (src/data/politikat/pershtatja.ts), with filters by bashki, theme,
- * policy, reason and cost. Without a filter a bashki has the colour of the theme most of its policies belong to; with one, the shade is the
- * number that match. The colours are those of the city page (themeColors in pershtatja.ts). Hovering sums a bashki up; a click opens a card with its policies, each a closed row that opens to the reason, the facts and a link to its place on /<city>/.
- * With weights of the visitor's own (/cilesimet/) a bashki shows instead the policies with most points, as many as its programme has.
+ * The map of the landing page: the policies suggested for each bashki of the new map (src/data/politikat/pershtatja.ts), with the filters it shares with the table
+ * (PolicyFilters.astro, src/policy-filters.ts). Without a filter a bashki has the colour of the theme most of its policies belong to; with one, each
+ * number of policies that match has its own shade, the darkest for the most. The choice never empties the card: a bashki keeps all its policies there, those that match first. The colours are those of the city page (themeColors in pershtatja.ts). Hovering sums a bashki up; a click opens a card with its policies, each a closed row that opens to the reason, the facts and a link to its place on /<city>/.
+ * With weights of the visitor's own (/cilesimet/) a bashki shows instead its programme moved by those weights, with as many policies; a bashki with weights of its own (CitySettings.astro) follows those.
  */
 import NationalMap from './NationalMap.astro';
-import { costLabels } from '../data/politikat/catalogue.ts';
-import { cityHref, fmt, newCounties, newMapCities } from '../data/bashkite/cities.ts';
-import { programmeOf, themeColors, themeOf } from '../data/politikat/pershtatja.ts';
-import { themes } from '../data/politikat/politikat.ts';
+import PolicyFilters from './PolicyFilters.astro';
+import { cityHref, fmt, newMapCities } from '../data/bashkite/cities.ts';
+import { effectsOf, groupsOn, programmeOf, themeColors, themeOf } from '../data/politikat/pershtatja.ts';
+import { effects, themes } from '../data/politikat/politikat.ts';
 import { censusPopulation2023 } from '../data/bashkite/population.ts';
+import { socialGroupKeys, socialGroups } from '../scoring.ts';
 
-/** As the notes on the city page: what a document shows counts as special to the bashki. */
-const whys = { vecante: 'Të veçanta për bashkinë', lloji: 'Për llojin e bashkisë', perbashket: 'Të përbashkëta me shumë bashki' };
-/** The same for one policy, as its tag in the card. */
-const tags = { vecante: 'E veçantë këtu', lloji: 'Për llojin e bashkisë', perbashket: 'E përbashkët', peshat: 'Sipas peshave të tua' };
-const whyOf = { 'e-vecante': 'vecante', dokument: 'vecante', lloji: 'lloji', 'e-perbashket': 'perbashket' } as const;
+/** Why a policy is suggested, as its tag in the card. */
+const tags = { vecante: 'Larg synimit', dokument: 'E dokumentuar këtu', lloji: 'Për llojin e bashkisë', perbashket: 'Sipas pikëve', peshat: 'Sipas peshave të tua' };
+const whyOf = { 'e-vecante': 'vecante', dokument: 'dokument', lloji: 'lloji', 'e-perbashket': 'perbashket' } as const;
 
-const suggested = new Map<string, { title: string; body: string; theme: string; cost: string; n: number }>();
+const suggested = new Map<string, { title: string; body: string; theme: string; cost: string; groups: string[]; effects: string[]; n: number }>();
 const cities = Object.fromEntries(newMapCities.map((c) => {
   const programme = programmeOf(c.slug)!;
   const flat = programme.policies.map((p) => {
     const theme = themeOf(p.id);
-    suggested.set(p.id, { title: p.title, body: p.body, theme, cost: p.cost, n: (suggested.get(p.id)?.n ?? 0) + 1 });
+    suggested.set(p.id, { title: p.title, body: p.body, theme, cost: p.cost, groups: groupsOn(p.id), effects: effectsOf(p.id), n: (suggested.get(p.id)?.n ?? 0) + 1 });
     const need = p.needs[0], goal = p.goals[0];
     return {
       id: p.id, with: p.with, why: whyOf[p.why],
@@ -41,56 +40,39 @@ const cities = Object.fromEntries(newMapCities.map((c) => {
   // On a tie, the theme whose policy comes first.
   return [c.slug, { theme: own.reduce((best, t) => (count(t) > count(best) ? t : best)), people, name: c.name, county: c.county, href: cityHref(c.slug), policies }];
 }));
-const policyGroups = Object.entries(themes).map(([key, label]) => ({
-  key, label, policies: [...suggested].filter(([, p]) => p.theme === key).map(([id, p]) => ({ id, ...p })).sort((a, b) => b.n - a.n || a.title.localeCompare(b.title, 'sq')),
-})).filter((g) => g.policies.length);
-const costs = Object.values(costLabels).filter((l) => [...suggested.values()].some((p) => p.cost === l));
-const data = { cities, policies: Object.fromEntries(suggested), themes, tags, whyOf, colors: themeColors };
+/** The groups as the filter lists them, as on /politikat/. */
+const groups: [string, string][] = [['te-gjithe', 'Për të gjithë njësoj'], ...socialGroupKeys.map((k): [string, string] => [k, socialGroups[k]])];
+const data = { cities, policies: Object.fromEntries(suggested), themes, groups, effects: effects as Record<string, string>, tags, whyOf, colors: themeColors };
 export type MapData = typeof data;
+/** Bashki → policy of its programme, the core included → its points and the most it could have. */
+export type Scores = Record<string, Record<string, { total: number; max: number }>>;
+/** What the map shows; `scores` only with weights of the visitor's own. */
+export type Shown = MapData & { scores?: Scores };
 const b = import.meta.env.BASE_URL;
 ---
 <div class="smap" data-smap={JSON.stringify(data)}>
-  <form class="smap__filters" autocomplete="off">
-    <label>Bashkia
-      <select name="bashkia"><option value="">Zgjidh në hartë ose këtu</option>
-        {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
-      </select>
-    </label>
-    <label>Tema
-      <select name="tema"><option value="">Të gjitha</option>{policyGroups.map((g) => <option value={g.key}>{g.label}</option>)}</select>
-    </label>
-    <label>Politika
-      <select name="politika"><option value="">Të gjitha</option>
-        {policyGroups.map((g) => <optgroup label={g.label} data-theme-group={g.key}>{g.policies.map((p) => <option value={p.id}>{p.title} ({p.n})</option>)}</optgroup>)}
-      </select>
-    </label>
-    <label>Pse sugjerohet
-      <select name="pse"><option value="">Çdo arsye</option>{Object.entries(whys).map(([k, l]) => <option value={k}>{l}</option>)}</select>
-    </label>
-    <label hidden={!costs.length}>Kostoja
-      <select name="kosto"><option value="">Çdo kosto</option>{costs.map((c) => <option value={c}>{c}</option>)}</select>
-    </label>
-  </form>
-  <p class="smap__own" data-own hidden>Politikat janë zgjedhur me peshat e tua. <a href={`${b}cilesimet/`}>Ndrysho peshat</a></p>
-  <p class="smap__note"><span aria-live="polite" data-note></span> <button type="button" data-clear hidden>Hiq filtrat</button></p>
+  <PolicyFilters place="harta" />
+  <p class="smap__note"><span aria-live="polite" data-note></span> <button type="button" data-clear hidden>Hiqi filtrat</button> <a href="#tabela">Shiko në tabelë ↓</a></p>
   <div class="smap__stage">
     <NationalMap external newMap label="Harta e politikave të sugjeruara për 46 bashkitë e hartës së re" />
     <aside class="smap__card" data-card tabindex="-1" aria-label="Politikat e bashkisë së zgjedhur" hidden></aside>
   </div>
   <div class="smap__legend" data-legend-box></div>
+  <p class="smap__own" data-own hidden><span></span> <a href={`${b}cilesimet/`}>Ndryshoji</a> · <button type="button" data-weights-standard>Kthe pikët standarde në çdo bashki</button></p>
 </div>
 
 <script>
-  import type { MapData } from './SuggestedMap.astro';
+  import type { MapData, Scores, Shown } from './SuggestedMap.astro';
   import type { Scoring } from '../pages/data/pikezimi.json.ts';
-  import { choose, isStandard, type Weights } from '../scoring.ts';
-  import { settings, STORE } from '../settings.ts';
+  import { choose, isStandard, score } from '../scoring.ts';
+  import { city, clearAll, filtered, FILTERS, onFilters, pickCity, picked, said, suits as suitsFacts, usePolicies } from '../policy-filters.ts';
+  import { clearWeights, settings, STORE, weightsFor, type Settings } from '../settings.ts';
   const root = document.querySelector<HTMLElement>('[data-smap]')!, usual: MapData = JSON.parse(root.dataset.smap!);
-  let data = usual;
+  let data: Shown = usual;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const map = $('.national-map'), card = $('[data-card]'), note = $('[data-note]'), clear = $('[data-clear]'), legend = $('[data-legend-box]');
-  const form = $<HTMLFormElement>('form'), field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
-  const FILTERS = ['tema', 'politika', 'pse', 'kosto'], total = Object.keys(data.cities).length;
+  const bashkia = $<HTMLSelectElement>('select');
+  const total = Object.keys(data.cities).length;
   const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const themes: Record<string, string> = data.themes, colors = data.colors;
   type City = MapData['cities'][string];
@@ -98,35 +80,44 @@ const b = import.meta.env.BASE_URL;
   type Policy = Part & { parts: Part[] };
   /** A row with what shares its place: a filter finds it by either. */
   const both = (p: Policy): Part[] => [p, ...p.parts];
-  /** From how many matching policies on, and the label; the shades are of the chosen theme's colour, or of a neutral one. */
-  const STEPS = [[1, '1–2'], [3, '3–4'], [5, '5+']] as const, NEUTRAL = '#6d6478';
+  const NEUTRAL = '#6d6478';
   const mix = (hex: string, to: number, part: number) => `#${[1, 3, 5].map((k) => Math.round(parseInt(hex.slice(k, k + 2), 16) * (1 - part) + to * part).toString(16).padStart(2, '0')).join('')}`;
-  const shades = () => { const base = colors[field('tema').value] ?? NEUTRAL; return [mix(base, 255, 0.6), base, mix(base, 0, 0.45)]; };
+  /** A shade for each number of matching policies, from the fewest on the map to the most: of the chosen theme's colour, or of a neutral one. */
+  const shadesOf = (numbers: number[]) => {
+    const base = (picked.tema.size === 1 && colors[[...picked.tema][0]]) || NEUTRAL, all = [...new Set(numbers)].filter(Boolean).sort((x, y) => x - y), least = all[0], most = all.at(-1)!;
+    return new Map(all.map((n) => { const t = most > least ? (n - least) / (most - least) : 0.5; return [n, t < 0.5 ? mix(base, 255, 0.4 * (1 - 2 * t)) : mix(base, 0, 0.65 * (2 * t - 1))]; }));
+  };
   const count = (n: number) => `${n} ${n === 1 ? 'politikë' : 'politika'}`;
 
-  const filtered = () => FILTERS.some((n) => field(n).value);
-  const matches = (c: City) => {
-    const [tema, politika, pse, kosto] = FILTERS.map((n) => field(n).value);
-    return (c.policies as Policy[]).filter((row) => both(row).some((p) => { const i = data.policies[p.id]; return (!tema || i.theme === tema) && (!politika || p.id === politika) && (!pse || p.why === pse) && (!kosto || i.cost === kosto); }));
-  };
+  /** The policy, when just one is chosen. */
+  const single = () => (picked.politika.size === 1 ? [...picked.politika][0] : '');
+  const suits = (p: Part) => suitsFacts(p.id, data.policies[p.id]);
+  const fits = (row: Policy) => both(row).some(suits);
+  const asked = () => FILTERS.map(said).filter(Boolean).join(' · ');
+  const matches = (c: City) => (c.policies as Policy[]).filter(fits);
   /** The policies by theme, the theme with most first. */
   const byTheme = (list: Policy[]) => Object.keys(themes).map((t) => [t, list.filter((p) => data.policies[p.id].theme === t)] as const).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
   const swatch = (c: string) => `<i style="background:${c}"></i>`;
 
   const tipOf = (c: City, list: Policy[]) => {
-    if (!list.length) return 'Asnjë politikë me këto zgjedhje';
-    if (field('politika').value) return escape(both(list[0]).find((p) => p.id === field('politika').value)!.reason);
+    if (!list.length) return 'Nuk sugjerohet këtu';
+    if (single()) return escape(both(list[0]).find((p) => p.id === single())!.reason);
+    if (picked.politika.size) return `<b>Nga politikat e zgjedhura</b>${list.flatMap(both).filter(suits).map((p) => `<br>${escape(data.policies[p.id].title)}`).join('')}`;
+    if (filtered()) return `<b>${count(list.length)}</b> · ${escape(asked())}`;
     return `<b>${count(list.length)}</b>${byTheme(list).map(([t, l]) => `<br>${escape(themes[t])}: ${l.length}`).join('')}<br><em>Kliko për t’i parë</em>`;
   };
   const drawCard = () => {
-    const c = data.cities[field('bashkia').value];
+    const c = data.cities[city()];
     card.hidden = !c;
     if (!c) return;
-    const list = matches(c), fact = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${escape(v)}</dd></div>` : '');
-    const groups = byTheme(list), some = list.length < c.policies.length;
+    const on = filtered(), one = single(), fact = (k: string, v: string) => (v ? `<div><dt>${k}</dt><dd>${escape(v)}</dd></div>` : '');
+    // All its policies, those of the choice first.
+    const first = (p: Policy) => Number(on && fits(p));
+    const groups = byTheme([...(c.policies as Policy[])].sort((x, y) => first(y) - first(x))).sort((x, y) => first(y[1][0]) - first(x[1][0]));
+    const none = on && !matches(c).length;
     const row = (p: Policy) => {
       const i = data.policies[p.id];
-      return `<li><details name="smap-politika"><summary><span>${escape(i.title)}${p.parts.length ? ` <b title="Politika të ngjashme brenda">+${p.parts.length}</b>` : ''}${p.need ? `<small>${escape(p.need)}</small>` : ''}</span></summary>
+      return `<li><details name="smap-politika"${one && fits(p) ? ' open' : ''}><summary><span>${escape(i.title)}${p.parts.length ? ` <b title="Politika të ngjashme brenda">+${p.parts.length}</b>` : ''}${p.need ? `<small>${escape(p.need)}</small>` : ''}</span></summary>
         <div class="smap__in"><p>${escape(i.body)}</p>
         <div class="smap__why"><b>Pse këtu</b><em>${data.tags[p.why]}</em><p>${escape(p.reason)}</p></div>
         ${p.goal ? `<div class="smap__goal"><span>${escape(p.goal.name)}</span><div><b>${escape(p.goal.now)}</b><small>sot</small></div><i aria-hidden="true">→</i><div><b>${escape(p.goal.target)}</b><small>synimi 2031</small></div></div>` : ''}
@@ -135,123 +126,114 @@ const b = import.meta.env.BASE_URL;
         <a href="${c.href}#${p.id}">Shiko politikën e plotë →</a></div></details></li>`;
     };
     card.innerHTML = `<header><div><h3>${escape(c.name)}</h3><p>${[c.county, c.people].filter(Boolean).map(escape).join(' · ')}</p></div><button type="button" data-close aria-label="Mbyll kartelën">×</button>
-        <div class="smap__sum">${some ? '<p><button type="button" data-all>Shfaqi të gjitha politikat</button></p>' : ''}
-        <div class="smap__bar" aria-hidden="true">${groups.map(([t, l]) => `<span style="flex:${l.length};background:${colors[t]}"></span>`).join('')}</div></div></header>
-      <div class="smap__list">${groups.map(([t, l]) => `<section style="--tema:${colors[t]}"><h4>${escape(themes[t])}<span>${l.length}</span></h4><ul>${l.map(row).join('')}</ul></section>`).join('') || '<p class="smap__none">Asnjë politikë me këto zgjedhje.</p>'}
-        ${some ? '' : `<p class="smap__core"><a href="${c.href}#berthama">Edhe politikat për qeverisje të pastër</a>, njësoj në çdo bashki.</p>`}</div>
+        <div class="smap__sum"><div class="smap__bar" aria-hidden="true">${groups.map(([t, l]) => `<span style="flex:${l.length};background:${colors[t]}"></span>`).join('')}</div></div></header>
+      <div class="smap__list">${none ? `<p class="smap__none">“${escape(one ? data.policies[one].title : asked())}” nuk sugjerohet këtu. Politikat e kësaj bashkie:</p>` : ''}${groups.map(([t, l]) => `<section style="--tema:${colors[t]}"><h4>${escape(themes[t])}<span>${l.length}</span></h4><ul>${l.map(row).join('')}</ul></section>`).join('')}
+        <p class="smap__core"><a href="${c.href}#berthama">Edhe politikat administrative</a>, njësoj në çdo bashki.</p></div>
       <footer><a class="button button--primary" href="${c.href}#politikat">Hap faqen e bashkisë ${escape(c.name)} →</a></footer>`;
   };
   const draw = () => {
-    const on = filtered(), one = field('politika').value, scale = shades();
+    const on = filtered(), one = single();
     const lists = Object.entries(data.cities).map(([slug, c]) => [slug, c, matches(c)] as const);
+    const shades = shadesOf(lists.map(([, , l]) => l.length));
     const cities = Object.fromEntries(lists.map(([slug, c, list]) => [slug, {
-      color: !on ? colors[c.theme] : !list.length ? '--surface-alt' : one ? colors[data.policies[one].theme] : scale[STEPS.findLastIndex(([from]) => list.length >= from)],
+      color: !on ? colors[c.theme] : !list.length ? '--surface-alt' : one ? colors[data.policies[one].theme] : shades.get(list.length)!,
       faded: on && !list.length, tip: tipOf(c, list),
     }]));
     (map as any).nationalMapCities = cities;
     map.dispatchEvent(new CustomEvent('national-map:set', { detail: { cities } }));
-    map.dispatchEvent(new CustomEvent('national-map:focus', { detail: { slug: field('bashkia').value || null } }));
+    map.dispatchEvent(new CustomEvent('national-map:focus', { detail: { slug: city() || null } }));
     const n = lists.filter(([, , l]) => l.length).length;
-    note.textContent = on ? `Sugjerohet për ${n} nga ${total} bashki.` : field('bashkia').value ? 'Hap një politikë te kartela, ose kliko një bashki tjetër.' : 'Kliko një bashki për politikat e saj.';
-    clear.hidden = !on;
+    note.textContent = on ? `Sugjerohet për ${n} nga ${total} bashki.` : city() ? 'Hap një politikë te kartela, ose kliko një bashki tjetër.' : 'Kliko një bashki për politikat e saj.';
+    clear.hidden = !on && !city();
     const used = Object.keys(themes).filter((t) => lists.some(([, c]) => c.theme === t));
-    const entries = !on ? used.map((t) => [colors[t], themes[t]]) : one ? [[colors[data.policies[one].theme], 'Sugjerohet këtu']] : STEPS.map(([, l], i) => [scale[i], l]);
-    legend.innerHTML = `<span>${!on ? 'Tema me më shumë politika' : one ? 'Politika' : 'Politika që përputhen'}</span><ul>${entries.map(([c, l]) => `<li>${swatch(c)}${escape(l)}</li>`).join('')}</ul>`;
+    const entries = !on ? used.map((t) => [colors[t], themes[t]]) : one ? [[colors[data.policies[one].theme], 'Sugjerohet këtu']] : [...shades].map(([n, c]) => [c, String(n)]);
+    legend.innerHTML = `<span>${!on ? 'Tema me më shumë politika' : one ? 'Politika' : 'Numri i politikave që përputhen'}</span><ul>${entries.map(([c, l]) => `<li>${swatch(c)}${escape(l)}</li>`).join('')}</ul>`;
     drawCard();
   };
-  const open = (slug: string) => {
-    field('bashkia').value = slug;
+  let shown = '';
+  onFilters((from) => {
     draw();
+    if (shown === city()) return;
+    shown = city();
     card.querySelector('.smap__list')?.scrollTo(0, 0);
-    // Under the map on narrow screens: bring it into view.
-    if (slug && getComputedStyle(card).position !== 'absolute') card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  };
-  const reset = () => { for (const n of FILTERS) field(n).value = ''; narrow(); draw(); };
-  /** The policies on offer are those of the chosen theme. */
-  const narrow = () => {
-    const theme = field('tema').value;
-    for (const g of root.querySelectorAll<HTMLOptGroupElement>('[data-theme-group]')) g.hidden = g.disabled = !!theme && g.dataset.themeGroup !== theme;
-    const one = field('politika').value;
-    if (theme && one && data.policies[one].theme !== theme) field('politika').value = '';
-  };
-  form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('change', (e) => { narrow(); if (e.target === field('bashkia')) open(field('bashkia').value); else draw(); });
-  clear.addEventListener('click', reset);
-  map.addEventListener('national-map:click', (e) => { e.preventDefault(); open((e as CustomEvent).detail.slug); card.focus({ preventScroll: true }); });
-  const close = () => { open(''); field('bashkia').focus({ preventScroll: true }); };
+    // Under the map on narrow screens: bring it into view, unless the choice was made in the table.
+    if (shown && from === 'harta' && getComputedStyle(card).position !== 'absolute') card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  clear.addEventListener('click', () => { clearAll('harta'); bashkia.focus({ preventScroll: true }); });
+  map.addEventListener('national-map:click', (e) => { e.preventDefault(); pickCity((e as CustomEvent).detail.slug, 'harta'); card.focus({ preventScroll: true }); });
+  const close = () => { pickCity('', 'harta'); bashkia.focus({ preventScroll: true }); };
   card.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest('[data-close]')) close(); else if (t.closest('[data-all]')) { reset(); card.focus({ preventScroll: true }); }
+    if (t.closest('[data-close]')) close();
   });
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
-  /** The same map with the visitor's weights: in each bashki the policies with most points, as many as its programme has. */
+  /** The same map with the visitor's weights: in each bashki its programme moved by them, with as many policies. */
   let scoring: Promise<Scoring> | undefined;
   const number = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
-  const chosen = (s: Scoring, w: Weights): MapData => {
+  const chosen = (s: Scoring, own: Settings): Shown => {
     const used = new Map<string, number>();
     const cities = Object.fromEntries(Object.entries(usual.cities).map(([slug, c]) => {
-      const usually = (c.policies as Policy[]).flatMap(both);
+      const usually = (c.policies as Policy[]).flatMap(both), w = weightsFor(slug, own);
+      if (isStandard(w)) { // this one keeps its programme
+        for (const p of usually) used.set(p.id, (used.get(p.id) ?? 0) + 1);
+        return [slug, c];
+      }
       const flat = choose(s.cities[slug], w, c.policies.length).chosen.map(({ row, result: r, with: lead }): Part => {
         used.set(row.id, (used.get(row.id) ?? 0) + 1);
         const points = `${number(r.total)} nga ${number(r.max)}`, own = usually.find((p) => p.id === row.id), need = (r.from && row.points.needs[r.from]) || '';
-        return own ? { ...own, with: lead, points } : { id: row.id, with: lead, why: row.why ? usual.whyOf[row.why] : 'peshat', need, reason: need || 'Është ndër politikat me më shumë pikë këtu.', where: '', goal: undefined, points };
+        return own ? { ...own, with: lead, points } : { id: row.id, with: lead, why: row.why ? usual.whyOf[row.why] : 'peshat', need, reason: need || 'E sjellin peshat e tua.', where: '', goal: undefined, points };
       });
       const policies = flat.filter((p) => !p.with).map((p): Policy => ({ ...p, parts: flat.filter((x) => x.with === p.id) }));
       const count = (t: string) => policies.filter((p) => s.policies[p.id].theme === t).length;
       const theme = policies.map((p) => s.policies[p.id].theme).reduce((best, t) => (count(t) > count(best) ? t : best));
       return [slug, { ...c, theme, policies }];
     }));
-    return { ...usual, cities: cities as MapData['cities'], policies: Object.fromEntries([...used].map(([id, n]) => [id, { ...s.policies[id], n }])) };
-  };
-  /** The policies to pick from are those on the map. */
-  const offer = () => {
-    const asked = field('politika').value;
-    field('politika').replaceChildren(new Option('Të gjitha', ''), ...Object.entries(themes).flatMap(([key, label]) => {
-      const own = Object.entries(data.policies).filter(([, p]) => p.theme === key).sort(([, x], [, y]) => y.n - x.n || x.title.localeCompare(y.title, 'sq'));
-      if (!own.length) return [];
-      const group = Object.assign(document.createElement('optgroup'), { label });
-      group.dataset.themeGroup = key;
-      group.append(...own.map(([id, p]) => new Option(`${p.title} (${p.n})`, id)));
-      return [group];
+    const scores: Scores = Object.fromEntries(Object.entries(cities).map(([slug, c]) => {
+      const w = weightsFor(slug, own), ids = new Set((c.policies as Policy[]).flatMap(both).map((p) => p.id));
+      return [slug, Object.fromEntries([...s.cities[slug].filter((r) => ids.has(r.id)), ...s.core[slug]].map((r) => { const { total, max } = score(r.points, w); return [r.id, { total, max }]; }))];
     }));
-    field('politika').value = data.policies[asked] ? asked : '';
-    const mine = [...field('pse').options].find((o) => o.value === 'peshat');
-    if (data === usual) mine?.remove(); else if (!mine) field('pse').add(new Option(data.tags.peshat, 'peshat'));
+    return { ...usual, scores, cities: cities as MapData['cities'], policies: Object.fromEntries([...used].map(([id, n]) => [id, { ...s.policies[id], n }])) };
   };
   const follow = async () => {
-    const w = settings().peshat;
-    let next = usual;
-    if (!isStandard(w)) {
+    /** The bashki whose policies the settings touch. */
+    const moved = () => { const own = settings(); return Object.keys(usual.cities).filter((slug) => !isStandard(weightsFor(slug, own))); };
+    let next: Shown = usual;
+    if (moved().length) {
       try {
         const s = await (scoring ??= fetch(`${import.meta.env.BASE_URL}data/pikezimi.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
-        next = chosen(s, settings().peshat); // as they are now: a slider may have moved meanwhile
-        if (isStandard(settings().peshat)) next = usual;
+        next = chosen(s, settings()); // as they are now: a slider may have moved meanwhile
+        if (!moved().length) next = usual;
       } catch { scoring = undefined; } // the standard map stays, and says nothing of weights
     }
     if (next === data) return;
     data = next;
     $('[data-own]').hidden = data === usual;
-    offer();
-    narrow();
-    draw();
+    const some = moved(), names = some.map((slug) => usual.cities[slug].name).join(', ');
+    $('[data-own] span').textContent = some.length === total ? 'Politikat janë zgjedhur me cilësimet e tua.' : `Me cilësimet e tua janë zgjedhur politikat për: ${names}.`;
+    // The table under the map shows the same programmes (PolicyTable.astro): first those, then the filters, which draw both again.
+    root.dispatchEvent(new CustomEvent('suggested-map:data', { bubbles: true, detail: data }));
+    usePolicies(data);
   };
-  narrow();
-  draw();
+  usePolicies(data);
   follow();
   addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) follow(); });
+  // here and over the table: the button goes with the weights, so the focus moves to the first filter beside it
+  for (const button of document.querySelectorAll<HTMLElement>('[data-weights-standard]')) button.addEventListener('click', async () => {
+    if (!clearWeights()) return;
+    await follow();
+    button.closest('[data-smap], [data-ptable]')!.querySelector('select')!.focus({ preventScroll: true });
+  });
 </script>
 
 <style>
-  .smap__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .7rem; }
-  .smap__filters label { display: grid; gap: .25rem; min-width: 0; font-size: .88rem; font-weight: 600; }
-  .smap__filters select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; text-overflow: ellipsis; }
   .smap__own { margin: .8rem 0 0; }
   .smap__own[hidden] { display: none; }
-  .smap__own a { color: var(--secondary); font-weight: 600; text-decoration: underline; }
+  .smap__own :is(a, button) { padding: 0; border: 0; background: none; color: var(--secondary); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
   .smap__note { min-height: 1.6rem; margin: .8rem 0; color: var(--muted); }
   .smap :global(button) { font: inherit; cursor: pointer; }
-  .smap [data-clear], .smap :global([data-all]) { padding: 0; border: 0; background: none; color: var(--secondary); font-weight: 600; text-decoration: underline; }
+  .smap [data-clear] { padding: 0; border: 0; background: none; color: var(--secondary); font-weight: 600; text-decoration: underline; }
+  .smap__note a { color: var(--secondary); font-weight: 600; }
   .smap__stage { position: relative; }
   /* A bit taller than the other national maps: here the map is the page. */
   .smap__stage :global(.national-map__canvas) { height: min(90vh, 880px); }
@@ -303,11 +285,7 @@ const b = import.meta.env.BASE_URL;
     .smap__card { position: static; width: auto; margin-top: .8rem; scroll-margin-top: 6rem; }
     .smap__card :global(.smap__list) { overflow: visible; }
   }
-  /* Phones: the bashki on its own line, the other filters two by two. */
   @media (max-width: 640px) {
-    .smap__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .6rem; }
-    .smap__filters label:first-child { grid-column: 1 / -1; }
-    .smap__filters select { min-height: 2.6rem; }
     .smap__note { margin: .5rem 0; }
     .smap__stage :global(.national-map__canvas) { height: min(62vh, 32rem); }
   }

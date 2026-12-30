@@ -52,6 +52,15 @@ export interface Case {
   cities: City[]; places: string[];
 }
 
+/** The cases of a bashki. The dossier follows the new map: an old bashki that merged gets the cases of the merged one. */
+export const casesOf = (city: City): Case[] => {
+  const { slug } = city.plus ? city : onNewMap(city.slug);
+  return cases.filter((c) => c.cities.some((x) => x.slug === slug));
+};
+
+/** The bashki of a case, else its places. */
+export const whereOf = (c: Case) => (c.cities.length ? c.cities.map((x) => x.name).join(', ') : c.places.join(', ') || 'Kombëtare');
+
 const placesOf = new Map<string, { name: string; national: boolean }[]>();
 for (const r of csvRows(linksCsv, 'lidhje.csv')) if (r.lloji === 'vend')
   placesOf.set(r.dosje_id, [...(placesOf.get(r.dosje_id) ?? []), { name: r.emri, national: r.roli === 'nationwide' }]);

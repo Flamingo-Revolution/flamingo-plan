@@ -5,13 +5,14 @@ rules.py and adapt.py start from here. Nothing is chosen in this file. Settings:
 from __future__ import annotations
 
 import csv
+import io
 import tomllib
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
 from .model import Spec
-from .spec import read_csv
+from .spec import put, read_csv
 
 
 def _rows(path: Path) -> list[dict[str, str]]:
@@ -137,8 +138,9 @@ def save(tables: dict[str, list[dict]], out: str | Path) -> Path:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():
-        with open(out / f"{name}.csv", "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
-            w.writeheader()
-            w.writerows(rows)
+        f = io.StringIO()
+        w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+        put(out / f"{name}.csv", f.getvalue())
     return out

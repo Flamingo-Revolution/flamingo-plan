@@ -1,14 +1,10 @@
 name: Deploy site
 
 # Builds the static site and publishes it on GitHub Pages (Settings → Pages → Source: GitHub Actions).
-# Runs on every push to main and after the editorial update: commits pushed with GITHUB_TOKEN do not trigger
-# push workflows, so the new sheets.json would otherwise wait for the next manual push.
+# Runs on every push to main, or by hand from the Actions tab.
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["Update editorial content"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +18,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

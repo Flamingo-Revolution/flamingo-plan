@@ -1,0 +1,10 @@
+---
+/** The rows of the tab Vlerësimi, fetched by the page of the bashki when the tab opens (src/lazy.ts). */
+import CityScores from '../../../components/CityScores.astro';
+import { allCities } from '../../../data/bashkite/cities.ts';
+import { scoresOf } from '../../../data/politikat/pershtatja.ts';
+export const partial = true;
+export const getStaticPaths = () => allCities.filter((c) => scoresOf(c.slug).length).map((c) => ({ params: { city: c.slug } }));
+const slug = Astro.params.city!;
+---
+<CityScores scores={scoresOf(slug)} slug={slug} part="rreshtat" />

@@ -1,0 +1,236 @@
+---
+/**
+ * Politikat sipas grupit shoqëror (Shtresat menu): the social groups (rows) by area (columns), each cell with the number of policies that put the group
+ * first (grupet.csv, po or jo); below, the policies of the chosen group and area, what they change and which other groups they share them with.
+ * The policies are those listed on /politikat/, and the address takes the same filters (?grupet=, ?tema=, ?lloji=), so the counts and the links agree.
+ * It opens on the visitor's own group (Cilësimet) when there is one. The table says who comes first, not how much anyone gains or loses.
+ */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import { effects, measures, otherPolicies, socialGroupsById, themes, type Effect } from '../../data/politikat/politikat.ts';
+import { suggestedIn } from '../../data/politikat/pershtatja.ts';
+import { socialGroupKeys, socialGroups } from '../../scoring.ts';
+
+const b = import.meta.env.BASE_URL;
+interface Row { id: string; title: string; body: string; theme: string; kind: 'tona' | 'tjera'; effects: Effect[]; cities: number; proposals: number; groups: string[] }
+const rows: Row[] = [
+  ...measures.filter((m) => m.policies.length || m.examples.length).map((m) => ({ id: m.id, title: m.title, body: m.body, theme: m.theme, kind: 'tona' as const, effects: m.effects, cities: suggestedIn.get(m.id)?.length ?? 0, proposals: m.policies.length })),
+  ...otherPolicies.map((o) => ({ id: o.id, title: o.title, body: '', theme: o.theme, kind: 'tjera' as const, effects: [], cities: 0, proposals: o.policies.length })),
+].flatMap((r) => {
+  const own = socialGroupsById.get(r.id);
+  return own ? [{ ...r, groups: own.length ? own : ['te-gjithe'] }] : [];
+});
+rows.sort((x, y) => Number(y.kind === 'tona') - Number(x.kind === 'tona') || y.cities - x.cities || y.proposals - x.proposals || x.title.localeCompare(y.title, 'sq'));
+
+const names: Record<string, string> = { ...socialGroups, 'te-gjithe': 'Për të gjithë njësoj' };
+const total = (g: string) => rows.filter((r) => r.groups.includes(g)).length;
+/** The groups with most policies first; the policies for everyone alike are the last row. */
+const groups = [...[...socialGroupKeys].sort((x, y) => total(y) - total(x)), 'te-gjithe'];
+const themeKeys = Object.keys(themes);
+const effectKeys = Object.keys(effects) as Effect[];
+---
+<Base title="Politikat sipas grupit · Plani27" description="Cilat politika u japin përparësi familjeve, të moshuarve, grave, qiramarrësve, fermerëve dhe grupeve të tjera, dhe çfarë ndryshojnë.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Politikat</p>
+    <h1><span>Kujt i shërben</span> <span class="pink">secila politikë</span></h1>
+    <p class="lead">{rows.length} politika dhe {socialGroupKeys.length} grupe: zgjidh një grup për të parë cilat politika i japin përparësi, çfarë ndryshojnë dhe me cilët i ka të përbashkëta.</p>
+  </section>
+  <LayerNav family="politikat" />
+
+  <section class="section section--tight" data-groups>
+    <div class="kinds" role="group" aria-label="Cilat politika numërohen">
+      {[['', 'Të gjitha'], ['tona', 'Të përshtatura për Shqipërinë'], ['tjera', 'Ide nga Evropa']].map(([k, label]) => <button type="button" data-kind={k} aria-pressed={String(!k)}>{label}</button>)}
+    </div>
+    <div class="table-wrap table-card box" tabindex="0" role="region" aria-label="Politikat sipas grupit dhe temës">
+      <table>
+        <thead><tr><th scope="col">Grupi</th><th scope="col">Gjithsej</th>{themeKeys.map((t) => <th scope="col">{themes[t]}</th>)}</tr></thead>
+        <tbody>
+          {groups.map((g) => (
+            <tr data-group={g} class:list={[g === 'te-gjithe' && 'everyone']}>
+              <th scope="row">{names[g]}</th>
+              {['', ...themeKeys].map((t) => <td class:list={[!t && 'sum']}><button type="button" data-cell={t} aria-label={`${names[g]}, ${t ? themes[t] : 'të gjitha temat'}`}>{rows.filter((r) => r.groups.includes(g) && (!t || r.theme === t)).length || '·'}</button></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Numri tregon sa politika e përmendin grupin, janë bërë për të ose i duhen më shumë se të tjerëve. Një politikë mund t’u shërbejë disa grupeve. Tabela nuk mat sa fiton secili dhe as kush mund të humbasë. Vlerësim i Planit27, pa kontroll nga ekspertët.</p>
+
+    <div class="chosen" id="grupi">
+      <h2 data-title tabindex="-1">Politikat</h2>
+      <p class="chosen__sum"><span data-sum aria-live="polite"></span> <button type="button" data-all-themes hidden>Të gjitha temat</button></p>
+      <div class="facts">
+        <div data-effects><h3>Çfarë ndryshojnë</h3>
+          <dl>{effectKeys.map((k) => <div data-effect={k}><dt>{effects[k]}</dt><dd><i></i><b></b></dd></div>)}</dl>
+          <p class="note">Vetëm politikat e përshtatura; një politikë mund të ndryshojë disa gjëra.</p></div>
+        <div data-shared><h3>Me cilët i ka të përbashkëta</h3>
+          <div class="shared">{socialGroupKeys.map((g) => <button type="button" data-with={g} hidden>{names[g]} <b></b></button>)}</div></div>
+      </div>
+
+      {themeKeys.map((t) => (
+        <details class="theme" data-theme={t} open>
+          <summary><h3>{themes[t]} <small></small></h3></summary>
+          <ul>
+            {rows.filter((r) => r.theme === t).map((r) => (
+              <li data-policy data-kind={r.kind} data-in={r.groups.join(' ')} data-does={r.effects.join(' ')}>
+                <a href={`${b}politikat/#${r.id}`}>{r.title}</a>
+                {r.body && <p>{r.body}</p>}
+                <small>{r.kind === 'tjera' ? 'Ide nga Evropa' : r.cities ? `E sugjeruar në ${r.cities} bashki` : 'E përshtatur për Shqipërinë'}{r.groups.length > 1 && <> · Përparësi edhe për: {r.groups.map((g) => <span data-also={g}>{names[g]}</span>)}</>}</small>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <p data-none hidden>Asnjë politikë me këto zgjedhje.</p>
+      <p class="note"><a href={`${b}politikat/`} data-list>Shihi në listën e politikave, me propozimet dhe burimet →</a> <a href={`${b}cilesimet/#grupet`}>Vendosi grupet e tua të parat</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { settings } from '../../settings.ts';
+  import { chosenGroups } from '../../scoring.ts';
+  const root = document.querySelector<HTMLElement>('[data-groups]')!;
+  const $ = <T extends HTMLElement>(s: string, from: ParentNode = root) => from.querySelector<T>(s)!;
+  const all = <T extends HTMLElement>(s: string, from: ParentNode = root) => [...from.querySelectorAll<T>(s)];
+  const policies = all('[data-policy]').map((el) => ({ el, kind: el.dataset.kind!, theme: el.closest<HTMLElement>('[data-theme]')!.dataset.theme!, groups: el.dataset.in!.split(' '), does: el.dataset.does!.split(' ') }));
+  const lines = all('tr[data-group]'), heads = all('thead th').slice(2).map((h) => h.textContent!);
+  const themeKeys = all('[data-cell]', lines[0]).slice(1).map((x) => x.dataset.cell!);
+  const known = lines.map((r) => r.dataset.group!);
+  const list = $<HTMLAnchorElement>('[data-list]'), listHref = list.getAttribute('href')!;
+
+  const params = new URLSearchParams(location.search);
+  const valid = (v: string | null, from: string[]) => (v && from.includes(v) ? v : '');
+  let group = valid(params.get('grupet'), known) || chosenGroups(settings().peshat)[0] || known[0];
+  let theme = valid(params.get('tema'), themeKeys), kind = valid(params.get('lloji'), ['tona', 'tjera']);
+
+  const draw = () => {
+    const counted = policies.filter((p) => !kind || p.kind === kind);
+    for (const x of all('[data-kind]', $('.kinds'))) x.setAttribute('aria-pressed', String(x.dataset.kind === kind));
+
+    // The table: the shade follows the number, against the largest cell of the groups.
+    const cells = lines.flatMap((r) => all<HTMLButtonElement>('[data-cell]', r).map((el) => {
+      const g = r.dataset.group!, t = el.dataset.cell!;
+      return { el, g, t, n: counted.filter((p) => p.groups.includes(g) && (!t || p.theme === t)).length };
+    }));
+    const most = Math.max(1, ...cells.filter((c) => c.t && c.g !== 'te-gjithe').map((c) => c.n));
+    for (const { el, g, t, n } of cells) {
+      const on = g === group && t === theme;
+      el.textContent = n ? String(n) : '·';
+      el.disabled = !n && !on;
+      el.setAttribute('aria-label', `${lines[known.indexOf(g)].cells[0].textContent}, ${t ? heads[themeKeys.indexOf(t)] : 'të gjitha temat'}: ${n}`);
+      el.setAttribute('aria-pressed', String(on));
+      el.style.setProperty('--d', t ? `${Math.min(55, Math.round((55 * n) / most))}%` : '0%');
+    }
+    for (const r of lines) r.classList.toggle('is-on', r.dataset.group === group);
+
+    // The chosen group.
+    const everyone = group === 'te-gjithe';
+    const own = counted.filter((p) => p.groups.includes(group) && (!theme || p.theme === theme)), ours = own.filter((p) => p.kind === 'tona');
+    const label = lines[known.indexOf(group)].cells[0].textContent!, area = theme && heads[themeKeys.indexOf(theme)];
+    $('[data-title]').textContent = area ? `${label} · ${area}` : label;
+    const n = own.length, ideas = n - ours.length;
+    $('[data-sum]').textContent = `${n} ${n === 1 ? 'politikë' : 'politika'}${kind ? '' : `: ${ours.length} të përshtatura për Shqipërinë, ${ideas} ide nga Evropa`}.`;
+    $('[data-all-themes]').hidden = !theme;
+
+    $('[data-effects]').hidden = !ours.length;
+    for (const el of all('[data-effect]')) {
+      const k = ours.filter((p) => p.does.includes(el.dataset.effect!)).length;
+      el.style.setProperty('--w', `${(100 * k) / Math.max(1, ours.length)}%`);
+      $('b', el).textContent = String(k);
+    }
+    const shared = all('[data-with]').map((el) => ({ el, n: el.dataset.with === group ? 0 : own.filter((p) => p.groups.includes(el.dataset.with!)).length })).sort((x, y) => y.n - x.n);
+    shared.forEach(({ el, n }, i) => { el.hidden = !n || i > 5; $('b', el).textContent = String(n); el.parentElement!.append(el); });
+    $('[data-shared]').hidden = everyone || !shared[0].n;
+
+    const shown = new Set(own);
+    for (const p of policies) {
+      p.el.hidden = !shown.has(p);
+      if (shown.has(p)) for (const s of all('[data-also]', p.el)) s.hidden = s.dataset.also === group;
+    }
+    for (const s of all('[data-theme]')) {
+      const k = own.filter((p) => p.theme === s.dataset.theme).length;
+      s.hidden = !k;
+      $('h3 small', s).textContent = String(k);
+    }
+    $('[data-none]').hidden = n > 0;
+
+    const query = new URLSearchParams({ grupet: group, ...(theme && { tema: theme }), ...(kind && { lloji: kind }) });
+    list.href = `${listHref}?${query}`;
+    return query;
+  };
+  /** For a new choice the first theme is open and the rest closed; after that they stay as the visitor leaves them. */
+  const fold = () => all<HTMLDetailsElement>('details[data-theme]:not([hidden])').forEach((d, i) => { d.open = !i; });
+  /** After a choice: the address follows, and from the table the page goes to the policies. */
+  const choose = (go: boolean) => {
+    history.replaceState(null, '', `?${draw()}`);
+    if (!go) return;
+    $('[data-title]').focus({ preventScroll: true });
+    $('#grupi').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  root.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!el) return;
+    if (el.dataset.cell !== undefined) { group = el.closest<HTMLElement>('tr')!.dataset.group!; theme = el.dataset.cell; choose(true); fold(); }
+    else if (el.dataset.with) { group = el.dataset.with; choose(true); fold(); }
+    else if (el.dataset.kind !== undefined) { kind = el.dataset.kind; choose(false); }
+    else if (el.dataset.allThemes !== undefined) { theme = ''; choose(false); fold(); }
+  });
+  draw();
+  fold();
+</script>
+
+<style>
+  [data-groups] [hidden] { display: none; }
+  .kinds { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+  .kinds button, .shared button { padding: .4rem .85rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; font-weight: 500; cursor: pointer; }
+  .kinds button:hover, .shared button:hover { border-color: var(--ink); }
+  .kinds button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .box { overflow-x: auto; }
+  table { width: 100%; min-width: 54rem; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+  th, td { padding: 0; border: 0; border-top: 1px solid var(--line); }
+  thead th { padding: .6rem .4rem; background: var(--surface); border-top: 0; font-size: .78rem; font-weight: 600; line-height: 1.25; text-align: center; vertical-align: bottom; }
+  tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 15rem; padding: .3rem .9rem; background: var(--surface); text-align: left; }
+  tbody th { font-weight: 500; line-height: 1.25; }
+  tr.is-on > th:first-child { box-shadow: inset 4px 0 var(--primary); font-weight: 700; }
+  tr.everyone > * { border-top: 2px solid var(--rule); }
+  td { height: 2.3rem; }
+  td button { display: block; width: 100%; height: 100%; min-height: 2.3rem; padding: 0; border: 0; background: color-mix(in srgb, var(--flamingo) var(--d, 0%), var(--surface)); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+  td button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--ink); }
+  td button:disabled { color: var(--muted); cursor: default; }
+  td button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--primary); font-weight: 700; }
+  .sum button { font-weight: 700; }
+  button:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+  @media (max-width: 640px) { tr > th:first-child { width: 9rem; min-width: 9rem; max-width: 9rem; padding-inline: .7rem .4rem; font-size: .84rem; } table { min-width: 48rem; } }
+  .note { max-width: 60rem; margin: .7rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+  .note a { margin-right: 1rem; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+  .chosen { margin-top: 2rem; scroll-margin-top: 6.5rem; }
+  .chosen h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.15; outline: none; }
+  .chosen h3 { margin: 0 0 .6rem; font-size: 1rem; }
+  .chosen__sum { margin: .35rem 0 0; color: var(--muted); }
+  .chosen__sum button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.4rem 2.5rem; margin: 1.3rem 0 .5rem; }
+  .facts dl { display: grid; gap: .35rem; margin: 0; }
+  .facts dl div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; font-size: .9rem; }
+  .facts dd { display: flex; align-items: center; gap: .5rem; margin: 0; }
+  .facts dd i { width: calc(var(--w, 0%) * .88); height: .7rem; border-radius: 0 4px 4px 0; background: var(--accent-strong); }
+  .shared { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .theme { border-bottom: 1px solid var(--line-strong); }
+  .facts + .theme { margin-top: 1.4rem; }
+  .theme summary { display: flex; justify-content: space-between; align-items: center; padding: .8rem 0; list-style: none; cursor: pointer; }
+  .theme summary::-webkit-details-marker { display: none; }
+  .theme summary::after { content: '▾'; color: var(--muted); transition: transform .15s; }
+  .theme[open] summary::after { transform: rotate(180deg); }
+  .theme summary:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+  .theme summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .theme h3 { margin: 0; }
+  .theme h3 small { color: var(--muted); font-weight: 400; }
+  .theme ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0 2.5rem; padding: 0; margin: 0; list-style: none; }
+  .theme li { padding: .75rem 0; border-top: 1px solid var(--line); }
+  .theme a { color: inherit; font-weight: 600; line-height: 1.3; text-decoration: none; }
+  .theme a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .theme li p { margin: .2rem 0 0; font-size: .9rem; line-height: 1.45; }
+  .theme li > small { display: block; margin-top: .25rem; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+  .theme [data-also]:not([hidden]) ~ [data-also]:not([hidden])::before { content: '; '; }
+</style>

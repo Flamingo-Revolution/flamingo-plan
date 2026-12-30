@@ -1,0 +1,41 @@
+---
+/**
+ * The fields of the weights, one kind at a time, for a form with the class `settings` (src/styles/settings.css; src/weight-form.ts reads them):
+ * `parts` what the points are made of, `reports` the points of a report, `groups` the social groups to put first, `sides` the political directions.
+ * Used by /cilesimet/ and by the popup of a bashki (CitySettings.astro).
+ */
+import Slider from './WeightSlider.astro';
+import '../styles/settings.css';
+import { groupFigures } from '../data/politikat/pershtatja.ts';
+import { directions, type Direction } from '../data/politikat/politikat.ts';
+import {
+  authors, backs, groupWeight, leaningKeys, leanings, PER_REPORT, REPORT_STEP, socialGroupKeys, socialGroups, weightNames, type Back, type SocialGroup, type Weight,
+} from '../scoring.ts';
+interface Props { kind: 'parts' | 'reports' | 'groups' | 'sides' }
+const { kind } = Astro.props;
+interface Row { id: Weight; hint: string }
+/** The four parts and the votes, each with what it is made of; `osm` stays in view, the rest folds. */
+const parts: (Row & { shown?: Row[]; inside?: Row[] })[] = [
+  { id: 'profile', hint: 'Sa i shkon politika llojit të bashkisë', inside: [{ id: 'general', hint: 'Politikat që nuk janë për një lloj bashkie. Ule për të nxjerrë ato të bëra për vendin' }] },
+  { id: 'indicators', hint: 'Sa e rëndë është nevoja sipas shifrave', shown: [{ id: 'osm', hint: 'Nevojat që i tregon vetëm harta. Vlejnë deri në gjysmën e një shifre nga institucionet' }] },
+  { id: 'problems', hint: 'Rastet e dokumentuara në bashki', inside: [{ id: 'convicted', hint: 'Pikë për çdo rast, si edhe më poshtë' }, { id: 'investigation', hint: 'Ende pa vendim përfundimtar' }, { id: 'audit', hint: 'Nuk është vendim gjykate' }, { id: 'no-process', hint: '' }] },
+  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin', inside: [{ id: 'national', hint: 'Pikë për çdo raport: deri në gjysmën e një raporti për bashkinë' }] },
+  { id: 'votes', hint: 'Sa pjesë të votave të bashkisë kanë grupet që prek politika' },
+];
+/** The figure that says how large a group is in a bashki. */
+const sizeOf = (g: SocialGroup) => { const f = groupFigures.get(g); return f ? `${f.name}${f.indicator.regional ? ', sipas qarkut' : ''}` : 'Pa shifër'; };
+const sides = leaningKeys.map((id) => ({ id, label: leanings[id], hint: id === 'tjeter' ? 'Lista të pavarura dhe pa krah të qartë' : '', color: directions[id as Direction]?.color ?? 'var(--muted)' }));
+---
+{kind === 'parts' && <div class="weights">{parts.map((p) => (
+  <>
+    <Slider id={p.id} label={weightNames[p.id]} hint={p.hint} />
+    {p.shown?.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}
+    {p.inside && <details class="more" data-more><summary>{weightNames[p.id]}, më hollësisht</summary>{p.inside.map((w) => <Slider id={w.id} label={weightNames[w.id]} hint={w.hint} inside />)}</details>}
+  </>
+))}</div>}
+{kind === 'reports' && <table class="points">
+  <thead><tr><th scope="col">Kush e ka shkruar</th>{Object.values(backs).map((b) => <th scope="col">{b}</th>)}</tr></thead>
+  <tbody>{Object.entries(authors).map(([a, { name, points }]) => <tr><th scope="row">{name}</th>{(Object.keys(backs) as Back[]).map((b) => <td><input type="number" name={`${a}:${b}`} min="0" max={PER_REPORT} step={REPORT_STEP} required value={points[b]} inputmode="decimal" aria-label={`${name}, ${backs[b].toLowerCase()}: pikë`} /></td>)}</tr>)}</tbody>
+</table>}
+{kind === 'groups' && <div class="options">{socialGroupKeys.map((g) => <label class="option"><input type="checkbox" name={groupWeight(g)} /><span><b>{socialGroups[g]}</b><small>{sizeOf(g)}</small></span></label>)}</div>}
+{kind === 'sides' && <div class="weights">{sides.map((w) => <Slider {...w} />)}</div>}

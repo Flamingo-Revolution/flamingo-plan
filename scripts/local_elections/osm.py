@@ -33,6 +33,7 @@ from typing import Any, Callable, Iterable
 
 from .access import PolyIndex, Projection, centroid, in_polygons, polygons_of
 from .model import Spec
+from .spec import put
 from .territory import hround, jsum
 
 OSMCONF = Path(__file__).parent / "osmconf.ini"
@@ -617,4 +618,4 @@ def _date(p: Path) -> str:
 
 
 def _write(path: Path, data: Any) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    put(path, json.dumps(data, ensure_ascii=False, separators=(",", ":")))

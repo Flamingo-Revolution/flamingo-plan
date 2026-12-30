@@ -1,0 +1,24 @@
+---
+/** The semaphore line of the promises of elected mayors: green kept, yellow in part, red not kept, grey unknown; the key below gives the numbers. For /politikat/premtuar/ and /<city>/. */
+import { stateColors } from '../data/politikat/premtimet.ts';
+interface Props { po: number; pjeserisht: number; jo: number; unchecked: number }
+const { po, pjeserisht, jo, unchecked } = Astro.props;
+const parts = [
+  { label: 'U mbajtën', n: po, color: stateColors.po },
+  { label: 'Pjesërisht', n: pjeserisht, color: stateColors.pjeserisht },
+  { label: 'Nuk u mbajtën', n: jo, color: stateColors.jo },
+  { label: 'Nuk dihet', n: unchecked, color: stateColors['pa-kontroll'] },
+];
+---
+<div class="outcome">
+  <div class="outcome__bar" aria-hidden="true">{parts.filter((p) => p.n > 0).map((p) => <i style={`flex-grow:${p.n};background:${p.color}`}></i>)}</div>
+  <p class="outcome__key">{parts.map((p) => <span><i style={`background:${p.color}`} aria-hidden="true"></i>{p.label} <b>{p.n}</b></span>)}</p>
+</div>
+
+<style>
+  .outcome { max-width: 46rem; margin: 0 0 1.2rem; }
+  .outcome__bar { display: flex; gap: 2px; height: .8rem; }
+  .outcome__bar i { flex-basis: 0; border-radius: 3px; }
+  .outcome__key { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .5rem 0 0; font-size: .92rem; }
+  .outcome__key i { display: inline-block; width: .7rem; height: .7rem; margin-right: .4rem; border-radius: 3px; }
+</style>

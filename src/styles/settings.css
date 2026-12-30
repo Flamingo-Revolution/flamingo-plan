@@ -1,0 +1,28 @@
+/* The fields of a form of settings: /cilesimet/ and the popup of a bashki (CitySettings.astro). The form has the class `settings`. */
+:where(.settings) .fold__in > p { max-width: 62ch; margin: 0; color: var(--muted); }
+.settings .fold__in > :is(.options, select) { margin-top: .9rem; }
+.settings .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+.settings .option { display: flex; align-items: start; gap: .65rem; padding: .8rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.settings .option:hover { border-color: var(--text); }
+.settings .option:has(:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.settings .option:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.settings .option input { flex: none; margin: .25rem 0 0; accent-color: var(--primary); }
+.settings .option span { display: grid; gap: .1rem; }
+.settings .option b { font-weight: 600; }
+.settings .weights { margin-top: .9rem; border-top: 1px solid var(--line); }
+.settings .more { border-bottom: 1px solid var(--line); }
+.settings .more summary { padding: .6rem 0 .6rem 1.4rem; color: var(--muted); font-size: .92rem; font-weight: 600; cursor: pointer; }
+.settings .more summary:hover { color: var(--text); }
+.settings .more summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.settings .more > [data-weight]:last-child { border-bottom: 0; }
+.settings .fold__in > p a { color: var(--secondary); font-weight: 600; }
+.settings .points { width: 100%; margin-top: .9rem; border-collapse: collapse; }
+.settings .points :is(th, td) { padding: .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.settings .points thead th { color: var(--muted); font-size: .88rem; font-weight: 600; }
+.settings .points tbody th { padding-right: 1rem; font-weight: 600; }
+.settings .points :is(th, td):not(:first-child) { width: 6.5rem; text-align: right; }
+.settings .points input { width: 4.5rem; padding: .4rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.settings .points input.is-own { border-color: var(--primary); color: var(--text); font-weight: 600; }
+.settings .points input:invalid { border-color: var(--primary); }
+.settings .points input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.settings .option small { color: var(--muted); font-size: .88rem; line-height: 1.4; }

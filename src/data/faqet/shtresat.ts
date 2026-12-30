@@ -38,9 +38,7 @@ export const families = {
   problemet: { menu: 'shtresat', label: 'Problematikat', pages: [
     { href: '/problemet/', label: 'Çështjet' },
     { href: '/problemet/arkitektura/', label: 'Arkitektura' },
-    { href: '/problemet/harta/', label: 'Në hartë' },
     ...(hasReports ? [{ href: '/harta/', label: 'Harta e raportimeve' }] : []),
-    { href: '/raporto/', label: 'Raporto' },
   ] },
   treguesit: { menu: 'shtresat', label: 'Treguesit', pages: [
     { href: '/metodologjia/matrica/bashkite/', label: 'Bashkitë dhe treguesit' },
@@ -51,6 +49,8 @@ export const families = {
     { href: '/politikat/', label: 'Të gjitha politikat' },
     { href: '/politikat/harta/', label: 'Në hartën e Evropës' },
     { href: '/politikat/partite/', label: 'Sipas krahut politik' },
+    { href: '/politikat/premtuar/', label: 'Premtuar më parë' },
+    { href: '/politikat/grupet/', label: 'Grupet' },
     { href: '/politikat/test/', label: 'Testo politikën' },
   ] },
   zgjedhjet: { menu: 'shtresat', label: 'Zgjedhjet', pages: [
@@ -65,6 +65,8 @@ export const families = {
     { href: '/metodologjia/', label: 'Si llogaritet' },
     { href: '/metodologjia/kornizat/', label: 'Kornizat' },
     { href: '/metodologjia/programi/', label: 'Si ndërtohet programi' },
+    { href: '/metodologjia/shembulli/', label: 'Një shembull' },
+    { href: '/metodologjia/qendrueshmeria/', label: 'Sa i qëndrueshëm është' },
   ] },
   kompetencat: { menu: 'info', label: 'Kompetencat', pages: [
     { href: '/qendrore-lokale/', label: 'Kush vendos' },

@@ -186,7 +186,7 @@ export interface ServiceEdit {
 }
 
 /**
- * A citizen report the team has read and published, from the Raportimet tab of the reports workbook. Never carries the name or contact of who
+ * A citizen report the team has read and published, from data/editorial/sheets.json. Never carries the name or contact of who
  * sent it: those stay with the team, outside the public sheet.
  */
 export interface CitizenReport {

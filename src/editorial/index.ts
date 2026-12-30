@@ -1,7 +1,7 @@
 /**
  * Loads the editorial content of each city and merges it with the national defaults. The plan (program, unit
  * notes and interventions), expert assessments of the recommendations, candidates, scandals, events, mandates, pledges, problems, services and reports come from the
- * team's Google Sheet, downloaded to data/editorial/sheets.json by scripts/editorial.ts. The rest (summary, elections) is
+ * team's data/editorial/sheets.json, edited by hand. The rest (summary, elections) is
  * still written in src/editorial/cities/<slug>.ts; for a field present in both, the sheet wins.
  */
 import { program as national } from '../data/politikat/program.ts';

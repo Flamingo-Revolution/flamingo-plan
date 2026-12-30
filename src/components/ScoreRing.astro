@@ -3,7 +3,7 @@
 interface Props { points: number | null; max: number; total?: boolean }
 const { points, max, total } = Astro.props;
 ---
-<span class:list={['ring', total && 'ring--total']} style={`--p:${(points ?? 0) / max}`}><span>{points ?? '–'}</span>{total && <small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{max}</span></small>}</span>
+<span class:list={['ring', total && 'ring--total']} style={`--p:${Math.max(0, points ?? 0) / max}`}><span>{points ?? '–'}</span>{total && <small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{max}</span></small>}</span>
 
 <style>
   .ring { position: relative; flex: none; display: grid; place-content: center; justify-items: center; width: 2.4rem; height: 2.4rem; font-size: .88rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }

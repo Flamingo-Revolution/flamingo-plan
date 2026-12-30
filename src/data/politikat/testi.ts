@@ -18,21 +18,21 @@ const STRONG = 7;
 /** The figures we have do not show the problem. */
 const noNeed = (s: Score, need: Score['needs'][number]) => need.strength < 1 || (s.state === 'jo' && s.fits && s.holds);
 
-/** How bad the problem is here, and whether it is worse than elsewhere: the two things the programme puts problems in order by. */
+/** How bad the problem is here, and how far from the target; beside the other bashki only to read. */
 function problem(s: Score, need?: Need): Omit<Check, 'label'> {
   if (!need) return { mark: 'pa', big: 'Nuk e dimë', say: '' };
-  const { figures, strength } = need;
+  const { figures, strength, severity } = need;
   if (noNeed(s, need)) return { mark: 'jo', big: 'Nuk duket këtu', say: `Shifrat që kemi nuk e tregojnë problemin “${need.name}”.`, figures };
   const map = need.from === 'mapped', half = map || need.less, strong = strength >= STRONG;
   return {
     mark: strong && !map && !need.disputed ? 'po' : 'pjeserisht', figures,
-    big: need.disputed ? 'Burimet nuk pajtohen' : !strong ? 'I moderuar' : need.special ? 'I fortë dhe i veçantë' : 'I fortë, por i zakonshëm',
+    big: need.disputed ? 'Burimet nuk pajtohen' : !strong ? 'I moderuar' : 'Larg synimit',
     meters: [
       // the map counts half, as everywhere on the site (ON_MAP), and so do the needs in LESS
-      { label: 'Sa i rëndë është', value: half ? strength / 2 : strength, text: `${String(half ? strength / 2 : strength).replace('.', ',')} nga 10` },
+      { label: 'Sa larg synimit', value: half ? severity / 2 : severity, text: `${String(Math.round((half ? severity / 2 : severity) * 10) / 10).replace('.', ',')} nga 10` },
       { label: 'Krahasuar me të tjerat', value: need.of ? (10 * need.worse) / need.of : 0, text: `më keq se në ${need.worse} nga ${need.of}` },
     ],
-    say: `${need.name}. ${map ? 'E tregon vetëm OpenStreetMap, prandaj vlen gjysmën: duhet kontrolluar në terren.' : need.less ? 'Vlen gjysmën, sepse ka vetëm një burim dhe shumica e bashkive me shifër janë në fund të shkallës.' : ''}`.trim(),
+    say: `${need.name}. ${map ? 'E tregon vetëm OpenStreetMap, prandaj vlen gjysmën: duhet kontrolluar në terren.' : need.less ? 'Vlen gjysmën, sepse shifra e tregon vetëm pjesërisht se ku duhet politika.' : ''}`.trim(),
   };
 }
 
@@ -70,10 +70,10 @@ const between = (slug: string, i: Indicator, none: Limit, full: Limit) => {
   return { degree: f && Math.max(0, Math.min(1, (f.value - none.value) / (full.value - none.value))), now: f ? show(i, f.value) : 'pa shifër' };
 };
 const enters: Record<Programme['policies'][number]['why'], string> = {
-  'e-vecante': 'Problemet që janë më të rënda këtu se në tre të katërtat e bashkive hyjnë të parat.',
-  lloji: 'Çdo lloj bashkie merr të paktën një politikë të bërë për të, kur ka një që i shkon.',
-  dokument: 'Deri në dy politika hyjnë sepse i tregon një dokument për bashkinë, edhe pa shifër.',
-  'e-perbashket': 'Vendet e lira u jepen problemeve të forta që i kanë edhe shumica e bashkive.',
+  'e-vecante': 'Shifra është larg synimit dhe politika është ndër ato me më shumë pikë.',
+  lloji: 'Është bërë për këtë lloj bashkie dhe është ndër ato me më shumë pikë, ose zë vendin që ruhet për llojin.',
+  dokument: 'E tregon një dokument për bashkinë dhe është ndër ato me më shumë pikë, edhe pa shifër.',
+  'e-perbashket': 'Nevoja është e moderuar, por politika është ndër ato me më shumë pikë.',
 };
 
 /** Every rule of a policy with what it did here; the last one is why it is in the programme or not. */
@@ -136,9 +136,7 @@ export function testsOf(slug: string): Test[] {
     const by = need && answered.get(need.name), why = need && left.get(need.name);
     if (by) return `Të njëjtit problem programi i përgjigjet me ${list([by.title])}. Mund të zgjidhet kjo në vend të saj.`;
     if (why === 'e mbulon bërthama') return 'Problemin e mbulojnë politikat e qeverisjes së pastër, që janë në çdo bashki.';
-    if (why === 'nuk pati vend në program') return need!.special
-      ? 'Problemi është i veçantë këtu, por nuk pati vend: para tij kaluan problemet që i mbështesin më shumë raportet dhe burimet.'
-      : `Problemin e kanë të fortë edhe ${need!.strong} nga ${need!.of} bashkitë e tjera, dhe programi u jep përparësi atyre që janë të veçanta këtu.`;
+    if (why === 'nuk pati vend në program') return 'Nuk pati vend: dhjetë vendet i zunë politika me më shumë pikë.';
     return 'Nuk u zgjodh në programin e sugjeruar.';
   };
   return all.map((s) => {

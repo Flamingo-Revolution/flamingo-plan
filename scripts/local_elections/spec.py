@@ -7,6 +7,7 @@ exist) stops early with the file and the id.
 from __future__ import annotations
 
 import csv
+import os
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,13 @@ def _read(folder: Path) -> dict[str, dict[str, Any]]:
             except tomllib.TOMLDecodeError as e:
                 raise SpecError(f"{path}: {e}") from e
     return out
+
+
+def put(path: Path, text: str) -> None:
+    """Write the file whole or not at all: `astro dev` reads it as soon as it changes, and would keep half a table."""
+    new = path.with_name(f".{path.name}.tmp")
+    new.write_text(text, encoding="utf-8", newline="")
+    os.replace(new, path)
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:

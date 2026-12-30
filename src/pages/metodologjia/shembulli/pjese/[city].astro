@@ -1,0 +1,8 @@
+---
+/** The example of one bashki, fetched by /metodologjia/shembulli/ when it is picked there. */
+import ExampleCity from '../../../../components/ExampleCity.astro';
+import { newMapCities } from '../../../../data/bashkite/cities.ts';
+export const partial = true;
+export const getStaticPaths = () => newMapCities.map((c) => ({ params: { city: c.slug } }));
+---
+<ExampleCity slug={Astro.params.city!} />

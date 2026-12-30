@@ -21,9 +21,9 @@ const facts: [number, string][] = [
   <h3>Sa shpesh sugjerohet secila</h3>
   <SortTable label="Sa shpesh sugjerohet secila politikë" nameLabel="Politika" sorted={0} rows={usage.map((u) => ({ name: u.title, href: `${base}politikat/test/?politika=${u.id}`, values: [u.total, u.special, u.kind, u.shared, u.second] }))} columns={[
     { label: 'Bashki', title: 'Në sa bashki sugjerohet', show: whole },
-    { label: 'E veçantë', title: 'Problemi është më i rëndë se në shumicën, ose e tregon një dokument', show: whole },
+    { label: 'Larg synimit', title: 'Shifra është larg synimit, ose e tregon një dokument', show: whole },
     { label: 'Për llojin', title: 'E kërkon lloji i bashkisë', show: whole },
-    { label: 'E përbashkët', title: 'Nevojë e fortë këtu dhe në shumicën e bashkive', show: whole },
+    { label: 'Sipas pikëve', title: 'Nevojë e moderuar, por me mjaft pikë nga pjesët e tjera', show: whole },
     { label: 'Si +1', title: 'Brenda kartës së një politike të ngjashme', show: whole },
   ]} />
 

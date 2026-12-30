@@ -1,6 +1,6 @@
 /**
- * The national program: one commitment per pillar. Each city has its own text in the Programi tab of
- * the team's Google Sheet (pre-filled from this one); a row left without a title falls back to this text. The
+ * The national program: one commitment per pillar. Each city can have its own text, `program` in
+ * data/editorial/sheets.json; without one it falls back to this text. The
  * findings next to them are computed from the data, so they update when the data is refreshed; the commitments do not.
  *
  * Status `draft` shows a "Draft" label on the site. Change it to `final` once the team has agreed the text.

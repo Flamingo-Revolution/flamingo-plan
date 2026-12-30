@@ -1,0 +1,13 @@
+---
+/** The semaphore line alone, small, for a table row or a closed row whose text already gives the numbers. Nothing when no promise has an outcome. */
+import { stateColors } from '../data/politikat/premtimet.ts';
+interface Props { po: number; pjeserisht: number; jo: number; unchecked?: number }
+const { po, pjeserisht, jo, unchecked = 0 } = Astro.props;
+const parts = ([[po, stateColors.po], [pjeserisht, stateColors.pjeserisht], [jo, stateColors.jo], [unchecked, stateColors['pa-kontroll']]] as const).filter(([n]) => n > 0);
+---
+{parts.length > 0 && <span class="mini" aria-hidden="true">{parts.map(([n, color]) => <i style={`flex-grow:${n};background:${color}`}></i>)}</span>}
+
+<style>
+  .mini { display: flex; gap: 2px; height: .5rem; }
+  .mini i { flex-basis: 0; border-radius: 2px; }
+</style>

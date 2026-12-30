@@ -1,0 +1,114 @@
+---
+/**
+ * Premtuar më parë (Shtresat menu, Politikat): which policies were already promised in Albanian local elections, by whom, whether they were
+ * elected and what came of it. First the ratios by party and by mayor, closed; then every policy with its promises, the most promised first.
+ * The table, its filters and addresses: PromiseTable.astro. Rules and limits: src/data/politikat/premtimet.ts.
+ */
+import Base from '../../layouts/Base.astro';
+import LayerNav from '../../components/LayerNav.astro';
+import OutcomeBar from '../../components/OutcomeBar.astro';
+import PromiseTable from '../../components/PromiseTable.astro';
+import Mini from '../../components/OutcomeMini.astro';
+import '../../styles/city.css';
+import { byMayor, byParty, totals } from '../../data/politikat/premtimet.ts';
+
+const b = import.meta.env.BASE_URL;
+const checked = totals.po + totals.pjeserisht + totals.jo;
+/** Those with a checked promise make the table; the others are only named under it. */
+const tables = [
+  { label: 'Partia', title: 'Sipas partisë', all: byParty },
+  { label: 'Kryetari', title: 'Sipas kryetarit', all: byMayor },
+].map((t) => ({ ...t, rows: t.all.filter((r) => r.checked), none: t.all.filter((r) => !r.checked) }));
+---
+<Base title="Premtuar më parë · Plani27" description="Cilat politika janë premtuar më parë në zgjedhjet vendore në Shqipëri, kush u zgjodh me to dhe a u mbajtën.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Politikat</p>
+    <h1><span>Premtuar</span> <span class="pink">më parë</span></h1>
+    <p class="lead">{totals.all} premtime nga zgjedhjet vendore në Shqipëri, 2011–2023. {totals.won} i bënë kandidatë që u zgjodhën. Kush zgjidhet me një premtim duhet ta ketë nisur ose zbatuar: këtu shihet a ndodhi.</p>
+  </section>
+  <LayerNav family="politikat" />
+
+  <section class="section section--tight">
+    <div class="sum">
+      <p><b>{checked} nga {totals.won}</b> premtimet e të zgjedhurve janë kontrolluar nga Faktoje. Nga këto, {totals.po} u mbajtën plotësisht. Për {totals.unchecked} të tjera nuk dihet.</p>
+      <OutcomeBar po={totals.po} pjeserisht={totals.pjeserisht} jo={totals.jo} unchecked={totals.unchecked} />
+    </div>
+
+    <section class="ratios" id="raporti">
+      <h2>Sa u mbajtën, sipas partisë dhe kryetarit</h2>
+      <p class="note">Faktoje zgjodhi katër premtime për bashki në çdo raport: numrat janë të vegjël dhe nuk janë renditje e kryetarëve. Pothuajse të gjitha bashkitë e kontrolluara drejtoheshin nga Partia Socialiste, ndaj partitë nuk krahasohen dot mes tyre.</p>
+      <div class="folds">
+        {tables.map(({ label, title, rows, none }) => (
+          <details class="fold">
+            <summary><span class="fold__t"><b>{title}</b><small>{rows.length} me premtime të kontrolluara, {none.length} pa asnjë kontroll</small></span></summary>
+            <div class="fold__in">
+              <div class="ratios__scroll">
+                <table>
+                  <thead><tr><th scope="col">{label}</th><th scope="col" class="ratios__bar"><span class="sr">Raporti</span></th><th scope="col">U mbajtën</th><th scope="col">Pjesërisht</th><th scope="col">Nuk u mbajtën</th><th scope="col">Pa kontroll</th></tr></thead>
+                  <tbody>{rows.map((r) => (
+                    <tr>
+                      <th scope="row">{label === 'Kryetari' ? <a href={`?kerko=${encodeURIComponent(r.name)}#lista`}>{r.name}</a> : r.name}<small>{r.detail}</small></th>
+                      <td class="ratios__bar"><Mini po={r.po} pjeserisht={r.pjeserisht} jo={r.jo} /></td>
+                      <td><b>{r.po} nga {r.checked}</b> <small>{Math.round((100 * r.po) / r.checked)}%</small></td><td>{r.pjeserisht}</td><td>{r.jo}</td><td class="ratios__open">{r.unchecked || '–'}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+              <p class="note"><b>Pa asnjë kontroll:</b> {none.map((r) => `${r.name} (${r.unchecked})`).join(', ')}.</p>
+              <p class="note">Përqindja është e premtimeve të mbajtura plotësisht, nga ato që kontrolloi Faktoje. Himara nuk numërohet te verdiktet: Jorgo Goro e drejtoi pa fituar zgjedhjet e 2023.</p>
+            </div>
+          </details>
+        ))}
+      </div>
+      <p class="note ratios__all"><a href={`${b}te-dhenat/katalogu/premtimet-faktoje/`}>Të gjitha verdiktet, një për një →</a></p>
+    </section>
+
+    <h2>Premtimet, sipas politikës</h2>
+    <PromiseTable />
+
+    <div class="limits">
+      <h2>Si lexohet</h2>
+      <ul>
+        <li>Fituesit e 2023 janë sipas KQZ-së; të mëparshmit sipas Wikipedia-s. Premtimet vijnë nga programet, lajmet dhe raportet e Faktoje. Lista nuk është e plotë.</li>
+        <li>“Pa kontroll” do të thotë se nuk kemi gjetur kush e ka verifikuar, jo se premtimi nuk u mbajt.</li>
+        <li>“Nevoja mbeti e fortë” krahason shifrën e bashkisë me të njëjtët kufij që përdor <a href={`${b}metodologjia/matrica/rregullat/`}>programi</a>. Merret vetëm shifra e matur pas zgjedhjeve dhe nga një institucion, jo nga harta. Është shenjë për të pyetur, jo provë: shifra varet edhe nga qeveria dhe nga gjendja që trashëgoi kryetari.</li>
+        <li>Lidhjen e çdo premtimi me një politikë e ka bërë Plani27. Premtimet e 2019 dhe 2022 vijnë edhe nga mandati, jo vetëm nga fushata.</li>
+        <li>Kur Faktoje e kontrolloi dy herë të njëjtin premtim, numërohet verdikti i fundit. Disa premtime quhen të mbajtura kur kishte nisur puna ose ishte lidhur kontrata.</li>
+        <li>Gjete një gabim? <a href={`${b}raporto/#korrigjo`}>Na e korrigjo</a>.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sum { max-width: 46rem; margin-bottom: 1.6rem; }
+  .sum > p { margin: 0 0 .5rem; }
+  h2 { max-width: none; margin: 0 0 .6rem; font-size: 1.35rem; scroll-margin-top: 6rem; }
+  .ratios { margin-bottom: 2.4rem; }
+  .ratios > .note { max-width: 46rem; }
+  .ratios > .ratios__all { margin-top: .8rem; }
+  .ratios .fold { min-width: 0; }
+  .ratios td { white-space: nowrap; }
+  .ratios__scroll { overflow-x: auto; margin-bottom: 1.2rem; }
+  .ratios__bar { width: 8rem; min-width: 5rem; }
+  .ratios td.ratios__bar { padding-top: .85rem; }
+  .ratios th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .15em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ratios table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .ratios th, .ratios td { padding: .45rem .6rem; border-bottom: 1px solid var(--line-strong); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+  .ratios th:first-child { padding-left: 0; text-align: left; }
+  .ratios thead th { color: var(--muted); font-size: .84rem; font-weight: 500; }
+  .ratios tbody th { font-weight: 600; }
+  .ratios small { color: var(--muted); font-weight: 400; }
+  .ratios th small { display: block; }
+  .ratios__open { color: var(--muted); }
+  .note { margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
+  .note a, .limits a { color: var(--secondary); text-decoration: underline; text-underline-offset: .15em; }
+  .limits { max-width: 46rem; margin-top: 2.2rem; }
+  .limits ul { display: grid; gap: .5rem; padding-left: 1.1rem; line-height: 1.5; }
+  @media (max-width: 600px) {
+    .ratios .ratios__bar { display: none; }
+    .ratios th, .ratios td { padding-inline: .35rem; }
+    .ratios th:first-child { padding-left: 0; }
+  }
+</style>

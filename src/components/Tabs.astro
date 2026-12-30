@@ -12,6 +12,7 @@ const { label, tabs } = Astro.props;
 </div>
 
 <script>
+  import { loadFor } from '../lazy.ts';
   const panelOf = (t: HTMLElement) => document.getElementById(t.getAttribute('aria-controls')!)!;
   const select = (tab: HTMLButtonElement) => {
     const bar = tab.parentElement!;
@@ -43,8 +44,12 @@ const { label, tabs } = Astro.props;
   }
   /** Opens what the address points to: its tab, and the row itself when it folds. */
   const show = (hash: string) => {
-    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    if (!el) return;
+    const id = decodeURIComponent(hash.slice(1)), el = id ? document.getElementById(id) : null;
+    if (!el) {
+      // it may be in a part that is not here yet
+      if (id) loadFor(id).then((came) => { if (came && location.hash === hash && document.getElementById(id)) show(hash); });
+      return;
+    }
     const panel = el.closest<HTMLElement>('[role=tabpanel]');
     const tab = panel && document.getElementById(panel.getAttribute('aria-labelledby')!);
     if (tab) select(tab as HTMLButtonElement);

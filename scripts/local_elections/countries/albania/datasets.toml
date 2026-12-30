@@ -6,6 +6,7 @@
 # Per dataset:
 #   title, description, theme       what it is, in the site's words; theme is one of [themes]
 #   file                            the file, from the repo root (CSV or GeoJSON); or
+#   table                           for a JSON file: the function of jsontables.py that makes a table or a map of it
 #   per_city                        "services" | "units" | "gaps": one GeoJSON per bashki, made from public/data/cities/
 #   source                          an id of [sources] in layers.toml, or source_label (+ source_url) when it is not one
 #   licence                         as the source gives it
@@ -15,6 +16,9 @@
 #                                   bashki chosen. A file only the analysis reads points to the dataset it feeds; the
 #                                   analysis outputs (the data layers) have none
 #   lookup                          { column = "dataset id" }: show that dataset's label for the column's codes
+#   leave_out, within, hide         for a CSV the site shows only in part, so that the download has no more than the pages:
+#                                   { column = [values] } drops those rows, { column = "dataset id" } keeps the rows
+#                                   whose id that dataset (listed before) still has, [columns] drops columns
 #   columns                         { column = "what it means" }; columns mapped in layers.toml get their variable's label
 
 # The latitude of the projection the data build used for the 250 m cells (osm.py Geo), to draw them back as squares.
@@ -117,7 +121,7 @@ used_in = [["Kreu: harta e Shqipërisë", ""]]
 [[datasets]]
 id = "census-2023"
 title = "Regjistrimi i popullsisë 2023, sipas bashkisë"
-description = "Popullsia sipas moshës, arsimi, pajisjet e familjes, banesat me ujë dhe tualet, banesat e pabanuara dhe në pallate, të kthyerit dhe personat me vështirësi, për 61 bashkitë. Shifrat u nxorën nga 12 botimet e qarqeve."
+description = "Popullsia sipas moshës, arsimi, pajisjet e familjes, banesat me ujë dhe tualet, banesat e pabanuara dhe në pallate, të kthyerit, personat me vështirësi, gratë, të rinjtë dhe familjet me një prind, për 61 bashkitë. Shifrat u nxorën nga 12 botimet e qarqeve."
 theme = "popullsia"
 file = "data/sources/instat/census-2023-municipal.csv"
 source = "census-2023"
@@ -125,6 +129,18 @@ licence = "public"
 level = "municipality"
 place = "slug"
 used_in = [["Puna dhe banorët", "ekonomia/puna/"], ["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
+
+[[datasets]]
+id = "census-2023-qarqet"
+title = "Qiramarrësit, përkatësia etnike dhe emigracioni sipas qarkut, 2023"
+description = "Familjet me qira, romët dhe egjiptianët mes atyre që deklaruan përkatësinë, dhe familjet me anëtarë në emigracion. Njihen vetëm për qarkun: çdo bashki merr shifrën e qarkut të vet. Emigracioni vjen nga Anketa e Migracionit 2024."
+theme = "popullsia"
+file = "data/sources/instat/census-2023-prefectures.csv"
+source = "census-2023"
+licence = "public"
+level = "region"
+place = "prefecture"
+used_in = [["Cilësimet: grupet që kanë përparësi", "cilesimet/#grupet"], ["Faktet (facts.csv), nga ku nisin problemet", "te-dhenat/katalogu/facts/"]]
 
 [[datasets]]
 id = "arsimi-2023"
@@ -173,6 +189,57 @@ source_url = "https://www.instat.gov.al/media/yhejjwvh/healthcare-and-accident-a
 licence = "public"
 level = "country"
 used_in = [["Të dhënat e hapura", "te-dhenat/#instat"]]
+
+[[datasets]]
+id = "spitalet-vende-bosh"
+title = "Vendet bosh për mjekë në spitalet publike"
+description = "Sa mjekë kërkon çdo spital rajonal dhe bashkiak, sipas shpalljes së fundit të Ministrisë së Shëndetësisë. Një vend i shpallur nuk tregon gjithë mungesën: vendet e hequra nga organika nuk shpallen."
+theme = "sherbimet"
+file = "data/sources/shendeti/spitalet-vende-bosh.csv"
+source_label = "Ministria e Shëndetësisë, Mjekë për Shqipërinë, 29 dhjetor 2026"
+source_url = "https://mjeke.shendetesia.gov.al/"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Të dhënat e hapura", "te-dhenat/"]]
+[datasets.columns]
+vende_bosh = "Vende për mjekë në shpalljen e fundit"
+specialitetet = "Specialitetet e kërkuara"
+e_fundit = "jo: shpallja u mbyll para tetorit 2026, vendi mund të jetë plotësuar"
+
+[[datasets]]
+id = "operacionet"
+title = "Operacionet në spitalet publike, plani dhe fakti"
+description = "Sa operacione kishte në plan dhe sa bëri çdo spital rajonal dhe bashkiak në vitin 2024, dhe sa bëri në vitin 2023, sipas auditimeve të KLSH-së. Pesë spitale të vogla nuk janë në tabelat e raporteve."
+theme = "sherbimet"
+file = "data/sources/shendeti/operacionet.csv"
+source_label = "KLSH, auditimi i FSDKSH-së, tetor 2025, tabela 22"
+source_url = "https://klsh.org.al/wp-content/uploads/2025/12/Raport-FSDKSH-tetor-2025-WEB-.pdf"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Të dhënat e hapura", "te-dhenat/"]]
+[datasets.columns]
+plani_2024 = "Operacione të planifikuara për vitin 2024"
+operacione_2024 = "Operacione të kryera gjatë vitit 2024"
+operacione_2023 = "Operacione të kryera gjatë vitit 2023"
+shenime = "Shënime"
+
+[[datasets]]
+id = "rikonstruksionet-spitaleve"
+title = "Rikonstruksionet e spitaleve në buxhetin e shtetit, 2025–2027"
+description = "Godinat e spitaleve rajonale dhe bashkiake që kanë para për rikonstruksion në relacionin e buxhetit 2026. Tregon ku paguhen punime, jo ku godinat janë në gjendje të keqe."
+theme = "sherbimet"
+file = "data/sources/shendeti/rikonstruksionet.csv"
+source_label = "Relacioni i projektbuxhetit 2026, f. 29–30"
+source_url = "https://kuvendiwebfiles.blob.core.windows.net/webfiles/202511041330558470RELACION%20-%20BUXHETI%202026.pdf"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Të dhënat e hapura", "te-dhenat/"]]
+[datasets.columns]
+punimet = "Pjesa e spitalit që rikonstruktohet"
+vlera_mije_lek = "Vlera e plotë, mijë lekë"
 
 [[datasets]]
 id = "tregu-i-punes-2025"
@@ -499,7 +566,7 @@ used_in = [["Harta e politikave të sugjeruara", ""]]
 [[datasets]]
 id = "piket"
 title = "Pikët e çdo politike në çdo bashki"
-description = "Sa pikë merr çdo politikë në çdo bashki dhe nga vijnë: profili, treguesit, problematikat dhe raportet."
+description = "Sa pikë merr çdo politikë në çdo bashki dhe nga vijnë: profili, treguesit, problematikat dhe raportet. Votat janë veçmas, sepse japin pikë vetëm kur vizitori i ngre te Cilësimet."
 theme = "analiza"
 file = "data/generated/adapt/scores.csv"
 source_label = "Plani27 (scripts/local_elections/adapt.py)"
@@ -531,6 +598,40 @@ licence = "cc-by"
 level = "municipality"
 place = "place"
 used_in = [["Testo politikën", "politikat/test/"]]
+
+[[datasets]]
+id = "familjet-e-prekura"
+title = "Votuesit dhe familjet që prek çdo politikë"
+description = "Sa familje prek afërsisht çdo politikë në çdo bashki: ato të kolonës prek te tabela e grupeve. Vlerësim, sepse censi nuk i jep familjet sipas moshës së anëtarëve. Edhe votuesit 18 vjeç e lart të grupeve që prek dhe pjesa e tyre në votat e bashkisë: nga kjo dalin pikët e votave, që numërohen vetëm kur vizitori i ngre te Cilësimet. Familjet nuk japin pikë."
+theme = "analiza"
+file = "data/generated/adapt/households.csv"
+source_label = "Plani27 (scripts/local_elections/households.py)"
+licence = "cc-by"
+level = "municipality"
+place = "place"
+
+[[datasets]]
+id = "grupet-ne-bashki"
+title = "Njerëzit dhe familjet e çdo grupi"
+description = "Sa njerëz ka afërsisht çdo grup shoqëror në çdo bashki, dhe sa familje kanë dikë prej tij. Vlerësime mbi censin 2023; një familje mund të jetë në disa grupe, prandaj nuk mblidhen."
+theme = "popullsia"
+file = "data/generated/adapt/groups.csv"
+source_label = "Plani27 (scripts/local_elections/households.py)"
+licence = "cc-by"
+level = "municipality"
+place = "place"
+used_in = [["Faqja e bashkisë: grupet", "{city}/#grupet"], ["Cilësimet: votat e grupeve", "cilesimet/#votat"]]
+[datasets.columns]
+group = "Grupi shoqëror (kodi)"
+people = "Njerëz të grupit, afërsisht"
+households = "Familje me dikë të grupit, afërsisht"
+people_share = "Njerëzit, % e banorëve"
+households_share = "Familjet, % e familjeve"
+voters = "Banorë 18 vjeç e lart të grupit, afërsisht; për familjet me fëmijë, prindërit; nxënësit dhe diaspora nuk votojnë, prandaj 0"
+votes_share = "Pjesa e votave të bashkisë, %, kur çdo grup voton njësoj"
+level = "bashki, ose qark kur një shifër është e gjithë qarkut"
+imputed = "po kur bashkia nuk ka shifër të vetën dhe vlera nxirret në përpjesëtim me të tjerat"
+vote_people = "Banorët nga të cilët numërohen votuesit: si njerëzit e grupit, por për punëtorët të gjithë të punësuarit"
 
 [[datasets]]
 id = "recommendations"
@@ -1120,7 +1221,7 @@ file = "data/politikat.csv"
 source_label = "Plani27; European Local Election Policies (tabelë e verifikuar, dhjetor 2026)"
 licence = "cc-by"
 level = "country"
-used_in = [["Politikat", "politikat/"], ["Partitë në Evropë", "politikat/partite/"], ["Harta e politikave", "politikat/harta/"]]
+used_in = [["Politikat", "politikat/"], ["Partitë në Evropë", "politikat/partite/"], ["Grupet", "politikat/grupet/"], ["Harta e politikave", "politikat/harta/"]]
 [datasets.columns]
 lloji = "plani27: politikë jona; tjeter: politikë e propozuar në Evropë, jo jona; evrope: propozim i një kandidati evropian"
 titulli = "Politika; për evropianet, propozimi në anglisht"
@@ -1166,6 +1267,31 @@ fusha_burimore = "Fusha, si në tabelën burimore"
 burimi = "Lidhja e burimit"
 kontrolli = "Si u kontrollua, sipas tabelës burimore"
 perdoret = "po: numërohet si dëshmi; jo: pa burim të mjaftueshëm ose satirë"
+
+[[datasets]]
+id = "premtimet-faktoje"
+title = "Premtimet e kryebashkiakëve: çfarë u mbajt sipas Faktoje"
+description = "120 verdikte nga tre raporte të Faktoje (2022, 2023–24 dhe 2025): dhjetë bashki dhe katër premtime për bashki në çdo raport. Disa premtime u kontrolluan dy herë; për raportin e mbajtjes numëro vetëm rreshtat me i_fundit = po. Premtimet i zgjodhi Faktoje, ndaj nuk përfaqësojnë gjithçka që premtoi një kryetar. Kryetarin dhe partinë i ka shtuar Plani27."
+theme = "zgjedhjet"
+file = "data/sources/politikat/premtimet-faktoje.csv"
+source_label = "Faktoje, përmbledhur nga Plani27"
+source_url = "https://faktoje.al/wp-content/uploads/2026/03/raporti-5.pdf"
+licence = "public"
+level = "municipality"
+place = "bashkia"
+used_in = [["Premtuar më parë", "politikat/premtuar/#raporti"]]
+[datasets.columns]
+raporti = "Raporti i Faktoje: 2022, 2023-24 ose 2025"
+bashkia = "Bashkia e vjetër (61)"
+kryetari = "Kryetari në detyrë kur u bë premtimi"
+partia = "Partia ose koalicioni i kryetarit"
+zgjedhur = "Viti kur u zgjodh; bosh: e drejtoi bashkinë pa u zgjedhur"
+premtimi = "Premtimi, sipas raportit"
+verdikti = "po: i mbajtur; pjeserisht: pjesërisht i mbajtur; jo: i pambajtur"
+i_fundit = "po: verdikti i fundit për këtë premtim; jo: u kontrollua sërish në një raport të mëvonshëm"
+propozimi = "Id-ja e premtimit te politikat.csv, të ndara me ;"
+shenim = "Çfarë duhet ditur për verdiktin"
+burimi = "Raporti, te faqja përkatëse"
 
 [[datasets]]
 id = "politikat-zonat"
@@ -1264,3 +1390,1004 @@ licence = "public"
 level = "municipality"
 place = "bashkia"
 used_in = [["Çfarë po ndryshon", "ekonomia/ndryshimi/"]]
+
+[[datasets]]
+id = "klima"
+title = "Vapa dhe i ftohti sipas bashkive"
+description = "Temperatura më e lartë e ditës në muajin më të nxehtë dhe më e ulëta në muajin më të ftohtë, në qendër të bashkisë dhe në një fshat të lartë. Mesatare 1981–2010 nga një model me hapësirë 1 km, jo nga stacionet: tregon ku është më nxehtë ose më ftohtë, jo motin e viteve të fundit."
+theme = "mjedisi"
+file = "data/sources/klima/klima.csv"
+source_label = "CHELSA V2.1 (Karger et al. 2017), klima 1981–2010; fshatrat nga OpenStreetMap"
+source_url = "https://chelsa-climate.org/"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Të dhënat e hapura", "te-dhenat/"]]
+[datasets.columns]
+qendra_m = "Lartësia e qendrës, metra"
+max_muaji_i_nxehte = "Më e larta e ditës në muajin më të nxehtë, °C"
+min_muaji_i_ftohte = "Më e ulëta e ditës në muajin më të ftohtë, °C"
+fshati_i_larte = "Fshati më i lartë se nëntë në dhjetë të tjerët"
+fshati_m = "Lartësia e atij fshati, metra"
+min_fshati_i_larte = "Më e ulëta e ditës në muajin më të ftohtë në atë fshat, °C"
+
+# ------------------------------------------------------------------------------------------------ the cases
+
+[[datasets]]
+id = "dosja"
+title = "Çështjet e Dosjes Flamingo"
+description = "Çështjet kombëtare që shfaq faqja: skandale, koncesione dhe procese gjyqësore, me statusin, koston dhe burimet. Një hetim nuk është dënim. Nuk përfshihen parullat e paverifikuara dhe shënimet e redaksisë."
+theme = "qeverisja"
+file = "data/sources/dosja/dosje.csv"
+source_label = "Dosja Flamingo, Flamingo Revolution"
+licence = "cc-by"
+level = "country"
+leave_out = { kategori = ["source-claim"] }
+hide = ["shenime_editoriale", "eshte_pretendim_i_nxjerre"]
+used_in = [["Çështjet", "problemet/"]]
+[datasets.columns]
+kategori = "Tema (kodi)"
+statusi = "convicted: ka dënim; investigation: në hetim ose në gjyq; no-process: burimi nuk përmend proces"
+viti_fillimit = "Viti kur nisi"
+fraza_theksuar = "Fjalët që theksohen te përmbledhja"
+kosto_eur = "Kostoja në euro, për krahasim"
+kosto_tekst = "Kostoja siç e jep burimi"
+kosto_besueshmeria = "Sa e saktë është kostoja: e thënë nga burimi, interval ose vlerësim"
+burimet = "Burimet, një për rresht"
+
+[[datasets]]
+id = "dosja-vendet"
+title = "Vendet e çështjeve të Dosjes Flamingo"
+description = "Ku ndodh çdo çështje e Dosjes. Nga këto vende harta i lidh çështjet me bashkitë. Personat, institucionet dhe pretendimet e skedarit nuk përfshihen, sepse faqja nuk i përdor."
+theme = "qeverisja"
+file = "data/sources/dosja/lidhje.csv"
+source_label = "Dosja Flamingo, Flamingo Revolution"
+licence = "cc-by"
+level = "country"
+leave_out = { lloji = ["person", "institucion", "pretendim"] }
+within = { dosje_id = "dosja" }
+hide = ["shuma_eur"]
+used_in = [["Çështjet", "problemet/"]]
+[datasets.columns]
+dosje_id = "Çështja: id-ja te Çështjet e Dosjes Flamingo"
+lloji = "vend"
+emri = "Vendi"
+roli = "Çfarë është vendi: qytet, objekt, gjithë vendi (nationwide)"
+statusi = "verifikuar ose sugjeruar"
+
+# ------------------------------------------------------------------------------------------------ elections
+
+[[datasets]]
+id = "keshillat-aktiviteti"
+title = "Mbledhjet dhe vendimet e këshillave bashkiakë"
+description = "Sa mbledhje mbajti dhe sa vendime mori çdo këshill në vit. Tabela është ende bosh: presim të dhëna me burim."
+theme = "zgjedhjet"
+file = "data/elections/keshillat_aktiviteti.csv"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "country"
+used_in = [["Faqja e bashkisë: gara", "{city}/"]]
+[datasets.columns]
+bashkia = "Bashkia"
+viti = "Viti"
+mbledhje = "Mbledhje të mbajtura"
+vendime = "Vendime të marra"
+
+# ------------------------------------------------------------------------------------------------ budget documents, copied by hand
+
+[[datasets]]
+id = "buxhetet-funksionet"
+title = "Shpenzimet sipas funksionit, të kopjuara nga skanimet"
+description = "Shpenzimet 2026 sipas funksionit për bashkitë që e botuan buxhetin si imazh, të kopjuara me dorë dhe të krahasuara me totalin e dokumentit."
+theme = "qeverisja"
+file = "data/sources/buxheti/shpenzimet.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Shërbimet e bashkisë sipas buxhetit 2026", "te-dhenat/katalogu/sherbimet-e-bashkise/"]]
+[datasets.columns]
+kodi = "Kodi i funksionit, si te Shërbimet e bashkisë"
+shpenzime_2026_mije_lek = "Shpenzime 2026, në mijë lekë"
+punonjes_2026 = "Punonjës 2026; bosh kur dokumenti nuk i jep"
+burimi = "Dokumenti"
+
+[[datasets]]
+id = "buxhetet-totalet"
+title = "Totali i buxhetit dhe i punonjësve, nga dokumentet e bashkive"
+description = "Buxheti dhe punonjësit 2026 siç i thotë vetë dokumenti, për bashkitë ku tabelat nuk lexohen ose janë të një drafti më të hershëm."
+theme = "qeverisja"
+file = "data/sources/buxheti/totalet.csv"
+source = "bashki-budgets"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Buxheti dhe punonjësit e çdo bashkie", "te-dhenat/katalogu/buxheti-permbledhje/"]]
+[datasets.columns]
+buxheti_2026_mije_lek = "Buxheti 2026, në mijë lekë"
+burimi_buxhetit = "Dokumenti i buxhetit"
+punonjes_2026 = "Punonjës gjithsej, 2026"
+burimi_punonjesve = "Dokumenti i punonjësve"
+
+[[datasets]]
+id = "strukturat-e-bashkive"
+title = "Strukturat organizative të bashkive"
+description = "Lidhjet e dokumenteve ku bashkitë botojnë strukturën dhe numrin e punonjësve."
+theme = "qeverisja"
+file = "data/sources/buxheti/strukturat.csv"
+source_label = "Faqet zyrtare të bashkive"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Punonjësit e bashkisë sipas drejtorive", "te-dhenat/katalogu/stafi-sipas-drejtorive/"]]
+[datasets.columns]
+url = "Dokumenti i strukturës"
+
+# ------------------------------------------------------------------------------------------------ grants, protected areas, Mountain Package
+
+[[datasets]]
+id = "grantet-titujt"
+title = "Titujt shqip të projekteve evropiane"
+description = "Një titull i shkurtër shqip për çdo projekt të keep.eu, i përkthyer nga Plani27."
+theme = "qeverisja"
+file = "data/sources/grantet/titujt.csv"
+source_label = "Plani27, nga titujt e keep.eu"
+licence = "cc-by"
+level = "country"
+used_in = [["Projektet evropiane me bashkitë shqiptare", "te-dhenat/katalogu/grantet-projektet/"]]
+[datasets.columns]
+projekti = "Numri i projektit te keep.eu"
+titulli_sq = "Titulli në shqip"
+
+[[datasets]]
+id = "zonat-e-mbrojtura-bashkite"
+title = "Sa e mbrojtur është toka e çdo bashkie"
+description = "Sipërfaqja e bashkisë brenda zonave të mbrojtura, vetëm tokë, me mbivendosjet të numëruara një herë. Llogaritur nga kufijtë e OpenStreetMap, jo nga regjistri i AKZM-së."
+theme = "mjedisi"
+file = "data/sources/zonat-e-mbrojtura/bashkite.csv"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Bashkitë dhe treguesit", "te-dhenat/katalogu/rregullat-shifrat/"]]
+[datasets.columns]
+siperfaqja_km2 = "Sipërfaqja e bashkisë, km²"
+e_mbrojtur_km2 = "Brenda zonave të mbrojtura, km²"
+zonat = "Zonat e mbrojtura që prek"
+
+[[datasets]]
+id = "paketa-e-maleve-vendimet"
+title = "Paketa e Maleve: vendimet"
+description = "Vendimi i parë që shpalli zona në çdo bashki, me datën dhe lidhjen, dhe shtesat që raportoi media. Mund të mungojnë shtesa të tjera."
+theme = "mjedisi"
+file = "data/sources/paketa-e-maleve/bashkite.csv"
+source_label = "Vendimet e Këshillit të Ministrave (Magjistrat.al), RTSH dhe ATSH"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Paketa e Maleve (harta)", "te-dhenat/katalogu/paketa-e-maleve/"]]
+[datasets.columns]
+vendimi = "Numri i vendimit; pa numër kur dihet vetëm nga lajmet"
+data = "Data e vendimit ose e lajmit"
+url = "Lidhja"
+shtuar = "Shtimi i fundit i zonave, sipas lajmeve"
+shtuar_url = "Lidhja e shtimit"
+
+[[datasets]]
+id = "paketa-e-maleve-zonat"
+title = "Paketa e Maleve: sipërfaqja e çdo zone"
+description = "Hektarët e çdo zone të shpallur, të lexuar nga vendimet; për pak bashki nga lajmet, me disa zona në një rresht."
+theme = "mjedisi"
+file = "data/sources/paketa-e-maleve/zonat.csv"
+source_label = "Vendimet e Këshillit të Ministrave (Magjistrat.al), RTSH dhe ATSH"
+licence = "public"
+level = "municipality"
+place = "slug"
+used_in = [["Paketa e Maleve (harta)", "te-dhenat/katalogu/paketa-e-maleve/"]]
+[datasets.columns]
+zona = "Numri i zonës në vendim"
+ha = "Sipërfaqja, hektarë"
+rreth = "po: burimi jep vetëm një shifër të përafërt"
+burimi = "vendim ose lajm"
+
+# ------------------------------------------------------------------------------------------------ policies: races, social groups, literature
+
+[[datasets]]
+id = "politikat-garat"
+title = "Kush fitoi: kandidatët e propozimeve"
+description = "Për çdo kandidat ose listë te propozimet e fushatave, në Shqipëri dhe në Evropë: a u zgjodh, deri kur dhe burimi. Bosh kur nuk kemi gjetur burim."
+theme = "zgjedhjet"
+file = "data/sources/politikat/garat.csv"
+source_label = "Plani27, me burim për çdo rezultat"
+licence = "cc-by"
+level = "country"
+used_in = [["Politikat", "politikat/"], ["Premtuar më parë", "politikat/premtuar/"]]
+[datasets.columns]
+shteti = "Shteti, në anglisht"
+viti = "Viti i zgjedhjeve"
+qyteti = "Qyteti"
+kandidati = "Kandidati; bosh kur dihet vetëm partia"
+partia = "Partia ose lista"
+fitoi = "po, jo ose bosh (nuk dihet)"
+deri = "Viti deri kur qëndroi në detyrë, kur dihet"
+shenim = "Shënim"
+burimi = "Burimi i rezultatit"
+
+[[datasets]]
+id = "politikat-grupet"
+title = "Politikat dhe grupet shoqërore"
+description = "Cilat nga 20 grupet shoqërore i vë të parat çdo politikë: po ose jo për secilin. Gjykim i Plani27, i pakontrolluar."
+theme = "qeverisja"
+file = "data/sources/politikat/grupet.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Politikat sipas grupeve", "politikat/grupet/"], ["Politikat", "politikat/"], ["Cilësimet", "cilesimet/"]]
+[datasets.columns]
+id = "Politika: id-ja te politikat.csv"
+titulli = "Titulli i politikës"
+votat = "Vetëm për votat: industria, kur politika është vetëm për punëtorët e industrisë dhe ndërtimit, ose mosha e fëmijëve për të cilët është"
+
+[[datasets]]
+id = "grupet-treguesit"
+title = "Sa i madh është çdo grup shoqëror"
+description = "Shifra që tregon sa i madh është çdo grup në një bashki. Prej saj varen pikët kur vizitori zgjedh një grup te Cilësimet."
+theme = "analiza"
+file = "data/sources/politikat/grupet-treguesit.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Cilësimet", "cilesimet/"], ["Faqja e bashkisë: politikat", "{city}/"]]
+[datasets.columns]
+grupi = "Grupi shoqëror (kodi)"
+treguesi = "Treguesi (shih Treguesit: tema, roli, burimi)"
+ana = "Si lexohet shifra; vlera: siç është; pjesa-tjeter: 100 minus shifra"
+emri = "Emri i shifrës"
+pse = "Pse kjo shifër, dhe çfarë nuk tregon"
+
+[[datasets]]
+id = "grupet-familjet"
+title = "Nga grupi shoqëror te familjet"
+description = "Si kthehet madhësia e çdo grupi në numër familjesh. Disa vlera janë vlerësime të Plani27, pa kontroll."
+theme = "analiza"
+file = "data/sources/politikat/grupet-familjet.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+[datasets.columns]
+grupi = "Grupi shoqëror (kodi)"
+treguesi = "Treguesi; * shumëzon dy pjesë, | është shifra kur mungon e para"
+baza = "Pjesë e kujt është shifra: e familjeve, e banorëve, e banorëve 15+, ose banorët jashtë qytetit"
+per_familje = "Sa veta të grupit jetojnë bashkë në një familje që ka të tillë"
+njerez = "Si numërohen njerëzit: bosh, banorët e shifrës; gjithe, kushdo në këto familje; 1, një për familje; treguesit që mblidhen; ose numri i vendit ~ treguesi sipas të cilit ndahet"
+votues = "Sa prej tyre votojnë: te-gjithe; te-rritur, sa pjesa 18+ e banorëve; mbi15, pa ata 15–17 vjeç; prinder:0-14, prindërit e fëmijëve të kësaj moshe, dy për familje; ose një pjesë, p.sh. 0.8; 0 kur nuk votojnë"
+vota = "Treguesi nga i cili numërohen votuesit, kur ai i familjeve është më i ngushtë: të gjithë të punësuarit, jo vetëm industria"
+kush = "Kush numërohet si njeri i grupit"
+pse = "Nga vjen vlera, dhe çfarë nuk tregon"
+
+[[datasets]]
+id = "literatura-programet"
+title = "Literatura për programet vendore"
+description = "Udhëzues dhe studime për si shkruhen programet vendore, çfarë përmbajnë dhe a ndikojnë, me atë që nxjerrim prej tyre."
+theme = "qeverisja"
+file = "data/sources/politikat/literatura.csv"
+source_label = "Plani27, nga botimet e lidhura"
+licence = "cc-by"
+level = "country"
+[datasets.columns]
+botuar_ne = "Botuesi ose revista"
+cfare_thote = "Çfarë thotë"
+per_programin = "Çfarë do të thotë për programin tonë"
+i_lexuar = "po, pjesërisht, abstrakti ose jo"
+data_e_marrjes = "Kur u mor"
+
+# ------------------------------------------------------------------------------------------------ subsidies: research, read by no page
+
+[[datasets]]
+id = "subvencionet-llojet"
+title = "Llojet e subvencioneve që mund të japë bashkia"
+description = "Dhjetë lloje ndihme, me shifrat që tregojnë nevojën, kë numërojmë dhe koston për njësi. Kërkim i Plani27, i pakontrolluar; nuk ndikon te programet."
+theme = "analiza"
+file = "data/sources/subvencione/llojet.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Nevoja për subvencione sipas bashkisë", "te-dhenat/katalogu/subvencionet-nevoja/"]]
+[datasets.columns]
+lloji = "Kodi"
+politika_jone = "Politika jonë më e afërt; bosh: asnjë"
+treguesit = "Shifrat që tregojnë nevojën, të ndara me ;"
+kush = "Kush numërohet"
+kosto_njesi_leke = "Kostoja për njësi, në lekë"
+si_llogaritet = "Si është llogaritur"
+
+[[datasets]]
+id = "subvencionet-nevoja"
+title = "Nevoja për subvencione sipas bashkisë"
+description = "Sa duhet çdo lloj subvencioni në çdo bashki dhe sa mund të kushtojë. Kostot tregojnë vetëm rendin e madhësisë. Kërkim i Plani27, i pakontrolluar; nuk ndikon te programet."
+theme = "analiza"
+file = "data/sources/subvencione/nevoja.csv"
+source_label = "Plani27 (data/sources/subvencione/build.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "bashkia"
+[datasets.columns]
+lloji = "Lloji i subvencionit"
+nevoja = "Nevoja, nga 0 në 1"
+niveli = "e lartë nga 0,6; mesatare nga 0,3"
+tregues = "Sa nga shifrat ekzistojnë për bashkinë"
+sa = "Sa njerëz, familje, vende pune ose grante"
+kosto_mije_leke = "Kostoja, në mijë lekë në vit (ngrohja: një herë)"
+ndaj_te_ardhurave_te_veta = "Kostoja si % e të ardhurave të veta të bashkisë (SMP 2024)"
+me_pare = "Çfarë duhet bërë përpara"
+
+[[datasets]]
+id = "subvencionet-shembuj"
+title = "Shembuj subvencionesh nga bashki të tjera"
+description = "Skema të vërteta në Shqipëri dhe në rajon: çfarë jepet, sa dhe kush e paguan, me burimin."
+theme = "qeverisja"
+file = "data/sources/subvencione/shembujt.csv"
+source_label = "Plani27, nga dokumentet dhe lajmet e lidhura"
+licence = "cc-by"
+level = "country"
+used_in = [["Llojet e subvencioneve", "te-dhenat/katalogu/subvencionet-llojet/"]]
+[datasets.columns]
+cfare_jep = "Çfarë jepet"
+kush_paguan = "Kush paguan"
+kontrolli = "Si e kemi lexuar burimin"
+
+# ------------------------------------------------------------------------------------------------ the rules, outside data/ (rules.py, adapt.py)
+
+[[datasets]]
+id = "rregullat-nevojat"
+title = "Nevojat: ku nisin dhe ku janë të plota"
+description = "Çfarë mund t'i mungojë një bashkie dhe shifrat që e tregojnë: nga cila vlerë nis nevoja dhe ku quhet e plotë. Kufijtë i ka vënë Plani27, pa kontroll nga ekspertë."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/needs.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Rregullat", "metodologjia/matrica/rregullat/"]]
+[datasets.columns]
+nevoja = "Nevoja (kodi)"
+treguesi = "Shifra që e tregon"
+synimi = "Nga vjen synimi: top10, mesatarja e dhjetë bashkive më të mira; norma, vlera te nga; bosh, pa synim"
+nga = "Ku nis nevoja kur nuk ka synim top10; p75: vlera nën të cilën janë 75% e bashkive"
+plote = "Ku quhet e plotë"
+pse = "Çfarë tregon shifra"
+
+[[datasets]]
+id = "rregullat"
+title = "Rregullat: kur vlen një politikë"
+description = "Nevoja që plotëson çdo politikë dhe çfarë duhet të jetë e vërtetë që ajo të funksionojë. Gjykim i Plani27, i pakontrolluar nga ekspertë."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/rules.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Rregullat", "metodologjia/matrica/rregullat/"]]
+[datasets.columns]
+politika = "Politika: id-ja te politikat.csv"
+roli = "nevoje: çfarë plotëson; kusht: çfarë duhet; sqaron: si ose ku; lloji: për cilat bashki; zgjedhje: vendim politik; pa-te-dhena: mungon shifra"
+cfare = "Nevoja, treguesi ose lloji i bashkisë"
+nga = "Ku nis të plotësohet kushti"
+plote = "Ku plotësohet krejt"
+pse = "Pse"
+
+[[datasets]]
+id = "raportet-politikat"
+title = "Lidhjet e raporteve dhe çështjeve me politikat"
+description = "Cili studim ose cila çështje e mbështet ose e kërkon një politikë, dhe pse. Lidhjet janë vendosur me dorë dhe presin kontroll."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/evidence.csv"
+source_label = "Plani27, nga studimet dhe çështjet"
+licence = "cc-by"
+level = "country"
+used_in = [["Studimet", "studimet/"], ["Faqja e bashkisë", "{city}/"]]
+[datasets.columns]
+lloji = "studim ose dosje (çështje)"
+id = "Id-ja e studimit ose e çështjes"
+bashkite = "Bashkitë, të ndara me ;; bosh: gjithë vendi"
+politika = "Politika: id-ja te politikat.csv"
+si = "mbeshtet ose kerkon"
+pse = "Çfarë thotë burimi"
+institucioni = "Institucioni, kur nuk është ai i studimit"
+
+[[datasets]]
+id = "raportet-piket"
+title = "Sa pikë jep një raport sipas institucionit"
+description = "Pikët që merr një politikë kur një raport e mbështet ose e kërkon, sipas llojit të institucionit që e shkroi. Të caktuara nga Plani27; vizitori i ndryshon te Cilësimet."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/burimet.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Metodologjia", "metodologjia/"], ["Cilësimet", "cilesimet/"]]
+[datasets.columns]
+lloji = "Lloji i institucionit (kodi)"
+mbeshtet = "Pikë kur e mbështet"
+kerkon = "Pikë kur e kërkon"
+pse = "Pse kaq"
+institucionet = "Institucionet, të ndara me ;"
+
+[[datasets]]
+id = "kompetencat-treguesit"
+title = "Kompetencat e bashkisë dhe shifrat e tyre"
+description = "Cila shifër tregon si ecën çdo kompetencë e bashkisë. Lidhjet janë të Plani27 dhe presin kontroll."
+theme = "qeverisja"
+file = "scripts/local_elections/countries/albania/competences.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Faqja e bashkisë: kompetencat", "{city}/"]]
+[datasets.columns]
+kompetenca = "Kompetenca: id-ja te kompetencat.csv"
+treguesi = "Treguesi"
+roli = "gjendja: tregon si ecën dhe jep ngjyrën; sqaron: vetëm informon"
+pse = "Çfarë tregon"
+
+[[datasets]]
+id = "politikat-e-kryera"
+title = "Politika që bashkia i ka kryer"
+description = "Politika që një bashki i zbaton tashmë, prandaj nuk ia sugjerojmë. Lista mbledh vetëm rastet që kemi gjetur me burim."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/kryera.csv"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faqja e bashkisë: politikat", "{city}/"]]
+[datasets.columns]
+politika = "Politika: id-ja te politikat.csv"
+pse = "Çfarë ka bërë bashkia"
+burimi = "Burimi"
+
+[[datasets]]
+id = "fjalite-e-materialeve"
+title = "Fjalitë e materialeve të fushatës"
+description = "Si shkruhet çdo shifër në materialet e fushatës, me burimin që përmendet."
+theme = "analiza"
+file = "scripts/local_elections/countries/albania/phrases.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+used_in = [["Materialet", "fushata/materiale/"]]
+[datasets.columns]
+treguesi = "Treguesi"
+si = "sa: shifra siç është; mungon: sa mungon deri në 100%; renie: ulja; per-1500: banorë për një punonjës"
+teksti = "Fjalia; {mesi} është vlera e bashkisë së mesit"
+burimi = "Burimi siç shkruhet në material"
+
+# ------------------------------------------------------------------------------------------------ how steady the programmes are (npm run sensitivity)
+
+[[datasets]]
+id = "qendrueshmeria-bashkite"
+title = "Qëndrueshmëria e programeve sipas bashkisë"
+description = "Sa nga politikat e çdo programi mbeten kur ndryshojmë pak shifrat, kufijtë ose vendimet tona. 1: mbeten të gjitha."
+theme = "analiza"
+file = "data/generated/sensitivity/cities.csv"
+source_label = "Plani27 (scripts/local_elections/sensitivity.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "place"
+used_in = [["Qëndrueshmëria", "metodologjia/qendrueshmeria/"]]
+[datasets.columns]
+shifrat = "Me gabime të rastit në shifra"
+kufijte = "Me kufij të tjerë të nevojave"
+vendimet = "Me vendime të tjera tonat"
+rendi = "Me renditje tjetër mes politikave baras"
+te-gjitha = "Të gjitha njëherësh"
+
+[[datasets]]
+id = "qendrueshmeria-politikat"
+title = "Qëndrueshmëria e çdo politike"
+description = "Sa shpesh mbetet ose hyn çdo politikë në programin e bashkisë kur ndryshojnë shifrat, kufijtë ose vendimet. 1: gjithmonë."
+theme = "analiza"
+file = "data/generated/sensitivity/policies.csv"
+source_label = "Plani27 (scripts/local_elections/sensitivity.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "place"
+used_in = [["Qëndrueshmëria", "metodologjia/qendrueshmeria/"]]
+[datasets.columns]
+policy = "Politika: id-ja te politikat.csv"
+slot = "program: është në program; jashte: hyn vetëm në disa prova"
+why = "Pse u zgjodh"
+need = "Nevoja e parë që plotëson"
+shifrat = "Me gabime të rastit në shifra"
+kufijte = "Me kufij të tjerë të nevojave"
+vendimet = "Me vendime të tjera tonat"
+rendi = "Me renditje tjetër mes politikave baras"
+te-gjitha = "Të gjitha njëherësh"
+
+[[datasets]]
+id = "qendrueshmeria-provat"
+title = "Provat e metodës, një nga një"
+description = "Çdo provë ndryshon një vendim, një kufi ose heq një burim, dhe tregon në sa bashki ndryshon programi."
+theme = "analiza"
+file = "data/generated/sensitivity/tests.csv"
+source_label = "Plani27 (scripts/local_elections/sensitivity.py)"
+licence = "cc-by"
+level = "country"
+used_in = [["Qëndrueshmëria", "metodologjia/qendrueshmeria/"]]
+[datasets.columns]
+lloji = "vendim, kufi (i një nevoje), burim (pa të) ose raporte"
+ana = "poshte, larte ose pa"
+nga = "Vlera e sotme"
+ne = "Vlera e provës"
+bashki = "Në sa bashki ndryshon programi"
+mbetet = "Pjesa e politikave që mbeten, mesatarisht"
+ndalon = "Bashkitë ku metoda nuk jep program me këtë vlerë"
+
+# ------------------------------------------------------------------------------------------------ templates
+
+[[datasets]]
+id = "pikat-kontrolli-model"
+title = "Model: kontrolli i pikave të hartës"
+description = "Kolonat për të krahasuar një listë zyrtare shërbimesh me OpenStreetMap. Është model bosh, pa të dhëna."
+theme = "sherbimet"
+file = "data/sources/conflation-review-template.csv"
+source_label = "Plani27"
+licence = "cc-by"
+level = "country"
+
+# ------------------------------------------------------------------------------------------------ JSON files, as tables and maps (jsontables.py)
+
+[[datasets]]
+id = "mbulimi-bashkite"
+title = "Mbulimi me shërbime, sipas bashkisë"
+description = "Sa shërbime ka çdo bashki në OpenStreetMap, sa nga banimi i arrin në këmbë dhe treguesi i përgjithshëm. Harta e vjetër, 61 bashki. Një shërbim që mungon në hartë del si mungesë."
+theme = "sherbimet"
+file = "data/generated/national.json"
+table = "bashkite"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Mbulimi me shërbime", "aksesi/"], ["Faqja e bashkisë", "{city}/"]]
+[datasets.columns]
+indeksi = "Treguesi i mbulimit, 0–100"
+renditja = "Vendi sipas treguesit; 1: më i miri"
+banore = "Banorë, sipas burimit në kolonën tjetër; jo gjithmonë censi 2023"
+burimi_i_banoreve = "Nga vjen numri i banorëve"
+siperfaqja_km2 = "Sipërfaqja, km²"
+banesa = "Ndërtesa banimi në hartë"
+korsi_biciklete_km = "Korsi biçikletash, km"
+numri_kopshte = "Sa ka në hartë: çerdhe dhe kopshte"
+mbulimi_kopshte = "% e sipërfaqes së banimit që e arrin në këmbë: çerdhe dhe kopshte"
+km2_pa_kopshte = "Sipërfaqe banimi që nuk e arrin, km²: çerdhe dhe kopshte"
+vleresuar_kopshte = "% e shërbimeve me vlerësim cilësie: çerdhe dhe kopshte"
+numri_shkolla = "Sa ka në hartë: shkolla"
+mbulimi_shkolla = "% e sipërfaqes së banimit që e arrin në këmbë: shkolla"
+km2_pa_shkolla = "Sipërfaqe banimi që nuk e arrin, km²: shkolla"
+vleresuar_shkolla = "% e shërbimeve me vlerësim cilësie: shkolla"
+numri_shendeti = "Sa ka në hartë: shëndeti"
+mbulimi_shendeti = "% e sipërfaqes së banimit që e arrin në këmbë: shëndeti"
+km2_pa_shendeti = "Sipërfaqe banimi që nuk e arrin, km²: shëndeti"
+vleresuar_shendeti = "% e shërbimeve me vlerësim cilësie: shëndeti"
+numri_gjelberim = "Sa ka në hartë: parqe dhe lulishte"
+mbulimi_gjelberim = "% e sipërfaqes së banimit që e arrin në këmbë: parqe dhe lulishte"
+km2_pa_gjelberim = "Sipërfaqe banimi që nuk e arrin, km²: parqe dhe lulishte"
+vleresuar_gjelberim = "% e shërbimeve me vlerësim cilësie: parqe dhe lulishte"
+numri_loje = "Sa ka në hartë: kënde lojërash dhe sport"
+mbulimi_loje = "% e sipërfaqes së banimit që e arrin në këmbë: kënde lojërash dhe sport"
+km2_pa_loje = "Sipërfaqe banimi që nuk e arrin, km²: kënde lojërash dhe sport"
+vleresuar_loje = "% e shërbimeve me vlerësim cilësie: kënde lojërash dhe sport"
+numri_transport = "Sa ka në hartë: stacione"
+mbulimi_transport = "% e sipërfaqes së banimit që e arrin në këmbë: stacione"
+km2_pa_transport = "Sipërfaqe banimi që nuk e arrin, km²: stacione"
+vleresuar_transport = "% e shërbimeve me vlerësim cilësie: stacione"
+numri_kulture = "Sa ka në hartë: kultura"
+mbulimi_kulture = "% e sipërfaqes së banimit që e arrin në këmbë: kultura"
+km2_pa_kulture = "Sipërfaqe banimi që nuk e arrin, km²: kultura"
+vleresuar_kulture = "% e shërbimeve me vlerësim cilësie: kultura"
+numri_ndricimi = "Sa ka në hartë: ndriçimi"
+mbulimi_ndricimi = "% e sipërfaqes së banimit që e arrin në këmbë: ndriçimi"
+km2_pa_ndricimi = "Sipërfaqe banimi që nuk e arrin, km²: ndriçimi"
+vleresuar_ndricimi = "% e shërbimeve me vlerësim cilësie: ndriçimi"
+numri_tualete = "Sa ka në hartë: tualete publike"
+mbulimi_tualete = "% e sipërfaqes së banimit që e arrin në këmbë: tualete publike"
+km2_pa_tualete = "Sipërfaqe banimi që nuk e arrin, km²: tualete publike"
+vleresuar_tualete = "% e shërbimeve me vlerësim cilësie: tualete publike"
+
+[[datasets]]
+id = "mbulimi-bashkite-2027"
+title = "Mbulimi me shërbime në bashkitë që bashkohen"
+description = "E njëjta tabelë për 13 bashkitë e reja të reformës së tetorit 2026, të llogaritura nga njësitë e bashkive që bashkohen."
+theme = "sherbimet"
+file = "data/generated/analysis/merged.json"
+table = "bashkite-2027"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Mbulimi me shërbime", "aksesi/"], ["Faqja e bashkisë", "{city}/"]]
+[datasets.columns]
+bashkon = "Bashkitë e vjetra, të ndara me ;"
+indeksi = "Treguesi i mbulimit, 0–100"
+renditja = "Vendi sipas treguesit; 1: më i miri"
+banore = "Banorë, sipas burimit në kolonën tjetër; jo gjithmonë censi 2023"
+burimi_i_banoreve = "Nga vjen numri i banorëve"
+siperfaqja_km2 = "Sipërfaqja, km²"
+banesa = "Ndërtesa banimi në hartë"
+korsi_biciklete_km = "Korsi biçikletash, km"
+numri_kopshte = "Sa ka në hartë: çerdhe dhe kopshte"
+mbulimi_kopshte = "% e sipërfaqes së banimit që e arrin në këmbë: çerdhe dhe kopshte"
+km2_pa_kopshte = "Sipërfaqe banimi që nuk e arrin, km²: çerdhe dhe kopshte"
+vleresuar_kopshte = "% e shërbimeve me vlerësim cilësie: çerdhe dhe kopshte"
+numri_shkolla = "Sa ka në hartë: shkolla"
+mbulimi_shkolla = "% e sipërfaqes së banimit që e arrin në këmbë: shkolla"
+km2_pa_shkolla = "Sipërfaqe banimi që nuk e arrin, km²: shkolla"
+vleresuar_shkolla = "% e shërbimeve me vlerësim cilësie: shkolla"
+numri_shendeti = "Sa ka në hartë: shëndeti"
+mbulimi_shendeti = "% e sipërfaqes së banimit që e arrin në këmbë: shëndeti"
+km2_pa_shendeti = "Sipërfaqe banimi që nuk e arrin, km²: shëndeti"
+vleresuar_shendeti = "% e shërbimeve me vlerësim cilësie: shëndeti"
+numri_gjelberim = "Sa ka në hartë: parqe dhe lulishte"
+mbulimi_gjelberim = "% e sipërfaqes së banimit që e arrin në këmbë: parqe dhe lulishte"
+km2_pa_gjelberim = "Sipërfaqe banimi që nuk e arrin, km²: parqe dhe lulishte"
+vleresuar_gjelberim = "% e shërbimeve me vlerësim cilësie: parqe dhe lulishte"
+numri_loje = "Sa ka në hartë: kënde lojërash dhe sport"
+mbulimi_loje = "% e sipërfaqes së banimit që e arrin në këmbë: kënde lojërash dhe sport"
+km2_pa_loje = "Sipërfaqe banimi që nuk e arrin, km²: kënde lojërash dhe sport"
+vleresuar_loje = "% e shërbimeve me vlerësim cilësie: kënde lojërash dhe sport"
+numri_transport = "Sa ka në hartë: stacione"
+mbulimi_transport = "% e sipërfaqes së banimit që e arrin në këmbë: stacione"
+km2_pa_transport = "Sipërfaqe banimi që nuk e arrin, km²: stacione"
+vleresuar_transport = "% e shërbimeve me vlerësim cilësie: stacione"
+numri_kulture = "Sa ka në hartë: kultura"
+mbulimi_kulture = "% e sipërfaqes së banimit që e arrin në këmbë: kultura"
+km2_pa_kulture = "Sipërfaqe banimi që nuk e arrin, km²: kultura"
+vleresuar_kulture = "% e shërbimeve me vlerësim cilësie: kultura"
+numri_ndricimi = "Sa ka në hartë: ndriçimi"
+mbulimi_ndricimi = "% e sipërfaqes së banimit që e arrin në këmbë: ndriçimi"
+km2_pa_ndricimi = "Sipërfaqe banimi që nuk e arrin, km²: ndriçimi"
+vleresuar_ndricimi = "% e shërbimeve me vlerësim cilësie: ndriçimi"
+numri_tualete = "Sa ka në hartë: tualete publike"
+mbulimi_tualete = "% e sipërfaqes së banimit që e arrin në këmbë: tualete publike"
+km2_pa_tualete = "Sipërfaqe banimi që nuk e arrin, km²: tualete publike"
+vleresuar_tualete = "% e shërbimeve me vlerësim cilësie: tualete publike"
+
+[[datasets]]
+id = "mbulimi-njesite"
+title = "Mbulimi me shërbime, sipas njësisë"
+description = "Numri i shërbimeve dhe mbulimi për çdo njësi administrative, me vendbanimet e saj. Kufijtë janë te Njësitë administrative."
+theme = "sherbimet"
+file = "data/generated/cities"
+table = "njesite"
+source = "osm"
+licence = "odbl"
+level = "unit"
+place = "njesia"
+used_in = [["Faqja e bashkisë: renditja e njësive", "{city}/#renditja"]]
+[datasets.columns]
+njesia = "Njësia: bashkia/njësia"
+indeksi = "Treguesi i mbulimit, 0–100"
+renditja = "Vendi sipas treguesit; 1: më i miri"
+banore = "Banorë, sipas burimit në kolonën tjetër; jo gjithmonë censi 2023"
+burimi_i_banoreve = "Nga vjen numri i banorëve"
+siperfaqja_km2 = "Sipërfaqja, km²"
+banesa = "Ndërtesa banimi në hartë"
+korsi_biciklete_km = "Korsi biçikletash, km"
+numri_kopshte = "Sa ka në hartë: çerdhe dhe kopshte"
+mbulimi_kopshte = "% e sipërfaqes së banimit që e arrin në këmbë: çerdhe dhe kopshte"
+vleresuar_kopshte = "% e shërbimeve me vlerësim cilësie: çerdhe dhe kopshte"
+numri_shkolla = "Sa ka në hartë: shkolla"
+mbulimi_shkolla = "% e sipërfaqes së banimit që e arrin në këmbë: shkolla"
+vleresuar_shkolla = "% e shërbimeve me vlerësim cilësie: shkolla"
+numri_shendeti = "Sa ka në hartë: shëndeti"
+mbulimi_shendeti = "% e sipërfaqes së banimit që e arrin në këmbë: shëndeti"
+vleresuar_shendeti = "% e shërbimeve me vlerësim cilësie: shëndeti"
+numri_gjelberim = "Sa ka në hartë: parqe dhe lulishte"
+mbulimi_gjelberim = "% e sipërfaqes së banimit që e arrin në këmbë: parqe dhe lulishte"
+vleresuar_gjelberim = "% e shërbimeve me vlerësim cilësie: parqe dhe lulishte"
+numri_loje = "Sa ka në hartë: kënde lojërash dhe sport"
+mbulimi_loje = "% e sipërfaqes së banimit që e arrin në këmbë: kënde lojërash dhe sport"
+vleresuar_loje = "% e shërbimeve me vlerësim cilësie: kënde lojërash dhe sport"
+numri_transport = "Sa ka në hartë: stacione"
+mbulimi_transport = "% e sipërfaqes së banimit që e arrin në këmbë: stacione"
+vleresuar_transport = "% e shërbimeve me vlerësim cilësie: stacione"
+numri_kulture = "Sa ka në hartë: kultura"
+mbulimi_kulture = "% e sipërfaqes së banimit që e arrin në këmbë: kultura"
+vleresuar_kulture = "% e shërbimeve me vlerësim cilësie: kultura"
+numri_ndricimi = "Sa ka në hartë: ndriçimi"
+mbulimi_ndricimi = "% e sipërfaqes së banimit që e arrin në këmbë: ndriçimi"
+vleresuar_ndricimi = "% e shërbimeve me vlerësim cilësie: ndriçimi"
+numri_tualete = "Sa ka në hartë: tualete publike"
+mbulimi_tualete = "% e sipërfaqes së banimit që e arrin në këmbë: tualete publike"
+vleresuar_tualete = "% e shërbimeve me vlerësim cilësie: tualete publike"
+lloji = "urban ose rural"
+banesa_per_km2 = "Ndërtesa banimi për km²"
+vendbanimet = "Vendbanimet, të ndara me ;"
+
+[[datasets]]
+id = "sherbimet-rregullat"
+title = "Si i lexojmë shërbimet nga harta"
+description = "Për çdo shërbim: cilat etiketa të OpenStreetMap numërohen dhe sa larg quhet në këmbë."
+theme = "sherbimet"
+file = "data/generated/analysis/pillars.json"
+table = "sherbimet"
+source_label = "Plani27 (scripts/local_elections/countries/albania/pillars.toml)"
+licence = "cc-by"
+level = "country"
+used_in = [["Si llogaritet", "metodologjia/#llogaritjet"]]
+[datasets.columns]
+sherbimi = "Shërbimi (kodi)"
+cfare = "Çfarë përfshin"
+rregulli_osm = "Etiketat e OpenStreetMap"
+metra = "Largësia më e madhe në këmbë, metra"
+minuta = "E njëjta largësi, në minuta"
+ne_indeks = "po: hyn te treguesi i mbulimit"
+ne_perparesi = "po: hyn te mungesat kryesore"
+
+[[datasets]]
+id = "bashkite-kufijte"
+title = "Kufijtë e 61 bashkive"
+description = "Kufijtë e bashkive të hartës së vjetër, të thjeshtuar për hartat e faqes, me treguesin e mbulimit."
+theme = "sherbimet"
+file = "public/data/albania.json"
+table = "kufijte"
+source = "osm"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Harta", "harta/"]]
+[datasets.columns]
+indeksi = "Treguesi i mbulimit, 0–100"
+
+[[datasets]]
+id = "morfologjia-njesite"
+title = "Si është ndërtuar çdo njësi e Tiranës"
+description = "Llojet e zonave, ndërtesat dhe rrugët e çdo njësie administrative. Vetëm Tirana për tani."
+theme = "sherbimet"
+file = "data/generated/morphology/tirane.json"
+table = "morfologjia-njesite"
+source_label = "OpenStreetMap (ODbL), Microsoft Building Footprints (CDLA 2.0) dhe WSF3D, DLR (CC BY 4.0), përpunuar nga Plani27"
+licence = "odbl"
+level = "unit"
+place = "njesia"
+used_in = [["Profilet e njësive", "metodologjia/profilet/njesite/"]]
+[datasets.columns]
+lloji = "urban ose rural"
+ndertesa = "Ndërtesa"
+mungojne_ne_osm = "% e ndërtesave që mungojnë në OpenStreetMap"
+e_banuar = "% e njësisë që është e banuar"
+ndertesa_per_ha = "Ndërtesa për hektar të banuar"
+mbulimi = "% e tokës së banuar nën ndërtesa"
+ndertesa_mesatare_m2 = "Ndërtesa e mesit, m²"
+rruge_pa_krye = "% e skajeve të rrugëve pa dalje"
+rruge_km = "Rrugë për makina, km"
+fjali = "Përmbledhja"
+qender = "% qendër e dendur"
+pallate = "% pallate"
+shtepi = "% shtëpi të dendura"
+shperndara = "% shtëpi të shpërndara"
+fshat = "% fshat"
+hangare = "% hangarë dhe magazina"
+
+[[datasets]]
+id = "morfologjia-zonat"
+title = "Llojet e zonave në Tiranë"
+description = "Katrorë 200 × 200 m me ndërtesa, secili me llojin e vet: nga qendra e dendur te fshati. Ndarja është e Plani27."
+theme = "sherbimet"
+file = "data/generated/morphology/tirane.json"
+table = "morfologjia-zonat"
+source_label = "OpenStreetMap (ODbL), Microsoft Building Footprints (CDLA 2.0) dhe WSF3D, DLR (CC BY 4.0), përpunuar nga Plani27"
+licence = "odbl"
+level = "municipality"
+place = "bashkia"
+used_in = [["Profilet e njësive", "metodologjia/profilet/njesite/"]]
+[datasets.columns]
+lloji = "Lloji i zonës"
+ndertesa = "Ndërtesa në katror"
+mbulimi = "% e katrorit nën ndërtesa"
+
+[[datasets]]
+id = "programme-arsyet"
+title = "Programi i çdo bashkie, me arsyet"
+description = "Pse u zgjodh çdo politikë e programit: nevojat dhe shifrat, ku të nisë, raportet, grantet e hapura. Zgjedhjet janë draft dhe presin kontroll."
+theme = "analiza"
+file = "data/generated/adapt/programmes.json"
+table = "programet"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faqja e bashkisë: politikat", "{city}/"]]
+[datasets.columns]
+politika = "Politika: id-ja te politikat.csv"
+lloji = "berthame: e ka çdo program; politike: zgjedhur për këtë bashki"
+pse = "Arsyeja e zgjedhjes (kodi)"
+prova = "Sa e sigurt është nevoja (kodi): konfirmuar, nga dy burime a më shumë; nje-burim; kunder, burimet nuk pajtohen"
+per_t_u_kontrolluar = "Çfarë duhet kontrolluar: harta ose banorët"
+nevojat = "Nevojat që plotëson"
+shifrat = "Treguesi = vlera këtu"
+synimet = "Treguesi = vlera që synohet"
+ku = "Njësitë ku të nisë"
+si = "Shënime për mënyrën"
+raportet = "Studimet dhe çështjet pas saj"
+piket_e_raporteve = "Pikë nga raportet"
+thirrjet = "Skemat e granteve që mund ta financojnë"
+bere_me_pare = "Projekte të ngjashme në këtë bashki"
+ne_vend_te = "Politika të tjera për të njëjtën nevojë"
+
+[[datasets]]
+id = "programme-jashte"
+title = "Problemet që nuk hynë në program"
+description = "Problemet e gjetura në çdo bashki që programi nuk i trajton me politikë më vete, dhe pse."
+theme = "analiza"
+file = "data/generated/adapt/programmes.json"
+table = "jashte-programit"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "bashkia"
+used_in = [["Faqja e bashkisë: politikat", "{city}/"]]
+[datasets.columns]
+problemi = "Problemi"
+pse = "Pse mbeti jashtë"
+
+[[datasets]]
+id = "materialet-shifrat"
+title = "Shifrat e materialeve të fushatës"
+description = "Fjalia me shifër që shoqëron çdo politikë në materialet e çdo bashkie, me burimin."
+theme = "analiza"
+file = "data/generated/adapt/materials.json"
+table = "materialet"
+source_label = "Plani27 (scripts/local_elections/adapt.py)"
+licence = "cc-by-osm"
+level = "municipality"
+place = "bashkia"
+used_in = [["Materialet", "fushata/materiale/"]]
+[datasets.columns]
+politika = "Politika: id-ja te politikat.csv"
+shifra = "Shifra"
+fjalia = "Fjalia pas shifrës"
+burimi = "Burimi siç shkruhet në material"
+ne_krye = "po: një nga problemet kryesore të materialit"
+
+[[datasets]]
+id = "kornizat-parimet"
+title = "Kornizat, parimet dhe ekspertizat"
+description = "Kodet që përdor lista e politikave: kornizat evropiane, parimet Flamingo, 12 parimet e qeverisjes së mirë dhe fushat e ekspertizës."
+theme = "analiza"
+file = "data/generated/analysis/spec.json"
+table = "kornizat"
+source_label = "Plani27 (scripts/local_elections/countries/albania/programme.toml)"
+licence = "cc-by"
+level = "country"
+used_in = [["Kornizat", "metodologjia/kornizat/"]]
+[datasets.columns]
+lloji = "korniza, parim-flamingo, parim-qeverisjeje ose ekspertiza"
+id = "Kodi te politikat.csv"
+shpjegimi = "Kush e boton, ose shpjegimi"
+
+[[datasets]]
+id = "qendrueshmeria-permbledhje"
+title = "Qëndrueshmëria e programeve: përmbledhja"
+description = "Shifrat kryesore të provës së metodës."
+theme = "analiza"
+file = "data/generated/sensitivity/summary.json"
+table = "qendrueshmeria"
+source_label = "Plani27 (scripts/local_elections/sensitivity.py)"
+licence = "cc-by"
+level = "country"
+used_in = [["Qëndrueshmëria", "metodologjia/qendrueshmeria/"]]
+[datasets.columns]
+cfare = "mbetet: pjesa e politikave që mbeten, sipas llojit të provës; prova: sa prova u bënë; politika: sa gjithsej, të qëndrueshme (steady) dhe të lëkundura (shaky); doli: pse dolën politikat"
+id = "Kodi"
+vlera = "Vlera"
+
+[[datasets]]
+id = "indeksi-i-lekundjes"
+title = "Indeksi i lëkundjes"
+description = "Sa e hapur duket gara e 2027 në çdo bashki të hartës së re, nga 0 në 100: mesatarja e katër pjesëve. Është tregues nga të dhënat tona, jo parashikim."
+theme = "zgjedhjet"
+file = "data/generated/analysis/swing.json"
+table = "lekundja"
+source_label = "Plani27 (scripts/local_elections/swing.py)"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Lëkundja", "zgjedhjet/lekundja/"]]
+[datasets.columns]
+bashkon = "Bashkitë e vjetra që bashkohen"
+indeksi = "0: e vendosur; 100: e hapur"
+ndryshime = "Sa shpesh ka ndryshuar krahu që qeveris, 0–100"
+ngushtesia = "Sa ngushtë u nda këshilli në 2023, 0–100"
+hapesira = "% e vendeve të këshillit jashtë PS dhe PD"
+dobesia = "Raste dhe ngjarje që nga zgjedhjet e fundit, 0–100"
+krahet = "Krahu në 2003, 2007, 2011, 2015, 2023 dhe sot; | ndan bashkitë e vjetra; ?: nuk dihet"
+sa_ndryshime = "Ndryshime krahu"
+nga_krahasime = "Nga sa krahasime"
+vende_ps = "Vende në këshill 2023: PS"
+vende_pd = "Vende në këshill 2023: PD"
+vende_tjeter = "Vende në këshill 2023: të tjerë"
+vende_total = "Vende gjithsej"
+raste = "Raste të dokumentuara"
+ngjarje = "Ngjarje në këshill ose bashki"
+
+[[datasets]]
+id = "skandalet"
+title = "Rastet e dokumentuara në bashki"
+description = "Raste për kryetarë dhe bashki, me fazën dhe burimin. Një hetim ose akuzë nuk është dënim, dhe vendimet mund të ndryshojnë në apel. Të gjitha presin kontrollin e redaksisë."
+theme = "zgjedhjet"
+file = "data/editorial/sheets.json"
+table = "skandalet"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Rastet", "flamingot/"], ["Faqja e bashkisë", "{city}/"]]
+[datasets.columns]
+bashkia = "Bashkia e vjetër (61)"
+burimi_emri = "Burimet"
+burimi = "Lidhjet"
+data = "Kur ndodhi ose u raportua"
+faza = "raportim, hetim, akuzë, gjykim, vendim ose mbyllur"
+personat = "Zyrtarët që përmend rasti"
+statusi = "draft: pret kontrollin e redaksisë"
+
+[[datasets]]
+id = "ngjarjet"
+title = "Ngjarjet në krye të bashkive"
+description = "Zgjedhje të pjesshme, dorëheqje, shkarkime dhe vendime gjykate, me burim. Presin kontrollin e redaksisë."
+theme = "zgjedhjet"
+file = "data/editorial/sheets.json"
+table = "ngjarjet"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Përditësimet", "zgjedhjet/perditesimet/"]]
+[datasets.columns]
+bashkia = "Bashkia e vjetër (61)"
+burimi_emri = "Burimet"
+burimi = "Lidhjet"
+data = "Data"
+lloji = "zgjedhje, dorëheqje, shkarkim, gjykatë ose tjetër"
+personat = "Personat"
+statusi = "draft: pret kontrollin e redaksisë"
+
+[[datasets]]
+id = "mandatet"
+title = "Kush e ka drejtuar çdo bashki që nga 2015"
+description = "Mandatet e kryetarëve, me partinë dhe si erdhën në detyrë."
+theme = "zgjedhjet"
+file = "data/editorial/sheets.json"
+table = "mandatet"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Zgjedhjet", "zgjedhjet/"]]
+[datasets.columns]
+bashkia = "Bashkia e vjetër (61)"
+burimi_emri = "Burimet"
+burimi = "Lidhjet"
+nga = "Nga viti ose data"
+deri = "Deri; bosh: në detyrë"
+kryetari = "Kryetari; bosh kur nuk e kemi emrin"
+si = "Si erdhi në detyrë: pas …"
+shenim = "Shënim"
+
+[[datasets]]
+id = "kryetaret-sot"
+title = "Kryetarët e sotëm dhe të mëparshëm"
+description = "Kryetarët e bashkive me partinë dhe karrierën publike, vetëm ata me burim. Presin kontrollin e redaksisë."
+theme = "zgjedhjet"
+file = "data/editorial/sheets.json"
+table = "kryetaret"
+source_label = "Plani27, me burim për çdo rresht"
+licence = "cc-by"
+level = "municipality"
+place = "bashkia"
+used_in = [["Zgjedhjet", "zgjedhjet/"]]
+[datasets.columns]
+bashkia = "Bashkia e vjetër (61)"
+burimi_emri = "Burimet"
+burimi = "Lidhjet"
+roli = "Roli"
+ne_detyre = "po: në detyrë; jo: i mëparshëm"
+karriera = "Vitet dhe detyrat, të ndara me ;"
+statusi = "draft: pret kontrollin e redaksisë"

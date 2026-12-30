@@ -5,8 +5,14 @@
     rules.csv       the need each policy answers, and what must hold for it to work
     (all three in countries/<id>/; the policies themselves are in data/politikat.csv)
 
-A figure speaks from `nga`, where the need starts, to `plote`, where it is full, straight between them. A limit is a number, or
-`p50`: that percentile of the municipalities, for figures with no natural limit.
+A need is the distance to a target. A figure speaks from the target, where there is no need, to `plote`, where the need is full, straight between
+them. `synimi` in needs.csv says which target:
+
+    top10   the average of the TOP municipalities that do best (target(), below): what others already reach (maintainer, 29 December 2026)
+    norma   `nga`, a norm or a law, where the best figures are no aim: the smallest classes are in villages that empty
+    empty   `nga`, for what no municipality can move (how many are old, poor or have a car): it says who needs help, and is no target
+
+A limit is a number, or `p50`: that percentile of the municipalities, for figures with no natural limit.
 
 Several figures may show the same need, so that no single source decides:
 
@@ -42,12 +48,13 @@ from . import profiles, spec as specs
 
 PILOT = ["tirane", "durres", "bulqize"]  # the cities written out in pilot.md, to read the drafts
 
-THEMES = {"ekonomia", "familja", "mjedisi", "qeverisja", "rruget", "siguria", "strehimi", "transporti"}
+THEMES = {"ekonomia", "familja", "infrastruktura", "mjedisi", "qeverisja", "rruget", "siguria", "strehimi", "transporti"}
 STATES = {"fort": "Vlen fort", "pjeserisht": "Vlen pjesërisht", "jo": "Nuk vlen", "pa-shifer": "I shkon, nevoja e pamatur",
           "zgjedhje": "Zgjedhje politike"}
 PROOF = {"konfirmuar": "konfirmuar", "nje-burim": "vetëm një burim", "kunder": "burimet nuk përputhen"}
 AGREE = 0.5  # sources more than half the scale apart disagree
 STRONG, NONE = 0.67, 0.10  # from here it applies strongly; below this it does not
+TOP = 10  # the target is the average of this many municipalities, those with the best figures
 SHOWN = 10  # an indicator with figures for fewer municipalities is only listed
 MIN_POINTS = 30  # fewer businesses on the map say nothing about their mix (as in src/data/treguesit/ekonomia.ts)
 POINTS = {"trade": "tregti", "food": "ushqim-pije", "office": "zyra-sherbime", "vehicles": "automjete", "lodging": "akomodim",
@@ -58,6 +65,7 @@ SERVICES = {"transport": "04570", "housing": "10661", "development": "04130", "a
 TRANSFERS = {"fire": "zjarri", "roads": "rruget", "social": "sociale", "irrigation": "ujitja", "forests": "pyjet", "waste": "mbetjet", "total": "totali"}
 #: Cases that are in the city but not about its municipality: another office, a private dispute.
 NOT_ITS_OWN = {"shkoder-kesh", "shkoder-rrjolli", "kruje-legalizimi"}
+FURTHEST = 3  # how far past `plote` a figure still counts for severity, as a multiple of the way from `nga`: one source must not outweigh the rest
 FEW = 20  # a unit is without a service when less than this % of its homes reach it
 
 
@@ -82,6 +90,9 @@ def derived(root: Path, files: dict[str, Path], parts: dict[str, list[str]], peo
     points = {r["bashkia"]: r for r in profiles._rows(sources / "pikat/bashkite.csv")}
     transfers = {r["slug"]: r for r in profiles._rows(sources / "buxheti/transfertat.csv")}
     jobs = {r["prefecture"]: r for r in profiles._rows(sources / "instat/lfs-2025-prefectures.csv")}
+    posts = {r["bashkia"]: float(r["vende_bosh"]) for r in profiles._rows(sources / "shendeti/spitalet-vende-bosh.csv") if r["e_fundit"] == "po"}
+    operations = {r["bashkia"]: (float(r["operacione_2024"]), float(r["plani_2024"])) for r in profiles._rows(sources / "shendeti/operacionet.csv")}
+    climate = {r["bashkia"]: r for r in profiles._rows(sources / "klima/klima.csv")}
     region = {r["id"]: r["parent"].split(":")[-1] for r in profiles._rows(files["layers"] / "places.csv") if r["level"] == "municipality"}
     eu = Counter(r["bashkia"] for r in profiles._rows(sources / "grantet/projektet.csv"))
     donors = profiles._rows(sources / "grantet/donatoret.csv")
@@ -140,7 +151,14 @@ def derived(root: Path, files: dict[str, Path], parts: dict[str, list[str]], peo
             values[f"points.{name}_km2"][p] = total(points, column)
         if (km2 := total(nature, "e_mbrojtur_km2")) is not None:
             values["territory.protected_share"][p] = 100 * km2 / total(nature, "siperfaqja_km2")
+        for name, column in (("summer_max", "max_muaji_i_nxehte"), ("winter_min", "min_muaji_i_ftohte")):
+            values[f"climate.{name}"][p] = sum(float(climate[o][column]) * people[o] for o in olds) / everyone
+        values["climate.high_village_min"][p] = min(float(climate[o]["min_fshati_i_larte"]) for o in olds)  # one hard winter is enough
         own = [r for r in donors if r["bashkia"] in olds]
+        if any(o in posts for o in olds):  # no figure where there is no hospital, or no recent notice
+            values["services.hospital_open_posts"][p] = sum(posts.get(o, 0) for o in olds)
+        if any(o in operations for o in olds):
+            values["services.hospital_operations"][p] = 100 * sum(operations[o][0] for o in olds if o in operations) / sum(operations[o][1] for o in olds if o in operations)
         values["dosja.cases"][p] = sum(tried[o] for o in olds)
         values["grants.eu_projects"][p] = sum(eu[o] for o in olds)
         values["grants.donor_projects"][p] = len(own)
@@ -169,6 +187,8 @@ def check(rules: list[dict], needs: list[dict], indicators: dict[str, dict], pol
             bad.append(f"{at}: name or theme")
         if not r["pse"]:
             bad.append(f"{at}: no reason")
+        if r["synimi"] not in ("", "top10", "norma"):
+            bad.append(f"{at}: `synimi` is top10, norma or empty")
         if not r["treguesi"]:
             continue
         if r["treguesi"] in used:
@@ -217,14 +237,32 @@ def check(rules: list[dict], needs: list[dict], indicators: dict[str, dict], pol
         raise ValueError("\n".join(bad))
 
 
-def degree(x: float, row: dict, known: dict[str, float]) -> float:
-    """How far a figure has gone from `nga` to `plote`, 0 to 1."""
+def target(row: dict, ind: dict, known: dict[str, float]) -> dict:
+    """The row of needs.csv with the target in place of `nga`. When even the best are past the point where the need is full, it is full at the worst figure."""
+    if row["synimi"] != "top10" or not known:
+        return row
+    up = ind["kahu"] == "lart"
+    best = sorted(known.values(), reverse=up)
+    aim = statistics.mean(best[:TOP])
+    full = row["plote"] if row["plote"][0] != "p" else str(statistics.quantiles(known.values(), n=100, method="inclusive")[int(row["plote"][1:]) - 1])
+    if (float(full) >= aim) if up else (float(full) <= aim):
+        full = str(best[-1])
+    return {**row, "nga": f"{aim:.4f}".rstrip("0").rstrip("."), "plote": full}
+
+
+def aimed(rows: list[dict], indicators: dict, values: dict, places: list[str]) -> list[dict]:
+    """needs.csv with the targets in it."""
+    return [target(r, indicators[r["treguesi"]], {p: v for p, v in values.get(r["treguesi"], {}).items() if p in places}) if r["treguesi"] else r for r in rows]
+
+
+def degree(x: float, row: dict, known: dict[str, float], most: float = 1.0) -> float:
+    """How far a figure has gone from `nga` to `plote`, 0 to 1; with a higher `most`, also how far past it."""
     def limit(s: str) -> float:
         return statistics.quantiles(known.values(), n=100, method="inclusive")[int(s[1:]) - 1] if s[0] == "p" else float(s)
     lo, hi = limit(row["nga"]), limit(row["plote"])
     if hi == lo:
         raise ValueError(f"{row}: both limits are {number(lo)} on these figures")
-    return max(0.0, min(1.0, (x - lo) / (hi - lo)))
+    return max(0.0, min(most, (x - lo) / (hi - lo)))
 
 
 def shown(ind: dict, place: str, values: dict, detail: dict) -> str:
@@ -233,8 +271,8 @@ def shown(ind: dict, place: str, values: dict, detail: dict) -> str:
 
 
 def measure(need: list[dict], place: str, values: dict, detail: dict, indicators: dict) -> dict:
-    """One need in one place: its degree, how sure it is, and what each source says."""
-    by_source, regional, said, without = defaultdict(list), set(), [], []
+    """One need in one place: its degree, its severity (the same without stopping at 1, up to FURTHEST), how sure it is, and what each source says."""
+    by_source, past, regional, said, without = defaultdict(list), defaultdict(list), set(), [], []
     for r in need:
         if not r["treguesi"]:
             without.append(r["pse"])
@@ -247,15 +285,16 @@ def measure(need: list[dict], place: str, values: dict, detail: dict, indicators
         source = ind["burimi"].split(";")[0]
         d = degree(known[place], r, known)
         by_source[source].append(d)
+        past[source].append(degree(known[place], r, known, FURTHEST))
         if ind["niveli"] == "qark":
             regional.add(source)
         said.append(f"{shown(ind, place, values, detail)} → {d:.2f} [{source}{', qark' if ind['niveli'] == 'qark' else ''}]")
     each = {s: statistics.mean(v) for s, v in by_source.items()}
     if not set(each) - regional:
-        return dict(degree=None, proof="", sources=each, said=said + without)
+        return dict(degree=None, severity=None, proof="", sources=each, said=said + without)
     spread = max(each.values()) - min(each.values())
     proof = "nje-burim" if len(each) == 1 else "konfirmuar" if spread <= AGREE else "kunder"
-    return dict(degree=statistics.mean(each.values()), proof=proof, sources=each, said=said + without)
+    return dict(degree=statistics.mean(each.values()), severity=statistics.mean(map(statistics.mean, past.values())), proof=proof, sources=each, said=said + without)
 
 
 def small(policy: dict, place: str, data) -> bool:
@@ -348,6 +387,7 @@ def work(root: Path, country: str = "albania") -> SimpleNamespace:
         raise ValueError(f"figures without a row in indicators.csv: {', '.join(sorted(odd))}")
     check(rules, need_rows, indicators, policies, {k for ks in data.kinds.values() for k in ks})
     needs, of = defaultdict(list), defaultdict(list)
+    raw, need_rows = need_rows, aimed(need_rows, indicators, values, data.places)
     for r in need_rows:
         needs[r["nevoja"]].append(r)
     for r in rules:
@@ -355,7 +395,7 @@ def work(root: Path, country: str = "albania") -> SimpleNamespace:
     measured = {(n, p): measure(rows, p, values, detail, indicators) for n, rows in needs.items() for p in data.places}
     results = [apply(rs, policies[p], c, data, measured, values, detail, indicators) for p, rs in of.items() for c in data.places]
     return SimpleNamespace(root=root, spec=spec, cfg=cfg, data=data, files=files, indicators=indicators, need_rows=need_rows, needs=needs, of=of, policies=policies,
-                           places=places, facts=facts, names=names, munis=munis, people=people, values=values, detail=detail, measured=measured, results=results)
+                           raw_needs=raw, places=places, facts=facts, names=names, munis=munis, people=people, values=values, detail=detail, measured=measured, results=results)
 
 
 def build(root: Path, country: str = "albania"):
@@ -377,7 +417,7 @@ def build(root: Path, country: str = "albania"):
                for i in shown_ids for p in data.places if p in values.get(i, {})]
     named = {r["treguesi"]: r for r in need_rows}
     published = {"links": links, "figures": figures, "indicators": [
-        {**i, "nevoja": named.get(i["id"], {}).get("emri", ""), "nga": named.get(i["id"], {}).get("nga", ""), "plote": named.get(i["id"], {}).get("plote", ""),
+        {**i, "nevoja": named.get(i["id"], {}).get("emri", ""), "nga": named.get(i["id"], {}).get("nga", ""), "plote": named.get(i["id"], {}).get("plote", ""), "synimi": named.get(i["id"], {}).get("synimi", ""),
          "bashki_me_shifer": count[i["id"]]} for i in indicators.values()]}
     drafts = {
         "applies": results,

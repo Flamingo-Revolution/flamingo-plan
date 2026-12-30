@@ -24,11 +24,11 @@ periudha, permbledhje, pershkrim, kosto_tekst, burimet`.
 - `kategori` as in `dosje.csv`; `statusi`: `convicted`, `investigation` (also cases in court), `no-process` (the
   source names none), or `audit` for a finding of
   KLSH, which is not a court decision.
-- Health care is `life-safety-state` with `no-process`. Hospitals and doctors are the state's, the buildings of the health centres the bashki's: only cases on
-  village and family doctors are tied to `pike-shendetesore` in `evidence.csv`; a hospital's text says that it is not the bashki's.
+- Health care is `life-safety-state`, mostly with `no-process`; a hospital case in court or a KLSH finding has its own status, and still does not count among the cases of the bashki. Hospitals and doctors are the state's, the buildings of the health centres the bashki's: only cases on
+  village and family doctors are tied to `pike-shendetesore` in `evidence.csv`; a hospital without doctors, with a bad building or broken equipment is tied to `kushtet-ne-spital`; a hospital's text says that it is not the bashki's.
 - `burimet`: one per line, `Title | https://…`. A row without a source stops the build.
 - Sources used: KLSH reports, the Ombudsman, ATSH, BIRN (reporter.al), Citizens.al, Top Channel, Euronews Albania, for the floods also RTSH, Shqiptarja.com, Albeu, Vizion Plus, Porta Vendore, Telegrafi and ACQJ (Bold News), Lapsi.al (for a
-  report of the Institute of Public Health), for health care also INA Media, Faktoje, Publik Media, BalkanWeb, Star Plus TV, Albanian Insider Agency, Jugu Lajm and Zhurnal, and other news of prosecutors, courts and residents. What
+  report of the Institute of Public Health), for health care also INA Media, Faktoje, Publik Media, BalkanWeb, Star Plus TV, Albanian Insider Agency, Jugu Lajm, Zhurnal, Bulqizaime.al and the vacancy portal of the Ministry of Health, and other news of prosecutors, courts and residents. What
   residents or a company say is written as their claim.
 - Only facts read in the source. People are named only for the public office they held. Someone acquitted, or only questioned or
   reported, is not listed: the mayors of Devoll and Roskovec were acquitted.

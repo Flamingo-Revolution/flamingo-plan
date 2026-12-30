@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
       <select id="qyteti" data-city><option value="">Të gjitha qytetet</option>
         {countries.map((c) => <optgroup label={c}>{citiesOf(c).map((x) => <option value={x}>{x}</option>)}</optgroup>)}
       </select>
-      <p aria-live="polite" data-status></p>
+      <p aria-live="polite" data-status>Po ngarkohet…</p>
     </div>
 
     <h2>Ku përqendrohet secili krah</h2>
@@ -35,10 +35,11 @@ const base = import.meta.env.BASE_URL;
 
 <script>
   import { firstRows } from '../settings.ts';
+  import { failed, part } from '../lazy.ts';
   import type { EuropeData, EuropeRow as Row } from '../data/politikat/evropa.ts';
-  const { services, camps, rows } = JSON.parse(document.getElementById('evropa-data')!.textContent!) as EuropeData;
-  const dirs = camps.map((c) => [c.key, c.label, c.color] as const);
   const root = document.querySelector<HTMLElement>('[data-focus]')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const { services, camps, rows } = await part(`${import.meta.env.BASE_URL}data/evropa.json`).then((t) => JSON.parse(t) as EuropeData).catch((e) => { $('[data-status]').replaceChildren(failed(() => location.reload())); throw e; });
+  const dirs = camps.map((c) => [c.key, c.label, c.color] as const);
   const select = $<HTMLSelectElement>('[data-city]'), more = $<HTMLButtonElement>('[data-more]');
   const TOP = firstRows(15), params = new URLSearchParams(location.search);
   let all = false;
@@ -138,7 +139,7 @@ const base = import.meta.env.BASE_URL;
   select.value = asked && rows.some((r) => r[0] === asked) ? asked : '';
   paint();
   const service = params.get('sherbimi');
-  if (service) addEventListener('load', () => open(service, true));
+  if (service) { if (document.readyState === 'complete') open(service, true); else addEventListener('load', () => open(service, true)); }
 </script>
 
 <style is:global>

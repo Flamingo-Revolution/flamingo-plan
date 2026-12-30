@@ -13,20 +13,22 @@ import { columns as shownProfiles, rows as cityRows } from '../bashkite/matrica.
 import { ideas, measures, profilesById, ruralFirst, sizeKeys, sizesById, themes } from './politikat.ts';
 import { recommendations } from './catalogue.ts';
 
-const sources: Record<string, string> = {
+export const sources: Record<string, string> = {
   osm: 'OpenStreetMap', 'osm-pikat': 'OpenStreetMap, dhjetor 2026', 'instat-lejet': 'Lejet e ndërtimit, INSTAT', 'keep-eu': 'keep.eu', 'donatoret-2023': 'Raporti i AMVV për donatorët 2021–2023',
-  'smp-2024': 'Performanca e bashkive (SMP 2024)', 'census-2023': 'Censi 2023', 'instat-ry-2024': 'Vjetari i INSTAT-it',
+  'smp-2024': 'Performanca e bashkive (SMP 2024)', 'census-2023': 'Censi 2023', 'migration-survey-2024': 'Anketa e migracionit 2024, INSTAT dhe Banka Botërore', 'instat-ry-2024': 'Vjetari i INSTAT-it',
   'instat-ndermarrjet-2025': 'Regjistri i bizneseve, INSTAT', 'lfs-2025': 'Tregu i punës 2025, INSTAT', 'shssh-2024': 'Shërbimi Social Shtetëror',
   'issh-2024': 'Sigurimet Shoqërore', 'bashki-budgets': 'Buxhetet e bashkive 2026', 'transfertat-2026': 'Transfertat e shtetit 2026',
-  urbanizimi: 'Shkalla e urbanizimit, INSTAT', editorial: 'Dosja', dosja: 'Problematikat', akpt: 'AKPT', 'osm-population': 'OpenStreetMap', 'kqz-2023': 'KQZ 2023', 'kqz-2025': 'KQZ 2025',
+  urbanizimi: 'Shkalla e urbanizimit, INSTAT', editorial: 'Dosja', dosja: 'Problematikat', 'klsh-spitalet': 'KLSH, auditimi i FSDKSH-së 2025', 'mshms-vakancat': 'Ministria e Shëndetësisë, vendet e shpallura', chelsa: 'CHELSA V2.1, klima 1981–2010', akpt: 'AKPT', 'osm-population': 'OpenStreetMap', 'kqz-2023': 'KQZ 2023', 'kqz-2025': 'KQZ 2025',
 };
-export interface Indicator { id: string; short: string; name: string; theme: string; unit: string; regional: boolean; role: string; source: string; note: string; need: string; cities: number }
+export interface Indicator { id: string; short: string; name: string; theme: string; unit: string; regional: boolean; role: string; source: string; note: string; need: string; cities: number;
+  /** The target: the average of the ten best bashki, or a norm or law (`synimi` in needs.csv, target() in rules.py). None for what no bashki can move. */ aim?: number; norm: boolean; /** From no need to full need, with the target in it. */ from: string; to: string }
 const all: Indicator[] = csvRows(indicatorsCsv, 'rules/indicators.csv').map((r) => ({
   id: r.id, short: r.shkurt, name: r.emri, theme: r.tema, unit: r.njesia, regional: r.niveli === 'qark', role: r.roli,
   source: r.burimi.split(';').filter(Boolean).map((s) => {
     if (!(s in sources)) throw new Error(`rules/indicators.csv, rreshti ${r._line}: burimi "${s}" nuk ka emër te rregullat.ts`);
     return sources[s];
   }).join(', '), note: r.shenime, need: r.nevoja, cities: Number(r.bashki_me_shifer),
+  aim: r.synimi && r.nga[0] !== 'p' ? Number(r.nga) : undefined, norm: r.synimi === 'norma', from: r.nga, to: r.plote,
 }));
 
 export interface Figure { value: number; degree: number | null; detail: string }
@@ -103,7 +105,7 @@ export const needs = [...new Set(needRows.map((r) => r.nevoja))].map((id) => {
   const own = needRows.filter((r) => r.nevoja === id);
   return {
     id, name: own[0].emri, theme: own[0].tema, missing: own.find((r) => !r.treguesi)?.pse,
-    figures: own.filter((r) => r.treguesi).map((r): NeedFigure => ({ indicator: indicatorOf(r.treguesi), why: r.pse, none: limitOf(r.nga, r.treguesi), full: limitOf(r.plote, r.treguesi) })),
+    figures: own.filter((r) => r.treguesi).map((r): NeedFigure => ({ indicator: indicatorOf(r.treguesi), why: r.pse, none: limitOf(indicatorOf(r.treguesi).from, r.treguesi), full: limitOf(indicatorOf(r.treguesi).to, r.treguesi) })),
     policies: ruleRows.filter((r) => r.roli === 'nevoje' && r.cfare === id).map((r) => ({ id: r.politika, title: titleOf(r.politika), why: r.pse })),
   };
 });

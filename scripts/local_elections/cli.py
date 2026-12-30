@@ -12,6 +12,7 @@
     local-elections data [<repo>] [--spec albania] [--pbf x.osm.pbf] [--cached]
                                                               the data build: OpenStreetMap extract → measured access
     local-elections site [<repo>]                             everything the site renders: layers, rules, programmes, analysis
+    local-elections sensitivity [<repo>]                      how much the programmes change when what we assumed does
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import access, adapt, dataset, layers, opendata, osm, plani_flamingo, report, rules, site, spec as specs
+from . import access, adapt, dataset, layers, opendata, osm, plani_flamingo, report, rules, sensitivity, site, spec as specs
 from .model import Dataset, Source
 
 
@@ -68,6 +69,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("repo", nargs="?", default=".")
     p.add_argument("--spec", default="albania")
     p.add_argument("--date", default=date.today().isoformat(), help="grant calls with a deadline before this day are closed")
+    p = sub.add_parser("sensitivity", help="how much the programmes change when the limits, settings and figures do (after `site`; a minute or two)")
+    p.add_argument("repo", nargs="?", default=".")
+    p.add_argument("--spec", default="albania")
+    p.add_argument("--date", default=date.today().isoformat(), help="the same day as for `site`")
     args = ap.parse_args(argv)
 
     try:
@@ -131,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
                 (out / ".cache").exists() or (out / ".cache").symlink_to((Path(args.repo) / ".cache").resolve())
             osm.build(s, out, plani_flamingo.service_edits(args.repo), Path(args.pbf) if args.pbf else None, use_cache=args.cached,
                       fetched_at=args.fetched_at)
+        elif args.cmd == "sensitivity":
+            sensitivity.write(Path(args.repo), args.spec, args.date)
         elif args.cmd == "site":
             s, root = specs.load(args.spec), Path(args.repo)
             warn = lambda m: print(f"  ! {m}", file=sys.stderr)  # noqa: E731

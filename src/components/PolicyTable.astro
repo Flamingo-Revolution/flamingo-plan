@@ -1,0 +1,199 @@
+---
+/**
+ * The table of the landing page, after the map: our policies, a row each, with the filters it shares with the map (PolicyFilters.astro, src/policy-filters.ts):
+ * a choice in one holds in the other. Impact is what a policy changes (`ndikimi` in politikat.csv: a kind, not a size).
+ * With a bashki chosen the rows are the places of its programme, as in the card of the map: two policies that share a place are one row, found by either.
+ * The policies on governance (theme `qeverisja`; user, 2026-12-29) and the core, the same in every bashki, are hidden until the visitor asks for them,
+ * with the checkbox or, for those on governance, by choosing them in a filter.
+ * The points are those of scores.csv: with a bashki chosen, the policy's points there, the highest first; otherwise the average of the bashki whose programme has it,
+ * and the most suggested come first, on a tie those with more points. A row links to the policy on /politikat/. With weights of the visitor's own the programmes are those the map shows (`suggested-map:data`).
+ */
+import PolicyFilters from './PolicyFilters.astro';
+import type { Scores } from './SuggestedMap.astro';
+import { fmt, newMapCities } from '../data/bashkite/cities.ts';
+import { groupsOn, most, programmeOf, suggestedIn, themeColors, themeOf } from '../data/politikat/pershtatja.ts';
+import { effects, themes, type Effect } from '../data/politikat/politikat.ts';
+import { rows as listed } from '../data/politikat/lista.ts';
+import { socialGroupKeys, socialGroups } from '../scoring.ts';
+
+const b = import.meta.env.BASE_URL, NAMED = 2, TOP = 10, QUIET = 'qeverisja';
+const groupNames: Record<string, string> = { 'te-gjithe': 'Për të gjithë njësoj', ...socialGroups };
+const rows = listed.map((r) => ({ id: r.key, title: r.title, theme: themeOf(r.key), effects: r.europe.effects, groups: groupsOn(r.key), cities: suggestedIn.get(r.key) ?? [] }))
+  .map((r) => ({ ...r, points: r.cities.length ? r.cities.reduce((n, c) => n + c.total, 0) / r.cities.length : undefined }))
+  .sort((x, y) => y.cities.length - x.cities.length || (y.points ?? 0) - (x.points ?? 0) || x.title.localeCompare(y.title, 'sq'));
+/** The core: in every bashki, whatever the weights, and outside the places of a programme. */
+const core = programmeOf(newMapCities[0].slug)!.core.map((p) => p.id);
+/** Bashki → its places: the policy, then those that share its place. */
+const programmes = Object.fromEntries(newMapCities.map((c) => {
+  const own = programmeOf(c.slug)!.policies;
+  return [c.slug, own.filter((p) => !p.with).map((p) => [p.id, ...own.filter((x) => x.with === p.id).map((x) => x.id)])];
+}));
+/** Bashki → policy of its programme → its points, with the standard weights. */
+const scores: Scores = Object.fromEntries(newMapCities.map((c) => [c.slug, {}]));
+for (const r of rows) for (const c of r.cities) scores[c.slug][r.id] = { total: c.total, max: most };
+const quiet = (r: (typeof rows)[number]) => r.theme === QUIET || core.includes(r.id);
+/** What stands before the script runs: the first rows, without the hidden ones. */
+const first = new Set(rows.filter((r) => !quiet(r)).slice(0, TOP).map((r) => r.id));
+const share = (n: number) => `${Math.round((100 * n) / newMapCities.length)}%`;
+const short = (names: string[]) => (names.length <= NAMED + 1 ? names.join(', ') : `${names.slice(0, NAMED).join(', ')} dhe ${names.length - NAMED} të tjera`);
+---
+<div class="ptable" data-ptable={JSON.stringify({ programmes, scores, core, top: TOP, governance: { tema: QUIET, ndikimi: 'qeverisje' } })}>
+  <PolicyFilters place="tabela" />
+  <div class="ptable__note">
+    <p><span aria-live="polite" data-status></span> <button type="button" data-clear hidden>Hiqi filtrat</button> <a href="#harta">Shiko në hartë ↑</a></p>
+    <p data-own hidden>Pikët janë me cilësimet e tua. <button type="button" data-weights-standard>Kthe pikët standarde në çdo bashki</button></p>
+    <label><input type="checkbox" data-quiet-too autocomplete="off" /><span>Shfaq edhe politikat administrative <small data-quiet-count></small></span></label>
+  </div>
+  <table id="tabela-politikave">
+    <thead><tr><th scope="col">Politika</th><th scope="col">Ndikimi</th><th scope="col">Përparësi për</th><th scope="col" data-points-head>Pikët mesatare</th><th scope="col">Bashki</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr hidden={!first.has(r.id)} data-quiet={quiet(r) ? '' : undefined} data-id={r.id} data-tema={r.theme} data-grupi={r.groups.join(' ')} data-ndikimi={r.effects.join(' ')}>
+          <th scope="row" style={`--tema:${themeColors[r.theme]}`}><a href={`${b}politikat/#${r.id}`}>{r.title}</a><small>{themes[r.theme]}</small><small data-with hidden></small></th>
+          <td data-label="Ndikimi"><span class="ptable__tags">{r.effects.map((e) => <span>{effects[e]}</span>)}</span></td>
+          <td data-label="Përparësi për" title={r.groups.length > NAMED + 1 ? r.groups.map((g) => groupNames[g]).join(', ') : undefined}>{short(r.groups.map((g) => groupNames[g])) || '–'}</td>
+          <td data-label="Pikët mesatare" data-points><span><b>{r.points === undefined ? '–' : fmt(r.points, 1).replace(/,0$/, '')}</b><small hidden={r.points === undefined}>/<span data-max>{most}</span></small></span></td>
+          <td data-label="Bashki" ><span class="ptable__n"><i aria-hidden="true"><b data-bar style={`width:${share(r.cities.length)}`}></b></i><span data-n>{r.cities.length || '–'}</span></span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <button type="button" class="button" data-more aria-controls="tabela-politikave" hidden></button>
+  <p class="ptable__foot">“Ndikimi” tregon çfarë ndryshon politika, jo sa shumë. “Bashki” tregon në sa programe sugjerohet. “Pikët mesatare” janë mesatarja e pikëve në ato bashki; kur zgjedh një bashki, tabela tregon pikët atje dhe i rendit nga më të lartat. Kur zgjedh një bashki, politikat e ngjashme zënë një vend dhe dalin në një rresht (+1). Politikat administrative janë ato për qeverisjen dhe ato që i ka njësoj çdo bashki. Grupet dhe ndikimin i ka vlerësuar Plani27, pa kontroll nga ekspertët. <a href={`${b}politikat/`}>Kërko te të gjitha politikat dhe idetë nga Evropa</a></p>
+</div>
+
+<script>
+  import type { Scores, Shown } from './SuggestedMap.astro';
+  import { city, clearAll, filtered, inPlace, onFilters, picked, suits as suitsFacts } from '../policy-filters.ts';
+  const root = document.querySelector<HTMLElement>('[data-ptable]')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const { programmes: usual, scores: usualScores, core, top: TOP, governance } = JSON.parse(root.dataset.ptable!) as { programmes: Record<string, string[][]>; scores: Scores; core: string[]; top: number; governance: { tema: string; ndikimi: string } };
+  let rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')], words = (s = '') => s.split(' ').filter(Boolean);
+  const facts = new Map(rows.map((r) => [r, { theme: r.dataset.tema!, groups: words(r.dataset.grupi), effects: words(r.dataset.ndikimi) }]));
+  const table = $('table'), more = $<HTMLButtonElement>('[data-more]'), clear = $('[data-clear]'), quietToo = $<HTMLInputElement>('[data-quiet-too]'), total = Object.keys(usual).length;
+  const byId = new Map(rows.map((r) => [r.dataset.id!, r]));
+  /** Bashki → the policy of each place → those that share it; the core stands alone. */
+  const placesOf = (list: Record<string, string[][]>) => new Map(Object.entries(list).map(([slug, places]) => [slug, new Map([...core.map((id) => [id]), ...places].map(([id, ...rest]) => [id, rest]))]));
+  let programmes = placesOf(usual), scores = usualScores, open = false;
+  /** As the page was built: the order that level policies keep. */
+  const built = rows;
+  /** The points in the chosen bashki, or the average of those whose programme has the policy. */
+  const pointsOf = (id: string) => {
+    const all = (city() ? [scores[city()]] : Object.values(scores)).flatMap((s) => s[id] ?? []), mean = (k: 'total' | 'max') => all.reduce((n, x) => n + x[k], 0) / all.length;
+    return all.length ? { n: all.length, total: mean('total'), max: mean('max') } : undefined;
+  };
+  const number = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−');
+  /** Writes the points and puts the rows in order: by points in a bashki, otherwise the most suggested first. */
+  const rank = () => {
+    const points = new Map(built.map((r) => [r, pointsOf(r.dataset.id!)])), label = city() ? 'Pikët' : 'Pikët mesatare';
+    $('[data-points-head]').textContent = label;
+    for (const [r, p] of points) {
+      const cell = r.querySelector<HTMLElement>('[data-points]')!, top = cell.querySelector('small')!;
+      cell.dataset.label = label;
+      cell.querySelector('b')!.textContent = p ? number(p.total) : '–';
+      top.hidden = !p;
+      if (p) top.querySelector('[data-max]')!.textContent = number(p.max);
+    }
+    const by = (f: (p?: ReturnType<typeof pointsOf>) => number) => (x: HTMLTableRowElement, y: HTMLTableRowElement) => f(points.get(y)) - f(points.get(x));
+    const count = by((p) => p?.n ?? 0), total = by((p) => p?.total ?? -Infinity);
+    rows = [...built].sort((x, y) => count(x, y) || total(x, y) || 0);
+    $('tbody').append(...rows);
+  };
+
+  /** A row and what shares its place in the bashki; undefined when it has no place there. */
+  const partsIn = (r: HTMLElement, slug: string) => { const rest = slug ? programmes.get(slug)!.get(r.dataset.id!) : []; return rest && [r, ...rest.flatMap((id) => byId.get(id) ?? [])]; };
+  const suits = (r: HTMLTableRowElement) => !!partsIn(r, city())?.some((x) => suitsFacts(x.dataset.id!, facts.get(x)!));
+  /** Those on governance come out when a filter asks for them, as on the map; the core, which the map leaves out, only with the checkbox. */
+  const called = (r: HTMLTableRowElement) => !core.includes(r.dataset.id!) && (picked.tema.has(governance.tema) || picked.ndikimi.has(governance.ndikimi) || !!partsIn(r, city())?.some((x) => picked.politika.has(x.dataset.id!)));
+  const draw = () => {
+    const match = rows.filter(suits), quiet = match.filter((r) => 'quiet' in r.dataset && !called(r));
+    const list = quietToo.checked ? match : match.filter((r) => !quiet.includes(r)), n = list.length;
+    $('[data-quiet-count]').textContent = String(quiet.length);
+    for (const r of rows) {
+      r.hidden = true;
+      const parts = partsIn(r, city())?.slice(1) ?? [], line = r.querySelector<HTMLElement>('[data-with]')!;
+      line.hidden = !parts.length;
+      line.textContent = parts.length ? `+${parts.length}: ${parts.map((x) => x.querySelector('a')!.textContent).join('; ')}` : '';
+    }
+    for (const r of open ? list : list.slice(0, TOP)) r.hidden = false;
+    table.hidden = !n;
+    $('[data-status]').textContent = n ? `${n} ${n === 1 ? 'politikë' : 'politika'}.` : quiet.length ? 'Vetëm politika administrative me këto zgjedhje.' : 'Asnjë politikë me këto zgjedhje.';
+    clear.hidden = !filtered() && !city();
+    more.hidden = n <= TOP;
+    more.textContent = open ? 'Shfaq më pak' : `Shfaq edhe ${n - TOP}`;
+    more.setAttribute('aria-expanded', String(open));
+  };
+  quietToo.addEventListener('change', () => { open = false; draw(); });
+  onFilters(() => { open = false; rank(); draw(); });
+  clear.addEventListener('click', () => { inPlace(root, () => clearAll('tabela')); $('select').focus({ preventScroll: true }); });
+  more.addEventListener('click', () => { open = !open; draw(); if (!open) root.scrollIntoView({ block: 'start' }); });
+  // The map has the programmes by the visitor's weights: the table follows it, so the two never disagree.
+  document.addEventListener('suggested-map:data', (e) => {
+    const { cities, scores: own } = (e as CustomEvent<Shown>).detail;
+    scores = own ?? usualScores;
+    $('[data-own]').hidden = !own;
+    programmes = placesOf(Object.fromEntries(Object.entries(cities).map(([slug, c]) => [slug, c.policies.map((p) => [p.id, ...p.parts.map((x) => x.id)])])));
+    const all = [...programmes.values()].map((places) => new Set([...places].flatMap(([id, rest]) => [id, ...rest])));
+    const count = new Map(rows.map((r) => [r, all.filter((ids) => ids.has(r.dataset.id!)).length]));
+    for (const r of rows) {
+      r.querySelector('[data-n]')!.textContent = String(count.get(r) || '–');
+      r.querySelector<HTMLElement>('[data-bar]')!.style.width = `${(100 * count.get(r)!) / total}%`;
+    }
+    rank();
+    draw();
+  });
+</script>
+
+<style>
+  .ptable { scroll-margin-top: 5rem; }
+  .ptable [hidden] { display: none; }
+  .ptable__note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1.5rem; margin: .9rem 0; color: var(--muted); font-size: .92rem; }
+  .ptable__note p { margin: 0; }
+  .ptable__note a { color: var(--secondary); font-weight: 600; }
+  .ptable__note button { padding: 0; border: 0; background: none; color: var(--secondary); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .ptable__note label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+  .ptable__note input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--primary); }
+  .ptable__note small { font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .ptable table { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-lg); border-spacing: 0; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .ptable :is(th, td) { padding: .9rem 1rem; text-align: left; vertical-align: middle; font-size: .9rem; line-height: 1.4; }
+  .ptable thead th { padding-block: .65rem; background: var(--surface-alt); color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .ptable thead th:first-child { padding-left: 1.3rem; }
+  .ptable tbody :is(th, td) { border-top: 1px solid var(--line); }
+  .ptable tbody tr { position: relative; transition: background-color 150ms ease; }
+  .ptable tbody tr:hover { background: var(--surface-alt); }
+  .ptable tbody th { width: 42%; padding-left: 1.3rem; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+  .ptable tbody a { color: inherit; text-decoration: none; }
+  /* The whole row opens the policy. */
+  .ptable tbody a::before { content: ''; position: absolute; inset: 0; }
+  .ptable tbody tr:hover a { text-decoration: underline; text-underline-offset: .2em; }
+  .ptable tbody a:focus-visible { outline: none; }
+  .ptable tbody a:focus-visible::before { outline: 3px solid var(--primary); outline-offset: -3px; }
+  .ptable tbody th small { display: flex; align-items: center; gap: .4rem; margin-top: .25rem; color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .ptable tbody th small:not([data-with])::before { content: ''; flex: none; width: .6rem; height: .6rem; border-radius: 999px; background: var(--tema); }
+  .ptable tbody td { color: var(--muted); }
+  .ptable__tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+  @media (min-width: 1000px) { .ptable__tags { flex-wrap: nowrap; } }
+  .ptable__tags span { padding: .12rem .6rem; border-radius: 999px; background: var(--secondary-soft); color: var(--text); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  .ptable [data-points] { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ptable [data-points] b { font-size: 1.05rem; }
+  .ptable [data-points] small { color: var(--muted); font-size: .76rem; }
+  .ptable__n { display: grid; grid-template-columns: 5rem 1.6rem; align-items: center; gap: .6rem; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ptable__n i { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .ptable__n b { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+  .ptable__n > span { text-align: right; }
+  .ptable [data-more] { display: block; margin: 1rem auto 0; }
+  .ptable [data-more][hidden] { display: none; }
+  .ptable__foot { max-width: 48rem; margin: 1.2rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+  .ptable__foot a { color: var(--secondary); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+  /* Narrow screens: a policy is a block, its facts on lines of their own. */
+  @media (max-width: 760px) {
+    .ptable :is(table, tbody, tbody th) { display: block; width: auto; }
+    .ptable thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .ptable tbody tr { display: block; padding: .9rem 1rem; }
+    .ptable tbody tr[hidden] { display: none; }
+    .ptable tbody tr + tr { border-top: 1px solid var(--line); }
+    .ptable tbody :is(th, td) { padding: 0; border: 0; }
+    .ptable tbody th { width: auto; margin-bottom: .6rem; }
+    .ptable tbody td { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; margin-top: .3rem; font-size: .86rem; }
+    .ptable tbody td::before { content: attr(data-label); }
+  }
+</style>

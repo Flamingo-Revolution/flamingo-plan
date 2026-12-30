@@ -1,0 +1,171 @@
+---
+/**
+ * The settings of one bashki: a button beside its name and the popup it opens. The same weights as /cilesimet/, starting from the visitor's general ones;
+ * what is changed here counts for this bashki only, on its page and on the landing map (`weightsFor` in src/settings.ts), and the rest goes on following the general ones.
+ * A button with `data-weights-standard`, here or over the policies (CityPolicies.astro), puts every bashki back to the standard weights.
+ * Any link with `data-city-settings` opens the popup too. The form is not in the page: it comes when the popup first opens.
+ */
+import Group from './SettingsGroup.astro';
+import Fields from './WeightFields.astro';
+import Slider from './WeightSlider.astro';
+import '../styles/city.css';
+import { PART, PER_GROUP, PER_REPORT, inPoints, weightNames } from '../scoring.ts';
+/** `forma`: only the form, for the file that the popup fetches (src/pages/cilesimet/pjese/bashkia.astro). */
+type Props = { part: 'forma' } | { part?: undefined; slug: string; name: string };
+const props = Astro.props, base = import.meta.env.BASE_URL, usual = 'Si te të përgjithshmet';
+---
+{props.part === 'forma' ? <>
+  <Group title="Sa peshon çdo pjesë" now={usual} open>
+    <p>Çdo pjesë jep deri në {PART} pikë. 0 e lë pjesën jashtë.</p>
+    <Fields kind="parts" />
+  </Group>
+  <Group title="Kujt i jep përparësi" now={usual}>
+    <p>Një politikë merr rreth {inPoints(PER_GROUP)} pikë për çdo grup të zgjedhur që e vë të parin, deri në {PART}. Sa më i madh grupi në këtë bashki, aq më shumë pikë.</p>
+    <Fields kind="groups" />
+  </Group>
+  <Group title="Premtimet e të zgjedhurve" now={usual}>
+    <p>Një politikë që u premtua këtu dhe nuk u bë fiton pikë; ajo që u bë humbet. Me 0 nuk ndryshon asgjë.</p>
+    <div class="weights"><Slider id="promises" label={weightNames.promises} /></div>
+  </Group>
+  <Group title="Drejtimi politik" now={usual}>
+    <p>Kur të gjitha peshojnë njësoj, krahu nuk jep pikë. Ul drejtimet që për ty vlejnë më pak.</p>
+    <Fields kind="sides" />
+  </Group>
+  <Group title="Pikët e raporteve" now={usual}>
+    <p>Sa pikë i jep një raport një politike, sipas institucionit që e ka shkruar: nga 0 në {PER_REPORT}.</p>
+    <Fields kind="reports" />
+  </Group>
+  <Group title="Politika të ngjashme" now={usual}>
+    <p>Sa vlejnë pikët e së dytës nga dy politika të ngjashme: 100% e pranon njësoj, 0% mban vetëm një.</p>
+    <div class="weights"><Slider id="similar" label={weightNames.similar} /></div>
+  </Group>
+</> : <>
+  <button type="button" class="cs-open" aria-haspopup="dialog" data-cs-open hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></svg>
+    <span>Cilësimet<span class="sr-only"> për {props.name}</span></span><small data-cs-count hidden></small>
+  </button>
+  <dialog class="cs" aria-labelledby="cs-title" data-cs={props.slug} data-cs-form={`${base}cilesimet/pjese/bashkia/`}>
+    <header>
+      <h2 id="cs-title">Cilësimet për {props.name}</h2>
+      <button type="button" class="cs__x" data-cs-close aria-label="Mbyll">&times;</button>
+    </header>
+    <div class="cs__body">
+      <p>Çfarë ndryshon këtu vlen vetëm për këtë bashki. Pjesa tjetër ndjek <a href={`${base}cilesimet/`}>cilësimet e përgjithshme</a>. Ruhen vetëm në këtë shfletues.</p>
+      <form class="settings" autocomplete="off" data-cs-fields></form>
+    </div>
+    <footer>
+      <p role="status" data-cs-status></p>
+      <button type="button" class="button" data-cs-reset disabled>Kthe te të përgjithshmet</button>
+      <button type="button" class="button" data-weights-standard disabled>Kthe pikët standarde në çdo bashki</button>
+      <button type="button" class="button button--primary" data-cs-close>Mbyll</button>
+    </footer>
+  </dialog>
+</>}
+
+<script>
+  import { failed, part } from '../lazy.ts';
+  import { isStandard } from '../scoring.ts';
+  import { CHANGED, clearWeights, saveCity, settings, STORE, weightsFor } from '../settings.ts';
+  import { BAD_POINTS, weightForm } from '../weight-form.ts';
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cs]');
+  if (dialog) {
+    const slug = dialog.dataset.cs!, $ = <T extends HTMLElement>(q: string) => dialog.querySelector<T>(q)!;
+    const form = $<HTMLFormElement>('[data-cs-fields]'), status = $('[data-cs-status]'), reset = $<HTMLButtonElement>('[data-cs-reset]'), everywhere = $<HTMLButtonElement>('[data-weights-standard]');
+    const opener = document.querySelector<HTMLButtonElement>('[data-cs-open]')!, count = opener.querySelector<HTMLElement>('[data-cs-count]')!;
+    let fields: ReturnType<typeof weightForm> | undefined;
+
+    /** The button beside the name says whether this bashki has settings of its own. */
+    const paintButton = () => {
+      const n = Object.keys(settings().bashkite[slug] ?? {}).length;
+      count.hidden = !n;
+      count.textContent = n === 1 ? '1 e ndryshuar' : `${n} të ndryshuara`;
+      opener.classList.toggle('is-own', n > 0);
+      reset.disabled = !n;
+      const s = settings();
+      everywhere.disabled = isStandard(s.peshat) && !Object.keys(s.bashkite).length;
+    };
+    const paint = () => {
+      paintButton();
+      if (!fields) return;
+      fields.paint(settings().peshat);
+      for (const g of form.querySelectorAll<HTMLElement>('[data-group]')) {
+        const n = g.querySelectorAll('.is-own').length;
+        g.querySelector('[data-now]')!.textContent = !n ? 'Si te të përgjithshmet' : n === 1 ? '1 e ndryshuar' : `${n} të ndryshuara`;
+        g.classList.toggle('is-changed', n > 0);
+      }
+    };
+    const fill = () => { fields?.fill(weightsFor(slug)); paint(); };
+    const keep = (weights: ReturnType<typeof weightsFor>, done: string) => {
+      const kept = saveCity(slug, weights);
+      status.textContent = kept ? done : 'Ky shfletues nuk lejon ruajtjen, prandaj asgjë nuk ndryshoi.';
+      paint();
+      if (kept) window.dispatchEvent(new Event(CHANGED));
+    };
+
+    const load = async () => {
+      if (fields) return;
+      form.textContent = 'Po ngarkohet…';
+      try {
+        const html = await part(dialog.dataset.csForm!);
+        if (fields) return; // opened twice meanwhile
+        form.innerHTML = html;
+        fields = weightForm(form);
+        fill();
+        // what the visitor changed is not left folded
+        for (const d of form.querySelectorAll<HTMLDetailsElement>('details')) d.open ||= !!d.querySelector('.is-own');
+      } catch (e) { console.error(e); fields = undefined; form.replaceChildren(failed(load)); }
+    };
+    const open = () => { status.textContent = ''; fill(); dialog.showModal(); load(); };
+
+    opener.hidden = false;
+    paintButton();
+    opener.addEventListener('click', open);
+    document.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !(e.target as Element).closest('a[data-city-settings]')) return;
+      e.preventDefault();
+      open();
+    });
+    // the backdrop or a close button
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as Element).closest('[data-cs-close]')) dialog.close(); });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', () => {
+      const { weights, bad } = fields!.read(weightsFor(slug));
+      keep(weights, bad ? BAD_POINTS : 'U ruajt.');
+    });
+    form.addEventListener('change', (e) => { if (fields!.restore((e.target as HTMLInputElement).name, weightsFor(slug))) paint(); });
+    reset.addEventListener('click', () => { keep(settings().peshat, 'Kjo bashki ndjek përsëri cilësimet e përgjithshme.'); fill(); $('.cs__x').focus(); });
+    for (const button of document.querySelectorAll<HTMLElement>('[data-weights-standard]')) button.addEventListener('click', () => {
+      if (!clearWeights()) return;
+      window.dispatchEvent(new Event(CHANGED));
+      fill();
+      status.textContent = 'Çdo bashki ka përsëri pikët standarde.';
+      // the button is disabled, or goes with the weights
+      (dialog.open ? $('.cs__x') : opener).focus({ preventScroll: true });
+    });
+    addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) fill(); });
+  }
+</script>
+
+<style>
+  .cs-open { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .95rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
+  .cs-open[hidden] { display: none; }
+  .cs-open:hover { border-color: var(--text); }
+  .cs-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .cs-open.is-own { border-color: var(--primary); }
+  .cs-open svg { flex: none; width: 1.15rem; height: 1.15rem; }
+  .cs-open small { color: var(--primary); font-size: .85rem; }
+  .cs { width: min(calc(100% - 1.5rem), 50rem); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden; }
+  .cs[open] { display: flex; flex-direction: column; }
+  .cs::backdrop { background: rgba(18, 18, 18, .6); }
+  :global(html:has(.cs[open])) { overflow: hidden; }
+  .cs > header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem, 4vw, 1.6rem); border-bottom: 1px solid var(--line); }
+  .cs h2 { max-width: none; margin: 0; font-size: 1.4rem; }
+  .cs__x { flex: none; width: 2.4rem; height: 2.4rem; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .cs__body { flex: 1; min-height: 0; padding: 1.1rem clamp(1rem, 4vw, 1.6rem) 1.6rem; overflow-y: auto; overscroll-behavior: contain; }
+  .cs__body > p { margin: 0 0 1.1rem; color: var(--muted); line-height: 1.5; }
+  .cs__body > p a { color: var(--secondary); font-weight: 600; }
+  .cs form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .cs > footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem clamp(1rem, 4vw, 1.6rem); border-top: 1px solid var(--line); }
+  .cs > footer p { flex: 1 1 12rem; margin: 0; color: var(--muted); font-size: .92rem; }
+  .cs > footer .button:disabled { opacity: .5; cursor: default; }
+</style>

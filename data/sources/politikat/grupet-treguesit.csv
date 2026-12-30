@@ -1,0 +1,19 @@
+grupi,treguesi,ana,emri,pse
+familje-me-femije,population.age_0_14_share,vlera,Fëmijë 0–14 vjeç,"Censi i jep fëmijët deri në 14 vjeç, jo familjet me fëmijë të vegjël"
+nxenes,population.age_0_14_share,vlera,Fëmijë 0–14 vjeç,Afërsisht nxënësit e 9-vjeçares; të mesmes i mungon grupmosha
+te-moshuar,population.age_65_plus_share,vlera,Banorë 65+,Grupi vetë
+aftesi-te-kufizuar,social.difficulty_share,vlera,Banorë me vështirësi,"Kush deklaroi vështirësi në census, 5+ vjeç"
+familje-ne-nevoje,smp:ndihma_ekonomike_perfitues_per_1000_njef,vlera,Familje me ndihmë ekonomike për 1.000 familje,"Kush e merr ndihmën, jo kush e ka nevojë"
+te-kthyer,population.returned_share,vlera,Të kthyer pas 2011,Grupi vetë
+banore-fshatra,population.urban_share,pjesa-tjeter,Banorë jashtë qytetit,"Sa mbetet nga banorët në njësi qytet ose qytezë"
+te-papune,social.unemployment_rate,vlera,Papunësia,"Shifër e qarkut, e njëjtë për bashkitë e tij"
+fermere,social.agriculture_jobs_share,vlera,Të punësuar në bujqësi,"Shifër e qarkut, e njëjtë për bashkitë e tij"
+biznese-te-vogla,economy.enterprises_per_1000,vlera,Ndërmarrje aktive për 1.000 banorë,"Të gjitha ndërmarrjet: ato me 10 ose më shumë punonjës janë pak"
+gra,population.women_share,vlera,Gra dhe vajza,"Grupi vetë; ndryshon pak nga një bashki te tjetra, prandaj pikët mbeten rreth 2,5"
+te-rinj,population.age_15_29_share,vlera,Të rinj 15–29 vjeç,Grupi vetë
+prinder-te-vetem,population.lone_parent_share,vlera,Familje me një prind,"Bërthamat me një prind ndaj të gjitha familjeve; edhe kur fëmijët janë të rritur"
+profesioniste-te-rinj,social.tertiary_share,vlera,Me arsim të lartë,"Të gjitha moshat 15+: të diplomuarit e rinj njihen vetëm sipas qarkut"
+punetore,economy.industry_jobs_share,vlera,Të punësuar në industri dhe ndërtim,"Shifër e qarkut; pa punëtorët e shërbimeve dhe pa turnet, që nuk i kemi"
+qiramarres,population.tenant_share,vlera,Familje me qira,"Shifër e qarkut, e njëjtë për bashkitë e tij"
+rome-egjiptiane,population.roma_egyptian_share,vlera,Romë dhe egjiptianë,"Shifër e qarkut, nga ata që deklaruan përkatësinë; shumë nuk u përgjigjën"
+diaspora,population.migrant_household_share,vlera,Familje me anëtarë në emigracion,"Shifër e qarkut; familjet këtu, jo vetë emigrantët"

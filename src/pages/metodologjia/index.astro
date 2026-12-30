@@ -68,8 +68,8 @@ const parts = [
       <li><b>Shërbimet.</b> Nga harta e hapur, me korrigjimet e ekspertëve dhe banorëve, nxjerrim ku janë kopshtet, shkollat, qendrat shëndetësore, parqet e të tjera.</li>
       <li><b>Banesat.</b> Numërojmë ndërtesat e banimit, dhe një pallat peshon më shumë se një shtëpi.</li>
       <li><b>Aksesi.</b> Për çdo kategori, sa nga banesat kanë një shërbim afër.</li>
-      <li><b>Problemet.</b> Shifrat dhe dokumentet tregojnë çfarë mungon në bashki, dhe çfarë është më keq se te të tjerat.</li>
-      <li><b>Programi.</b> Për çdo problem zgjedhim një politikë që ka kaluar <a href={methodHref('kornizat')}>dy portat</a>. Një bërthamë e përbashkët hyn në çdo bashki.</li>
+      <li><b>Problemet.</b> Shifrat dhe dokumentet tregojnë çfarë mungon në bashki dhe sa larg synimit është. Synimi është mesatarja e dhjetë bashkive më të mira.</li>
+      <li><b>Programi.</b> Hyjnë politikat me më shumë pikë, një për çdo problem, nga ato që kanë kaluar <a href={methodHref('kornizat')}>dy portat</a>. Një bërthamë e përbashkët hyn në çdo bashki.</li>
     </ol>
     <div class="keypoints">
       <div class="callout callout--pink">
@@ -197,10 +197,10 @@ const parts = [
 
     <div class="blocks">
       <details class="method-block" id="programi">
-        <summary><span class="num">4.1</span><span><h3>Programi: si zgjidhen politikat</h3><p>Nga problemi te politika, me të njëjtat rregulla kudo.</p></span></summary>
+        <summary><span class="num">4.1</span><span><h3>Programi: si zgjidhen politikat</h3><p>Nga largësia deri te synimi te politika, me të njëjtat rregulla kudo.</p></span></summary>
         <div class="method-block__body prose">
-          <p>Shohim ku bashkia është më keq se të tjerat dhe ku ka nevojë të fortë si shumica. Për çdo problem zgjedhim një politikë, dhe më të rëndësishmet zënë dhjetë vende. Asnjë krah politik dhe asnjë kosto nuk ndikon në zgjedhje. <a href={methodHref('programi')}>Hapat dhe një shembull për çdo bashki</a></p>
-          <p class="why"><b>Pse kështu.</b> Disa nevoja janë të forta pothuajse kudo. Po t’i rendisnim vetëm sipas forcës, çdo bashki do të kishte të njëjtin program. Prandaj problemet e veçanta kanë vendet e tyre.</p>
+          <p>Shohim sa larg synimit është bashkia; synimi është mesatarja e dhjetë bashkive më të mira. Dhjetë vendet i zënë politikat me më shumë pikë, një për çdo problem. Asnjë krah politik dhe asnjë kosto nuk ndikon në zgjedhje. <a href={methodHref('programi')}>Hapat dhe një shembull për çdo bashki</a></p>
+          <p class="why"><b>Pse kështu.</b> Një synim që dhjetë bashki e kanë arritur është i mundshëm edhe për të tjerat. Dhe kur vendosin pikët, kushdo mund të shohë pse një politikë është në program dhe një tjetër jo.</p>
           <PseudoCode step="programi" />
         </div>
       </details>
@@ -208,17 +208,15 @@ const parts = [
       <details class="method-block" id="raportet">
         <summary><span class="num">4.2</span><span><h3>Raportet: cilat politika kërkojnë ose mbështesin</h3><p>Sa peshon një raport sipas institucionit që e ka shkruar.</p></span></summary>
         <div class="method-block__body prose">
-          <p>Te faqja e çdo bashkie, politikat zgjidhen sipas nevojave që tregojnë shifrat. Raportet ndihmojnë të vendoset cili problem vjen i pari dhe cila politikë i përgjigjet më mirë. Një raport e <b>kërkon</b> politikën kur e propozon ose e ka ndër përparësitë, dhe e <b>mbështet</b> kur gjen problemin që ajo zgjidh ose e ka provuar.</p>
+          <p>Te faqja e çdo bashkie, politikat zgjidhen sipas nevojave që tregojnë shifrat. Pikët e raporteve i shtohen politikës. Një raport e <b>kërkon</b> politikën kur e propozon ose e ka ndër përparësitë, dhe e <b>mbështet</b> kur gjen problemin që ajo zgjidh ose e ka provuar.</p>
           <table>
             <thead><tr><th scope="col">Kush e ka shkruar</th><th scope="col">E mbështet</th><th scope="col">E kërkon</th><th scope="col">Pse</th></tr></thead>
-            <tbody>{reportTypes.map((t) => <tr><th scope="row">{t.name}{t.institutions.length > 0 && <><br /><small>{t.institutions.join(', ')}</small></>}</th><td>{t.points.mbeshtet}</td><td>{t.points.kerkon}</td><td>{t.why}</td></tr>)}</tbody>
+            <tbody>{reportTypes.map((t) => <tr><th scope="row">{t.name}{t.institutions.length > 0 && <><br /><small>{t.institutions.join(', ')}</small></>}</th><td>{fmt(t.points.mbeshtet, 1).replace(/,0$/, '')}</td><td>{fmt(t.points.kerkon, 1).replace(/,0$/, '')}</td><td>{t.why}</td></tr>)}</tbody>
           </table>
           <p>Kush kërkon një politikë jep më shumë pikë se kush e mbështet. Më shumë peshon KLSH-ja kur e kërkon, dhe më pak bankat. Te <a href={`${import.meta.env.BASE_URL}cilesimet/#pikat-e-raporteve`}>Cilësimet</a> mund të vendosësh pikët e tua.</p>
           <ul>
             <li>Pikët e institucioneve mblidhen. Çdo institucion numërohet një herë për politikë, sado raporte të ketë shkruar; një raport i përbashkët numërohet për institucionin e parë.</li>
-            <li>Raportet për bashkinë shihen para atyre për gjithë vendin. Një raport për gjithë vendin e ngre një politikë, por nuk e fut vetëm në program.</li>
-            <li>Kur për një politikë nuk kemi shifër, raportet për bashkinë mund ta fusin në program: deri në dy politika.</li>
-            <li>Një raport ndihmon të zgjidhen deri në pesë politika në programin e një bashkie. Pas tyre, pikët e tij nuk numërohen më për zgjedhjen e të tjerave, që një plan me shumë masa të mos e shkruajë vetëm programin. Te faqja e bashkisë shfaqen gjithmonë të gjitha pikët.</li>
+            <li>Një raport për gjithë vendin vlen gjysmën e një raporti për bashkinë. Një raport i vetëm jep më së shumti 3 pikë nga 40, dhe të gjitha bashkë deri në 10.</li>
             <li>Asnjë raport nuk fut një politikë që shifrat e përjashtojnë.</li>
           </ul>
           <p>Pikët i ka caktuar Plani27 dhe janë provizore. Raportet dhe lidhjet e tyre me politikat janë te <a href={`${import.meta.env.BASE_URL}studimet/`}>Studimet</a>; ato që nuk i kemi lexuar ende nuk japin pikë.</p>
@@ -230,7 +228,7 @@ const parts = [
           <p>Te <a href={`${import.meta.env.BASE_URL}problemet/`}>Problematikat</a> kemi {cases.length} çështje me burim. {linkedCases} prej tyre lidhen me politikën që u përgjigjet. Hyjnë në dy mënyra:</p>
           <ul>
             <li><b>Si shifër.</b> Çështjet vendore për paratë, tokën dhe detyrën, në hetim ose me dënim, numërohen për çdo bashki. Dy të tilla tregojnë nevojë të plotë për politikat e qeverisjes së pastër.</li>
-            <li><b>Si dëshmi.</b> Një çështje i jep pikë politikës që i përgjigjet, vetëm në bashkinë e vet, me të njëjtat pikë si <a href="#raportet">raportet</a>. Kur për politikën nuk kemi shifër, çështja mund ta fusë në program: bashkë me raportet, deri në dy politika.</li>
+            <li><b>Si dëshmi.</b> Një çështje i jep pikë politikës që i përgjigjet, vetëm në bashkinë e vet. Çdo rast jep 5 pikë, deri në 10.</li>
           </ul>
           <ul>
             <li>Asnjë çështje nuk fut një politikë që shifrat e përjashtojnë.</li>

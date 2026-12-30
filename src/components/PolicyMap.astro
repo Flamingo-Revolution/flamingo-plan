@@ -51,14 +51,15 @@ if (missing.length) console.warn(`politikat/harta: pa kufi në zonat.geojson (sh
 
 <script>
   import { LngLatBounds, Map as MapLibre, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+  import { failed, part } from '../lazy.ts';
   import type { EuropeData, EuropeRow as Row } from '../data/politikat/evropa.ts';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import zonesUrl from '../../data/sources/politikat/zonat.geojson?url';
 
   type Zone = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, { qyteti: string; shteti: string; zona: string; qendra: [number, number] }>;
-  const { camps, services, rows } = JSON.parse(document.getElementById('evropa-data')!.textContent!) as EuropeData;
   const root = document.querySelector<HTMLElement>('[data-pmap]')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const { camps, services, rows } = await part(`${import.meta.env.BASE_URL}data/evropa.json`).then((t) => JSON.parse(t) as EuropeData).catch((e) => { $('[data-status]').replaceChildren(failed(() => location.reload())); throw e; });
   const form = $<HTMLFormElement>('[data-filters]');
   const names = ['qyteti', 'sherbimi', 'krahu', 'viti'] as const;
   const field = (n: (typeof names)[number]) => form.elements.namedItem(n) as HTMLSelectElement;

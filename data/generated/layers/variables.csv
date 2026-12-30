@@ -4,6 +4,13 @@ population.households,population,Familje (NjEF),familje
 population.age_0_14_share,population,Fëmijë 0–14 vjeç,% e popullsisë
 population.age_65_plus_share,population,Të moshuar 65+,% e popullsisë
 population.returned_share,population,Të kthyer nga emigracioni pas 2011,% e popullsisë
+population.women_share,population,Gra dhe vajza,% e popullsisë
+population.age_15_29_share,population,Të rinj 15–29 vjeç,% e popullsisë
+population.lone_parent_share,population,Familje me një prind,% e familjeve
+population.lone_parents,population,Prindër të vetëm,prindër
+population.tenant_share,population,Familje me qira,% e familjeve
+population.roma_egyptian_share,population,Romë dhe egjiptianë,% e atyre që deklaruan përkatësinë
+population.migrant_household_share,population,Familje me anëtarë në emigracion,% e familjeve
 social.tertiary_share,social,Me arsim të lartë,% e 15+ vjeç
 social.low_education_share,social,Pa arsim ose vetëm me arsim fillor,% e 15+ vjeç
 social.car_share,social,Familje me makinë,% e familjeve

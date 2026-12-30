@@ -1,0 +1,26 @@
+---
+/** What the popup of one case shows, fetched when it opens (src/lazy.ts); its styles are in problemet.astro. */
+import FixData from '../../../components/FixData.astro';
+import { cityHref } from '../../../data/bashkite/cities.ts';
+import { cases, caseStatuses, caseTopics, whereOf, type Case } from '../../../data/problemet/dosja.ts';
+import { caseLinks } from '../../../data/problemet/rastet.ts';
+export const partial = true;
+export const getStaticPaths = () => cases.map((c) => ({ params: { id: c.id }, props: { c } }));
+const { c } = Astro.props as { c: Case };
+/** The dossier marks bold as **text**: the odd parts. */
+const bold = (p: string) => p.split('**');
+const answers = caseLinks.filter((l) => l.case.id === c.id);
+---
+<p class="pop__lead">{c.summary}</p>
+<dl class="pop__facts">
+  <div><dt>Statusi</dt><dd>{caseStatuses[c.status].label}</dd></div>
+  <div><dt>Bashkia</dt><dd>{c.cities.length ? c.cities.map((x, i) => <>{i > 0 && ', '}<a href={cityHref(x.slug)}>{x.name}</a></>) : whereOf(c)}</dd></div>
+  <div><dt>Tema</dt><dd>{caseTopics[c.topic].label}</dd></div>
+  {(c.period || c.year) && <div><dt>Koha</dt><dd>{c.period || c.year}</dd></div>}
+  {c.cost && <div class="wide"><dt>Shuma</dt><dd>{c.cost}</dd></div>}
+</dl>
+{c.paragraphs.map((p) => <p class="pop__text">{bold(p).map((x, i) => (i % 2 ? <b>{x}</b> : x))}</p>)}
+{answers.length > 0 && <><h4>Politika që i përgjigjet</h4><ul class="sources">{answers.map((l) => <li><a href={`${import.meta.env.BASE_URL}metodologjia/matrica/rregullat/#${l.theme}`}>{l.title}</a></li>)}</ul></>}
+<h4>Burimet</h4>
+<ul class="sources">{c.sources.map((x) => <li><a href={x.url} target="_blank" rel="noreferrer">{x.label} ↗</a></li>)}</ul>
+<FixData part={c.id} label="Korrigjo këtë çështje" />

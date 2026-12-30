@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import LayerNav from '../../components/LayerNav.astro';
 import PolicyParties from '../../components/PolicyParties.astro';
-import { europeCities, europeJson } from '../../data/politikat/evropa.ts';
+import { europeCities } from '../../data/politikat/evropa.ts';
 import { policies } from '../../data/politikat/politikat.ts';
 ---
 <Base title="Politikat sipas krahut politik · Plani27" description="Për cilat shërbime flasin më shumë të majtët, të gjelbrit, qendra me liberalët dhe të djathtët në fushatat vendore të Evropës.">
@@ -14,7 +14,7 @@ import { policies } from '../../data/politikat/politikat.ts';
   </section>
   <LayerNav family="politikat" />
 
-  <script type="application/json" id="evropa-data" set:html={europeJson} />
+  <link rel="preload" href={`${import.meta.env.BASE_URL}data/evropa.json`} as="fetch" crossorigin="anonymous" />
   <section class="section section--tight">
     <PolicyParties />
   </section>

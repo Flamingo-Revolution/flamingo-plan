@@ -1,5 +1,6 @@
 /**
- * The visitor's own settings (/cilesimet/): how much each part of a policy's score weighs, the points of the reports, their bashki and how much detail they want.
+ * The visitor's own settings (/cilesimet/): how much each part of a policy's score weighs, the points of the reports, the turnout they expect, their bashki, how its policies are listed and how much detail they want.
+ * A bashki can have weights of its own (CitySettings.astro): only those that differ from the general ones are kept, so the others go on following them.
  * Kept in this browser only (localStorage) and never sent anywhere. Nothing chosen = the site as everyone sees it.
  *
  * Read by pages and by browser scripts alike, so it imports no data. Base.astro puts `detaje` on <html>
@@ -15,38 +16,85 @@ export const details = {
 } as const;
 export type Detail = keyof typeof details;
 
-export interface Choices { bashkia?: string; detaje?: Detail; peshat: Weights }
+/** How the policies suggested for a bashki are listed on its page (CityScores.astro). */
+export const orders = {
+  tema: { label: 'Sipas temave', hint: 'E para tema që mbledh më shumë pikë' },
+  pike: { label: 'Një listë e vetme', hint: 'Pa tema, nga më shumë te më pak pikë' },
+} as const;
+export type Order = keyof typeof orders;
+
+/** How many of 100 residents of 18 or more are expected to vote: where it starts and what the visitor may set. It turns voters into votes and moves no points, because every group is taken to vote alike. */
+export const TURNOUT = { start: 60, min: 20, max: 100, step: 5 } as const;
+
+export interface Choices { bashkia?: string; pjesemarrja?: number; detaje?: Detail; renditja?: Order; peshat: Weights }
 /** `drejtimi` is not chosen by itself: it is the direction that weighs most. */
-export interface Settings extends Choices { drejtimi?: Leaning }
+export interface Settings extends Choices { drejtimi?: Leaning; /** Per bashki, the weights that are not the general ones (`weightsFor`). */ bashkite: Record<string, Partial<Weights>> }
 
 export const STORE = 'plani27-cilesimet';
+/** Sent on `window` when the page itself changes the weights of its bashki: the browser tells only the other tabs (`storage`). */
+export const CHANGED = 'cilesimet:ndryshim';
+
+const isSlug = (x: unknown): x is string => typeof x === 'string' && /^[a-z-]+$/.test(x);
+/** Of what was kept, the weights the site knows, with a value it allows. */
+const known = (kept: Record<string, unknown> | null | undefined): Partial<Weights> =>
+  Object.fromEntries(weightKeys.filter((k) => allowed(k, kept?.[k])).map((k) => [k, kept![k]]));
 
 /** What is kept, without anything the site no longer knows. */
 export function settings(): Settings {
   let s: Record<string, any> = {};
   try { s = JSON.parse(localStorage.getItem(STORE) || '{}') ?? {}; } catch {}
-  const peshat = { ...standard };
-  for (const k of weightKeys) { const v = s.peshat?.[k]; if (allowed(k, v)) peshat[k] = v; }
+  const peshat: Weights = { ...standard, ...known(s.peshat) };
   // before the weights, one direction was chosen
   if (!s.peshat && Object.hasOwn(leanings, s.drejtimi)) for (const k of leaningKeys) if (k !== s.drejtimi) peshat[k] = 0;
+  const bashkite = Object.fromEntries(Object.entries<Record<string, unknown>>(s.bashkite ?? {}).filter(([slug]) => isSlug(slug)).map(([slug, w]) => [slug, known(w)] as const).filter(([, w]) => Object.keys(w).length));
   return {
-    bashkia: typeof s.bashkia === 'string' && /^[a-z-]+$/.test(s.bashkia) ? s.bashkia : undefined,
+    bashkia: isSlug(s.bashkia) ? s.bashkia : undefined,
     detaje: Object.hasOwn(details, s.detaje) ? s.detaje : undefined,
-    peshat, drejtimi: mainLeaning(peshat),
+    renditja: Object.hasOwn(orders, s.renditja) ? s.renditja : undefined,
+    pjesemarrja: Number.isInteger(s.pjesemarrja) && s.pjesemarrja >= TURNOUT.min && s.pjesemarrja <= TURNOUT.max && s.pjesemarrja % TURNOUT.step === 0 ? s.pjesemarrja : undefined,
+    peshat, drejtimi: mainLeaning(peshat), bashkite,
   };
 }
 
-/** Keeps the choices, of the weights only those that are not the standard, and shows them on the page at once. False when the browser does not let us keep them. */
-export function save({ bashkia, detaje, peshat }: Choices): boolean {
-  let kept = true;
-  const own = Object.fromEntries(weightKeys.filter((k) => peshat[k] !== standard[k]).map((k) => [k, peshat[k]]));
-  const all = { ...(bashkia && { bashkia }), ...(detaje && { detaje }), ...(Object.keys(own).length && { peshat: own }) };
+/** The weights that count in a bashki: its own where it has them, otherwise the general ones. */
+export const weightsFor = (slug: string, s: Settings = settings()): Weights => ({ ...s.peshat, ...s.bashkite[slug] });
+
+/** False when the browser does not let us keep it. */
+function keep(all: Record<string, unknown>): boolean {
   try {
     if (Object.keys(all).length) localStorage.setItem(STORE, JSON.stringify(all)); else localStorage.removeItem(STORE);
-  } catch { kept = false; }
-  show({ bashkia, detaje });
+    return true;
+  } catch { return false; }
+}
+
+/** What is written down: only what is not the standard. */
+function packed({ bashkia, detaje, renditja, pjesemarrja, peshat }: Choices, bashkite: Settings['bashkite']) {
+  const own = Object.fromEntries(weightKeys.filter((k) => peshat[k] !== standard[k]).map((k) => [k, peshat[k]]));
+  return {
+    ...(bashkia && { bashkia }), ...(detaje && { detaje }), ...(renditja && { renditja }), ...(pjesemarrja && pjesemarrja !== TURNOUT.start && { pjesemarrja }),
+    ...(Object.keys(own).length && { peshat: own }), ...(Object.keys(bashkite).length && { bashkite }),
+  };
+}
+
+/** Keeps the general choices and shows them on the page at once; those of each bashki stay as they are. False when the browser does not let us keep them. */
+export function save(choices: Choices): boolean {
+  const kept = keep(packed(choices, settings().bashkite));
+  show(choices);
   return kept;
 }
+
+/** Keeps the weights of one bashki: those equal to the general ones are left out, and go on following them. */
+export function saveCity(slug: string, weights: Weights): boolean {
+  const s = settings(), { [slug]: _, ...others } = s.bashkite;
+  const own = Object.fromEntries(weightKeys.filter((k) => weights[k] !== s.peshat[k]).map((k) => [k, weights[k]]));
+  return keep(packed(s, Object.keys(own).length ? { ...others, [slug]: own } : others));
+}
+
+/** Every bashki follows the general weights again. */
+export const clearCities = () => keep(packed(settings(), {}));
+
+/** The standard weights again, the general ones and those of every bashki; the other choices stay. */
+export const clearWeights = () => keep(packed({ ...settings(), peshat: standard }, {}));
 
 /** The parts of the page that follow the settings: the attribute on <html> and the pickers of the visitor's bashki. */
 export function show(s: Pick<Settings, 'bashkia' | 'detaje'>) {

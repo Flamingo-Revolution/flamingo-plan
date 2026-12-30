@@ -46,23 +46,18 @@ cilësia[k] ← Σ pesha × vlerësimi më i mirë brenda pragut / Σ pesha
   treguesi(R)    ← mesatarja e aksesi(R)[k], si më sipër
   popullsia(R)   ← Σ popullsia(Bᵢ)                       # Censusi 2023
   renditja       ← mes ${reform.after} bashkive, jo ${reform.before}` },
-  { id: 'kod-programi', num: '4.1', title: 'Programi', file: 'scripts/local_elections/adapt.py', concept: 'programi', code: `për çdo bashki B:
-  problemet ← nevojat që tregojnë shifrat e B
-    të veçanta     nëse B është më keq se të paktën 75% e të tjerave
-    të përbashkëta nëse nevoja është e fortë këtu, por edhe në shumicën e tjera
-  për çdo problem:
-    politika ← e para që i plotëson kushtet këtu, sipas kësaj radhe:
-               ndihmon të gjithë, jo një grup · e mbështesin raporte për B · është për këtë lloj bashkie
-               e mbështesin raporte për vendin · ka grant të hapur · u përgjigjet pak problemeve të tjera
+  { id: 'kod-programi', num: '4.1', title: 'Programi', file: 'scripts/local_elections/scoring.py · scripts/local_elections/adapt.py', concept: 'programi', code: `për çdo bashki B:
+  për çdo shifër që bashkia mund ta ndryshojë:
+    synimi ← mesatarja e 10 bashkive më të mira (ose norma, ose ligji)
+    nevoja ← largësia nga synimi, 0 kur është arritur, 1 te kufiri i plotë
+  për çdo politikë:
+    pikët ← profili + treguesit + problematikat + raportet        # nga 0 në 10 secila
   programi ← bërthama
-           + 10 vende:
-               politikat që ekipi i mban në B
-               deri në 5 për problemet e veçanta
-               ato që kërkon lloji i bashkisë
-               deri në 2 që i tregon vetëm një dokument
-               problemet e përbashkëta, pastaj të veçantat që mbetën
-  dy politika shumë të ngjashme zënë një vend
-  synimi ← gjysma e rrugës deri te kufiri ku fillon nevoja` },
+           + 10 vende, nga më shumë te më pak pikë, por:
+               një politikë për çdo problem
+               asnjë që kundërshton një të zgjedhur
+               vendet e fundit ruhen për çfarë kërkon lloji i bashkisë
+  dy politika shumë të ngjashme zënë një vend` },
 ];
 
 export const pseudo: Record<string, Pseudo> = Object.fromEntries(steps.map((s) => [s.concept, s]));

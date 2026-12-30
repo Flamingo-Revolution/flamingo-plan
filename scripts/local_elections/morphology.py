@@ -301,7 +301,9 @@ def main() -> None:
     public = root / "data/generated/morphology"
     public.mkdir(parents=True, exist_ok=True)
     text = json.dumps(site(a.city, feats, cells, types, rows, kx), ensure_ascii=False, separators=(",", ":"))
-    (public / f"{a.city}.json").write_text(text + "\n")
+    new = public / f".{a.city}.json.tmp"  # whole or not at all, as put() in spec.py; this file runs outside the package
+    new.write_text(text + "\n", encoding="utf-8")
+    new.replace(public / f"{a.city}.json")
     print(len(cells), "cells", dict(collections.Counter(types.values()).most_common()))
     print("cells that change type when a threshold moves 20%:", {k: f"{v:.1f}%" for k, v in sensitivity(cells).items()})
     for r in rows:

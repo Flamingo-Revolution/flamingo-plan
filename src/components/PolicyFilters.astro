@@ -1,0 +1,97 @@
+---
+/**
+ * The filter bar of the landing page, the same over the map and over the table: bashki, theme, social group, impact and policy. The two bars share one choice
+ * (src/policy-filters.ts). An option says in how many bashki it is suggested or, with a bashki chosen, how many places it has there.
+ */
+import { newCounties } from '../data/bashkite/cities.ts';
+interface Props { /** Where the bar stands. */ place: 'harta' | 'tabela' }
+const { place } = Astro.props;
+/** The script fills in the options, since they follow each other and the visitor's weights. */
+const filters = [['tema', 'Tema', 'Të gjitha temat'], ['grupi', 'Grupi', 'Të gjitha grupet'], ['ndikimi', 'Ndikimi', 'Çdo ndikim'], ['politika', 'Politika', 'Të gjitha politikat']];
+---
+<form class="pfilters" data-pfilters={place} autocomplete="off">
+  <label>Bashkia
+    <select name="bashkia"><option value="">Të gjitha bashkitë</option>
+      {newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug}>{x.name}</option>)}</optgroup>)}
+    </select>
+  </label>
+  {filters.map(([key, label, all]) => (
+    <div>
+      <span id={`${place}-${key}`}>{label}</span>
+      <details name={`${place}-filtri`} data-filter={key}>
+        <summary aria-labelledby={`${place}-${key} ${place}-${key}-zgjedhja`}><span id={`${place}-${key}-zgjedhja`} data-all={all}>{all}</span></summary>
+        <div class="pfilters__options" role="group" aria-labelledby={`${place}-${key}`}></div>
+      </details>
+    </div>
+  ))}
+</form>
+
+<script>
+  import { city, FILTERS, inPlace, onFilters, options, pick, pickCity, picked, said, type Filter } from '../policy-filters.ts';
+  const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-pfilters]')) {
+    const place = form.dataset.pfilters!, select = form.querySelector('select')!;
+    const drop = (n: Filter) => form.querySelector<HTMLDetailsElement>(`[data-filter="${n}"]`)!;
+    /** The filter being used is left as it is, so its place in the list and the keyboard focus stay. */
+    let used: Filter | undefined;
+    onFilters(() => {
+      select.value = city();
+      select.classList.toggle('is-on', !!city());
+      for (const n of FILTERS) {
+        const label = drop(n).querySelector<HTMLElement>('summary span')!;
+        label.textContent = said(n) || label.dataset.all!;
+        drop(n).classList.toggle('is-on', !!picked[n].size);
+        if (n === used) continue;
+        drop(n).querySelector('.pfilters__options')!.innerHTML = options(n).map(({ heading, list }) => {
+          const all = list.map((o) => `<label${o.count ? '' : ' class="is-none"'}><input type="checkbox" value="${escape(o.key)}"${o.on ? ' checked' : ''}><span>${escape(o.name)}</span><small>${o.count} ${city() ? 'këtu' : 'bashki'}</small></label>`).join('');
+          return heading ? `<fieldset><legend>${escape(heading)}</legend>${all}</fieldset>` : all;
+        }).join('');
+      }
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('change', (e) => {
+      const box = e.target as HTMLInputElement;
+      const change = () => {
+        if (e.target === select) return pickCity(select.value, place);
+        used = box.closest<HTMLElement>('[data-filter]')!.dataset.filter as Filter;
+        pick(used, box.value, box.checked, place);
+        used = undefined;
+      };
+      if (place === 'tabela') inPlace(form, change); else change();
+    });
+    // An open filter closes with a press outside it, also on the map, or with Escape.
+    document.addEventListener('pointerdown', (e) => { for (const n of FILTERS) if (!drop(n).contains(e.target as Node)) drop(n).open = false; }, true);
+    for (const n of FILTERS) drop(n).addEventListener('keydown', (e) => { if (e.key === 'Escape' && drop(n).open) { drop(n).open = false; drop(n).querySelector('summary')!.focus(); } });
+  }
+</script>
+
+<style>
+  .pfilters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; }
+  .pfilters > * { display: grid; gap: .25rem; min-width: 0; font-size: .88rem; font-weight: 600; }
+  .pfilters :is(select, summary) { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; text-overflow: ellipsis; }
+  .pfilters details { position: relative; min-width: 0; }
+  .pfilters summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; cursor: pointer; list-style: none; user-select: none; }
+  .pfilters summary::-webkit-details-marker { display: none; }
+  .pfilters summary::after { content: '▾'; flex: none; font-size: .8em; }
+  .pfilters summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pfilters summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pfilters :is(select.is-on, .is-on summary) { border-color: var(--text); font-weight: 700; }
+  .pfilters__options { position: absolute; z-index: 20; top: calc(100% + .3rem); left: 0; width: max(100%, 19rem); max-height: min(24rem, 60vh); padding: .4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); overflow-y: auto; overscroll-behavior: contain; }
+  .pfilters > :nth-child(n + 4) .pfilters__options { right: 0; left: auto; }
+  .pfilters > :last-child .pfilters__options { width: max(100%, 24rem); }
+  .pfilters__options :global(fieldset) { min-width: 0; padding: 0; margin: 0 0 .5rem; border: 0; }
+  .pfilters__options :global(legend) { padding: .4rem .5rem .2rem; color: var(--muted); font-size: .8rem; }
+  .pfilters__options :global(label) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 2.4rem; padding: .35rem .5rem; border-radius: var(--radius); font-weight: 500; line-height: 1.3; cursor: pointer; }
+  .pfilters__options :global(label:hover) { background: var(--surface-alt); }
+  .pfilters__options :global(.is-none span) { color: var(--muted); }
+  .pfilters__options :global(input) { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--primary); }
+  .pfilters__options :global(small) { color: var(--muted); font-size: .8rem; font-weight: 400; white-space: nowrap; }
+  /* Narrow screens: the bashki on its own line, then two by two, their panels as wide as both. */
+  @media (max-width: 800px) {
+    .pfilters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .6rem; }
+    .pfilters > :first-child { grid-column: 1 / -1; }
+    .pfilters > :nth-child(n) .pfilters__options { right: auto; left: 0; width: calc(200% + .6rem); }
+    .pfilters > :nth-child(odd) .pfilters__options { right: 0; left: auto; }
+  }
+  @media (max-width: 640px) { .pfilters :is(select, summary) { min-height: 2.6rem; } }
+</style>

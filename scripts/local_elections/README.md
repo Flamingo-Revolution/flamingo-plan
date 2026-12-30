@@ -128,10 +128,11 @@ local-elections layers <spec> <dataset> <out> [--root <repo>] [--problems <csv>]
 ```
 
 `local-elections site <repo>` (`npm run analysis`) runs every step the site needs, in order: `layers.py`, `rules.py`, `adapt.py`, `site.py`.
+`local-elections sensitivity <repo>` (`npm run sensitivity`) then tests how much the programmes change when the limits, settings and figures do.
 `rules.py` says which policies apply where, and writes the matrices of the site; `adapt.py` starts from it and gives each municipality its own programme: its problems, one policy
-for each, where to begin, a target, open grants and evidence. The method is at the top of `adapt.py`; `evidence.csv` ties studies
+for each, where to begin, a target, open grants and evidence. The method is at the top of `adapt.py`; the points of every policy, and the numbers they depend on, are in `scoring.py`, and the texts of the campaign materials in `materials.py`; `evidence.csv` ties studies
 and dossier cases to policies, by hand: whether the report asks for the policy or supports it (`si`), and why; no city means the whole
-country. `burimet.csv` gives each type of institution its points, when it supports a policy and when it asks for it (the site repeats them in `src/scoring.ts`; the build checks they agree), and one report helps choose at most `LIFTS` policies of a programme. It writes
+country. `burimet.csv` gives each type of institution its points, when it supports a policy and when it asks for it (the site repeats them in `src/scoring.ts`; the build checks they agree). It writes
 `data/generated/adapt/programmes.json`, which the page of each city shows, and tables to check in `scripts/artifacts/<country>/adapt/`.
 
 `<spec>` is a built-in id (`albania`) or a folder.

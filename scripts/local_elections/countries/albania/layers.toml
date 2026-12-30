@@ -18,6 +18,10 @@ label = "INSTAT, Census of Population and Housing 2023 (the 12 qark publications
 url = "https://www.instat.gov.al/media/14303/cens-2023.pdf"
 date = "2024-10-31"
 
+[sources.migration-survey-2024]
+label = "INSTAT dhe Banka Botërore, Albania Migration Survey 2024 (kampioni nga censi 2023), by qark"
+url = "https://www.instat.gov.al/media/f1uhpx3m/world-bank_albania-migration-survey-report-2025_eng_interactive.pdf"
+
 [sources.shssh-2024]
 label = "Shërbimi Social Shtetëror, raportet vjetore 2024 dhe 2025 (ndihma ekonomike, PAK), by qark"
 url = "https://www.sherbimisocial.gov.al/wp-content/uploads/2025/05/RAPORT-VJETOR-SHSSH-2024.pdf"
@@ -93,6 +97,34 @@ unit = "% e popullsisë"
 [variables."population.returned_share"]
 label = "Të kthyer nga emigracioni pas 2011"
 unit = "% e popullsisë"
+
+[variables."population.women_share"]
+label = "Gra dhe vajza"
+unit = "% e popullsisë"
+
+[variables."population.age_15_29_share"]
+label = "Të rinj 15–29 vjeç"
+unit = "% e popullsisë"
+
+[variables."population.lone_parent_share"]
+label = "Familje me një prind"
+unit = "% e familjeve"
+
+[variables."population.lone_parents"]
+label = "Prindër të vetëm"
+unit = "prindër"
+
+[variables."population.tenant_share"]
+label = "Familje me qira"
+unit = "% e familjeve"
+
+[variables."population.roma_egyptian_share"]
+label = "Romë dhe egjiptianë"
+unit = "% e atyre që deklaruan përkatësinë"
+
+[variables."population.migrant_household_share"]
+label = "Familje me anëtarë në emigracion"
+unit = "% e familjeve"
 
 # Social classes. Education and household goods are the bashki's own (census 2023); work is known only by qark
 # (labour force survey), and so are social protection and pensions (SHSSH, ISSH): each bashki gets its qark's
@@ -388,12 +420,16 @@ additive = true
 [tables.columns]
 population = "population.total"
 households = "population.households"
+lone_parents = "population.lone_parents"
 [tables.shares]
 "population.returned_share" = [["returned_since_2011"], "population"]
 "social.difficulty_share" = [["with_difficulty"], "pop_5_plus"]
 "social.difficulty_65_share" = [["with_difficulty_65_plus"], "age_65_plus"]
 "population.age_0_14_share" = [["age_0_14"], "population"]
 "population.age_65_plus_share" = [["age_65_plus"], "population"]
+"population.women_share" = [["women"], "population"]
+"population.age_15_29_share" = [["age_15_29"], "population"]
+"population.lone_parent_share" = [["lone_parents"], "households"]
 "social.tertiary_share" = [["edu_short_tertiary", "edu_bachelor", "edu_master_doctorate"], "pop_15_plus"]
 "social.low_education_share" = [["edu_none", "edu_primary", "edu_never"], "pop_15_plus"]
 "social.car_share" = [["hh_car"], "households"]
@@ -404,6 +440,28 @@ households = "population.households"
 "infrastructure.flush_toilet_share" = [["dwellings_flush_toilet"], "dwellings_inhabited"]
 "infrastructure.vacant_homes_share" = [["dwellings_vacant"], "dwellings"]
 "infrastructure.apartment_share" = [["blocks_inhabited"], "dwellings_inhabited"]
+
+# What the census gives only by qark: the qark's share stands in (proxy).
+[[tables]]
+file = "data/sources/instat/census-2023-prefectures.csv"
+source = "census-2023"
+year = 2023
+level = "region"
+place = "prefecture"
+proxy = true
+[tables.shares]
+"population.tenant_share" = [["hh_tenant"], "private_households"]
+"population.roma_egyptian_share" = [["roma", "egyptian"], "ethnicity_declared"]
+
+[[tables]]
+file = "data/sources/instat/census-2023-prefectures.csv"
+source = "migration-survey-2024"
+year = 2023
+level = "region"
+place = "prefecture"
+proxy = true
+[tables.shares]
+"population.migrant_household_share" = [["hh_with_migrants"], "households"]
 
 # Work by qark (labour force survey 2025): there is no figure by bashki, so the qark's stands in (proxy).
 [[tables]]
@@ -557,7 +615,7 @@ title = "Buxheti 2026 i gjetur vetëm si projekt"
 # The variable each point moves, for the points the scorer has no open-data measure for (governance, economy).
 # Only for the link to facts and problems: the scoring does not change. Points with no fitting variable are left out:
 # ndarja-mbetjeve, plane-permbytjesh (no data yet), afatet-pergjigjes,
-# vetevleresim-12 (nothing measured), prokurim-lote, taksa-biznese-reja, leje-nje-sportel, punetori-prona-publike
+# vetevleresim-12, paga-sipas-pjesemarrjes (nothing measured), prokurim-lote, taksa-biznese-reja, leje-nje-sportel, punetori-prona-publike
 # (no data on businesses or municipal property by bashki).
 [links]
 ndricimi-rrugeve = "services.ndricimi.access"
@@ -577,6 +635,7 @@ kujdes-shtepiak = "social.difficulty_65_share"
 uji-24-ore = "infrastructure.piped_water_share"
 tregje-fermeret = "social.agriculture_jobs_share"
 agroturizem = "social.agriculture_jobs_share"
+shtepia-e-prodhimeve = "social.agriculture_jobs_share"
 praktika-me-page = "social.unemployment_rate"
 zyra-kthimit = "population.returned_share"
 banesa-profesionistet = "population.returned_share"

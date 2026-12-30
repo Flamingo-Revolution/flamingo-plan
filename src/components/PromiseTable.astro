@@ -1,0 +1,267 @@
+---
+/**
+ * The table of /politikat/premtuar/: a row per policy with its theme, how often it was promised, how many of those were elected and what came of it;
+ * a row opens on its promises. It looks and filters like the list of /politikat/ (PolicyList.astro): one search, dropdowns with several choices each
+ * (choices of one filter widen it, filters narrow each other, the counts follow the others) and a sort. Theme belongs to the policy, the other filters
+ * to each promise, so the numbers and the line of a row are always of the promises shown.
+ * Address: ?kerko=, ?tema=, ?gjendja=, ?bashkia=, ?partia=, ?viti=, ?rendit=; #<id> opens a policy.
+ */
+import PromiseList from './PromiseList.astro';
+import { themes } from '../data/politikat/politikat.ts';
+import { promised, stateColors, stateLabels, unnamed, type PastPromise } from '../data/politikat/premtimet.ts';
+
+const b = import.meta.env.BASE_URL;
+const groups = [...promised, ...(unnamed.length ? [{ id: 'pa-politike', title: 'Premtime ende pa politikë', theme: '', ours: false, promises: unnamed }] : [])];
+const all = groups.flatMap((g) => g.promises);
+const sq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'sq'));
+const same = (xs: string[]) => xs.map((x) => [x, x]);
+const filters: { key: string; label: string; hint?: string; options: string[][] }[] = [
+  { key: 'tema', label: 'Tema', options: Object.entries(themes).filter(([k]) => groups.some((g) => g.theme === k)) },
+  { key: 'gjendja', label: 'Rezultati', hint: '“Pa rezultat”: i zgjedhuri nuk e mbajti premtimin sipas Faktoje, ose nevoja mbeti e fortë gjatë mandatit.', options: [['dobet', 'Pa rezultat'], ['jo', stateLabels.jo], ['pjeserisht', stateLabels.pjeserisht], ['po', stateLabels.po], ['pa-kontroll', 'U zgjodh, pa kontroll'], ['humbi', stateLabels.humbi]] },
+  { key: 'bashkia', label: 'Bashkia', options: same(sq(all.map((p) => p.city))) },
+  { key: 'partia', label: 'Partia', options: same(sq(all.map((p) => p.party))) },
+  { key: 'viti', label: 'Viti', options: same(sq(all.map((p) => p.policy.year)).reverse()) },
+];
+const kinds = ['po', 'pjeserisht', 'jo', 'pa-kontroll'] as const;
+const numbers = (ps: PastPromise[]) => {
+  const n = Object.fromEntries(kinds.map((k) => [k, ps.filter((p) => p.state === k).length])) as Record<(typeof kinds)[number], number>;
+  return { n, won: ps.filter((p) => p.policy.won).length, checked: n.po + n.pjeserisht + n.jo };
+};
+---
+<div data-promised id="lista">
+  <div class="tools" role="group" aria-label="Filtro premtimet">
+    <input type="search" class="search" placeholder="Kërko një politikë, kandidat ose premtim…" aria-label="Kërko një politikë, kandidat ose premtim" data-search />
+    {filters.map((f) => (
+      <details class="drop" name="filtri" data-drop>
+        <summary class="pick" data-label={f.label}>{f.label}</summary>
+        <div class="drop__panel">
+          <fieldset data-filter={f.key}>
+            <legend class="sr-only">{f.label}</legend>
+            {f.options.map(([k, label]) => <label><input type="checkbox" value={k} /><span>{label}</span><small></small></label>)}
+          </fieldset>
+          {f.hint && <p>{f.hint}</p>}
+        </div>
+      </details>
+    ))}
+    <select class="pick pick--sort" data-sort aria-label="Rendit">
+      <option value="" selected>↓ Më shumë premtime</option>
+      <option value="zgjedhur">↓ Më shumë nga të zgjedhur</option>
+      <option value="jo">↓ Më shumë të pambajtura</option>
+      <option value="po">↓ Më shumë të mbajtura</option>
+      <option value="pa-kontroll">↓ Më shumë pa kontroll</option>
+      <option value="tema">↓ Sipas temës</option>
+      <option value="titulli">↓ Sipas alfabetit</option>
+    </select>
+  </div>
+  <p class="status"><span aria-live="polite" data-status></span> <button type="button" data-clear hidden>Hiqi filtrat</button></p>
+
+  <div class="list" data-list>
+    <div class="row row--head" aria-hidden="true"><span>Politika</span><span>Tema</span><span>Premtime</span><span>Të zgjedhur</span><span>Çfarë ndodhi</span><span>U mbajtën</span></div>
+    {groups.map((g) => {
+      const { n, won, checked } = numbers(g.promises);
+      return (
+        <details id={g.id} data-group data-tema={g.theme}>
+          <summary class="row">
+            <b class="row__title">{g.title}</b>
+            <span class="row__theme" data-theme-name>{themes[g.theme] ?? ''}</span>
+            <span class="row__n"><span data-total>{g.promises.length}</span><small> premtime</small></span>
+            <span class="row__n"><span data-won>{won}</span><small> të zgjedhur</small></span>
+            <span class="row__bar" aria-hidden="true">{kinds.map((k) => <i data-part={k} hidden={!n[k]} style={`background:${stateColors[k]};flex-grow:${n[k]}`}></i>)}</span>
+            <span class="row__n"><span data-kept={checked || ''}>{checked ? `${n.po} nga ${checked}` : '–'}</span><small> u mbajtën</small></span>
+          </summary>
+          <div class="row__in">
+            <PromiseList promises={g.promises} />
+            {g.id !== 'pa-politike' && <p><a href={`${b}politikat/#${g.id}`}>{g.ours ? 'Politika jonë dhe propozimet në Evropë' : 'Propozimet në Evropë'} →</a></p>}
+          </div>
+        </details>
+      );
+    })}
+  </div>
+  <button type="button" class="more" data-more aria-expanded="false" hidden></button>
+  <p class="status">“U mbajtën” numëron vetëm premtimet që ka kontrolluar Faktoje.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-promised]')!;
+  const $ = <T extends HTMLElement>(s: string, from: ParentNode = root) => from.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement>(s: string, from: ParentNode = root) => [...from.querySelectorAll<T>(s)];
+  const list = $('[data-list]'), more = $<HTMLButtonElement>('[data-more]'), search = $<HTMLInputElement>('[data-search]'), sort = $<HTMLSelectElement>('[data-sort]'), drops = $$<HTMLDetailsElement>('[data-drop]');
+  /** The first rows until "Shfaq edhe" is pressed; few promises open by themselves. */
+  const TOP = 20, FEW = 12;
+  const KINDS = ['po', 'pjeserisht', 'jo', 'pa-kontroll'];
+
+  interface Promise_ { el: HTMLElement; key: string; text: string; own: Record<string, string[]> }
+  const rows = $$<HTMLDetailsElement>('[data-group]').map((el) => {
+    const title = $('.row__title', el).textContent!, theme = $('[data-theme-name]', el).textContent!;
+    const promises = $$('[data-promise]', el).map((p): Promise_ => {
+      const d = p.dataset, state = d.state!;
+      return { el: p, key: d.promise!, text: `${title} ${theme} ${p.textContent}`.toLowerCase(), own: {
+        tema: [el.dataset.tema!], bashkia: [d.city!], partia: [d.party!], viti: [d.year!], gjendja: [state, ...(state === 'jo' || d.low !== undefined ? ['dobet'] : [])],
+      } };
+    });
+    return { el, title, theme, promises, n: {} as Record<string, number> };
+  });
+  type Row = (typeof rows)[number];
+
+  const params = new URLSearchParams(location.search);
+  const filters = $$('fieldset[data-filter]').map((el) => {
+    const key = el.dataset.filter!, asked = (params.get(key) ?? '').split(','), options = $$<HTMLInputElement>('input', el);
+    for (const x of options) x.checked = asked.includes(x.value);
+    return { key, options, values: options.filter((x) => x.checked).map((x) => x.value) };
+  });
+  search.value = params.get('kerko') ?? '';
+  if ([...sort.options].some((o) => o.value === params.get('rendit'))) sort.value = params.get('rendit')!;
+
+  const has = (p: Promise_, key: string, values: string[]) => !values.length || values.some((v) => p.own[key].includes(v));
+  const unique = (ps: Promise_[]) => new Set(ps.map((p) => p.key)).size;
+  const byTitle = (x: Row, y: Row) => x.title.localeCompare(y.title, 'sq');
+  const compare = (x: Row, y: Row) => {
+    const by = sort.value;
+    // the promises that name no policy stay last
+    return Number(x.el.id === 'pa-politike') - Number(y.el.id === 'pa-politike')
+      || (by === 'titulli' ? 0 : by === 'tema' ? x.theme.localeCompare(y.theme, 'sq') : by ? y.n[by] - x.n[by] : 0)
+      || (by === 'titulli' ? 0 : y.n.all - x.n.all) || byTitle(x, y);
+  };
+
+  let open = false;
+  const auto = new Set<HTMLDetailsElement>();
+  const apply = () => {
+    const q = search.value.trim().toLowerCase();
+    const base = rows.flatMap((r) => r.promises).filter((p) => !q || p.text.includes(q));
+    const match = new Set(base.filter((p) => filters.every((f) => has(p, f.key, f.values))));
+    // Each count says what its option would leave, with the other filters as they are.
+    for (const f of filters) {
+      const rest = base.filter((p) => filters.every((o) => o === f || has(p, o.key, o.values)));
+      for (const x of f.options) {
+        const n = unique(rest.filter((p) => has(p, f.key, [x.value])));
+        x.disabled = !n && !x.checked;
+        $('small', x.parentElement!).textContent = String(n);
+      }
+    }
+    for (const d of drops) {
+      const label = $('summary', d), chosen = $$('input:checked', d).length;
+      label.textContent = label.dataset.label! + (chosen ? ` (${chosen})` : '');
+      label.classList.toggle('is-on', !!chosen);
+    }
+    for (const r of rows) {
+      const own = r.promises.filter((p) => match.has(p));
+      for (const p of r.promises) p.el.hidden = !match.has(p);
+      const count = (k: string) => own.filter((p) => p.own.gjendja.includes(k)).length;
+      r.n = { all: own.length, zgjedhur: own.length - count('humbi'), ...Object.fromEntries(KINDS.map((k) => [k, count(k)])) };
+      const checked = r.n.po + r.n.pjeserisht + r.n.jo;
+      $('[data-total]', r.el).textContent = String(r.n.all);
+      $('[data-won]', r.el).textContent = String(r.n.zgjedhur);
+      $('[data-kept]', r.el).dataset.kept = checked ? String(checked) : '';
+      $('[data-kept]', r.el).textContent = checked ? `${r.n.po} nga ${checked}` : '–';
+      for (const i of $$('[data-part]', r.el)) { const n = r.n[i.dataset.part!]; i.hidden = !n; i.style.flexGrow = String(n); }
+    }
+    rows.sort(compare);
+    list.append(...rows.map((r) => r.el));
+    const fit = rows.filter((r) => r.n.all), filtered = !!q || filters.some((f) => f.values.length), found = unique([...match]);
+    for (const r of rows) r.el.hidden = !r.n.all || (!open && fit.indexOf(r) >= TOP);
+    for (const d of auto) d.open = false;
+    auto.clear();
+    if (filtered && found <= FEW) for (const r of fit) if (!r.el.open) { r.el.open = true; auto.add(r.el); }
+    list.hidden = !fit.length;
+    more.hidden = fit.length <= TOP;
+    more.textContent = open ? 'Shfaq më pak' : `Shfaq edhe ${fit.length - TOP} nga ${fit.length}`;
+    more.setAttribute('aria-expanded', String(open));
+    $('[data-status]').textContent = found ? `${found} ${found === 1 ? 'premtim' : 'premtime'} në ${fit.length} ${fit.length === 1 ? 'politikë' : 'politika'}.` : 'Asnjë premtim me këto zgjedhje.';
+    $('[data-clear]').hidden = !filtered;
+    const url = new URL(location.href);
+    for (const [k, v] of [['kerko', search.value.trim()], ...filters.map((f) => [f.key, f.values.join(',')]), ['rendit', sort.value]]) if (v) url.searchParams.set(k, v); else url.searchParams.delete(k);
+    url.search = url.search.replaceAll('%2C', ',');
+    history.replaceState(null, '', url);
+  };
+  /** New choices start again from the first rows. */
+  const restart = () => { open = false; apply(); };
+  const clear = () => { search.value = ''; for (const f of filters) { f.values = []; for (const x of f.options) x.checked = false; } };
+  search.addEventListener('input', restart);
+  sort.addEventListener('change', restart);
+  for (const f of filters) for (const x of f.options) x.addEventListener('change', () => { f.values = f.options.filter((o) => o.checked).map((o) => o.value); restart(); });
+  document.addEventListener('click', (e) => { for (const d of drops) if (!d.contains(e.target as Node)) d.open = false; });
+  for (const d of drops) d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; $('summary', d).focus(); } });
+  more.addEventListener('click', () => { open = !open; apply(); if (!open) root.scrollIntoView({ block: 'start' }); });
+  $('[data-clear]').addEventListener('click', () => { clear(); restart(); search.focus({ preventScroll: true }); });
+
+  const reveal = () => {
+    const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (!el?.matches('[data-group]')) return;
+    if (el.hidden) { clear(); open = true; apply(); }
+    (el as HTMLDetailsElement).open = true;
+    el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  apply();
+  reveal();
+  addEventListener('hashchange', reveal);
+</script>
+
+<style>
+  [data-promised] { scroll-margin-top: 6rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .5rem; }
+  .search { flex: 1 1 14rem; min-width: 0; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .92rem; }
+  .pick { min-width: 0; padding: .45rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; font-weight: 500; text-overflow: ellipsis; cursor: pointer; }
+  .pick:hover { border-color: var(--ink); }
+  .pick.is-on { border-color: var(--ink); background: var(--ink); color: var(--ink-reverse); }
+  .pick:focus-visible, .more:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pick option { background: var(--surface); color: var(--text); }
+  .drop { position: relative; }
+  .drop .pick { list-style: none; white-space: nowrap; user-select: none; }
+  .drop .pick::-webkit-details-marker { display: none; }
+  .drop .pick::after { content: '▾'; margin-left: .4rem; font-size: .8em; }
+  .drop__panel { position: absolute; z-index: 20; top: calc(100% + .35rem); left: 0; width: max-content; max-width: min(23rem, calc(100vw - 2rem)); max-height: min(26rem, 65vh); padding: .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg); overflow: auto; }
+  .drop__panel fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .drop__panel label { display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem; border-radius: .4rem; font-size: .92rem; line-height: 1.3; cursor: pointer; }
+  .drop__panel label:hover { background: var(--surface-alt); }
+  .drop__panel label:has(:disabled) { opacity: .45; cursor: default; }
+  .drop__panel input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); }
+  .drop__panel small { margin-left: auto; padding-left: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .drop__panel p { max-width: 20rem; margin: .4rem .5rem .2rem; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  .status { margin: .5rem 0; color: var(--muted); font-size: .88rem; }
+  .status button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .status button[hidden], .list[hidden], .list > [hidden], .more[hidden], .row__bar i[hidden] { display: none; }
+
+  .list { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+  .list > details { border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 11.5rem 4.8rem 5.6rem 8rem 5rem 1rem; gap: .2rem 1rem; align-items: center; padding: .75rem 1.2rem; }
+  .row--head { padding-block: .6rem; color: var(--muted); font-size: .82rem; }
+  .row--head > :nth-child(3), .row--head > :nth-child(4), .row--head > :nth-child(6), .row__n { text-align: right; }
+  summary.row { cursor: pointer; list-style: none; }
+  summary.row::-webkit-details-marker { display: none; }
+  summary.row::after { content: '▾'; color: var(--muted); font-size: .85rem; text-align: right; }
+  details[open] > summary.row::after { transform: scaleY(-1); }
+  summary.row:hover .row__title { text-decoration: underline; text-underline-offset: .2em; }
+  summary.row:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+  .row__title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+  .row__theme { color: var(--muted); font-size: .88rem; line-height: 1.3; }
+  .row__n { font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row__n small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .row__bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+  .row__bar i { flex: 1 0 3px; }
+  .row__in { padding: .4rem 1.2rem 1.2rem; }
+  .row__in > p { margin: 1rem 0 0; font-size: .92rem; }
+  .row__in > p a { color: var(--secondary); text-decoration: underline; text-underline-offset: .15em; }
+  .more { margin-top: .75rem; padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .more:hover { border-color: var(--ink); }
+
+  @media (max-width: 1000px) {
+    .tools { position: relative; }
+    .drop { position: static; }
+    .drop__panel { right: 0; width: auto; max-width: 24rem; }
+    .row { position: relative; display: flex; flex-wrap: wrap; gap: .2rem .9rem; padding-inline: 1rem; }
+    .row--head { display: none; }
+    .list > .row--head + details { border-top: 0; }
+    .row__title, .row__theme { flex: 1 0 100%; padding-right: 1.6rem; box-sizing: border-box; }
+    summary.row::after { position: absolute; top: .85rem; right: 1rem; }
+    .row__n { color: var(--muted); font-size: .84rem; }
+    .row__n small { position: static; width: auto; height: auto; clip-path: none; font-size: inherit; }
+    .row__n:has([data-kept='']) { display: none; }
+    .row__bar { flex: 1 0 100%; order: 1; margin-top: .25rem; }
+  }
+  @media (max-width: 640px) {
+    .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .search { grid-column: 1 / -1; }
+    .drop .pick { overflow: hidden; text-align: center; }
+    .drop__panel { max-width: none; }
+  }
+</style>

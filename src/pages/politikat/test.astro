@@ -104,7 +104,7 @@ const base = import.meta.env.BASE_URL;
   };
   const box = (c: Check) => `<li class="is-${c.mark}"><h3>${esc(c.label)}</h3><p class="tp__big"><i aria-hidden="true">${marks[c.mark][0]}</i>${esc(c.big)}<span class="sr-only"> (${marks[c.mark][1]})</span></p>
     ${(c.meters ?? []).map((m) => `<div class="tp__meter"><p>${esc(m.label)} <b>${esc(m.text)}</b></p><div aria-hidden="true"><span style="width:${m.value * 10}%"></span></div></div>`).join('')}<p>${esc(c.say)}</p>
-    ${c.figures?.length ? `<ul>${c.figures.map((f) => `<li>${esc(f.name)}: <b>${esc(f.now)}</b>${f.median ? ` <small>(mesi i bashkive ${esc(f.median)})</small>` : ''}</li>`).join('')}</ul>` : ''}
+    ${c.figures?.length ? `<ul>${c.figures.map((f) => `<li>${esc(f.name)}: <b>${esc(f.now)}</b>${f.aim ? ` <small>(synimi ${esc(f.aim)})</small>` : f.median ? ` <small>(mesi i bashkive ${esc(f.median)})</small>` : ''}</li>`).join('')}</ul>` : ''}
     ${c.links?.length ? `<details><summary>Burimet (${c.links.length})</summary><ul>${c.links.map((l) => `<li>${l.say ? `${esc(l.say)}. ` : ''}<a href="${esc(l.href)}" target="_blank" rel="noreferrer">${esc(l.label)}${l.state ? `, ${esc(l.state)}` : ''} ↗</a></li>`).join('')}</ul></details>` : ''}</li>`;
 
   /** Writes on each policy its answer in the chosen bashki. */

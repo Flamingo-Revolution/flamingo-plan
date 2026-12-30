@@ -1,7 +1,7 @@
 ---
 /**
  * Where else a policy is proposed: which sides of the political spectrum propose it in European local campaigns, some of those
- * proposals with their source, and the other bashki it is suggested for. Folded; the closed row says the main point.
+ * proposals with their source, and the other bashki it is suggested for. Folded; the closed row has only the title, the main point opens the body.
  * Bars: the share of each side's lists that propose it, since the sides have different numbers of lists (src/data/politikat/politikat.ts).
  */
 import type { Elsewhere } from '../data/politikat/pershtatja.ts';
@@ -14,8 +14,9 @@ const places = [...new Set(from.proposals.map((p) => p.city))].slice(0, 3);
 ---
 <div class="else">
   <details class="fold fold--in">
-    <summary><span class="else__t">Kush e propozon diku tjetër<small>{from.verdict}{places.length > 0 && ` P.sh. ${places.join(', ')}.`}</small></span></summary>
+    <summary><span class="else__t">Kush e propozon diku tjetër</span></summary>
     <div class="fold__in else__body">
+      <p class="else__lead">{from.verdict}{places.length > 0 && ` P.sh. ${places.join(', ')}.`}</p>
       {from.total > 0 && (
         <div>
           <h4>Në spektrin politik</h4>
@@ -28,7 +29,8 @@ const places = [...new Set(from.proposals.map((p) => p.city))].slice(0, 3);
       {from.proposals.length > 0 && (
         <div>
           <h4>Në qytete evropiane</h4>
-          <ul>{from.proposals.map((p) => <li><b>{p.city}, {p.year}</b>: {/^https?:/.test(p.url) ? <a href={p.url} target="_blank" rel="noreferrer">{p.text} ↗</a> : p.text} <small>{[p.candidate, p.party].filter(Boolean).join(' · ')}</small></li>)}</ul>
+          <ul>{from.proposals.map((p) => <li><b>{p.city}, {p.year}</b>: {/^https?:/.test(p.url) ? <a href={p.url} target="_blank" rel="noreferrer">{p.text} ↗</a> : p.text} <small>{[p.candidate, p.party, p.won && 'u zgjodh'].filter(Boolean).join(' · ')}</small></li>)}</ul>
+          {from.elected > 0 && <p>{from.elected === 1 ? '1 kandidat u zgjodh' : `${from.elected} kandidatë u zgjodhën`} me këtë propozim, nga garat që u dimë rezultatin.</p>}
           <p><a href={`${base}politikat/#${id}`}>{from.total === 1 ? 'Propozimi' : `Të ${from.total} propozimet`} te Politikat →</a></p>
         </div>
       )}
@@ -44,10 +46,10 @@ const places = [...new Set(from.proposals.map((p) => p.city))].slice(0, 3);
 
 <style>
   .else__t { flex: 1; min-width: 0; }
-  .else__t small { display: block; margin-top: .15rem; color: var(--muted); font-size: .9rem; font-weight: 400; line-height: 1.45; }
   .else__body { display: grid; gap: 1.5rem; max-width: 60rem; line-height: 1.5; }
   .else h4 { margin: 0 0 .4rem; font-size: .95rem; }
   .else p { margin: .4rem 0 0; }
+  .else .else__lead { margin: 0; }
   .else ul { display: grid; gap: .4rem; margin: 0; padding-left: 1.1rem; }
   .else .else__sides { padding: 0; list-style: none; }
   .else__sides li { display: grid; grid-template-columns: 5.5rem minmax(3rem, 16rem) auto; align-items: center; gap: .8rem; }

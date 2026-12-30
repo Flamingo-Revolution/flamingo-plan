@@ -1,0 +1,28 @@
+---
+/**
+ * The social groups a policy puts first (grupet.csv), with how large each is in this bashki where there is a figure (grupet-treguesit.csv).
+ * "Kujt i jep përparësi", folded above "Arsyetimi i plotë" under every policy of CityPolicies.astro; a policy nobody has judged yet shows nothing.
+ */
+import { groupsHere } from '../data/politikat/pershtatja.ts';
+interface Props { id: string; slug: string }
+const { id, slug } = Astro.props;
+const groups = groupsHere(id, slug), base = import.meta.env.BASE_URL;
+---
+{groups && <details class="fold fold--in" data-policy-groups>
+  <summary>Kujt i jep përparësi<small>{groups.length ? `${groups.length} ${groups.length === 1 ? 'grup' : 'grupe'}` : 'Të gjithë njësoj'}</small></summary>
+  <div class="fold__in">
+    {groups.length ? <ul>{groups.map((g) => <li><a href={`${base}politikat/grupet/?grupet=${g.key}`}>{g.label}</a>{g.figure && <small>{g.figure}</small>}</li>)}</ul> : <p>Për të gjithë njësoj.</p>}
+  </div>
+</details>}
+
+<style>
+  summary small { margin-left: auto; font-weight: 400; text-align: right; }
+  summary:has(small)::after { margin-left: 0; }
+  p { margin: 0; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .45rem 1.6rem; padding: 0; margin: 0; list-style: none; }
+  li { line-height: 1.4; }
+  a { color: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+  a:hover { text-decoration-color: currentColor; }
+  small { color: var(--muted); font-size: .84rem; }
+  li small { display: block; }
+</style>

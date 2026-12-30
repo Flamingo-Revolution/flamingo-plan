@@ -1,0 +1,287 @@
+---
+/**
+ * Metodologjia · Një shembull: ten of our policies in a bashki, and why three of them get in. A test case to read, not a second method: the points, the reasons
+ * and the three that stay are those of scores.csv and programmes.json. The bashki is picked at the top (`?bashkia=`, else the visitor's own); this page has the
+ * first one and fetches the others from `pjese/` (ExampleCity.astro). The ten are picked by the same rule everywhere (src/data/politikat/shembulli.ts).
+ * The last part lets the reader change the weights of /cilesimet/ and see what moves, with score() and choose() as on the city page. They start as the standard
+ * ones for everyone and are not kept, but stay as they are from one bashki to the next, and the visitor's own can be brought in with a button.
+ */
+import Base from '../../layouts/Base.astro';
+import ExampleCity from '../../components/ExampleCity.astro';
+import MethodNav from '../../components/MethodNav.astro';
+import Slider from '../../components/WeightSlider.astro';
+import '../../styles/metodologjia.css';
+import '../../styles/city.css';
+import { newCounties } from '../../data/bashkite/cities.ts';
+import { groupWeight, leaningKeys, leanings, PART, socialGroupKeys, socialGroups, weightNames, type Weight } from '../../scoring.ts';
+
+const first = 'tropoje', base = import.meta.env.BASE_URL;
+const parts = [
+  { id: 'bashkia', label: 'Bashkia' },
+  { id: 'politikat', label: 'Dhjetë politika' },
+  { id: 'zgjedhja', label: 'Si mbeten tri' },
+  { id: 'premtimet', label: 'Premtimet' },
+  { id: 'peshat', label: 'Po me peshat e tua?' },
+];
+const sliders: { id: Weight; hint: string; inside?: boolean }[] = [
+  { id: 'profile', hint: 'Sa i shkon politika llojit të bashkisë' },
+  { id: 'indicators', hint: 'Sa e rëndë është nevoja sipas shifrave' },
+  { id: 'osm', hint: 'Nevojat që i tregon vetëm harta', inside: true },
+  { id: 'problems', hint: 'Rastet e dokumentuara në bashki' },
+  { id: 'reports', hint: 'Studimet dhe auditimet që e kërkojnë ose e mbështesin' },
+  { id: 'votes', hint: 'Sa pjesë të votave të bashkisë kanë grupet që prek politika' },
+  { id: 'promises', hint: 'Çfarë u bë me premtimet e atyre që u zgjodhën këtu' },
+];
+---
+<Base title="Një shembull: nga dhjetë politika te tri · Metodologjia · Plani27" description="Si i vlerëson Plani27 politikat, me një shembull të vërtetë për çdo bashki: dhjetë politika dhe pse hyjnë vetëm tri.">
+  <section class="hero hero--compact">
+    <p class="eyebrow eyebrow--display">Metodologjia · Një shembull</p>
+    <h1><span>Nga dhjetë politika</span> <span class="pink">te tri</span></h1>
+    <p class="lead">Zgjidh një bashki dhe shiko dhjetë politika. Çfarë dimë për secilën, dhe pse vetëm tri nga ato hyjnë në program?</p>
+    <p class="pick"><label for="bashkia-lart">Bashkia</label> <select id="bashkia-lart" data-pick autocomplete="off">{newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug} selected={x.slug === first}>{x.name}</option>)}</optgroup>)}</select></p>
+    <noscript><p class="note">Pa JavaScript shfaqet vetëm Tropoja.</p></noscript>
+    <div role="status" data-loading></div>
+  </section>
+
+  <MethodNav parts={parts} />
+
+  <div data-example-city data-first={first} data-src={`${base}metodologjia/shembulli/pjese/`}><ExampleCity slug={first} /></div>
+
+  <section class="section part" id="peshat" data-weights>
+    <div class="section-heading"><h2>Po me peshat e tua?</h2></div>
+    <p class="part__intro">Këto janë peshat e <a href={`${base}cilesimet/`}>Cilësimeve</a>. Katër pjesët e para nisin me {PART} pikë, të tjerat me 0. Ndryshoji dhe shiko poshtë çfarë lëviz. Nisemi nga programi standard: një politikë ngjitet sipas pikëve që fiton dhe zbret sipas atyre që humb.</p>
+    <noscript><p class="note">Kjo pjesë ka nevojë për JavaScript.</p></noscript>
+    <div class="weights">{sliders.map((s) => <Slider id={s.id} label={weightNames[s.id]} hint={s.hint} inside={s.inside} />)}</div>
+    <p class="pick pick--side"><label for="krahu">Drejtimi politik</label> <select id="krahu" data-side autocomplete="off"><option value="">Neutral</option>{leaningKeys.map((k) => <option value={k}>{leanings[k]}</option>)}<option value="im" hidden>Si te cilësimet e mia</option></select></p>
+    <fieldset class="gr__pick">
+      <legend>Grupet që duan përparësi</legend>
+      {socialGroupKeys.map((g) => <label><input type="checkbox" value={groupWeight(g)} data-group={g} autocomplete="off" /><span>{socialGroups[g]}</span></label>)}
+    </fieldset>
+    <ul class="gr__worth" data-worth hidden></ul>
+    <p class="gr__do"><button type="button" class="button" data-own hidden>Përdor cilësimet e mia</button> <button type="button" class="button" data-clear hidden>Ktheji si në fillim</button></p>
+
+    <div class="res__head">
+      <h3 class="part__sub">Renditja sipas pikëve</h3>
+      <p class="pick"><label for="bashkia-poshte">Bashkia</label> <select id="bashkia-poshte" data-pick autocomplete="off">{newCounties.map((c) => <optgroup label={c.name}>{c.cities.map((x) => <option value={x.slug} selected={x.slug === first}>{x.name}</option>)}</optgroup>)}</select></p>
+    </div>
+    <p class="gr__say" role="status" data-say></p>
+    <p class="gr__key">Radha është sipas pikëve gjithsej. Hyjnë tri vendet e para; politikat e ngjashme, ose për të njëjtin problem, ndajnë një vend.<span data-key hidden> <b class="up">▲</b> u ngjit, <b class="down">▼</b> zbriti, krahasuar me peshat standarde.</span></p>
+    <div class="table-wrap gr__card" tabindex="0" role="region" aria-label="Pikët e politikave"><table class="gr__table"><thead data-head></thead><tbody data-ten></tbody><tbody data-apart></tbody></table></div>
+
+    <div data-moves hidden>
+      <h3 class="part__sub">Programi i plotë: <span data-name></span></h3>
+      <div class="moves">
+        <article><h4>Hyjnë</h4><ul data-enter></ul></article>
+        <article><h4>Dalin</h4><ul data-leave></ul></article>
+      </div>
+      <p class="note">Një politikë mund të dalë edhe kur pikët e saj nuk ndryshojnë: një tjetër i kalon përpara dhe ia zë vendin.</p>
+    </div>
+    <p class="note">Peshat këtu vlejnë vetëm për shembullin dhe nuk ruhen. Për t’i përdorur në gjithë faqen, vendosi te <a href={`${base}cilesimet/`}>Cilësimet</a>. Cilat politika i japin përparësi cilit grup e ka vlerësuar Plani27, pa kontroll nga ekspertët. <a href={`${base}politikat/grupet/`}>Politikat sipas grupeve</a></p>
+  </section>
+</Base>
+
+<script>
+  import { choose, chosenGroups, groupInText, groupWeight, isDirected, isStandard, leaningKeys, mainLeaning, PART, say, score, standard, weightNames, type Leaning, type Part, type Points, type SocialGroup, type Weight, type Weights } from '../../scoring.ts';
+  import { failed, part } from '../../lazy.ts';
+  import { table, type Row } from '../../ranking.ts';
+  import { settings, weightsFor } from '../../settings.ts';
+  interface Policy { id: string; title: string; open: boolean; points: Points }
+  interface Example { name: string; ten: string[]; covered: string[]; places: number; policies: Policy[]; says: Partial<Record<SocialGroup, string>> }
+  const root = document.querySelector<HTMLElement>('[data-weights]')!, $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+  const place = document.querySelector<HTMLElement>('[data-example-city]')!, loading = document.querySelector<HTMLElement>('[data-loading]')!;
+  const picks = [...document.querySelectorAll<HTMLSelectElement>('[data-pick]')];
+  const ranges = [...root.querySelectorAll<HTMLInputElement>('[data-weight] input')], boxes = [...root.querySelectorAll<HTMLInputElement>('[data-group]')], side = $<HTMLSelectElement>('[data-side]');
+  const labels = { profile: weightNames.profile, indicators: weightNames.indicators, problems: weightNames.problems, reports: weightNames.reports, votes: weightNames.votes, promises: weightNames.promises, direction: 'Drejtimi', group: 'Grupet' } satisfies Record<Part, string>;
+  const keys = Object.keys(labels) as Part[];
+  const whole = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−');
+  const make = (tag: string, text = '', cls = '') => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; };
+
+  let weights: Weights = { ...standard };
+  const read = (): Example => JSON.parse(place.querySelector('[data-example]')!.textContent!);
+  let data = read(), drawn = '';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const paint = () => {
+    // the controls say what the weights are, also when they came from the settings
+    for (const r of ranges) {
+      const k = r.name as Weight, text = say(k, weights);
+      r.value = String(weights[k]);
+      r.setAttribute('aria-valuetext', text);
+      root.querySelector(`[data-out="${k}"]`)!.textContent = text;
+      r.closest('[data-weight]')!.classList.toggle('is-own', weights[k] !== standard[k]);
+    }
+    for (const b of boxes) b.checked = weights[groupWeight(b.dataset.group as SocialGroup)] > 0;
+    const only = mainLeaning(weights), clean = only && leaningKeys.every((k) => weights[k] === (k === only ? 100 : 0));
+    side.value = !isDirected(weights) ? '' : clean ? only : 'im';
+    side.querySelector<HTMLOptionElement>('[value="im"]')!.hidden = side.value !== 'im';
+
+    const byId = new Map(data.policies.map((p) => [p.id, p])), candidates = data.policies.filter((p) => p.open);
+    const programme = (w: Weights) => new Map(choose(candidates, w, data.places).chosen.map((c) => [c.row.id, c.with]));
+    const usual = isStandard(weights), before = programme(standard), now = usual ? before : programme(weights);
+    const result = new Map(data.policies.map((p) => [p.id, { was: score(p.points, standard), is: score(p.points, weights) }]));
+    const { share, max } = result.get(data.ten[0])!.is, shown = keys.filter((k) => share[k] > 0);
+
+    // the table: the first places by points and what stands below them
+    const { rows, apart } = table(data.policies, weights, data.ten, data.covered);
+    const head = make('tr');
+    const column = (text: string, cls = '') => { const th = make('th', text, cls); th.setAttribute('scope', 'col'); return th; };
+    head.append(column('Vendi'), column('Politika'), column('Në tri të parat'), ...shown.map((k) => column(labels[k], 'is-part')), column(`Gjithsej (nga ${whole(max)})`), ...(usual ? [] : [column(`Më parë (nga ${PART * 4})`)]));
+    $('[data-head]').replaceChildren(head);
+    // where each row stands now, so that it slides from there to its new place
+    const tops = new Map([...$('[data-ten]').children].map((r) => [(r as HTMLElement).dataset.id!, r.getBoundingClientRect().top]));
+    const same = drawn === data.name;
+    drawn = data.name;
+    const line = ({ policy: p, place, before: old, now: is, was, in: inside, wasIn, with: lead, mates }: Row<Policy>) => {
+      const row = make('tr', '', [inside !== wasIn && (inside ? 'is-entering' : 'is-leaving'), lead && 'is-second'].filter(Boolean).join(' ')), name = make('th', p.title), rank = make('td', place ? String(place) : '–', 'is-rank');
+      const up = place && old ? old - place : 0;
+      row.dataset.id = p.id;
+      name.setAttribute('scope', 'row');
+      if (up) { const move = make('b', `${up > 0 ? '▲' : '▼'}${Math.abs(up)}`, up > 0 ? 'up' : 'down'); move.setAttribute('aria-label', `${up > 0 ? 'u ngjit' : 'zbriti'} ${Math.abs(up)}`); move.setAttribute('role', 'img'); rank.append(' ', move); }
+      const beside = lead ? [lead] : mates;
+      if (beside.length) name.append(make('small', beside.length > 1 ? `Në një vend me ${beside.length} të ngjashme` : `Në një vend me “${beside[0].title}”`));
+      row.append(rank, name, make('td', inside ? (wasIn ? '✓ Hyn' : '✓ Hyn tani') : wasIn ? '✕ Del tani' : 'Nuk hyn', inside ? 'is-in' : wasIn ? 'is-out' : ''),
+        ...shown.map((k) => { const n = is.weighted[k]; return make('td', n === null ? '–' : whole(n), 'is-part'); }), make('td', whole(is.total), 'is-total'), ...(usual ? [] : [make('td', whole(was.total))]));
+      return row;
+    };
+    $('[data-ten]').replaceChildren(...rows.map(line));
+    const heading = make('tr'), cell = make('th', 'Nuk renditen: nuk i shkojnë bashkisë, shifrat nuk i kërkojnë, ose i mbulon çdo program');
+    cell.setAttribute('colspan', String(head.children.length));
+    cell.setAttribute('scope', 'rowgroup');
+    heading.append(cell);
+    $('[data-apart]').replaceChildren(...(apart.length ? [heading, ...apart.map(line)] : []));
+    if (same && !still.matches) for (const row of $('[data-ten]').children) {
+      const from = tops.get((row as HTMLElement).dataset.id!), by = from === undefined ? 0 : from - row.getBoundingClientRect().top;
+      if (Math.abs(by) > 1) row.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+    }
+    $('[data-key]').hidden = usual;
+
+    /** What the policy gains and loses in each part. */
+    const why = (id: string) => {
+      const { was, is } = result.get(id)!;
+      return keys.map((k) => ({ k, n: Math.round(10 * ((is.weighted[k] ?? 0) - (was.weighted[k] ?? 0))) / 10 })).filter((x) => x.n).map(({ k, n }) => `${labels[k]} ${n > 0 ? '+' : ''}${whole(n)}`).join(', ') || 'Pikët nuk i ndryshojnë';
+    };
+    const into = [...now.keys()].filter((id) => !before.has(id)), out = [...before.keys()].filter((id) => !now.has(id));
+    const list = (q: string, ids: string[]) => $(q).replaceChildren(...(ids.length ? ids.map((id) => { const li = make('li'); li.append(make('b', byId.get(id)!.title), make('small', why(id))); return li; }) : [make('li', 'Asnjë')]));
+    list('[data-enter]', into);
+    list('[data-leave]', out);
+    $('[data-name]').textContent = data.name;
+    $('[data-moves]').hidden = $('[data-clear]').hidden = usual;
+    const groups = chosenGroups(weights);
+    $('[data-worth]').hidden = !groups.length;
+    $('[data-worth]').replaceChildren(...groups.map((g) => make('li', data.says[g] ?? `${groupInText(g)}: asnjë politikë nuk i jep përparësi.`)));
+    /** The leaders of the places by name, and how many share them. */
+    const names = (from: Row<Policy>[]) => {
+      const leads = from.filter((x) => !x.with), said = leads.length ? leads : from, rest = from.length - said.length;
+      return said.map((x) => `“${x.policy.title}”`).join(', ') + (rest ? ` dhe ${rest} ${rest === 1 ? 'e ngjashme' : 'të ngjashme'}` : '');
+    };
+    const entering = rows.filter((x) => x.in && !x.wasIn), leaving = rows.filter((x) => !x.in && x.wasIn);
+    const moved = [entering.length && `hyn ${names(entering)}`, leaving.length && `del ${names(leaving)}`].filter(Boolean).join('; ');
+    $('[data-say]').textContent = usual ? `${data.name}: me peshat standarde hyjnë tri politikat e mësipërme.` : `${data.name}, tri vendet e para: ${moved || 'mbeten po ato'}.`;
+  };
+
+  for (const r of ranges) r.addEventListener('input', () => { weights[r.name as Weight] = Number(r.value); paint(); });
+  for (const b of boxes) b.addEventListener('change', () => { weights[groupWeight(b.dataset.group as SocialGroup)] = b.checked ? 100 : 0; paint(); });
+  side.addEventListener('change', () => { for (const k of leaningKeys) weights[k] = !side.value || k === (side.value as Leaning) ? 100 : 0; paint(); });
+  $('[data-clear]').addEventListener('click', () => { weights = { ...standard }; paint(); ranges[0].focus(); });
+  const own = $('[data-own]');
+  let shown = place.dataset.first!, asked = shown;
+  /** The visitor's weights for the bashki on the page, which may have some of its own. */
+  const offerOwn = () => { own.hidden = isStandard(weightsFor(shown)); };
+  offerOwn();
+  own.addEventListener('click', () => { weights = weightsFor(shown); paint(); });
+
+  /** Puts another bashki in the parts above. The sections stay and only their content changes, so the bar of the page goes on following them. */
+  const open = async (slug: string) => {
+    asked = slug;
+    for (const p of picks) p.value = slug;
+    loading.replaceChildren();
+    if (slug === shown) return;
+    const slow = setTimeout(() => { loading.textContent = 'Po ngarkohet…'; }, 200);
+    try {
+      const page = new DOMParser().parseFromString(await part(`${place.dataset.src}${slug}/`), 'text/html');
+      if (asked !== slug) return;
+      for (const id of ['bashkia', 'politikat', 'zgjedhja', 'premtimet']) document.getElementById(id)!.replaceChildren(...page.getElementById(id)!.childNodes);
+      place.querySelector('[data-example]')!.replaceWith(page.querySelector('[data-example]')!);
+      shown = slug;
+      offerOwn();
+      data = read();
+      paint();
+      loading.replaceChildren();
+    } catch {
+      if (asked !== slug) return;
+      // the pickers never name a bashki other than the one on the page
+      for (const p of picks) p.value = shown;
+      asked = shown;
+      loading.replaceChildren(failed(() => open(slug)));
+    } finally { clearTimeout(slow); }
+  };
+  for (const p of picks) p.addEventListener('change', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('bashkia', p.value);
+    history.replaceState(null, '', url);
+    open(p.value);
+  });
+  paint();
+  const wanted = [new URLSearchParams(location.search).get('bashkia'), settings().bashkia].find((x) => x && [...picks[0].options].some((o) => o.value === x));
+  if (wanted) open(wanted);
+</script>
+
+<style>
+  .pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1.1rem 0 0; }
+  .pick label { font-weight: 600; }
+  .pick select { min-height: 2.75rem; max-width: 100%; padding: 0 .9rem; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 500; }
+  .weights { max-width: 60rem; border-top: 1px solid var(--line); }
+  .gr__pick { display: flex; flex-wrap: wrap; gap: .45rem; min-width: 0; margin: 1.4rem 0 0; padding: 0; border: 0; }
+  .gr__pick legend { margin-bottom: .6rem; padding: 0; font-weight: 600; }
+  .gr__pick label { position: relative; cursor: pointer; }
+  .gr__pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .gr__pick span { display: block; padding: .4rem .85rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: .93rem; }
+  .gr__pick label:hover span { border-color: var(--text); }
+  .gr__pick input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .gr__pick input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .gr__say { max-width: 66ch; margin: 1.2rem 0 0; font-weight: 600; line-height: 1.5; }
+  .gr__worth { display: grid; gap: .25rem; margin: .5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .92rem; }
+  /* stays in view at the bottom while the weights above are moved, then rests in its place */
+  .gr__say { position: sticky; bottom: .6rem; z-index: 5; max-width: 60rem; padding: .7rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); }
+  .gr__key { max-width: 66ch; margin: 1rem 0 .6rem; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .up, .gr__table :global(.up) { color: color-mix(in srgb, #2e8b57 75%, var(--text)); }
+  .down, .gr__table :global(.down) { color: color-mix(in srgb, #d8412f 80%, var(--text)); }
+  .gr__do { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+  .gr__do:not(:has(button:not([hidden]))) { display: none; }
+  .res__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .4rem 1.5rem; max-width: 60rem; }
+  /* the rows are made by the script */
+  .gr__table :global([data-apart] tr:first-child th) { padding-top: 1.4rem; color: var(--muted); font-size: .88rem; text-align: left; white-space: normal; }
+  .gr__table :global([data-apart] tr:not(:first-child)) { color: var(--muted); }
+  .gr__card { padding: .4rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+  .gr__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .gr__table :global(:is(th, td)) { padding: .6rem .7rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .gr__table :global(:is(th, td):first-child) { width: 4.6rem; padding-left: .6rem; text-align: left; }
+  .gr__table :global(:is(th, td):nth-child(2)) { min-width: 17rem; text-align: left; white-space: normal; }
+  .gr__table :global(.is-rank) { font-weight: 600; }
+  .gr__table :global(.is-rank b) { margin-left: .2rem; font-size: .88rem; }
+  .gr__table :global(tbody small) { display: block; color: var(--muted); font-size: .84rem; font-weight: 400; }
+  .gr__table :global(thead th) { color: var(--muted); font-size: .84rem; font-weight: 600; }
+  .gr__table :global(tbody th) { font-weight: 500; }
+  .gr__table :global(.is-total) { font-weight: 600; }
+  .gr__table :global(.is-in) { color: var(--primary); font-weight: 600; }
+  .gr__table :global(.is-out) { color: color-mix(in srgb, #d8412f 80%, var(--text)); font-weight: 600; }
+  .gr__table :global(.is-entering) { background: color-mix(in srgb, #2e8b57 16%, transparent); box-shadow: inset 4px 0 #2e8b57; }
+  .gr__table :global(.is-leaving) { background: color-mix(in srgb, #d8412f 13%, transparent); box-shadow: inset 4px 0 #d8412f; }
+  .gr__table :global(.is-entering .is-in) { color: color-mix(in srgb, #2e8b57 75%, var(--text)); }
+  .moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; }
+  .moves article { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+  .moves h4 { margin: 0 0 .6rem; font-size: 1.05rem; }
+  .moves ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; line-height: 1.45; }
+  .moves :global(b) { font-weight: 600; }
+  .moves :global(small) { display: block; color: var(--muted); font-size: .86rem; }
+  /* the table fits a phone: the parts of each policy are above, under its name */
+  /* in the programme, but in the place of another: quieter than the one that leads it */
+  .gr__table :global(.is-second :is(th, td)) { color: var(--muted); font-weight: 400; }
+  @media (max-width: 560px) {
+    .gr__table :global(.is-part) { display: none; }
+    .gr__table :global(thead th) { white-space: normal; }
+    .gr__table :global(:is(th, td)) { padding-inline: .45rem; font-size: .9rem; }
+    .gr__table :global(:is(th, td):first-child) { width: 3.4rem; }
+    .gr__table :global(:is(th, td):nth-child(2)) { min-width: 0; }
+  }
+</style>

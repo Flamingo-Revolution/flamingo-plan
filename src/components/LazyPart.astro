@@ -1,0 +1,8 @@
+---
+/** A part of the page that comes from its own file when it is needed (src/lazy.ts). `src`: its address; `ids`: how the ids inside it start, when links point to them. */
+interface Props { src: string; ids?: string }
+const { src, ids } = Astro.props;
+---
+<div data-lazy={src} data-lazy-ids={ids}><p class="note">Po ngarkohet…</p><noscript><p><a href={src}>Hape si faqe më vete</a></p></noscript></div>
+
+<script>import '../lazy.ts';</script>

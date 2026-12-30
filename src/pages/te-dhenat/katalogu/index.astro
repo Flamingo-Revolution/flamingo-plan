@@ -6,11 +6,11 @@
  *
  * A second view (?pamja=dokumentet) lists the PDFs the data is taken from, with who publishes them, the place they are
  * about and the datasets that use them (?te=<dataset>). Both views share the search and the bashki. The documents are
- * `documents` of datasets.json, gathered by scripts/local_elections/opendata.py.
+ * `documents` of datasets.json (their list is a file of its own, fetched when the view opens: pjese/dokumentet.astro), gathered by scripts/local_elections/opendata.py.
  */
 import Base from '../../../layouts/Base.astro';
 import LayerNav from '../../../components/LayerNav.astro';
-import { bytesLabel, cityGroups, datasetHref, datasets, documents, formatLabel, generatedAt, levels, placeNames, sizeOf, themes } from '../../../data/treguesit/datasets.ts';
+import { bytesLabel, cityGroups, datasetHref, datasets, documents, formatLabel, generatedAt, levels, sizeOf, themes } from '../../../data/treguesit/datasets.ts';
 import { fmt } from '../../../data/bashkite/cities.ts';
 
 const formats = [...new Set(datasets.map((d) => d.format))];
@@ -19,7 +19,6 @@ const b = import.meta.env.BASE_URL;
 const titleOf = Object.fromEntries(datasets.map((d) => [d.id, d.title]));
 const used = [...new Set(documents.flatMap((doc) => doc.datasets))].sort((x, y) => titleOf[x].localeCompare(titleOf[y], 'sq'));
 const countDocs = (id: string) => documents.filter((doc) => doc.datasets.includes(id)).length;
-const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((p) => placeNames[p] ?? p).join(', ');
 ---
 <Base title="Katalogu i të dhënave · Plani27" description="Të gjitha të dhënat që përdor Plani27, në CSV dhe GeoJSON: shërbimet në hartë, regjistrimi, arsimi, shëndeti, zgjedhjet dhe analiza, për çdo bashki. Kërko, eksploro, shkarko.">
   <section class="hero hero--slim">
@@ -92,20 +91,7 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
       </aside>
       <div>
         <p class="result-count" data-count aria-live="polite">{documents.length} dokumente</p>
-        <ol class="results results--docs">
-          {documents.map((doc) => (
-            <li data-item data-datasets={doc.datasets.join(' ')} data-cities={(doc.cities ?? []).join(' ')} data-national={doc.places ? '' : '1'}
-              data-text={[doc.title, doc.publisher, placeLabel(doc), ...doc.datasets.map((id) => titleOf[id])].join(' ').toLowerCase()}>
-              <a class="title" href={doc.url} target="_blank" rel="noreferrer">{doc.title} ↗</a>
-              <p class="meta">
-                <span class="badge badge--pdf">PDF</span>
-                <span>{doc.publisher}</span>
-                <span>{doc.places ? placeLabel(doc) : 'Kombëtare'}</span>
-                <span>Te: {doc.datasets.map((id, i) => <>{i > 0 && ', '}<a href={datasetHref(id)} data-link>{titleOf[id]}</a></>)}</span>
-              </p>
-            </li>
-          ))}
-        </ol>
+        <ol class="results results--docs" data-lazy={`${b}te-dhenat/katalogu/pjese/dokumentet/`}><li>Po ngarkohet…<noscript> <a href={`${b}te-dhenat/katalogu/pjese/dokumentet/`}>Hape si faqe më vete</a></noscript></li></ol>
         <p class="empty muted" data-empty hidden>Asnjë dokument nuk përputhet me kërkimin.</p>
       </div>
     </div>
@@ -113,6 +99,7 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
 </Base>
 
 <script>
+  import { load } from '../../../lazy.ts';
   const root = document.querySelector<HTMLElement>('[data-catalogue]')!;
   const q = root.querySelector<HTMLInputElement>('[data-q]')!;
   const city = root.querySelector<HTMLSelectElement>('[data-city]')!;
@@ -138,6 +125,8 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
     for (const panel of root.querySelectorAll<HTMLElement>('[data-panel]')) {
       const name = panel.dataset.panel!;
       panel.hidden = name !== view;
+      const waits = panel.querySelector<HTMLElement>('[data-lazy]');
+      if (waits) { if (!panel.hidden) load(waits).then(update, () => {}); continue; }
       let shown = 0;
       for (const li of panel.querySelectorAll<HTMLElement>('[data-item]')) {
         const covers = (li.dataset.cities ?? '').split(' ').includes(c);
@@ -197,23 +186,23 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
   .facets em { margin-left: auto; color: var(--muted); font-size: .85rem; font-style: normal; }
   .small { font-size: .85rem; line-height: 1.5; }
   .result-count { margin: 0 0 .75rem; color: var(--muted); font-weight: 500; }
-  .results { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 0; margin: 0; list-style: none; }
-  .results li { overflow-wrap: anywhere; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .results li:hover { border-color: var(--muted); }
-  .title { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
-  .title:hover { color: var(--secondary); }
-  .results p { margin: .45rem 0 0; line-height: 1.55; }
-  .meta { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; color: var(--muted); font-size: .85rem; }
-  .badge { padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
-  .badge--csv { background: var(--secondary-soft); border-color: transparent; }
-  .badge--geojson { background: var(--accent-soft); border-color: transparent; }
-  .badge--pdf { background: var(--accent-soft); border-color: transparent; }
-  .results--docs { gap: .6rem; }
-  .results--docs .title { font-size: 1.05rem; overflow-wrap: anywhere; }
-  .results--docs .meta a { color: var(--secondary); }
-  .badge--plain { border-style: dashed; color: var(--muted); }
-  .for-city { font-size: .85rem; font-weight: 600; color: var(--secondary); }
-  .for-city--national { color: var(--muted); font-weight: 500; }
+  .catalogue :global(.results) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 0; margin: 0; list-style: none; }
+  .catalogue :global(.results li) { overflow-wrap: anywhere; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .catalogue :global(.results li:hover) { border-color: var(--muted); }
+  .catalogue :global(.title) { font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+  .catalogue :global(.title:hover) { color: var(--secondary); }
+  .catalogue :global(.results p) { margin: .45rem 0 0; line-height: 1.55; }
+  .catalogue :global(.meta) { display: flex; flex-wrap: wrap; gap: .35rem .9rem; align-items: center; color: var(--muted); font-size: .85rem; }
+  .catalogue :global(.badge) { padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
+  .catalogue :global(.badge--csv) { background: var(--secondary-soft); border-color: transparent; }
+  .catalogue :global(.badge--geojson) { background: var(--accent-soft); border-color: transparent; }
+  .catalogue :global(.badge--pdf) { background: var(--accent-soft); border-color: transparent; }
+  .catalogue :global(.results--docs) { gap: .6rem; }
+  .catalogue :global(.results--docs .title) { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .catalogue :global(.results--docs .meta a) { color: var(--secondary); }
+  .catalogue :global(.badge--plain) { border-style: dashed; color: var(--muted); }
+  .catalogue :global(.for-city) { font-size: .85rem; font-weight: 600; color: var(--secondary); }
+  .catalogue :global(.for-city--national) { color: var(--muted); font-weight: 500; }
   @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .facets { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
   /* Phones: one filter under the other; a long list scrolls in place, so the results stay near the top. */
   @media (max-width: 640px) { .facets { grid-template-columns: minmax(0, 1fr); } .facets fieldset { max-height: 16rem; overflow-y: auto; } .facets label { padding-block: .15rem; } }
@@ -227,11 +216,11 @@ const placeLabel = (doc: (typeof documents)[number]) => (doc.places ?? []).map((
     .facets { gap: .8rem; }
     .facets fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem 1rem; max-height: none; font-size: .9rem; line-height: 1.3; }
     .facets legend { margin-bottom: .2rem; }
-    .results { gap: .5rem; }
-    .results li { padding: .75rem .9rem; }
-    .title { font-size: 1.05rem; }
-    .results p { margin-top: .3rem; }
-    .results p:not(.meta) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; }
-    .meta { gap: .2rem .7rem; font-size: .82rem; }
+    .catalogue :global(.results) { gap: .5rem; }
+    .catalogue :global(.results li) { padding: .75rem .9rem; }
+    .catalogue :global(.title) { font-size: 1.05rem; }
+    .catalogue :global(.results p) { margin-top: .3rem; }
+    .catalogue :global(.results p:not(.meta)) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; }
+    .catalogue :global(.meta) { gap: .2rem .7rem; font-size: .82rem; }
   }
 </style>

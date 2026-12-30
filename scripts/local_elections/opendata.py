@@ -11,6 +11,7 @@ the cells without services (squares).
 from __future__ import annotations
 
 import csv
+import io
 import json
 import math
 import re
@@ -19,7 +20,9 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from . import jsontables
 from .model import Spec
+from .spec import put as put_text
 
 FORMATS = {".csv": "csv", ".geojson": "geojson"}
 #: Columns with this many distinct values or fewer get a filter in the explorer, and their values listed.
@@ -47,6 +50,31 @@ def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(encoding="utf-8-sig", newline="") as fh:
         r = csv.DictReader(fh)
         return list(r.fieldnames or []), list(r)
+
+
+def published(d: dict, names: list[str], rows: list[dict], tables: dict[str, list[dict]]) -> tuple[list[str], list[dict]]:
+    """The part of a CSV the site stands behind: without the rows of `leave_out`, the rows whose id is not in the
+    dataset `within` names, and the columns of `hide`."""
+    for col in [*d.get("leave_out", {}), *d.get("within", {}), *d.get("hide", [])]:
+        if col not in names:
+            raise KeyError(f"datasets.toml: {d['id']}: no column {col!r} in {d['file']}")
+    for col, values in d.get("leave_out", {}).items():
+        rows = [r for r in rows if r[col] not in values]
+    for col, other in d.get("within", {}).items():
+        if other not in tables:
+            raise KeyError(f"datasets.toml: {d['id']}: within {other!r}: no such CSV dataset before it")
+        ids = {r[next(iter(r))] for r in tables[other]}
+        rows = [r for r in rows if r[col] in ids]
+    kept = [n for n in names if n not in d.get("hide", [])]
+    return kept, [{n: r[n] for n in kept} for r in rows]
+
+
+def to_csv(names: list[str], rows: list[dict]) -> bytes:
+    fh = io.StringIO()
+    w = csv.DictWriter(fh, names, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return fh.getvalue().encode("utf-8")
 
 
 def _kind(values: list[str]) -> str:
@@ -391,9 +419,17 @@ def export(spec: Spec, root: str | Path, out: str | Path, warn=lambda m: None) -
 
     # Lookup tables first: a dataset's code columns are shown with the label another dataset gives them.
     tables: dict[str, list[dict]] = {}
+    headers: dict[str, list[str]] = {}
+    maps: dict[str, dict] = {}
     for d in all_datasets:
-        if d.get("file", "").endswith(".csv"):
-            tables[d["id"]] = read_csv(root / d["file"])[1]
+        if "table" in d:  # a JSON file, offered as a table or a map
+            got = jsontables.read(d["table"], root / d["file"], root)
+            if isinstance(got, dict):
+                maps[d["id"]] = got
+            else:
+                headers[d["id"]], tables[d["id"]] = published(d, *got, tables)
+        elif d.get("file", "").endswith(".csv"):
+            headers[d["id"]], tables[d["id"]] = published(d, *read_csv(root / d["file"]), tables)
 
     def lookup(dataset_id: str) -> dict[str, str]:
         rows = tables[dataset_id]
@@ -438,17 +474,24 @@ def export(spec: Spec, root: str | Path, out: str | Path, warn=lambda m: None) -
             entry["updated"] = next((json.loads(f.read_text())["fetchedAt"] for f in (root / "public/data/cities").glob("*.json")), None)
         else:
             src = root / d["file"]
-            fmt = FORMATS.get(src.suffix)
+            fmt = ("geojson" if d["id"] in maps else "csv") if "table" in d else FORMATS.get(src.suffix)
             if not fmt:
-                raise ValueError(f"datasets.toml: {d['id']}: {d['file']} is neither CSV nor GeoJSON")
-            name = f"{d['id']}{src.suffix}"
-            put(pub / name, src.read_bytes())
-            entry["format"] = fmt
-            entry["file"] = {"path": f"data/katalogu/{name}", "bytes": src.stat().st_size, "source": d["file"]}
-            if fmt == "csv":
-                names_, rows = read_csv(src)
+                raise ValueError(f"datasets.toml: {d['id']}: {d['file']} is neither CSV nor GeoJSON, and has no `table`")
+            name = f"{d['id']}.{fmt}"
+            cut = "table" in d or any(k in d for k in ("leave_out", "within", "hide"))
+            if "table" not in d and cut and fmt != "csv":
+                raise ValueError(f"datasets.toml: {d['id']}: leave_out, within and hide are for CSV files")
+            if d["id"] in maps:
+                data = (json.dumps(maps[d["id"]], ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
             else:
-                gj = json.loads(src.read_text(encoding="utf-8"))
+                data = to_csv(headers[d["id"]], tables[d["id"]]) if cut else src.read_bytes()
+            put(pub / name, data)
+            entry["format"] = fmt
+            entry["file"] = {"path": f"data/katalogu/{name}", "bytes": len(data), "source": d["file"]}
+            if fmt == "csv":
+                names_, rows = headers[d["id"]], tables[d["id"]]
+            else:
+                gj = json.loads(data)
                 rows = [_flat(f.get("properties") or {}) for f in gj["features"]]
                 names_ = list(dict.fromkeys(k for r in rows for k in r))
                 entry["geometry"] = sorted({f["geometry"]["type"] for f in gj["features"] if f.get("geometry")})
@@ -508,5 +551,5 @@ def export(spec: Spec, root: str | Path, out: str | Path, warn=lambda m: None) -
         "documents": documents,
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "datasets.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    put_text(out / "datasets.json", json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {"datasets.json": len(datasets), "documents": len(documents)}

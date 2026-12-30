@@ -11,11 +11,13 @@ import AccessMap from '../../components/AccessMap.astro';
 import CityCases from '../../components/CityCases.astro';
 import CityCompetences from '../../components/CityCompetences.astro';
 import CityGrants from '../../components/CityGrants.astro';
+import CityGroups from '../../components/CityGroups.astro';
 import CityIndicators from '../../components/CityIndicators.astro';
 import CityPerformance from '../../components/CityPerformance.astro';
 import CityPolicies from '../../components/CityPolicies.astro';
 import CityRace from '../../components/CityRace.astro';
 import CityReports from '../../components/CityReports.astro';
+import CitySettings from '../../components/CitySettings.astro';
 import CityStep from '../../components/CityStep.astro';
 import EconomyBlock from '../../components/EconomyBlock.astro';
 import RankTable from '../../components/RankTable.astro';
@@ -44,7 +46,7 @@ const has = profileRows.find((r) => r.city.slug === city.slug)?.has;
 const profiles = columns.filter((c) => has?.has(c.key));
 const summary = summaryOf(d);
 const tabs = [
-  ['profili', 'Profili'], ...(programme ? [['kompetencat', 'Kompetencat']] : []), ['ekonomia', 'Ekonomia'], ['grantet', 'Grantet'], ['raportet', 'Raportet'], ['sherbimet', 'Shërbimet'], ['performanca', 'Performanca'], ['problematikat', 'Problematikat'], ['zgjedhjet', 'Zgjedhjet'],
+  ['profili', 'Profili'], ...(programme ? [['grupet', 'Grupet'], ['kompetencat', 'Kompetencat']] : []), ['ekonomia', 'Ekonomia'], ['grantet', 'Grantet'], ['raportet', 'Raportet'], ['sherbimet', 'Shërbimet'], ['performanca', 'Performanca'], ['problematikat', 'Problematikat'], ['zgjedhjet', 'Zgjedhjet'],
   ...(programme ? [['treguesit', 'Treguesit']] : []),
 ];
 /** Two that share a place count as one. */
@@ -56,7 +58,10 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
       <p class="eyebrow eyebrow--display">{city.county}</p>
       <CityStep city={city} />
     </div>
-    <h1><span>{city.name}</span> {programme && <span class="pink"><span data-sc-count>{count}</span> politika</span>}</h1>
+    <div class="hero__name">
+      <h1><span>{city.name}</span> {programme && <span class="pink"><span data-sc-count>{count}</span> politika</span>}</h1>
+      {programme && <CitySettings slug={city.slug} name={city.name} />}
+    </div>
     <p class="city-lead">{programme ? <><span class="tag tag--draft">Provizor</span> Politikat i zgjedhin rregullat tona mbi të dhënat; banorët dhe ekspertët nuk i kanë kontrolluar ende.</> : summary}</p>
   </section>
 
@@ -114,6 +119,14 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
       )}
       <FixData part="profili" />
     </div>
+
+    {programme && (
+      <div class="panel" role="tabpanel" id="grupet" aria-labelledby="tab-grupet">
+        <h3 class="panel__h">Grupet</h3>
+        <CityGroups slug={city.slug} />
+        <FixData part="grupet" />
+      </div>
+    )}
 
     {programme && (
       <div class="panel" role="tabpanel" id="kompetencat" aria-labelledby="tab-kompetencat">
@@ -201,6 +214,7 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
   .hero--city { padding-block: clamp(1.8rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.2rem); }
   .hero--city h1 { margin: 0; font-size: clamp(2.1rem, 4.6vw, 3.2rem); }
   .hero__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .4rem; }
+  .hero__name { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
   .hero--city .eyebrow { margin: 0; }
   .city-lead { max-width: 90ch; margin: 1rem 0 0; color: var(--muted); line-height: 1.6; }
   .section--city { padding-block: clamp(2rem, 4vw, 3.2rem); }

@@ -1,0 +1,53 @@
+---
+/**
+ * "Arsyetimi i plotë", folded under every policy of CityPolicies.astro: the figures of each need, what is different here, what was financed,
+ * the other answers, how sure it is and how it is measured. The same for the policies of the programme, the core and those the visitor's
+ * weights bring in (reasoningOf in pershtatja.ts); a part with nothing to say is left out.
+ */
+import type { Reasoning } from '../data/politikat/pershtatja.ts';
+interface Props { of: Reasoning }
+const { needs, how = [], limits = [], done = [], instead, proof, check, measure } = Astro.props.of;
+---
+<details class="fold fold--in">
+  <summary>Arsyetimi i plotë</summary>
+  <div class="fold__in more">
+    {needs.filter((n) => n.figures.length).map((n) => {
+      const targets = n.figures.some((f) => f.target);
+      return (
+        <div class="more__scroll">
+          <table>
+            <caption>{n.name}</caption>
+            <thead><tr><th scope="col">Treguesi</th><th scope="col">Këtu</th><th scope="col">Mesi i bashkive</th>{targets && <th scope="col">Synimi</th>}</tr></thead>
+            <tbody>{n.figures.map((f) => <tr><th scope="row">{f.name}<small>{f.unit}{f.regional && ' · shifër e qarkut'} · {f.source}</small></th><td>{f.now}</td><td>{f.median || '–'}</td>{targets && <td>{f.target || '–'}</td>}</tr>)}</tbody>
+          </table>
+        </div>
+      );
+    })}
+    {how.length > 0 && <><h4>Çfarë është ndryshe këtu</h4><ul>{how.map((h) => <li>{h.say} <small>({h.name}: {h.value}, {h.high ? 'më lart' : 'më poshtë'} se pothuajse kudo)</small></li>)}</ul></>}
+    {limits.length > 0 && <><h4>Kushtet që nuk plotësohen krejtësisht</h4><ul>{limits.map((f) => <li>{f.name}: {f.now}{f.median && <small> (mesi i bashkive {f.median})</small>}</li>)}</ul></>}
+    {done.length > 0 && <><h4>Çfarë është financuar tashmë</h4><ul>{done.map((t) => <li>{t}</li>)}</ul></>}
+    {instead.length > 0 && <><h4>Politika të tjera për të njëjtin problem</h4><ul>{instead.map((x) => <li>{x.href ? <a href={x.href}>{x.title}</a> : x.title}</li>)}</ul></>}
+    <h4>Sa e sigurt është</h4>
+    <p>{proof} {check}</p>
+    {measure && <><h4>Si matet</h4><p>{measure}</p></>}
+  </div>
+</details>
+
+<style>
+  .more { display: grid; gap: .5rem; max-width: 60rem; }
+  .more h4 { margin: .5rem 0 0; font-size: .95rem; }
+  .more p { margin: 0; line-height: 1.55; }
+  .more ul { display: grid; gap: .25rem; margin: 0; padding-left: 1.1rem; line-height: 1.5; }
+  small { color: var(--muted); font-size: .86rem; }
+  a { color: var(--secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .18em; }
+  a:hover { text-decoration-color: currentColor; }
+  .more__scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  caption { padding-bottom: .3rem; font-weight: 600; text-align: left; }
+  thead th { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  th, td { padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  tbody th { font-weight: 500; }
+  tbody th small { display: block; }
+  td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  thead th:not(:first-child), td { text-align: right; }
+</style>

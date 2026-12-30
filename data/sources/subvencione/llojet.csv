@@ -1,0 +1,11 @@
+lloji,emri,politika_jone,treguesit,kush,kosto_njesi_leke,si_llogaritet
+qira,Ndihmë për qiranë,ndihme-qiraje,nevoja:strehim;nevoja:ndertim-shume;population.urban_share:20:80,"Familje, nëse mbulimi do të ishte sa në Berat (63 familje)",76365,4.810.978 lekë / 63 familje në Berat
+cerdhe,Çerdhe dhe kopsht falas për familjet në nevojë,kopsht-falas,nevoja:varferi;population.age_0_14_share:p50:p90,Fëmijë në kopsht × pjesa e familjeve me ndihmë ekonomike,36000,"Ushqimi 200 lekë në ditë (Elbasan, draft 2026) × 180 ditë"
+uji,Ujë: lidhja dhe sasia bazë falas,,nevoja:varferi;nevoja:uje,Familje me ndihmë ekonomike,,Sasinë bazë e paguan shteti; bashkia bën listat
+autobus,Autobus falas për pensionistët,transport-falas-grupe,nevoja:te-moshuar;nevoja:varferi,Banorë 65+,3000,Bileta 30 lekë (Berat) × 100 udhëtime në vit
+fermere,Mbështetje për fermerët,grante-fermere,social.agriculture_jobs_share:p50:p90;population.urban_share:80:20,Banorë në zonat rurale,458,500.000 € / 109.255 banorë në Ferizaj
+biznes,Grante të vogla për biznese të reja,biznes-i-vogel,nevoja:ekonomi-e-dobet;nevoja:biznese-ulen;social.unemployment_rate:p50:p90,"Grante, një për çdo 1.000 banorë",100000,"Deri 1.000 € për biznes, si në Poreč"
+pallate,Bashkëfinancim për riparimin e pallateve,renovim-pallatesh,nevoja:shume-pallate,Familje në pallate,,Pa kosto: gjendja e pallateve nuk matet
+ngrohje,Ngrohje më e pastër në shtëpi,,climate.winter_min:2:-4;nevoja:varferi,Familje me ndihmë ekonomike,16300,"10.000 denarë si në Probishtip (rreth 163 €), një herë"
+mjeke,Shtesë për mjekët që mungojnë,banesa-profesionistet,nevoja:spital-pa-mjeke,Vende bosh për mjekë në spital,700000,"7.000 € neto në vit për mjek, si në Koprivnica"
+tarifa,Tarifa vendore falas ose me ulje,ulje-taksash,nevoja:varferi,Familje me ndihmë ekonomike,,Pa kosto: tarifa ndryshon sipas bashkisë

@@ -62,6 +62,8 @@ OSM = {
     'Radoviš': 2588938, 'Pehčevo': 2583788, 'Krujë': 1249877, 'Kurbin': 1248920, 'Vorë': 7695870, 'Rrogozhinë': 7695869,
     'Comacchio': 43410, 'Terracina': 41209, 'Butjadingen': 548618, 'Borkum': 932092, 'Norden': 898195, 'Langeoog': 1187509,
     'Wilhelmshaven': 62444, 'Lochem': 416833, 'Vordingborg': 2171256, 'Norddjurs': 1926320, 'Olhão': 5404222,
+    'Giżycko': 2979018, 'Leśna': 2993693, 'Timișoara': 6927733, 'Baia Mare': 10743062, 'Botoșani': 6661741,
+    'Merate': 45722, 'Asti': 43724, 'Argostoli': 13234674, 'Massy': 29251,
 }
 # Where the race was not for one ordinary city municipality.
 ZONA = {

@@ -5,7 +5,7 @@
  * resignations, dismissals, rulings: the Ngjarjet tab, newest first). `bashkite`: who holds the 61 bashki, how that changed
  * since 2015, and every race in one table. `lekundja`: the swing index (src/data/zgjedhjet/swing.ts), where the 2027 race looks most
  * open. `historiku`: every cycle since 2000 (src/data/zgjedhjet/history.ts). `nder-vite` (/zgjedhjet/historiku/bashkite/): who held each
- * of the 61 bashki, cycle by cycle. Everything comes from the data workbook (Mandatet, Kandidatët, Skandalet, Ngjarjet):
+ * of the 61 bashki, cycle by cycle. Everything comes from data/editorial/sheets.json (mandates, candidates, scandals, events):
  * nothing is written here.
  */
 import Base from '../layouts/Base.astro';
@@ -15,6 +15,7 @@ import OldAnchors from './OldAnchors.astro';
 import SortTable from './SortTable.astro';
 import Timeline from './Timeline.astro';
 import { mapModes } from '../data/zgjedhjet/harta.ts';
+import { keptIn } from '../data/politikat/premtimet.ts';
 import { allCities, cities, cityData, cityHref, countryIndex, fmt, newMapCities } from '../data/bashkite/cities.ts';
 import { reform } from '../data/bashkite/reform.ts';
 import { parties, partyOf } from '../data/zgjedhjet/parties.ts';
@@ -137,12 +138,17 @@ const governs = newMapCities.map((c) => {
       now.map((p) => ({ text: p.mayor?.name ?? 'Pa të dhëna', sub: c.plus ? p.name : undefined })),
       now.map((p) => ({ text: p.mayor ? partyName(p.mayor.party) || 'I pavarur' : 'Pa të dhëna', color: partyOf(p.mayor?.party)?.color ?? '#aeb4bd' })),
     ],
-    scandals: scandalsOf(c.slug).length, reports: reportsOf(c.slug).length, index: c.index,
+    scandals: scandalsOf(c.slug).length, reports: reportsOf(c.slug).length, index: c.index, kept: keptIn(c.plus ?? [c.slug]),
   };
 }).sort((a, b) => a.name.localeCompare(b.name, 'sq'));
 /** While only example reports exist, the table leaves the column out. */
 const realReports = governs.some((g) => g.reports > 0);
-const governsValues = (scandals: number, reports: number, index: number) => (realReports ? [scandals, reports, index] : [scandals, index]);
+/** Kept out of checked in one number, so that the column sorts by the share and still prints "3/8": the share, then the two counts. */
+const keptValue = (k: { po: number; checked: number }) => (k.checked ? Math.round((k.po / k.checked) * 1000) * 1e6 + k.po * 1000 + k.checked : null);
+const showKept = (n: number) => `${Math.floor((n % 1e6) / 1000)}/${n % 1000}`;
+/** The same for what nobody checked, out of all their promises. */
+const showUnknown = (n: number) => `${Math.floor((n % 1e6) / 1000)}/${n % 1000} (${Math.round(Math.floor(n / 1e6) / 10)}%)`;
+const governsValues = (scandals: number, k: { po: number; checked: number; unchecked: number; all: number }, reports: number, index: number) => [scandals, keptValue(k), keptValue({ po: k.unchecked, checked: k.all }), ...(realReports ? [reports] : []), index];
 const meta: Record<View, { title: string; description: string }> = {
   situata: { title: 'Situata27 · Zgjedhjet Vendore 2027 · Plani27', description: 'Zgjedhjet vendore 2027 në 61 bashkitë e Shqipërisë: kush i qeveris sot, në hartën e re.' },
   perditesimet: { title: 'Përditësimet e zgjedhjeve 2027 · Plani27', description: 'Çfarë po ndodh në zgjedhjet vendore: kandidatura, zgjedhje të pjesshme, dorëheqje, shkarkime dhe vendime gjykate, me burim.' },
@@ -220,19 +226,21 @@ const filters = [['', 'Të gjitha'], ...parties.map((p) => [p.id, short[p.id]]),
     <div class="section-heading">
       <p class="eyebrow">Situata sot · në hartë</p>
       <h2>Kush qeveris ku</h2>
-      <p>Qeverisja, skandalet, raportimet dhe mbulimi me shërbime, në hartën e re me {reform.after} bashki me të cilën votohet në 2027. Kliko një bashki për faqen e saj.</p>
+      <p>Qeverisja, skandalet, premtimet e mbajtura dhe ato pa kontroll, raportimet dhe mbulimi me shërbime, në hartën e re me {reform.after} bashki me të cilën votohet në 2027. Kliko një bashki për faqen e saj.</p>
     </div>
     <NationalMap modes={mapModes} newMap protectedAreas label="Harta politike e Shqipërisë sipas bashkive të hartës së re" />
 
     <h2 class="table-title" id="tabela">Të njëjtat të dhëna, në tabelë</h2>
     <p class="note">Kliko një kolonë për ta renditur. Bashkitë e bashkuara (Berat+) kanë ende një kryetar për secilën pjesë.</p>
-    <SortTable label="Kush qeveris çdo bashki" texts={['Kryetari sot', 'Partia']} rows={governs.map((g) => ({ ...g, values: governsValues(g.scandals, g.reports, g.index) }))}
-      total={governsValues(governs.reduce((s, g) => s + g.scandals, 0), governs.reduce((s, g) => s + g.reports, 0), countryIndex)} columns={[
+    <SortTable label="Kush qeveris çdo bashki" texts={['Kryetari sot', 'Partia']} rows={governs.map((g) => ({ ...g, values: governsValues(g.scandals, g.kept, g.reports, g.index) }))}
+      total={governsValues(governs.reduce((s, g) => s + g.scandals, 0), keptIn(cities.map((c) => c.slug)), governs.reduce((s, g) => s + g.reports, 0), countryIndex)} columns={[
         { label: 'Skandale', title: 'Raste të dokumentuara me burim publik; hetimi nuk është dënim', show: (n) => fmt(n) },
+        { label: 'Premtime të mbajtura', title: 'Të mbajtura plotësisht, nga premtimet e kryetarëve të zgjedhur që janë kontrolluar', show: showKept },
+        { label: 'Nuk dihet a u zbatuan', title: 'Premtimet e kryetarëve të zgjedhur që nuk i ka kontrolluar askush, nga të gjitha që kemi gjetur', show: showUnknown },
         ...(realReports ? [{ label: 'Raportime', show: (n: number) => fmt(n) }] : []),
         { label: 'Mbulimi', title: 'Mbulimi mesatar i 6 shërbimeve në këmbë, nga 0 në 100', show: (n) => fmt(n) },
       ]} />
-    <p class="note">Skandalet kanë burim publik; hetimi nuk është dënim. Mbulimi është mesatarja e 6 shërbimeve që arrihen në këmbë, nga 0 në 100.</p>
+    <p class="note">Skandalet kanë burim publik; hetimi nuk është dënim. Mbulimi është mesatarja e 6 shërbimeve që arrihen në këmbë, nga 0 në 100. Premtimet e mbajtura janë nga kryetarët e zgjedhur në 2019, 2022 dhe 2023, jo gjithmonë nga kryetari i sotëm: numërohen vetëm ato që ka kontrolluar Faktoje, dhe ato të mbajtura pjesërisht nuk quhen të mbajtura. “Nuk dihet a u zbatuan” numëron premtimet e të zgjedhurve që nga 2011 për të cilat nuk gjetëm kontroll; nuk do të thotë se nuk u mbajtën. <a href={`${import.meta.env.BASE_URL}politikat/premtuar/`}>Të gjitha premtimet →</a></p>
   </section>
   )}
 

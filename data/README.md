@@ -3,9 +3,8 @@
 Data files live here, separate from the TypeScript code that reads and transforms them.
 
 - `generated/` contains the computed national and municipality summaries from `npm run data`.
-- `editorial/` contains the committed merge of the two reviewed workbooks.
+- `editorial/` contains `sheets.json`, what the team writes per city, edited by hand (README, "What is computed and what is written").
 - `elections/` contains the hand-edited election history CSVs and their editing guide.
-- `examples/` contains generated sample service records used in the editorial workbook seed.
 - `sources/` contains external source data and provenance, including INSTAT extracts and ASIG download notes.
 
 `public/data/` is the published copy fetched by the browser maps; `npm run data` refreshes those files alongside
@@ -22,3 +21,7 @@ each covers, and an explorer (table, map, filtered download). The datasets are d
 standard GeoJSON (services, units, cells without services). Every CSV and GeoJSON under `data/` is listed and explorable:
 one without a `[[datasets]]` entry gets a plain one (file name as title, level guessed from its columns, marked
 "Pa përshkrim ende"), and `npm run analysis` warns about it. Write the entry to give it a description and licence.
+The rule files in `scripts/local_elections/countries/albania/` (needs, rules, evidence …) are listed too, but only through
+an entry. JSON files are offered as tables or maps: an entry with `table` names the function of `scripts/local_elections/jsontables.py`
+that makes one. A JSON file without an entry is not listed. An entry can publish a part of a CSV (`leave_out`, `within`, `hide`): the dossier's files are offered without the
+unverified slogans, the editors' notes and the people, which the site does not show either.

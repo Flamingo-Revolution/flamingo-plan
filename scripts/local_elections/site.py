@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from .model import Dataset, Municipality, Spec, Unit
+from .spec import put
 from .swing import swing_all
 from .territory import election_map, merged_slug, ranking, receivers
 
@@ -93,7 +94,7 @@ def export(spec: Spec, ds: Dataset, out: str | Path) -> dict[str, int]:
         "swing.json": swing,
     }
     for name, data in files.items():
-        (out / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        put(out / name, json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {name: len(data) for name, data in files.items()}
 
 

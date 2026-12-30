@@ -16,7 +16,7 @@ keep,19000,ndarja-mbetjeve
 keep,19488,unaza-rruge
 keep,19497,biznes-i-vogel
 keep,19499,agroturizem
-keep,19500,diell-ne-catite
+keep,19500,diell-ne-catite;godina-me-pak-energji
 keep,19520,ndarja-mbetjeve
 keep,19523,pa-ujera-te-zeza
 keep,19530,ndarja-mbetjeve
@@ -24,7 +24,7 @@ keep,19534,pastrim
 keep,19544,ndarja-mbetjeve
 keep,19545,diell-ne-catite
 keep,19567,biznes-i-vogel
-keep,19571,diell-ne-catite
+keep,19571,diell-ne-catite;godina-me-pak-energji
 keep,21168,biznes-i-vogel
 keep,22578,uji-24-ore
 keep,23243,plane-permbytjesh
@@ -37,7 +37,7 @@ keep,25772,ndarja-mbetjeve
 keep,28524,sport-lagje
 keep,28525,qender-pune-distance
 keep,28718,uji-24-ore
-keep,28719,diell-ne-catite
+keep,28719,diell-ne-catite;godina-me-pak-energji
 keep,28721,agroturizem
 keep,28743,plan-per-pyjet
 keep,29011,linja-periferike
@@ -126,7 +126,7 @@ donator,``BILAL GOLEMI'' MINI- FOOTBALL FIELD,sport-lagje
 tjeter,Ambiente sportive,sport-lagje
 tjeter,Kënd lojërash,sport-lagje
 tjeter,Kënd lojërash në Rrëshen,sport-lagje
-tjeter,"Pallati i Kulturës në Burrel, i kthyer në qendër inovacioni dhe kulture",qendra-komunitare
+tjeter,"Pallati i Kulturës në Burrel, i kthyer në qendër inovacioni dhe kulture",qendra-komunitare;pallat-kulture
 tjeter,Qendër kulturore për fëmijë,qendra-komunitare
 tjeter,Qendër rinore,qendra-rinore
 tjeter,"“Xixëllonja”, qendër kulturore dhe sociale në lagje",qendra-komunitare

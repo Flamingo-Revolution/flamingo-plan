@@ -1,6 +1,6 @@
 /**
  * The facts of a city for the materials (CityFacts in kit.ts): its worst problems in figures, each with the policy that
- * answers it, and the policies of its programme, the same as on /<city>/. Written by scripts/local_elections/adapt.py
+ * answers it, and the policies of its programme, the same as on /<city>/. Written by scripts/local_elections/materials.py
  * (`npm run analysis`, data/generated/adapt/materials.json); the sentences are in countries/albania/phrases.csv. Build
  * time only: the browser gets them as JSON on the editor, /fushata/materiale/.
  */

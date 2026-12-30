@@ -15,7 +15,7 @@ export const repoName = repo.split('/').pop() || 'flamingo-plan';
 const base = import.meta.env.BASE_URL;
 
 /** The pages under /metodologjia/, beside the method itself. */
-export type MethodPage = 'profilet' | 'kornizat' | 'programi';
+export type MethodPage = 'profilet' | 'kornizat' | 'programi' | 'shembulli' | 'qendrueshmeria';
 export const methodHref = (slug: MethodPage | '' = '', hash = '') => `${base}metodologjia/${slug ? `${slug}/` : ''}${hash ? `#${hash}` : ''}`;
 
 export const sourcedCases = cities.flatMap((c) => scandalsOf(c.slug));

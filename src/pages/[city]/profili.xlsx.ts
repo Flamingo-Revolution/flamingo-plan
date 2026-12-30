@@ -31,7 +31,7 @@ const lookup = (i: number, key: string, sheet: SheetName, words: string, result 
   return { formula: `IF(${id}="","",IFERROR(INDEX(${range(sheet, words)},MATCH(${id},${range(sheet, 'id')},0)),"id nuk gjendet"))`, result };
 };
 const printed = printedJson as Record<string, { lacks: { value: string; text: string; source: string; indicator: string; policy: string }[]; policies: (PrintedPolicy & { id: string })[] }>;
-const kinds: Record<Policy['why'], string> = { 'e-vecante': 'e veçantë këtu', dokument: 'e veçantë këtu', lloji: 'për llojin e bashkisë', 'e-perbashket': 'e përbashkët' };
+const kinds: Record<Policy['why'], string> = { 'e-vecante': 'larg synimit', dokument: 'e dokumentuar këtu', lloji: 'për llojin e bashkisë', 'e-perbashket': 'sipas pikëve' };
 const roles: Record<string, string> = { profili: 'përparësi', kusht: 'kusht', lloji: 'vetëm për lloje', sqaron: 'sqaron', 'pa-te-dhena': 'pa të dhëna', zgjedhje: 'zgjedhje politike' };
 
 function rowsOf(slug: string): Record<SheetName, Row[]> {
@@ -59,7 +59,7 @@ function rowsOf(slug: string): Record<SheetName, Row[]> {
       id: s.id, titulli: card.title, teksti_i_shkurter: short.get(s.id) ?? shorten(card.body), pershkrimi: card.body, fusha: s.theme.label, pse_ketu: why,
       synimi: p?.goals.map((g) => `${g.goal}: ${g.now} → ${g.target}`).join('; '), ku_fillohet: p?.where.map((w) => w.name).join('; '), kosto: card.cost,
       grupi: p ? kinds[p.why] : s.place === 'berthame' ? 'bërthamë' : '',
-      pike: s.total, pike_profili: points.profile, pike_treguesit: points.indicators, pike_problemet: points.problems, pike_raportet: points.reports,
+      pike: s.total, pike_profili: points.profile, pike_treguesit: points.indicators, pike_problemet: points.problems, pike_raportet: points.reports, pike_votat: points.votes,
     };
   });
 

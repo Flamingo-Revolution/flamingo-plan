@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import csv
 import fnmatch
+import io
 import re
 import tomllib
 import unicodedata
@@ -33,6 +34,7 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
 from .model import Dataset, Indicators, Spec
+from .spec import put
 from .territory import election_map
 
 LAYERS = ("population", "social", "services", "infrastructure", "governance", "problems", "recommendations")
@@ -331,11 +333,12 @@ def save(layers: Layers, folder: str | Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     for name, cls in FILES.items():
         cols = [f.name for f in fields(cls)]
-        with (out / f"{name}.csv").open("w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for row in getattr(layers, name):
-                w.writerow([_cell(v) for v in asdict(row).values()])
+        fh = io.StringIO()
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for row in getattr(layers, name):
+            w.writerow([_cell(v) for v in asdict(row).values()])
+        put(out / f"{name}.csv", fh.getvalue())
     return out
 
 

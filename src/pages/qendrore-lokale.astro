@@ -1,7 +1,7 @@
 ---
 /**
  * Kompetencat: which services a bashki runs, shares or only asks for, and how the split moved since 2001. The same for
- * every bashki; what differs from one to the next (its problems) is on /problemet/harta/.
+ * every bashki; what differs from one to the next (its indicators) is on /metodologjia/matrica/bashkite/.
  * One treemap (setup of flamingo-status): a group per field, a block per competence, coloured by who is responsible.
  * A block holds the concrete services people can ask for (Tirana's register and the lists of national bodies): the more
  * services, the larger the block; the drawer lists them. Choosing who asks (businesses, pensioners…) keeps their services and lays the map out again.
@@ -62,9 +62,9 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
   <section class="hero hero--compact">
     <p class="eyebrow eyebrow--display">Për kandidatët · Zgjedhjet vendore 2027</p>
     <h1><span class="pink">Kompetencat</span></h1>
-    <p class="lead">Kush vendos për çfarë, njësoj në çdo bashki. Nga {publicServices.length} shërbime, {of('vendore').length} varen nga bashkia dhe {of('e-ndarë').length} ndahen me qeverinë. Për problemet e një bashkie, shiko <a href={`${base}problemet/harta/`}>hartën e problemeve</a>.</p>
+    <p class="lead">Kush vendos për çfarë, njësoj në çdo bashki. Nga {publicServices.length} shërbime, {of('vendore').length} varen nga bashkia dhe {of('e-ndarë').length} ndahen me qeverinë. Për gjendjen e një bashkie, shiko <a href={`${base}metodologjia/matrica/bashkite/`}>bashkitë dhe treguesit</a>.</p>
   </section>
-  <OldAnchors to={{ sherbimet: 'te-dhenat/katalogu/kompetencat-sherbimet/#', historiku: 'qendrore-lokale/historiku/', institucionet: 'te-dhenat/katalogu/kompetencat-institucionet/#', referencat: 'te-dhenat/katalogu/kompetencat-referencat/#', problemet: 'problemet/harta/#', 'ne-harte': 'problemet/harta/#' }} />
+  <OldAnchors to={{ sherbimet: 'te-dhenat/katalogu/kompetencat-sherbimet/#', historiku: 'qendrore-lokale/historiku/', institucionet: 'te-dhenat/katalogu/kompetencat-institucionet/#', referencat: 'te-dhenat/katalogu/kompetencat-referencat/#', problemet: 'metodologjia/matrica/bashkite/#', 'ne-harte': 'metodologjia/matrica/bashkite/#' }} />
   <LayerNav family="kompetencat" />
 
   <section class="section section--tight" id="harta">
@@ -172,7 +172,7 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
           <dt>Çfarë mund të premtosh</dt><dd>{s.candidate}</dd>
           {s.funding && <><dt>Nga vijnë paratë</dt><dd>{s.funding}</dd></>}
         </dl>
-        {measuresOf(s).length > 0 && <p class="small"><a href={`${base}problemet/harta/`}>Gjendja sipas bashkive: {measuresOf(s).map((m) => m.label.toLowerCase()).join(', ')}</a></p>}
+        {measuresOf(s).length > 0 && <p class="small"><a href={`${base}metodologjia/matrica/bashkite/`}>Gjendja sipas bashkive: {measuresOf(s).map((m) => m.label.toLowerCase()).join(', ')}</a></p>}
         {directionKeys.some((k) => listsOn(s)[k] > 0) && (
           <><h3 class="pop__h">Kush flet për këtë në Evropë</h3>
           <ul class="asks">{directionKeys.map((k) => <li>{directions[k].lists.replace(/^./, (c) => c.toUpperCase())}: {listsOn(s)[k]} nga {listTotals[k]} lista</li>)}</ul>
@@ -202,9 +202,9 @@ const measuresOf = (s: (typeof publicServices)[number]) => measures.filter((m) =
 <script>
   import { layout, place } from '../treemap.ts';
 
-  // The problems used to be here; an old link to one bashki's goes on to their map.
+  // The problems used to be here; an old link to one bashki's goes on to the indicators by bashki.
   if (!location.hash && new URLSearchParams(location.search).has('bashkia')) {
-    location.replace(`${document.querySelector<HTMLMetaElement>('meta[name="app-base"]')!.content}problemet/harta/`);
+    location.replace(`${document.querySelector<HTMLMetaElement>('meta[name="app-base"]')!.content}metodologjia/matrica/bashkite/`);
   }
 
   const pop = document.querySelector<HTMLDialogElement>('[data-pop]')!;

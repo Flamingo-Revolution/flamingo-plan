@@ -1,0 +1,460 @@
+id,titulli,prek,votat,familje-me-femije,prinder-te-vetem,nxenes,te-rinj,profesioniste-te-rinj,te-moshuar,gra,aftesi-te-kufizuar,familje-ne-nevoje,rome-egjiptiane,lgbtq-diversiteti,te-papune,punetore,qiramarres,te-kthyer,diaspora,biznese-te-vogla,artiste,fermere,banore-fshatra
+kopsht-modular,Kopshte me ndërtim të shpejtë në lagjet pa kopsht,familje-me-femije;gra,3-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+grupe-parashkollore,Grupe parashkollore në godinat e shkollave të fshatit,familje-me-femije;gra;banore-fshatra,3-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+transport-shkollor,Transport shkollor i garantuar nga fshatrat larg shkollës,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+kapacitet-shkollor,Kapacitet shtesë ku klasat janë më të mbingarkuara,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pike-shendetesore,Pikë shëndetësore me orar fiks dhe mjek sipas grafikut,banore-fshatra,,po,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+lulishte-xhepi,Lulishte xhepi në truallin bosh publik,te-gjithe,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+linja-periferike,Linja autobusi periferike me orar të publikuar,banore-fshatra,,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po
+orare-te-hapura,Stacione të shënuara dhe orare të hapura (GTFS),te-gjithe,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+qendra-komunitare,Ish-godinat e komunave si qendra komunitare dhe biblioteka,banore-fshatra,,jo,jo,po,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,po
+rruge-te-sigurta-shkolle,Rrugë të sigurta për në shkollë,,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+hije-ne-rruge,Pemë dhe hije përgjatë rrugëve të ecjes,te-gjithe,,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndarja-mbetjeve,Ndarje e mbetjeve me raportim publik të rezultateve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+leje-ndertimi-hapur,Hartë publike e lejeve të ndërtimit dhe konsultimeve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+trotuare-pa-pengesa,Trotuare të kalueshme për karroca dhe karrige me rrota,,,po,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kujdes-shtepiak,Shërbim kujdesi në shtëpi për të moshuarit që jetojnë vetëm,,,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+plane-permbytjesh,Plan lagje më lagje për parandalimin e përmbytjeve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tualete-publike,Tualete publike të pastra dhe të aksesueshme,te-gjithe,,po,jo,jo,jo,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+buxhet-i-hapur,"Buxheti dhe shpenzimet në format të hapur, çdo muaj",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+buxhetim-pjesemarres,Buxhetim me pjesëmarrje në çdo njësi administrative,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+regjistri-kontratave,Regjistër publik i kontratave dhe ndryshimeve të tyre,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndjekja-auditimit,Ndjekje publike e rekomandimeve të KLSH-së,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+afatet-pergjigjes,Afate të publikuara për përgjigjen ndaj kërkesave dhe ankesave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+etika-interesi,Kod etike dhe deklarim publik i konfliktit të interesit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+vetevleresim-12,Vetëvlerësim i bashkisë sipas 12 parimeve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+aksesueshmeria,Auditim i aksesueshmërisë së godinave dhe shërbimeve publike,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+prona-publike,Regjistër publik i pronave të bashkisë; asnjë tjetërsim pa ankand dhe votim në këshill,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punesim-me-konkurs,Punësim me konkurs publik në bashki dhe në ndërmarrjet e saj,te-gjithe,,jo,jo,jo,jo,po,jo,jo,jo,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo
+konsultim-para-vendimit,Konsultim publik para çdo plani dhe projekti të madh,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndricimi-rrugeve,Ndriçim publik në rrugët dhe stacionet pa dritë,te-gjithe,,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+uji-24-ore,Ujë 24 orë: orari dhe cilësia e ujit publike për çdo zonë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tregje-fermeret,"Tregje dhe pika grumbullimi për fermerët, me dhoma ftohjeje",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+prokurim-lote,"Tenderat e bashkisë në lote të vogla, që të konkurrojnë bizneset vendore",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+taksa-biznese-reja,Taksa vendore më të ulëta për bizneset e reja në dy vitet e para,biznese-te-vogla,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,po,jo,jo,po,po,po,jo,jo,jo
+zyra-kthimit,Zyra e kthimit dhe e diasporës,te-kthyer;diaspora,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo
+banesa-profesionistet,"Banesë me qira të ulët për mjekët, mësuesit dhe inxhinierët që kthehen",profesioniste-te-rinj;te-kthyer,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po,po,po,jo,jo,jo,jo
+qender-pune-distance,"Qendër pune në distancë, për ata që kthehen pa e lënë punën jashtë",profesioniste-te-rinj;te-kthyer,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo
+leje-nje-sportel,"Lejet vendore për biznes në një sportel, brenda 10 ditëve",biznese-te-vogla,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+punetori-prona-publike,"Godinat bosh të bashkisë, punëtori me qira të ulët",biznese-te-vogla,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo
+agroturizem,"Agroturizëm: shtigje, tabela dhe ndihmë për bujtinat",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,po,po
+praktika-me-page,Praktika me pagesë për të rinjtë në bizneset vendore,te-rinj;biznese-te-vogla,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo
+transport-falas-grupe,"Autobus falas për nxënës, studentë, pensionistë dhe të papunë",,,jo,jo,po,po,jo,po,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo
+transport-falas-te-gjithe,Autobus falas për të gjithë banorët,te-gjithe,,jo,jo,po,po,jo,po,jo,jo,po,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo
+korsi-autobusi,Korsi vetëm për autobusët në akset kryesore,te-gjithe,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+tram-hekurudhe,Tram ose hekurudhë e lehtë për korridoret me më shumë udhëtarë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+bileta-dixhitale,Një biletë dixhitale për të gjitha linjat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+flota-elektrike,Autobusë elektrikë në vend të atyre me naftë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+korsi-bicikletash,Rrjet i lidhur korsish të ndara për biçikleta,te-gjithe,,jo,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zona-kembesoresh,Rrugë dhe sheshe pa makina në qendër dhe pranë shkollave,te-gjithe,,po,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zona-30,Shpejtësi 30 km/orë në rrugët e lagjeve,te-gjithe,,po,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parking-periferi,"Parkingje me kate në hyrje të qytetit, të lidhura me autobusin",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-banoret,Leje parkimi falas ose me çmim të ulët për banorët e lagjes,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-me-pagese,Më pak vende parkimi në rrugë dhe tarifë më e lartë në qendër,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+unaza-rruge,Mbarimi i unazës dhe i rrugëve që mungojnë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+semafore-inteligjente,Semaforë të sinkronizuar dhe qendër për drejtimin e trafikut,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+banesa-publike,Bashkia ndërton dhe blen banesa sociale me qira,prinder-te-vetem;familje-ne-nevoje;rome-egjiptiane;qiramarres,,jo,po,jo,jo,jo,jo,jo,jo,po,po,jo,jo,po,po,jo,jo,jo,jo,jo,jo
+kuota-ndertues,Çdo pallat i ri i madh lë një pjesë me çmim të përballueshëm,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+banesa-bosh,Banesat dhe godinat bosh kthehen në shtëpi me qira,familje-ne-nevoje;qiramarres,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo
+takse-bosh,Taksë më e lartë për apartamentet bosh dhe truallin e mbajtur për spekulim,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+mbrojtja-qiramarresve,Regjistër i qirave dhe zyrë për mbrojtjen e qiramarrësve,qiramarres,,jo,jo,jo,po,po,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+ndihme-qiraje,Ndihmë për qiranë e të rinjve dhe familjeve të reja,qiramarres,,po,po,jo,po,po,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+leje-te-shpejta-banesa,Leje ndërtimi me afat dhe më shumë banesa nga privati,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pronesi-familjet,Rruga drejt shtëpisë së parë: qira që kthehet në pronësi,qiramarres,,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+renovim-pallatesh,Riparim dhe izolim i pallateve të vjetra,infrastructure.apartment_share,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qira-ditore,Kufi për apartamentet me qira ditore në lagjet e banuara,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+banesa-te-rinjte,Banesa me qira të ulët për të rinjtë dhe studentët,te-rinj,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+kopsht-falas,Çerdhe dhe kopsht falas ose me tarifë sipas të ardhurave,familje-me-femije,0-5,po,po,jo,jo,jo,jo,po,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dreke-shkolle,Drekë falas në shkollat 9-vjeçare,nxenes,,jo,po,po,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo
+shkolla-te-hapura,Oborret dhe palestrat e shkollave të hapura pasdite,familje-me-femije,,po,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kurse-femijeve,"Mbështetje për kurse sporti, arti dhe gjuhe pas shkollës",familje-me-femije,,po,po,po,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ofrues-privat-kujdes,"Familja zgjedh ofruesin e kujdesit, publik ose privat",,,jo,jo,jo,jo,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+strehim-emergjent,Asnjë njeri në rrugë: banesë emergjente dhe ekip në terren,familje-ne-nevoje;rome-egjiptiane,,jo,po,jo,jo,jo,jo,po,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+polici-lagje,"Më shumë polici bashkiake në këmbë, në çdo njësi",te-gjithe,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kamera,"Kamera në pikat me rrezik, me rregulla të publikuara",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+stop-ndertim-gjelber,Asnjë leje ndërtimi mbi parqe dhe hapësira të gjelbra,te-gjithe,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ajri-i-paster,Plan për ajrin e pastër me kufi për mjetet më ndotëse,te-gjithe,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pastrim,Pastrim çdo ditë dhe grumbullim më i shpeshtë i mbeturinave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+diell-ne-catite,Panele diellore në shkolla dhe godina të bashkisë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ulje-taksash,Taksa vendore më të ulëta për familjet dhe bizneset,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+biznes-i-vogel,Mbështetje për bizneset e vogla dhe të rejat,biznese-te-vogla,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,po,jo,jo,po,jo,po,jo,jo,jo
+ne-duar-publike,Shërbimet bazë kthehen në duar publike kur mbaron kontrata,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+partneritet-privat,"Privati ndërton dhe drejton shërbime, me garë të hapur",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+periferia-e-para,Investimet shkojnë së pari te lagjet që kanë më pak,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+referendum,Referendum dhe asamble qytetare për vendimet e mëdha,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+audit-kontrata,Audit i kontratave dhe i ndërmarrjeve të bashkisë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+bashki-dixhitale,Të gjitha shërbimet e bashkisë në internet,te-gjithe,,jo,jo,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo
+qyteti-15-minuta,Çdo shërbim i përditshëm brenda 15 minutash në këmbë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sport-lagje,Fusha sporti dhe kënde lojërash në çdo lagje,,,po,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zjarrfikes-sipas-ligjit,"Zjarrfikës sa kërkon ligji, me kohë mbërritjeje të publikuar",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kanalet-me-plan,Kanalet e ujitjes dhe kullimit pastrohen me plan vjetor,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+plan-per-pyjet,Plan mbarështimi për pyjet dhe kullotat e bashkisë,banore-fshatra,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+mbeturinat-ne-fshatra,Grumbullim mbeturinash në çdo fshat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+edukatore-shtese,Më shumë edukatore në kopshtet publike,familje-me-femije;gra,3-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dhuna-ne-familje,Çdo rast dhune në familje merr shërbim,te-gjithe,,po,po,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+investime-ne-afat,Investimet e miratuara mbarojnë në afat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pagesa-ne-afat,Bashkia i paguan bizneset në afat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+bileta-me-te-lira,Bileta dhe abone më të lira për të gjithë,,,jo,jo,po,po,jo,po,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+bileta-pa-rritje,Çmimi i biletës nuk rritet,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+bilete-15-minuta,Biletë 15-minutëshe për udhëtimet e shkurtra,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-mjete,"Më shumë tramvaje, autobusë dhe linja",,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+autobus-jo-tram,Autobus i shpejtë elektrik në vend të tramit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+projekte-transporti-rishikim,Projektet e diskutueshme të transportit rishikohen ose ndalen,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+linja-metroje,Metroja zgjatet dhe asnjë linjë nuk mbyllet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+teleferik-transport,Teleferik si transport publik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+anije-transport,Varka dhe anije si transport publik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+trena-periferike,Trena periferikë të lidhur me transportin e qytetit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po
+nyje-transporti,"Stacione ku takohen treni, autobusi dhe biçikleta",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+nje-autoritet-transporti,Një autoritet publik drejton gjithë transportin,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-para-transport,Më shumë para për transportin publik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+linjat-rishikohen,Linjat ekzistuese rishikohen dhe ndryshohen,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+lidhje-rrethinat,Lidhje më të mira për ata që udhëtojnë nga qytetet përreth,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po
+autobus-gaz,Autobusë me gaz natyror,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kontroll-ne-autobus,Shërbim kontrolli në transportin publik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+korsi-shume-pasagjere,Korsi në unazë për autobusët dhe makinat me disa pasagjerë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ashensore-stacione,Ashensorë dhe shkallë lëvizëse që punojnë,,,po,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+aeroport-me-i-madh,Ndërtim ose zgjerim i aeroportit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tren-aeroport,Tren deri në aeroport,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tren-i-shpejte,Qyteti përgatitet për trenin e shpejtë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+port-zhvillim,Porti zgjerohet dhe ekonomia detare rritet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-zona-30,Pa kufi të përgjithshëm 30 km/orë dhe pa rrugë lagjesh të mbyllura,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-ngushtimit,Rrugët nuk ngushtohen dhe parkimi nuk pakësohet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pezullim-korsi-bicikletash,Pezullim i korsive të reja për biçikleta,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+makina-zgjedhje,Makina mbetet zgjedhje e lirë në qytet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rruge-rihapen,Rrugët e mbyllura rihapen për makinat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-tarife-hyrje,Asnjë tarifë për makinat që hyjnë ose lëvizin në qytet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qarkullim-rishikim,Ndryshimet e qarkullimit rishikohen dhe korrigjohen,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-me-i-lire,"Parkim më i lirë, ose falas për pak kohë",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+amnisti-gjoba-parkimi,Falje e gjobave të parkimit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zona-parkimi,"Parkimi ndahet në zona, me rregulla dhe tarifa të qarta",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-inteligjent,Parkimi në rrugët kryesore drejtohet me sistem inteligjent,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+abone-me-turne,Abone parkimi për ata që punojnë me turne,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+kontroll-parkimi,Staf i posaçëm që kontrollon parkimin,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-parkim,"Më shumë vende parkimi, më pak vende të rezervuara për makina të përbashkëta",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+makina-te-perbashketa,"Makina dhe mjete të përbashkëta, me vende të caktuara parkimi",,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+bicikleta-te-perbashketa,Më shumë biçikleta të përbashkëta,,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndihme-biciklete,Ndihmë për blerjen e biçikletës elektrike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kufi-trotinetave,Kufizim ose ndalim i trotinetave elektrike,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qendra-mallrash,Qendra për shpërndarjen e mallrave në qytet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+kufizim-shpejtesie,Më pak shpejtësi dhe hyrje e kufizuar në rrugët e mëdha,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shpejtesi-me-e-larte,Shpejtësia në unazë kthehet në 80 km/orë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tranzit-jashte,Kamionët e rëndë dhe trafiku tranzit kalojnë jashtë qytetit,te-gjithe,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rruge-nen-toke,Rruga e madhe futet nën tokë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+autostrade-ne-bulevard,Rruga e shpejtë kthehet në bulevard qyteti,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-tunel,Asnjë tunel i ri rrugor,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+lidhje-brigjet,Lidhje më të mira mes dy brigjeve të lumit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punime-koordinuara,"Punimet në rrugë bashkërendohen, që e njëjta rrugë të mos hapet dy herë",te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shetitore,Shëtitore dhe rrugë të reja për këmbësorët,,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+siguri-rrugore,"Zero vdekje në rrugë: të dhëna, konsultim dhe një përgjegjës",,,jo,jo,po,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+edukim-rrugor,Mësim për sigurinë rrugore në shkolla,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kamera-trafiku,Kamera që gjobisin shkeljet në trafik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+motorret-korsi-autobusi,Motoçikletat lejohen në korsitë e autobusit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mijera-banesa,"Ndërtim i mijëra banesave të reja, me numër dhe afat",,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+agjenci-strehimi,Agjenci publike për strehimin,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+kooperativa-banimi,"Kooperativa banimi, me truall dhe ndihmë nga bashkia",,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+banim-i-perbashket,Banesa ku jetojnë bashkë të rinj dhe të moshuar,,,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+lagje-te-reja,Lagje të reja në toka të lëna ose të çliruara,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+banesa-mbi-parkingje,Banesa në vend të parkingjeve dhe mbi rrugë e shina,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+banesa-prane-stacioneve,Banesat e reja ndërtohen pranë stacioneve dhe linjave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+banesa-jashte-unazes,Banesa të reja edhe jashtë unazës,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-shpronesimit,Kompanitë e mëdha të banesave nuk shpronësohen,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shoqerizim-banesash,Banesat e kompanive të mëdha kalojnë në pronësi publike,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+kunder-kuotes,Kuota e detyruar e banesave sociale hiqet ose ndryshon,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+truall-per-banesa,"Më shumë truall për banesa, edhe nga toka e bashkisë",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+banesa-pa-myk,"Banesa pa lagështi, myk dhe rrezik",,,po,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+riparim-banesa-sociale,Riparim i banesave sociale dhe i hapësirave rreth tyre,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+plan-strehimi,Plan ose pakt shumëvjeçar për strehimin,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+perparesi-vendasve,Përparësi për vendasit në banesat publike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kriteret-e-banesave,Rregulla të reja për kush merr banesë sociale,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+trafikantet-pa-banese,Kush trafikon drogë humb banesën sociale,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+te-drejtat-qiramarresve-sociale,"Banorët e banesave sociale: qira e kufizuar, kontratë pa afat dhe zë në vendime",,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+pa-kompani-banesat-bosh,Banesat sociale bosh nuk u jepen kompanive private,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+kunder-kufirit-qirase,Heqje e kufirit të qirave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+garanci-qiraje,Bashkia garanton për qiramarrësit që s’kanë garantues,,,jo,po,jo,po,po,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+qira-shtresa-e-mesme,Qira të përballueshme edhe për shtresën e mesme,,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo
+ulje-qirash,Ulje e qirave dhe tarifave,,,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+izolim-nga-pronaret,Qiradhënësit detyrohen të izolojnë banesat,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+banesa-te-zena,Mbrojtje për pronarët me banesa të zëna pa leje,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-polici-ne-debime,Policia bashkiake nuk merr pjesë në dëbime nga banesa,,,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+shkembim-banesash,Shkëmbim banesash sipas nevojës së familjes,,,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+sigurim-banese,Sigurim banese nga bashkia,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+garazh-ne-banese,Heqje e tarifës për kthimin e garazhit në banesë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+taksa-banesa-perballueshme,Taksa më të ulëta për banesat me çmim të përballueshëm,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+pa-kulla,Asnjë kullë e padëshiruar në lagjet periferike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kufi-zyra,Kufi për ndërtimin e zyrave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zhvillim-me-pronaret,"Zhvillimet e mëdha planifikohen në bashkëpunim, jo nga lart",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+godina-kunder-termetit,Përforcim ose rindërtim i godinave të rrezikuara nga tërmeti,te-gjithe,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+strehimore-civile,Ndërtim i strehimoreve civile,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+polici-e-armatosur,Polici bashkiake e armatosur,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parandalim-pa-arme,Parandalim me polici të paarmatosur,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-police,Më shumë policë dhe roje qyteti,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+njesi-te-posacme,Njësi të posaçme të policisë bashkiake,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+krimi-i-organizuar,Më shumë forcë kundër krimit të organizuar,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kontrolle-ne-rruge,Më shumë kontrolle të policisë në rrugë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dhuna-seksuale-para,Përdhunimet dhe dhuna para kontrolleve për kanabis,,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rajone-policie,"Rajonet e policisë mbeten të hapura, pranë lagjes",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+drejtim-policie,Forcat e policisë drejtohen dhe bashkërendohen më mirë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shkolla-sociale-polici,"Shkolla, shërbimet sociale dhe policia punojnë bashkë",,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+paga-pajisje-polici,"Paga, trajnim dhe pajisje për policinë bashkiake",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rregullore-bashkejetese,Rregullore e re për sjelljen në hapësirat publike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+hapesira-per-grate,Hapësira publike ku gratë ndihen të sigurta,,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+te-mitur-perserites,Kujdes i mbikëqyrur për të miturit nën 14 vjeç që përsërisin vepra,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-lez,Heqje e zonave me emetim të ulët dhe e tarifave të tyre,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+karikues-elektrike,Karikues dhe ndihmë për makinat elektrike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+gjelberim-sheshe,Më shumë gjelbërim në sheshe dhe bulevarde,,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-prerje-pemesh,Ndalim i prerjes së pemëve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+cati-te-gjelbra,Çatitë e godinave mbillen me gjelbërim,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kopshte-perimesh,Kopshte perimesh dhe pemë frutore në qytet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+oborre-te-gjelbra,Oborre shkollash me pemë dhe gjelbërim,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-pesticide,Hapësira publike pa pesticide,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ushqim-bimor,Ushqim bimor: vakte pa mish në shkolla dhe nxitje për banorët,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-ngrohes-jashte,Fund ngrohësve të jashtëm te lokalet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+strukturat-ne-hapesire,Strukturat e vjetra hiqen ose hapen si hapësirë publike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qytet-pa-emetime,"Më pak CO₂, me objektiv dhe vit të caktuar",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zyre-klime,Zyrë dhe program i bashkisë për klimën,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+fatura-me-te-ulta,Fatura më të ulëta për energjinë dhe ngrohjen,,,jo,po,jo,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rrjet-ngrohjeje,Rrjet i ri i ngrohjes qendrore,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+energji-nga-uji,"Energji nga lumi, deti dhe burime të pastra",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+izolim-punetore,Një përgjegjës dhe punëtorë të trajnuar për izolimin e banesave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo
+pa-ujera-te-zeza,Menaxhimi i ujërave të zeza: kanalizime dhe trajtim para derdhjes në lumë ose në det,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+uje-falas-baze,Një sasi uji falas për çdo familje,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+uje-sistem-i-ri,Sistem i ri i furnizimit me ujë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kamione-pa-nafte,Kamionë mbeturinash pa naftë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kontejnere-te-rinj,Kontejnerë nëntokësorë ose me sensorë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-qese-ne-rruge,Qeset e mbeturinave nuk lihen më në rrugët historike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sende-te-medha,"Mobiliet dhe pajisjet e vjetra merren në shtëpi me thirrje, pa pagesë",te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+djeges-mbeturinash,Ndërtim i një djegësi mbeturinash,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+plan-urban,Plan i ri urban afatgjatë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qender-varesite,Hapje e një qendre për varësitë nga droga,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kontrolle-falas,Kontrolle dhe kujdes shëndetësor falas,,,jo,jo,jo,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+spital-i-ri,Ndërtim ose zgjerim i spitalit,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kujdes-paliativ,Shërbim i ri i kujdesit paliativ,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+paga-mjeke,Paga më të larta për mjekët dhe infermierët,,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pritje-te-mjeku,Pritje më e shkurtër te mjeku,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zyre-shendeti,Zyrë vendore e shëndetit publik,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ilace-dentist,"Ndihmë për ilaçet, dentistin dhe sigurimin shëndetësor",,,jo,jo,jo,jo,jo,po,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+gjuha-ne-shkolle,Mësim i gjuhës për fëmijët që nuk e flasin ende,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo
+private-mbeten,Kopshtet dhe shtëpitë e të moshuarve private nuk i merr bashkia,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zgjedhje-shkolle,Familja zgjedh shkollën,,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-mesim,"Më shumë kohë mësimi, praktikë dhe mbështetje në klasë",,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dite-me-e-shkurter,Ditë më e shkurtër në shkollë,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-telefona,Pa telefona në shkollat fillore,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-biometrike-shkolle,Pa regjistrim biometrik të nxënësve,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+arsim-falas,Arsim falas nga çerdhja deri në universitet,,,po,po,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shkolla-prane,Shkollë pranë shtëpisë për çdo fëmijë,,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+qender-femije-lagje,Qendër sociale për arsimin e fëmijëve në nevojë,,,po,po,po,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kampus-universitar,Qyteti studentor rregullohet dhe lidhet me qytetin,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndihme-ne-para,Më shumë ndihmë në para për familjet në nevojë dhe pensionistët,,,jo,po,jo,jo,jo,po,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+marrja-e-ndihmes,"Kush e ka të drejtën, e merr vërtet ndihmën sociale",,,jo,po,jo,jo,jo,jo,jo,po,po,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo
+te-ardhura-baze,Të ardhura bazë nga bashkia,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-ndihmes-pa-kushte,Rregulla më të forta për ndihmën ekonomike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punonjes-sociale-rruge,Më shumë punonjës socialë në rrugë,,,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+barazi-diversitet,Barazi dhe hapësirë për komunitetin LGBTQ+ dhe diversitetin,,,jo,jo,jo,jo,jo,jo,po,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-diversitetit,Fund programeve të diversitetit dhe përfshirjes,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-emigracionit,Më pak emigrantë dhe refugjatë në qytet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+keshill-te-rinjsh,Këshill i të rinjve që thotë mendimin e vet para vendimeve të bashkisë,,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pishina-publike,Pishinë publike me çmim të ulët dhe mësime noti për fëmijët,te-gjithe,,po,jo,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+stadium-i-ri,Ndërtim i një stadiumi ose qendre sportive,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-para-sport,"Më shumë para për sportin, me rregulla të reja",,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+akademi-sportive,Akademi sportive me një klub të njohur,,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qendra-kulture,"Ndërtim i muzeve, skenave dhe sallave të koncerteve",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+qender-kongresesh,Ndërtim i një qendre për panaire dhe kongrese,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kulture-falas,Kinema dhe kulturë falas ose me kupon,,,jo,jo,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kryetar-nate,Një përgjegjës për jetën e natës,,,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+monumente-figura,Monumente për figura historike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+terheqje-investimesh,Tërheqje e investimeve dhe e industrive të reja,,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo
+pasuria-ne-qytet,Paraja mbetet në qytet: ekonomi dhe monedhë vendore,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+fond-punimesh,Fond për ata që preken nga punimet në rrugë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+papunesi-5,Papunësia ulet nën 5%,,,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo
+page-minimale,Pagë minimale 9 euro në orë,,,jo,po,jo,po,jo,jo,po,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+leje-vetem-me-kontrata,Asnjë leje për punëdhënësit që nuk i sigurojnë punëtorët,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+paga-grate-artistet,Paga më të mira për gratë dhe artistët,,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+formim-profesional,Formim profesional i lidhur me vendet e punës,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo
+buxhet-me-plan,"Buxhet disavjeçar: më pak borxh, më shumë investime",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+buxhet-me-i-madh,Buxhet më i madh për bashkinë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+taksa-sipas-kostos,"Taksa vendore më të thjeshta, sipas kostos së shërbimit",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+me-pak-turizem,Më pak turizëm dhe ngjarje masive,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-hotele,Asnjë hotel i ri,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ngjarje-atraksione,Ngjarje dhe atraksione që sjellin vizitorë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo
+kufi-tavolinave,Rregulla më të forta për tavolinat e lokaleve jashtë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tavolinat-mbeten,Tavolinat e lokaleve mbeten në vendet e parkimit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+riorganizim-bashkie,Riorganizim i bashkisë dhe i ndërmarrjeve të saj,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+page-kryetari,Paga e kryetarit përgjysmohet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+premtim-largimi,Kryetari largohet nëse nuk i mban premtimet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punonjes-te-perhershem,Punonjës të përhershëm në shërbimet bazë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+kontroll-punonjesish,Kontroll i përsëritur i të kaluarës së punonjësve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+toka-nuk-shitet,Asnjë tokë bashkiake nuk privatizohet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pasuri-konfiskuara,Një forum vendos për pasuritë e konfiskuara,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+emrat-e-shperdoruesve,Emrat e zyrtarëve që shpërdorojnë paratë bëhen publikë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kryetari-degjon,Kryetari takon dhe dëgjon banorët rregullisht,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+referendum-bashkimi,Referendum për të dalë nga bashkimi i bashkive,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+fond-vullnetareve,Fond për vullnetarët,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+inteligjenca-artificiale,Shërbimet publike përdorin inteligjencë artificiale,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+godine-e-re-bashkie,Bashkia zhvendoset në godinë të re,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-ne-gjelberim,Vendet e parkimit kthehen në hapësirë të gjelbër,,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-reklama-demshme,"Ndalim i reklamave për karburante, bixhoz, alkool dhe mish",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-pak-punonjes,Më pak punonjës në administratën e bashkisë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+garazhe-lagjeje,Parkingje të reja nëntokë ose me kate në lagje,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+takse-hoteli-pa-rritje,Taksa e hotelit nuk rritet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+takse-hoteli-me-e-larte,Taksë më e lartë hoteli,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dyqane-jo-bosh,Rregulla kundër lokaleve që mbahen bosh,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+ndertim-pa-mbetje,Ndërtim me më pak emetime dhe me materiale të ripërdorura,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndihme-gjelberimi,Ndihmë për të gjelbëruar edhe ndërtesat e vogla,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+metro-automatike,"Metro pa shofer, më vonë edhe tramvaj e autobus",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+taksi-konkurrence,Taksitë dhe shërbimet me aplikacion konkurrojnë me të njëjtat rregulla,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zona-te-mbrojtura-reja,Zona të reja natyrore të mbrojtura çdo vit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-norme-parkimi,Ndërtesat e reja nuk detyrohen të kenë parkim,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+norme-parkimi,Numër minimal i detyruar i vendeve të parkimit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+jave-kater-dite,Provë me javë pune katërditore në bashki,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+kurse-gjuhe-te-rritur,Kurse gjuhe dhe integrimi pa pritje të gjatë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kulture-private,Bashkia shet pjesën e saj në teatër,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-pak-makina,"Më pak makina në qytet, me objektiv dhe vit",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ulje-takse-godina-gjelber,Ulje e taksës së pronës për ndërtesat miqësore me klimën,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shendet-ne-shkolle,Infermier në shkolla dhe kontrolle të rregullta për fëmijët,,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+takse-prone-me-e-larte,"Taksë më e lartë prone, me një pjesë për banesat sociale",,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+pa-rruge-te-reja,Asnjë projekt rrugor që shton hapësirën për makina,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-detyra-shtepie,Shkolla pa detyra shtëpie,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+keshillim-energjie,Këshillim për familjet që duan të kursejnë energji,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zona-muzike,Zona ku koncertet dhe klubet lejohen të bëjnë zhurmë,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+vende-notimi,Më shumë vende notimi në ujërat e qytetit,,,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sportel-klube,Një sportel i vetëm për klubet sportive,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parkim-elektrike,Parkim më i lirë për makinat elektrike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndotje-pfas,Ndotja me PFAS gjendet dhe pastrohet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+lagje-te-perziera,Banesa me qira dhe në pronësi në çdo lagje,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+kontrata-kolektive,Vetëm firma me kontratë kolektive në tenderat e bashkisë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+tarife-hyrje,"Tarifë për makinat që hyjnë në qendër, sipas ndotjes",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+produkte-menstruale,Produkte menstruale falas në ndërtesat publike,,,jo,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rruge-te-perbashketa,"Rrugë të përbashkëta për këmbësorë, biçikleta dhe makina",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+bicikleta-braktisura,Biçikletat e braktisura hiqen shpejt,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+rrethrrotullime,Rrethrrotullime dhe vija të bardha në vend të semaforëve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+obligacione-gjelber,Obligacione të gjelbra për masat klimatike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+buxhet-nga-zero,Çdo shpenzim i buxhetit arsyetohet nga e para çdo vit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+buxhet-co2,Buxheti i bashkisë llogarit edhe CO₂,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mami-lindje,Mami për çdo familje me foshnjë,,0-0,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kamera-trupi,Kamera trupi për policinë bashkiake,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndertim-modular,"Ndërtim me pjesë të gatshme, më i shpejtë dhe më i lirë",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dollape-dushe-te-pastrehet,Dollapë dhe dushe për të pastrehët,,,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+taksi-nate-gra,Taksi nate me çmim të ulur për gratë,,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parashkollor-detyrueshem,Parashkollor i detyrueshëm nga mosha pesë vjeç,,5-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dendesi-per-gjelber,Më shumë sipërfaqe ndërtimi për ndërtesat pa emetime,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+toka-komunitare,Toka në pronësi të komunitetit për banesa të lira,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+pa-permbarues,Pa përmbarues për borxhet e taksave vendore,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kooperativa-ushqimi,Kooperativa ushqimi në lagje,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo
+godina-bosh-ne-pune,"Godinat bosh hapen për kulturë, shoqata dhe shërbime",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+kopsht-orar-fleksibel,Kopshte me orar të zgjatur për prindërit që punojnë me turne,familje-me-femije,3-5,po,po,jo,jo,po,jo,po,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+mjek-ne-mbremje,Mjeku i familjes pret edhe në mbrëmje,,,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+linje-sigurie,Një numër i vetëm ku banorët dhe dyqanet raportojnë pasigurinë,,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo,jo,jo,po,jo,jo,jo
+te-dhena-te-hapura,Vendimet dhe të dhënat e bashkisë në një faqe të hapur për këdo,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+investime-te-barabarta,Investimet ndahen njësoj në të gjitha lagjet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+falas-te-dielave,Provë me transport publik falas të dielave,,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+leje-sipas-madhesise,Leja e parkimit kushton sipas madhësisë dhe ndotjes së makinës,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kush-e-zoteron-qytetin,Hetim publik se kush e zotëron tokën e qytetit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-pak-konsulente,Më pak shpenzime për konsulentë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punesim-anonim,Punësim në bashki pa parë emrin e kandidatit,,,jo,jo,jo,jo,po,jo,po,jo,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo
+parashkollor-dy-vjec,Parashkollor për të gjithë fëmijët nga mosha dy vjeç,,2-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ushqim-i-shendetshem,Ushqim i shëndetshëm dhe kuzhinë në çdo shkollë,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+panele-pa-tarife,Pa tarifë leje për panelet diellore,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+gjoba-ndotje,Gjobë për ata që hedhin mbeturina në rrugë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sportel-te-ardhurit,Një sportel i vetëm për ata që vijnë të jetojnë dhe të punojnë në qytet,,,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo
+qendra-riparimi,Qendra ku sendet riparohen dhe ripërdoren,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+regjistrim-gjithe-vitin,Fëmijët pranohen në kopsht gjatë gjithë vitit,,3-5,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+cerdhe-te-hapura,"Çerdhe të hapura pa regjistrim, ku prindërit rrinë me fëmijët",,0-2,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-tram,Trami i planifikuar nuk ndërtohet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+reaktor-i-vogel,Studim për një reaktor të vogël bërthamor,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pajisje-sporti-hua,Pajisjet sportive merren hua falas,,,jo,jo,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mesim-me-vone,Provë me mësim që fillon më vonë në mëngjes,,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shitje-pronash,Bashkia shet pronat që nuk i duhen,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+dyqane-te-dielen,Dyqanet hapen edhe të dielën,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+pa-dyqane-te-dielen,Dyqanet nuk hapen të dielën dhe orari i tyre nuk zgjatet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+zona-pa-arme,Zona ku ndalohet mbajtja e armëve dhe e thikave,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+ndertim-me-i-larte,Godina më të larta dhe kate shtesë mbi godinat që kemi,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+vende-bicikleta,Më shumë vende të sigurta për të lënë biçikletën,,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+bashkepunim-kufitar,Punë dhe shërbime bashkë me bashkitë përtej kufirit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+te-drejtat-kufitareve,Ndihmë me taksat dhe pensionet për ata që punojnë përtej kufirit,,,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+transport-pertej-kufirit,"Autobus, tren dhe rrugë biçikletash që kalojnë kufirin",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+gjuha-e-fqinjit,Gjuha e vendit fqinj mësohet që në fillore,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+port-turistik,"Porti i vogël rregullohet për varka, peshkim dhe turizëm",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo
+akses-ne-plazh,Kalim i lirë për në plazh dhe plan për përdorimin e bregut,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+firma-ne-krize,Ndihmë e shpejtë për firmat në krizë dhe punëtorët e tyre,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,po,jo,jo,jo
+buxhet-fshati,Çdo fshat ka një buxhet të vogël për të cilin vendos vetë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+prishje-rrenojash,"Godinat e rrënuara prishen ose rregullohen, me fond ose me detyrim",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+tarife-parkimi-pune,Firmat paguajnë tarifë për parkimin e punonjësve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mjeshter-per-te-moshuar,Mjeshtër për punë të vogla në shtëpitë e të moshuarve,,,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+karte-qyteti,"Një kartë e vetme për zbritje, bibliotekë dhe autobus",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+avokat-qytetar,Avokat i pavarur ku qytetarët ankohen për bashkinë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kunder-ngacmimit,Çdo shkollë ka një person përgjegjës kundër ngacmimit,nxenes,,jo,jo,po,po,jo,jo,jo,po,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+turizem-natyre,"Zona turistike, kampingje dhe pista skish në natyrë",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,po
+pa-kamera-shpejtesie,Pa kamera shpejtësie që shërbejnë vetëm për gjoba,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+traktoret-jashte-qendres,Traktorët dhe makineritë e rënda larg qendrave dhe rrugëve të shkollës,,,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+ferma-te-qendrueshme,Këshillim dhe ndihmë për fermerët që përdorin më pak pesticide dhe ruajnë tokën,fermere,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+pa-ferma-gjigante,Pa ferma industriale dhe pa serra gjigante të reja,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+kerkim-bujqesor,Qendër kërkimi dhe prove për bujqësinë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo
+toke-bashkie-ferma,Toka bujqësore e bashkisë jepet për prodhim bio,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+ndotje-anijesh,Më pak ndotje nga anijet: rrymë në kalatë dhe tarifa sipas ndotjes,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+taksa-te-ngrira,Taksat dhe tarifat vendore nuk rriten,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+pune-per-vendasit,Firmat që punojnë në bashki punësojnë vendas,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo
+peshk-pa-ndotje,Rritja e peshkut pa ndotur detin,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+uje-i-riperdorur,Uji i pastruar ripërdoret për parqet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+park-natyror-bashkiak,Park natyror bashkiak në tokën me më shumë natyrë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mbrojtje-zone-e-mbrojtur,Bashkia mbron zonën e mbrojtur nga ndërtimet,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+pa-resorte-breg,Asnjë fshat turistik i ri pranë zonave të mbrojtura,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mbledhja-e-detyrimeve,"Taksat e papaguara mblidhen, me këste për familjet",te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mbrojtje-trashegimise,Asnjë prishje e trashëgimisë pa dëgjesë publike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+paketa-e-maleve-me-degjese,Asnjë zonë e Paketës së Maleve pa zërin e banorëve,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+nje-dere-sociale,"Një derë e vetme për shërbimet sociale, me qendër ditore",,,jo,po,jo,jo,jo,po,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+vende-cerdhe,"Më shumë vende në çerdhe, para se të bëhen falas",familje-me-femije,0-2,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po
+te-moshuar-aktivitete,Qendra ditore dhe ndihmë në distancë për të moshuarit,,,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qendra-rinore,Qendra rinore të hapura çdo ditë,nxenes;te-rinj,,jo,po,po,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po
+keshilla-lagjesh,Këshilla lagjesh dhe fshatrash me më shumë fuqi,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+autobus-me-thirrje,Autobus me thirrje për ata që linja nuk i arrin,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+matje-cilesie,Cilësia e shërbimeve matet dhe rezultatet bëhen publike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mirembajtje-rrjeti,"Mirëmbajtje e rrugëve, urave dhe rrjeteve para ndërtimeve të reja",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kryqezime-te-rrezikshme,Kryqëzimet dhe kalimet më të rrezikshme rregullohen të parat,te-gjithe,,jo,jo,po,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+mensa-bashkiake,Mensë sociale për familjet në nevojë dhe të moshuarit e vetëm,te-moshuar;familje-ne-nevoje,,jo,po,jo,jo,jo,po,jo,po,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+banesa-te-moshuar,Banesa dhe shtëpi me kujdes për të moshuarit,te-moshuar,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+infermier-ne-shtepi,Infermier në shtëpi për të moshuarit dhe të sëmurët që nuk dalin dot,,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kushtet-ne-spital,"Kujdesi për spitalin: godina, pajisjet dhe transporti",te-gjithe,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+vizita-te-moshuarit,Një vizitë në vit në shtëpi për çdo banor mbi 75 vjeç,,,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+qender-me-mjek-me-page,Qendër shëndetësore e bashkisë me mjek të punësuar aty ku mungon,te-gjithe,,po,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+shendeti-mendor,Shërbim i shëndetit mendor pranë banorëve dhe në shkolla,te-gjithe,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo
+parqe-brigje,"Parqe dhe shëtitore përgjatë lumit, liqenit dhe detit",te-gjithe,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sportele-lagje,"Shërbimet e bashkisë në çdo njësi administrative, çdo ditë",te-gjithe,,jo,jo,jo,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+rruge-fushe,Rrugë fushe të mirëmbajtura për fermerët,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+gati-per-kriza,"Plan për emergjencat, i provuar çdo vit me banorët",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kafshet-sherbim,"Qentë e rrugës: sterilizim, vaksinim dhe strehë, pa vrasje",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+punesim-grupe,"Ndihmë për punë për të papunët, gratë dhe personat me aftësi të kufizuara",te-papune;aftesi-te-kufizuar;familje-ne-nevoje;rome-egjiptiane,,jo,po,jo,jo,jo,jo,po,po,po,po,jo,po,jo,jo,jo,jo,po,jo,jo,jo
+zona-industriale-rregullim,Zonat industriale që kemi rregullohen para se të hapen të reja,,industria,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo
+bursa-studente,Bursa për nxënës dhe studentë nga familjet në nevojë,familje-ne-nevoje;rome-egjiptiane,,jo,po,po,po,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zyre-fondesh-be,Zyrë për projektet dhe fondet e BE-së,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+terminale-jashte-qendres,Terminal i autobusëve ndërqytetas në hyrje të qytetit,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+trashegimi-plan,Restaurim i shtëpive dhe lagjeve historike,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+uje-per-thatesire,Rezervuarët e ujitjes riparohen që të ketë ujë në verë,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+perpunim-vendor,Punishte e përbashkët për përpunimin dhe paketimin e prodhimeve vendore,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,po,po
+paga-sipas-pjesemarrjes,"Këshilltarët paguhen për pjesëmarrjen, me regjistër të hapur",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+shtepia-e-prodhimeve,Shtëpia e prodhimeve vendore në një godinë bosh publike,biznese-te-vogla;fermere,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po,po,jo
+pallat-kulture,"Pallati i kulturës riparohet, ose ngrihet aty ku mungon",te-gjithe,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+dege-profesionale,Degë profesionale për zanatet që kërkon zona,nxenes;biznese-te-vogla,,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,po,jo,jo,jo
+toke-bujqesore-mbrojtje,Toka bujqësore më e mirë nuk bëhet truall,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+pa-baraka,Familjet në baraka kalojnë në banesa të denja,,,jo,jo,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+plan-i-nxehti,"Plan për ditët e nxehta: hije, ujë dhe vende të freskëta",te-gjithe,,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+kunder-erozionit,Bregu ruhet nga gërryerja e detit,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+debora-trotuare,Rrugët e fshatrave hapen shpejt kur bie borë,banore-fshatra,,jo,jo,po,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+godina-me-pak-energji,"Shkolla e kopshte të ngrohta, me më pak energji",,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+grante-fermere,"Grante të vogla për fermerët, me thirrje të hapur çdo vit",,,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,po
+uje-familje-nevoje,Familjet në nevojë marrin falas ujin bazë,familje-ne-nevoje;rome-egjiptiane,,jo,po,jo,jo,jo,jo,jo,jo,po,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+biblioteka-shkolle,"Bibliotekë në çdo shkollë, e hapur edhe pasdite",nxenes,,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po
+cezma-publike,"Çezma me ujë të pijshëm në sheshe, parqe dhe kënde lojërash",te-gjithe,,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+transport-naten,"Autobus edhe në mbrëmje e natën, për ata që punojnë me turne",,,jo,po,jo,po,jo,jo,po,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo
+plan-transporti,"Një plan i vetëm për autobusin, këmbësorët, biçikletat dhe makinat",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+sherbime-me-fqinjet,Bashkitë fqinje mbajnë bashkë shërbimet që janë të shtrenjta për një të vetme,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+me-shume-para-kulture,"Fond për kulturën, me thirrje të hapur çdo vit",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo
+informacion-vizitoret,"Zyrë informacioni për vizitorët, me hartë dhe kalendar",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+internet-falas,"Internet falas në sheshe, biblioteka dhe stacione",te-gjithe,,jo,jo,po,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+internet-ne-fshatra,Internet i shpejtë edhe në fshatra,banore-fshatra,,jo,jo,po,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,po
+pa-shembje,"Godinat publike riparohen, nuk shemben pa arsye",,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+kooperativa-energjie,Banorët dhe bashkia prodhojnë bashkë energji nga dielli,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+zhurma-rrugeve,"Zhurma matet dhe ulet: rrugë, lokale dhe kantiere",te-gjithe,,po,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
+port-peshkataresh,Porti i vogël rregullohet për peshkatarët dhe varkat e zonës,pa-shifer,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,po,jo,jo,jo
+ish-zonat-industriale,Ish-fabrikat dhe trojet e lëna kthehen në pjesë të qytetit,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo
+furnizim-me-orar,Furnizimi i dyqaneve me orar dhe me vende të caktuara,te-gjithe,,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo,jo,jo,jo,jo,jo,po,jo,jo,jo
+panele-ne-ndertime-te-reja,Çdo ndërtim i ri ka panele diellore dhe bateri,,,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo,jo
