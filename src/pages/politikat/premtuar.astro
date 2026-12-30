@@ -9,6 +9,7 @@ import LayerNav from '../../components/LayerNav.astro';
 import OutcomeBar from '../../components/OutcomeBar.astro';
 import PromiseTable from '../../components/PromiseTable.astro';
 import Mini from '../../components/OutcomeMini.astro';
+import { workStates, works, type WorkState } from '../../data/politikat/kryera.ts';
 import '../../styles/city.css';
 import { byMayor, byParty, totals } from '../../data/politikat/premtimet.ts';
 
@@ -19,6 +20,7 @@ const tables = [
   { label: 'Partia', title: 'Sipas partisë', all: byParty },
   { label: 'Kryetari', title: 'Sipas kryetarit', all: byMayor },
 ].map((t) => ({ ...t, rows: t.all.filter((r) => r.checked), none: t.all.filter((r) => !r.checked) }));
+const workGroups = (Object.keys(workStates) as WorkState[]).map((state) => ({ state, rows: works.filter((w) => w.state === state).sort((x, y) => x.city.localeCompare(y.city, 'sq')) })).filter((g) => g.rows.length);
 ---
 <Base title="Premtuar më parë · Plani27" description="Cilat politika janë premtuar më parë në zgjedhjet vendore në Shqipëri, kush u zgjodh me to dhe a u mbajtën.">
   <section class="hero hero--compact">
@@ -63,6 +65,20 @@ const tables = [
       <p class="note ratios__all"><a href={`${b}te-dhenat/katalogu/premtimet-faktoje/`}>Të gjitha verdiktet, një për një →</a></p>
     </section>
 
+    <section class="ratios" id="punet">
+      <h2>Çfarë është bërë, sipas kontrollit tonë</h2>
+      <p class="note">I gjetëm vetë në burime publike dhe presin vërtetim nga jashtë. Politika e kryer nuk sugjerohet më në atë bashki; ajo e kryer pjesërisht mbetet, me shënimin se çfarë është bërë. Lista nuk është e plotë dhe nuk hyn te raporti i premtimeve të mbajtura.</p>
+      <div class="folds">
+        {workGroups.map(({ state, rows }) => (
+          <details class="fold">
+            <summary><span class="fold__t"><b>{workStates[state]}</b><small>{rows.length} raste</small></span></summary>
+            <div class="fold__in"><ul class="works">{rows.map((w) => <li><b>{w.city}: {w.title}</b><span>{w.say}{w.year && ` (${w.year})`}. <a href={w.href} target="_blank" rel="noreferrer">Burimi ↗</a> {w.confirmed ? `Vërtetuar nga ${w.confirmed}.` : 'Ende pa vërtetim.'}</span></li>)}</ul></div>
+          </details>
+        ))}
+      </div>
+      <p class="note ratios__all"><a href={`${b}raporto/#korrigjo`}>Vërteto ose korrigjo një rast →</a></p>
+    </section>
+
     <h2>Premtimet, sipas politikës</h2>
     <PromiseTable />
 
@@ -102,6 +118,9 @@ const tables = [
   .ratios small { color: var(--muted); font-weight: 400; }
   .ratios th small { display: block; }
   .ratios__open { color: var(--muted); }
+  .works { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; line-height: 1.5; }
+  .works b { display: block; }
+  .works a { text-decoration: underline; text-underline-offset: .15em; }
   .note { margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
   .note a, .limits a { color: var(--secondary); text-decoration: underline; text-underline-offset: .15em; }
   .limits { max-width: 46rem; margin-top: 2.2rem; }

@@ -56,7 +56,7 @@ const ranked = [...cities].sort((a, b) => a.kept - b.kept);
   <section class="section part" id="levizin">
     <div class="section-heading">
       <h2>Çfarë e ndryshon më shumë</h2>
-      <p>Një ndryshim i vetëm çdo herë, me gjithë të tjerat siç janë. Asnjë kufi nevoje nuk e ndryshon shumë programin i vetëm; e ndryshojnë më shumë burimet e mëdha dhe raportet.</p>
+      <p>Një ndryshim i vetëm çdo herë, me gjithë të tjerat siç janë. Asnjë kufi nevoje nuk e ndryshon shumë programin i vetëm; e ndryshojnë më shumë pikët e profilit, burimet e mëdha dhe raportet.</p>
     </div>
     {[tests.slice(0, TOP), tests.slice(TOP).filter((t) => t.cities >= FEW)].map((list, n) => {
       const Wrap = n ? 'details' : 'div';
@@ -103,6 +103,7 @@ const ranked = [...cities].sort((a, b) => a.kept - b.kept);
       <li><b>Harta e vetme jep përgjigje të pasigurta.</b> Politikat që i tregon vetëm OpenStreetMap mbeten në {pct(found.mapped)} të provave, të tjerat që nisin nga një shifër në {pct(found.measured)}. <i>Propozim: këto të kontrollohen në vend para se të hyjnë në një program.</i></li>
       <li><b>Kur janë baras, vendos alfabeti.</b> {found.byAlphabet} nga {summary.policies.all} politikat dalin nga programi në disa prova vetëm sepse ndryshon renditja e të barabartave. <i>Propozim: një rregull i shkruar për barazimet, ose të tregohen të dyja.</i></li>
     </ol>
+    <p class="note">Më 30 dhjetor 2026 pikët më të shumta të profilit zbritën nga 10 në 5. Shifrat e bashkisë vendosin më shumë, por programet lëkunden më lehtë: politikat e qëndrueshme zbritën nga 325 në 275 dhe ato të lëkundshme u shtuan nga 84 në 144.</p>
     <h3 class="part__sub">Çfarë u ndreq më 29 dhjetor 2026</h3>
     <ul class="prose">
       <li><b>Cilësimet.</b> Më parë, sapo lëvizte një peshë, faqja zgjidhte me një rregull tjetër dhe mbetej vetëm 52% e programit. Tani nisemi gjithmonë nga programi, dhe një politikë ngjitet ose zbret sipas pikëve që fiton ose humb me peshat e tua.</li>

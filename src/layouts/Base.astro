@@ -19,26 +19,26 @@ const path = Astro.url.pathname.startsWith(baseRoot) ? `/${Astro.url.pathname.sl
 const siteHref = (href: string) => href.startsWith(baseUrl) ? href : `${baseUrl}${href.replace(/^\//, '')}`;
 
 /** `also`: other pages under the same item, so it stays current there too. */
-type Link = { href: string; label: string; cta?: boolean; also?: string[] };
+type Link = { href: string; label: string; cta?: boolean; also?: string[]; /** Left out of the simple view (src/settings.ts). */ extra?: boolean };
 /** A dropdown in the landing bar: its pages in titled groups, each page a link of its own. `wide`: the groups side by side; `two`: in two columns. */
-type Drop = { label: string; wide?: boolean; two?: boolean; groups: { title: string; items: Link[] }[] };
+type Drop = { label: string; wide?: boolean; two?: boolean; groups: { title: string; items: Link[] }[]; /** Has pages the simple view leaves out. */ more?: boolean };
 const sections = (menu: 'shtresat' | 'info') => familiesIn(menu).map((f) => ({
-  title: f.label, items: f.pages.map((p) => ({ href: p.href, label: p.label, also: p.under ? [p.href] : undefined })),
+  title: f.label, items: f.pages.map((p) => ({ href: p.href, label: p.label, also: p.under ? [p.href] : undefined, extra: !p.core })),
 }));
 const nav: (Link | Drop)[] = [
   // Shtresat: the statewide pages with data or a map. Info: the pages that explain (both in src/data/faqet/shtresat.ts).
-  { label: 'Shtresat', wide: true, groups: sections('shtresat') },
+  { label: 'Shtresat', wide: true, more: true, groups: sections('shtresat') },
   { label: 'Fushata', groups: [
     { title: '', items: [
       { href: '/fushata/materiale/', label: 'Materiale' },
       { href: '/planifikojme/', label: 'Harta' },
     ] },
   ] },
-  { label: 'Info', two: true, groups: [
+  { label: 'Info', two: true, more: true, groups: [
     { title: 'Projekti', items: [
       { href: '/rreth/', label: 'Rreth Plani27' },
       { href: '/flamingot/', label: 'Flamingot' },
-      { href: '/licencat/', label: 'Licencat' },
+      { href: '/licencat/', label: 'Licencat', extra: true },
     ] },
     ...sections('info'),
   ] },
@@ -60,7 +60,7 @@ const footerLinks: { title: string; items: Link[] }[] = [
   { title: 'Projekti', items: [{ href: '/rreth/', label: 'Rreth Plani27' }, { href: '/flamingot/', label: 'Flamingot' }, { href: '/fushata/materiale/', label: 'Materialet' }, { href: '/rreth/#kontakt', label: 'Kontakt' }] },
   { title: 'Ligjore', items: [{ href: '/licencat/', label: 'Licencat' }, { href: '/rreth/#pergjegjesia', label: 'Përgjegjësia' }] },
 ];
-import { STORE } from '../settings.ts';
+import { details, START_DETAIL, STORE } from '../settings.ts';
 ---
 <!doctype html>
 <html lang="sq" data-theme="light">
@@ -86,11 +86,12 @@ import { STORE } from '../settings.ts';
     <script is:inline>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
-    <script is:inline define:vars={{ STORE }}>
+    <script is:inline define:vars={{ STORE, START_DETAIL, DETAILS: Object.keys(details) }}>
       // Before the first paint, so nothing jumps; src/settings.ts does the rest.
+      document.documentElement.dataset.detaje = START_DETAIL;
       try {
-        const s = JSON.parse(localStorage.getItem(STORE) || '{}'), d = document.documentElement.dataset;
-        if (['thjeshte', 'avancuar'].includes(s.detaje)) d.detaje = s.detaje;
+        const s = JSON.parse(localStorage.getItem(STORE) || '{}');
+        if (DETAILS.includes(s.detaje)) document.documentElement.dataset.detaje = s.detaje;
       } catch {}
     </script>
   </head>
@@ -119,11 +120,12 @@ import { STORE } from '../settings.ts';
                 <summary class:list={{ 'is-current': n.groups.some((g) => g.items.some(here)) }}>{n.label} <i aria-hidden="true">▾</i></summary>
                 <div class="nav-drop__panel">
                   {n.groups.map((g) => (
-                    <div class="nav-drop__group" role="group" aria-label={g.title || n.label}>
+                    <div class="nav-drop__group" role="group" aria-label={g.title || n.label} data-detaj={g.items.every((x) => x.extra) ? '' : undefined}>
                       {g.title && <p class="nav-drop__title" aria-hidden="true">{g.title}</p>}
-                      {g.items.map((x) => <a href={siteHref(x.href)} aria-current={here(x) ? 'page' : undefined}>{x.label}</a>)}
+                      {g.items.map((x) => <a href={siteHref(x.href)} aria-current={here(x) ? 'page' : undefined} data-detaj={x.extra ? '' : undefined}>{x.label}</a>)}
                     </div>
                   ))}
+                  {n.more && <button type="button" class="nav-drop__all" data-view-switch hidden><span data-view-only="thjeshte">Shfaq të gjitha faqet</span><span data-view-only="plote">Shfaq vetëm kryesoret</span></button>}
                 </div>
               </details>
             ) : (
@@ -138,7 +140,12 @@ import { STORE } from '../settings.ts';
       </header>
       <main id="main" tabindex="-1">{city && <MergerNotice city={city} />}<slot />
         {dataPage && <FixData />}
-        <aside class="simple-note" data-simple-note hidden><p><b>Pamja e thjeshtë.</b> <span data-simple-count></span></p><button type="button" class="button" data-simple-show>Shfaqi këtu</button><a href={`${baseUrl}cilesimet/`}>Ndrysho cilësimet</a></aside>
+        <aside class="simple-note" data-simple-note hidden>
+          <p data-view-only="thjeshte"><b>Pamja e thjeshtë.</b> Disa pjesë të kësaj faqeje nuk shfaqen.</p>
+          <p data-view-only="plote"><b>Pamja e plotë.</b> Mund të shohësh vetëm kryesoret.</p>
+          <button type="button" class="button" data-view-switch><span data-view-only="thjeshte">Shfaq gjithçka</span><span data-view-only="plote">Kalo te pamja e thjeshtë</span></button>
+          <a href={`${baseUrl}cilesimet/#pamja`}>Ndrysho cilësimet</a>
+        </aside>
       </main>
       <footer class="footer">
         <div class="footer__top">
@@ -166,23 +173,24 @@ import { STORE } from '../settings.ts';
       </footer>
     </div>
     <script>
-      import { settings, show, STORE } from '../settings.ts';
+      import { saveDetail, settings, show, STORE } from '../settings.ts';
       import { watch } from '../korrigjo.ts';
       const root = import.meta.env.BASE_URL.replace(/\/$/, '');
       watch(location.pathname.startsWith(root) ? location.pathname.slice(root.length) || '/' : location.pathname);
       const own = settings();
       show(own);
-      // The simple view says what it left out, and shows it on this page when asked.
-      const simple = document.querySelector<HTMLElement>('[data-simple-note]')!, left = document.querySelectorAll('main [data-detaj]').length;
-      const note = () => { simple.hidden = document.documentElement.dataset.detaje !== 'thjeshte' || !left; };
-      simple.querySelector('[data-simple-count]')!.textContent = left === 1 ? '1 pjesë e kësaj faqeje nuk shfaqet.' : `${left} pjesë të kësaj faqeje nuk shfaqen.`;
-      simple.querySelector('button')!.addEventListener('click', () => {
-        delete document.documentElement.dataset.detaje;
-        note();
-        window.dispatchEvent(new Event('resize')); // what was drawn while hidden measures itself again
-        document.querySelector<HTMLElement>('main [data-detaj]')!.scrollIntoView({ block: 'start' });
-      });
-      note();
+      // The simple view says that it left something out. Its switch, here and in the menu, changes the view of the whole site and is remembered.
+      const simple = document.querySelector<HTMLElement>('[data-simple-note]')!, left = document.querySelectorAll<HTMLElement>('main [data-detaj]');
+      simple.hidden = !left.length;
+      for (const button of document.querySelectorAll<HTMLButtonElement>('[data-view-switch]')) {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          const all = document.documentElement.dataset.detaje === 'thjeshte';
+          saveDetail(all ? 'mesatare' : 'thjeshte');
+          window.dispatchEvent(new Event('resize')); // what was drawn while hidden measures itself again
+          if (all && simple.contains(button)) [...left].find((x) => x.offsetParent)?.scrollIntoView({ block: 'center' });
+        });
+      }
       // The advanced view opens the methods, the sources and the full tables.
       if (own.detaje === 'avancuar') for (const d of document.querySelectorAll<HTMLDetailsElement>('details:is(.method-block, .pseudo-fold, .sources, .list, .qark-table)')) d.open = true;
       // Back from Cilësimet to a page the browser kept: show it with the new choices.

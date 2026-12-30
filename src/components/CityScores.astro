@@ -1,6 +1,6 @@
 ---
 /**
- * The score of every policy in one city, the highest first, with its area and colour: four parts of ten points (profile, indicators, documented problems, reports),
+ * The score of every policy in one city, the highest first, with its area and colour: four parts (the profile up to 5 points; indicators, documented problems and reports up to 10 each),
  * and what each part rests on when the row opens. From scoresOf() in src/data/politikat/pershtatja.ts. The scores do not choose the programme.
  * The rows are not in the page: they come when the tab opens, or at once with weights of the visitor's own.
  * With weights of the visitor's own (/cilesimet/, or for this bashki alone: CitySettings.astro) the script below counts and orders again here, and chooses the suggested policies of CityPolicies.astro;
@@ -9,7 +9,7 @@
 import LazyPart from './LazyPart.astro';
 import ScoreRing from './ScoreRing.astro';
 import { directionPart, groupPart, most, scoreParts, votesPart, promisesPart, type Score } from '../data/politikat/pershtatja.ts';
-import { isExtra, PART } from '../scoring.ts';
+import { inPoints, isExtra, PART, partMost, PROFILE } from '../scoring.ts';
 /** `rreshtat`: only the rows, for the file that the tab fetches when it opens (src/pages/[city]/pjese/vleresimi.astro). */
 interface Props { scores: Score[]; slug: string; part?: 'rreshtat' }
 const { slug, part } = Astro.props, here = `${import.meta.env.BASE_URL}${slug}/pjese/`;
@@ -32,7 +32,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
             <summary>
               <span class="fold__t"><b>{s.title}</b><small><i class="sc__dot" aria-hidden="true"></i>{s.theme.label}<span data-sc-place={s.place}>{s.place && ` · ${places[s.place]}`}</span></small></span>
               <span class="sc__parts">
-                {s.parts.map((p) => <span class="sc__part" data-sc-part={p.key} hidden={isExtra(p.key)}><ScoreRing points={p.points} max={PART} /><span class="sc__l">{p.label}</span></span>)}
+                {s.parts.map((p) => <span class="sc__part" data-sc-part={p.key} hidden={isExtra(p.key)}><ScoreRing points={p.points} max={partMost(p.key)} /><span class="sc__l">{p.label}</span></span>)}
               </span>
               <span class="sc__total"><ScoreRing points={s.total} max={most} total /></span>
             </summary>
@@ -40,7 +40,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
               <dl class="sc__why">
                 {s.parts.map((p) => (
                   <div data-sc-part={p.key} hidden={isExtra(p.key)}>
-                    <dt>{p.label} <b>{p.points ?? '–'}</b></dt>
+                    <dt>{p.label} <b>{p.points === null ? '–' : inPoints(p.points)}</b></dt>
                     <dd>
                       {p.why && <p>{p.why}</p>}
                       {p.key === 'indicators' && s.needs.map((n) => (
@@ -68,7 +68,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
   );
 })}
 </> : <>
-<p class="sc__about" data-sc-standard>Çdo politikë merr deri në {PART} pikë për secilën nga katër pjesët, {most} gjithsej. Hap një rresht për të parë pse. <a href={settingsHref} data-city-settings>Ndrysho peshat</a></p>
+<p class="sc__about" data-sc-standard>Çdo politikë merr deri në {PROFILE} pikë për profilin dhe deri në {PART} për secilën nga tri pjesët e tjera, {most} gjithsej. Hap një rresht për të parë pse. <a href={settingsHref} data-city-settings>Ndrysho peshat</a></p>
 {done.length > 0 && <p class="sc__about">Kryer tashmë, prandaj jashtë listës: {done.map((s, n) => <>{n > 0 && "; "}{s.title} (<a href={s.done!.href} target="_blank" rel="noreferrer">burimi ↗</a>)</>)}.</p>}
 <p class="sc__about" data-sc-own hidden>Pikët e çdo pjese janë me peshat e tua: <span data-sc-weights></span>. <a href={settingsHref} data-city-settings>Ndrysho peshat</a></p>
 <details class="fold fold--in sc__how">
@@ -85,7 +85,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
 </>}
 
 <script>
-  import { choose, chosenGroups, isDirected, isStandard, PART, say, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
+  import { choose, chosenGroups, isDirected, isStandard, partMost, say, score, standard, weightKeys, weightNames, type Part, type Points, type Weights } from '../scoring.ts';
   import { load, part } from '../lazy.ts';
   import { CHANGED, settings, STORE, weightsFor } from '../settings.ts';
   const all = <T extends HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
@@ -162,7 +162,7 @@ const places = { '': '', program: 'Në program', berthame: 'Në çdo bashki' };
         for (const el of all('[data-sc-part]', row)) {
           // the weighted points, which add up to the total; the open row also says from what
           const k = el.dataset.scPart as Part, n = r.weighted[k], circle = el.querySelector<HTMLElement>('.ring');
-          if (circle) ring(circle, n, PART);
+          if (circle) ring(circle, n, partMost(k));
           else el.querySelector('dt b')!.textContent = whole(n) + (n !== null && r.share[k] !== 100 ? ` (${whole(r.parts[k])} × ${r.share[k]}%)` : '');
         }
         for (const el of all('[data-sc-need]', row)) el.hidden = el.dataset.scNeed !== r.from;

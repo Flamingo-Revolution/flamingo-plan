@@ -90,8 +90,9 @@ const ON_MAP = 0.5;
 /** Points of a documented case, and what a report on the whole country is worth beside one on this bashki: PER_CASE and NATIONAL there. */
 const PER_CASE = 5, NATIONAL = 0.5;
 
-/** The most points of a part: PART in scoring.py. */
-export const PART = 10;
+/** The most points of a part, and of the profile, which has fewer: PART and PROFILE in scoring.py. */
+export const PART = 10, PROFILE = 5;
+export const partMost = (k: Part) => (k === 'profile' ? PROFILE : PART);
 /** What a policy gets for each chosen social group it puts first, up to PART together, where the group is as large as in the median bashki. */
 export const PER_GROUP = 2.5;
 /** How far the size of the group in the bashki moves these points: never under half, never over one and a half. */
@@ -136,7 +137,7 @@ export interface Points {
   serves: string[];
 }
 export interface Result {
-  /** Out of PART each (the promises can also take away as many), before their weight; null without a figure. */
+  /** Out of partMost() each (the promises can also take away as many), before their weight; null without a figure. */
   parts: Record<Part, number | null>;
   /** What each adds to the total, after its weight, and that weight in %; for the direction, how far the directions differ. */
   weighted: Record<Part, number | null>; share: Record<Part, number>;
@@ -169,7 +170,7 @@ export function score(p: Points, w: Weights): Result {
   const share = shares(w);
   const keys = Object.keys(share) as Part[];
   const weighted = Object.fromEntries(keys.map((k) => [k, parts[k] === null ? null : (share[k] * parts[k]!) / 100])) as Record<Part, number | null>;
-  return { parts, weighted, share, from, total: keys.reduce((n, k) => n + share[k] * (parts[k] ?? 0), 0) / 100, max: (PART * keys.reduce((n, k) => n + share[k], 0)) / 100 };
+  return { parts, weighted, share, from, total: keys.reduce((n, k) => n + share[k] * (parts[k] ?? 0), 0) / 100, max: keys.reduce((n, k) => n + partMost(k) * share[k], 0) / 100 };
 }
 
 /** How much each part counts, in %. The directions weigh as much as they differ, and the groups are whole once one is chosen. */
@@ -179,14 +180,14 @@ export function shares(w: Weights): Record<Part, number> {
 }
 /** What a weight inside a part gives at most when both are whole: a policy for any bashki, a need only the map shows, one case, one report on the whole country. */
 const inner: Partial<Record<Weight, { of: Part; most: number }>> = {
-  general: { of: 'profile', most: PART / 2 }, osm: { of: 'indicators', most: PART * ON_MAP }, national: { of: 'reports', most: PER_REPORT * NATIONAL },
+  general: { of: 'profile', most: PROFILE / 2 }, osm: { of: 'indicators', most: PART * ON_MAP }, national: { of: 'reports', most: PER_REPORT * NATIONAL },
   ...Object.fromEntries((['convicted', 'investigation', 'audit', 'no-process'] as const).map((k) => [k, { of: 'problems', most: PER_CASE }])),
 };
 /** The most points a policy can get through a weight, as the others stand; undefined for those that are a share of something else (directions, alike policies) or no slider. */
 export function mostPoints(k: Weight, w: Weights): number | undefined {
   const part = inner[k];
   if (part) return (part.most * w[k] * w[part.of]) / 10000;
-  return k !== 'similar' && Object.hasOwn(shares(w), k) ? (PART * w[k]) / 100 : undefined;
+  return k !== 'similar' && Object.hasOwn(shares(w), k) ? (partMost(k as Part) * w[k]) / 100 : undefined;
 }
 /** Points as the pages write them: “7,5”. */
 export const inPoints = (n: number) => String(Math.round(100 * n) / 100).replace('.', ',');

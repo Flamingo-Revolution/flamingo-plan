@@ -10,14 +10,13 @@ dege-profesionale,,ikesh-profesional-2026,kerkon,2,"Orientimi duhet të nisë n�
 plan-per-pyjet,bulqize,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse ka zjarre në pyje dhe rrëshqitje toke
 plan-per-pyjet,,undp-nap-2026,kerkon,1.5,Mbrojtja e pyjeve dhe mjete kundër zjarrit
 plan-per-pyjet,,amvv-smp-2024,mbeshtet,1,Vetëm 26 bashki kanë plane për pyjet
+strehim-emergjent,,ap-strehimi-2014,mbeshtet,1,Shumë bashki nuk ishin gati të siguronin strehë
 kanalet-me-plan,bulqize,amvv-integrimi-2023,mbeshtet,1,Bashkia kërkon më shumë para për ujitjen dhe kullimin
 kanalet-me-plan,,amvv-smp-2024,mbeshtet,1,Sistemi i ujitjes punon vetëm në 50–65%
 kanalet-me-plan,,akmc-strategjia-2023,mbeshtet,1,Kullimi është përkeqësuar
 kanalet-me-plan,,bb-uji-bujqesi-2021,mbeshtet,0.5,Kanalet janë dëmtuar nga mungesa e mirëmbajtjes dhe kjo shton përmbytjet
 godina-me-pak-energji,,mie-ndertesat-2025,mbeshtet,1,"Shumë çerdhe, kopshte dhe shkolla të bashkive nuk arrijnë kushtet e duhura të ngrohjes"
-strehim-emergjent,,ap-strehimi-2014,mbeshtet,1,Shumë bashki nuk ishin gati të siguronin strehë
 uje-per-thatesire,,bb-uji-bujqesi-2021,kerkon,1,410 nga 626 rezervuarë janë të dëmtuar dhe mbajnë rreth 300 nga 560 milionë m³ ujë; kërkon para menjëherë për riparimin e tyre
-toke-bujqesore-mbrojtje,,ipard-iii-2021,mbeshtet,1,2% e tokës bujqësore është zënë pa leje për ndërtime dhe 16% është braktisur
 zjarrfikes-sipas-ligjit,bulqize,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse ka zjarre në pyje dhe rrëshqitje toke
 zjarrfikes-sipas-ligjit,,akmc-strategjia-2023,mbeshtet,1,Mungojnë pajisjet dhe fondet për trajnim
 zjarrfikes-sipas-ligjit,,aics-raporti-2024,mbeshtet,0.5,Projekti italian trajnon zjarrfikësit dhe krijon njësi që mungojnë
@@ -40,6 +39,7 @@ konsultim-para-vendimit,,ke-raporti-2026,mbeshtet,1.5,Konsultimi me publikun mbe
 konsultim-para-vendimit,,bb-urbane-2007,kerkon,1,Kërkon dëgjesa publike që në fillim të planeve urbane
 konsultim-para-vendimit,,bb-diagnoza-2019,mbeshtet,0.5,Banorët pyeten pa rregull të caktuar
 trotuare-pa-pengesa,,instat-censi-2023,mbeshtet,1,4.3% e banorëve mbi 5 vjeç ecin ose ngjitin shkallët me shumë vështirësi
+toke-bujqesore-mbrojtje,,ipard-iii-2021,mbeshtet,1,2% e tokës bujqësore është zënë pa leje për ndërtime dhe 16% është braktisur
 banesa-publike,,mzhu-strehimi-2016,kerkon,2,Kërkon zgjerimin e programeve të strehimit social
 banesa-publike,,ap-strehimi-2014,kerkon,2,Kërkon para të mjaftueshme për banesa sociale
 banesa-publike,,fra-strehimi-2025,mbeshtet,1.5,Strategjia e strehimit synonte më shumë banesa sociale me qira
@@ -104,10 +104,10 @@ korsi-bicikletash,durres,durres-secap-2024,kerkon,2,Korsitë e biçikletave jan�
 aksesueshmeria,durres,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
 aksesueshmeria,durres,klsh-performanca-2025,mbeshtet,1.5,KLSH: bashkia nuk ka plan për aksesin e personave me aftësi të kufizuara
 buxhet-i-hapur,durres,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
+toke-bujqesore-mbrojtje,durres,durres-secap-2024,kerkon,2,Ruajtja e tokës bujqësore është masë e planit
 ndricimi-rrugeve,durres,durres-secap-2024,kerkon,2,Ndriçimi publik është te masat e planit
 godina-kunder-termetit,durres,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
 diell-ne-catite,durres,amvv-integrimi-2023,mbeshtet,1,Bashkia kërkon më shumë projekte me energji të rinovueshme
-toke-bujqesore-mbrojtje,durres,durres-secap-2024,kerkon,2,Ruajtja e tokës bujqësore është masë e planit
 etika-interesi,finiq,amvv-integriteti-2025,mbeshtet,1,Nën 40% e masave të planit të integritetit u zbatuan
 kushtet-ne-spital,gramsh,klsh-spitalet-2024,mbeshtet,1.5,Spitali nuk ka anestezist dhe terapia intensive nuk punon
 punesim-me-konkurs,gramsh,klsh-gramsh,mbeshtet,1.5,"KLSH: 2,2 mln lekë për largime nga puna"
@@ -115,11 +115,11 @@ prona-publike,gramsh,klsh-gramsh,mbeshtet,1.5,KLSH: 2 168 prona pa certifikatë
 pa-ujera-te-zeza,himare,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
 pa-ujera-te-zeza,himare,be-himare-uji,mbeshtet,1.5,"Impianti i ri ndali derdhjen në det; Livadhi, Qeparoi dhe Dhërmiu mbeten për t’u zgjidhur"
 plane-permbytjesh,himare,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
-pa-ujera-te-zeza,kamez,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 uji-24-ore,kamez,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
 pagesa-ne-afat,kamez,amvv-integrimi-2023,kerkon,2,Bashkia e ka synim të ulë ose të shlyejë borxhet ndaj të tretëve
 pagesa-ne-afat,kamez,klsh-kamez,mbeshtet,1.5,"KLSH: 71,8 mln lekë të papaguara në fund të 2024"
 kopsht-modular,kamez,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhen kopshte të reja ose më shumë vende
+pa-ujera-te-zeza,kamez,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 konsultim-para-vendimit,kamez,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 godina-kunder-termetit,kamez,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
 ulje-taksash,kamez,amvv-integrimi-2023,kerkon,2,Bashkia do të vazhdojë lehtësimet e taksave
@@ -127,14 +127,14 @@ diell-ne-catite,kamez,amvv-integrimi-2023,mbeshtet,1,Bashkia kërkon më shumë 
 kushtet-ne-spital,kolonje,klsh-spitalet-2024,mbeshtet,1.5,Spitali nuk ka anestezist dhe terapia intensive nuk punon
 plane-permbytjesh,konispol,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
 godina-kunder-termetit,kruje,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
-pa-ujera-te-zeza,kucove,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 punesim-me-konkurs,kucove,klsh-kucove,mbeshtet,1.5,KLSH: dy vendime gjyqi për largime pa shkak ligjor
+pa-ujera-te-zeza,kucove,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 konsultim-para-vendimit,kucove,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 uji-24-ore,kucove,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
 pagesa-ne-afat,kucove,klsh-kucove,mbeshtet,1.5,"KLSH: 38,5 mln lekë të papaguara në fund të 2022"
 leje-ndertimi-hapur,kukes,klsh-kukes,mbeshtet,1.5,KLSH: vetëm 2 nga 35 vendime prishjeje kanë dokumente zbatimi
-plane-permbytjesh,kukes,giz-permbytjet-2018,mbeshtet,0.5,Studimi e fut bashkinë te zonat me rrezik përmbytjeje
 punesim-me-konkurs,kukes,klsh-kukes,mbeshtet,1.5,KLSH: shtatë vendime gjyqi për largime nga puna
+plane-permbytjesh,kukes,giz-permbytjet-2018,mbeshtet,0.5,Studimi e fut bashkinë te zonat me rrezik përmbytjeje
 pagesa-ne-afat,kurbin,klsh-kurbin,mbeshtet,1.5,KLSH: 56 mln lekë të papaguara në 2023
 plane-permbytjesh,kurbin,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
 investime-ne-afat,kurbin,klsh-kurbin,mbeshtet,1.5,KLSH: u kontraktuan 12 nga 22 projekte
@@ -147,20 +147,20 @@ pa-ujera-te-zeza,lezhe,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkit
 uji-24-ore,lezhe,bei-veriu-2026,mbeshtet,0.5,Kredia prej 50 mln € mbulon edhe ujin
 buxhet-i-hapur,lezhe,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
 godina-kunder-termetit,lezhe,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
-plan-per-pyjet,malesi-e-madhe,klsh-malesi-e-madhe,mbeshtet,1.5,KLSH: pyjet nuk kanë plan mbarështimi
 uji-24-ore,malesi-e-madhe,bei-veriu-2026,mbeshtet,0.5,Kredia prej 50 mln € mbulon edhe ujin
+plan-per-pyjet,malesi-e-madhe,klsh-malesi-e-madhe,mbeshtet,1.5,KLSH: pyjet nuk kanë plan mbarështimi
 pagesa-ne-afat,malesi-e-madhe,klsh-malesi-e-madhe,mbeshtet,1.5,"KLSH: 27 fatura, 99 mln lekë të papaguara"
 etika-interesi,malesi-e-madhe,amvv-integriteti-2025,mbeshtet,1,Nën 40% e masave të planit të integritetit u zbatuan
-agroturizem,mallakaster,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
 pagesa-ne-afat,mallakaster,klsh-mallakaster,mbeshtet,1.5,"KLSH: 22,2 mln lekë të papaguara"
+agroturizem,mallakaster,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
 punesim-me-konkurs,mallakaster,klsh-mallakaster,mbeshtet,1.5,"KLSH: tri raste largimi, 1,7 mln lekë"
 prona-publike,mallakaster,klsh-mallakaster,mbeshtet,1.5,KLSH: asnjë nga 274 pronat e Ballshit nuk ka certifikatë
 kushtet-ne-spital,mirdite,klsh-spitalet-2024,mbeshtet,1.5,"Spitali bën shumë pak operacione, sepse mungojnë specialistët"
 aksesueshmeria,mirdite,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
 pagesa-ne-afat,mirdite,klsh-mirdite,mbeshtet,1.5,KLSH: 31 fatura u paguan me vonesë në 2023
 biznes-i-vogel,mirdite,amvv-integrimi-2023,kerkon,2,Bashkia kërkon të ndihmojë bizneset e reja ose ato në vështirësi
-plane-permbytjesh,mirdite,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
 leje-ndertimi-hapur,mirdite,klsh-mirdite,mbeshtet,1.5,KLSH: katër leje shkelin kushtet e ndërtimit
+plane-permbytjesh,mirdite,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
 godina-kunder-termetit,mirdite,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
 zjarrfikes-sipas-ligjit,mirdite,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më të rrezikuarat nga zjarret
 afatet-pergjigjes,mirdite,amvv-integrimi-2023,mbeshtet,1,Bashkia e ka të vështirë t’u përgjigjet kërkesave ose ankesave brenda afatit
@@ -172,12 +172,12 @@ pagesa-ne-afat,roskovec,amvv-integrimi-2023,kerkon,2,Bashkia e ka synim të ulë
 tregje-fermeret,roskovec,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
 aksesueshmeria,roskovec,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
 afatet-pergjigjes,roskovec,amvv-integrimi-2023,mbeshtet,1,Bashkia e ka të vështirë t’u përgjigjet kërkesave ose ankesave brenda afatit
-plane-permbytjesh,sarande,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
 konsultim-para-vendimit,sarande,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 konsultim-para-vendimit,sarande,bb-piutd-perfundimi-2026,mbeshtet,0.5,Takimet me banorët që në projektim i bënë projektet më të pranuara
+plane-permbytjesh,sarande,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse rrezikohet nga përmbytjet
+trotuare-pa-pengesa,sarande,bb-piutd-perfundimi-2026,mbeshtet,0.5,Rrugët e reja për këmbësorë dhe hyrjet pa pengesa e bënë lëvizjen më të lehtë
 pa-ujera-te-zeza,sarande,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 pa-ujera-te-zeza,sarande,klsh-plazhet-2025,mbeshtet,1.5,KLSH: në 2023 bashkia kishte plazhe me ujë të cilësisë së keqe
-trotuare-pa-pengesa,sarande,bb-piutd-perfundimi-2026,mbeshtet,0.5,Rrugët e reja për këmbësorë dhe hyrjet pa pengesa e bënë lëvizjen më të lehtë
 buxhet-i-hapur,sarande,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
 uji-24-ore,sarande,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
 leje-ndertimi-hapur,skrapar,klsh-skrapar,mbeshtet,1.5,KLSH: dy leje shkelin kushtet e ndërtimit
@@ -190,42 +190,42 @@ plane-permbytjesh,shkoder,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më t
 plane-permbytjesh,shkoder,fondi-pershtatjes-2025,mbeshtet,0.5,Plane për rrezikun e përmbytjeve në shtatë zona
 kopsht-modular,shkoder,shkoder-territori,kerkon,2,"Kopshte dhe çerdhe, përparësi e lartë"
 kopsht-modular,shkoder,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhen kopshte të reja ose më shumë vende
+konsultim-para-vendimit,shkoder,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
+vende-cerdhe,shkoder,shkoder-territori,kerkon,2,"Kopshte dhe çerdhe, përparësi e lartë"
 pa-ujera-te-zeza,shkoder,shkoder-territori,kerkon,2,Trajtimi i ujërave të zeza është përparësi shumë e lartë
 pa-ujera-te-zeza,shkoder,shkoder-zbutja,kerkon,2,Ujërat e zeza janë te masat e planit
 pa-ujera-te-zeza,shkoder,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 pa-ujera-te-zeza,shkoder,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
-konsultim-para-vendimit,shkoder,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
-vende-cerdhe,shkoder,shkoder-territori,kerkon,2,"Kopshte dhe çerdhe, përparësi e lartë"
-agroturizem,shkoder,shkoder-territori,kerkon,2,Itinerare turistike dhe udhëzues për bujtinat
-agroturizem,shkoder,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
+plan-per-pyjet,shkoder,shkoder-territori,kerkon,2,"Plan për mbarështimin e pyjeve, përparësi e lartë"
+plan-per-pyjet,shkoder,shkoder-zbutja,kerkon,2,Pyjet janë te veprimet me përparësi të lartë
 aksesueshmeria,shkoder,shkoder-territori,kerkon,2,"Institucione të përshtatura për aftësinë e kufizuar, përparësi shumë e lartë"
 aksesueshmeria,shkoder,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
 aksesueshmeria,shkoder,klsh-performanca-2025,mbeshtet,1.5,KLSH: bashkia nuk ka plan për aksesin e personave me aftësi të kufizuara
 uji-24-ore,shkoder,shkoder-territori,kerkon,2,Zgjerimi i rrjetit të ujit në Velipojë
 uji-24-ore,shkoder,bei-veriu-2026,mbeshtet,0.5,Kredia prej 50 mln € mbulon edhe ujin
-plan-per-pyjet,shkoder,shkoder-territori,kerkon,2,"Plan për mbarështimin e pyjeve, përparësi e lartë"
-plan-per-pyjet,shkoder,shkoder-zbutja,kerkon,2,Pyjet janë te veprimet me përparësi të lartë
 zona-kembesoresh,shkoder,shkoder-territori,kerkon,2,Zgjerimi i rrugëve për këmbësorë
 zona-kembesoresh,shkoder,shkoder-klima-levizshmeria-2026,kerkon,1.5,Zona me trafik të kufizuar është një nga pesë projektet
-tregje-fermeret,shkoder,shkoder-territori,kerkon,2,Treg rajonal dhe pika grumbullimi me dhoma ftohëse
 trotuare-pa-pengesa,shkoder,shkoder-plqu-2025,mbeshtet,1,Trotuaret janë ndër problemet e gjetura
+agroturizem,shkoder,shkoder-territori,kerkon,2,Itinerare turistike dhe udhëzues për bujtinat
+agroturizem,shkoder,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
+kanalet-me-plan,shkoder,shkoder-territori,kerkon,2,Kanalet kulluese janë përparësi shumë e lartë
+kanalet-me-plan,shkoder,shkoder-zbutja,kerkon,2,"Kanalet dhe ujërat e shiut, përparësi e lartë"
+kanalet-me-plan,shkoder,fondi-pershtatjes-2025,mbeshtet,0.5,Studim për pastrimin e 5 km të kanalit Murtemza
 punesim-me-konkurs,shkoder,klsh-shkoder,mbeshtet,1.5,KLSH: kërkon të shmangen largimet e padrejta
 renovim-pallatesh,shkoder,shkoder-zbutja,kerkon,2,Rinovimi i 150 pallateve në vit
+mbeturinat-ne-fshatra,shkoder,shkoder-territori,kerkon,2,Shërbimi i mbetjeve në të gjitha njësitë
 banesa-publike,shkoder,shkoder-territori,kerkon,2,300 banesa sociale janë përparësi shumë e lartë
 banesa-publike,shkoder,shkoder-performanca-2025,mbeshtet,1,3 333 aplikime për strehim social në 2025 dhe 168 familje në banesa sociale me qira
 ndarja-mbetjeve,shkoder,shkoder-territori,kerkon,2,Kosha të ndarë në Shkodër dhe Velipojë
 ndarja-mbetjeve,shkoder,shkoder-zbutja,kerkon,2,Modernizimi i ndarjes së mbetjeve
 hije-ne-rruge,shkoder,shkoder-klima-levizshmeria-2026,kerkon,1.5,Rrugët me pemë janë te pesë masat e para
-kanalet-me-plan,shkoder,shkoder-territori,kerkon,2,Kanalet kulluese janë përparësi shumë e lartë
-kanalet-me-plan,shkoder,shkoder-zbutja,kerkon,2,"Kanalet dhe ujërat e shiut, përparësi e lartë"
-kanalet-me-plan,shkoder,fondi-pershtatjes-2025,mbeshtet,0.5,Studim për pastrimin e 5 km të kanalit Murtemza
+tregje-fermeret,shkoder,shkoder-territori,kerkon,2,Treg rajonal dhe pika grumbullimi me dhoma ftohëse
 biznes-i-vogel,shkoder,shkoder-territori,kerkon,2,Inkubator dhe mbështetje për bizneset e reja
 biznes-i-vogel,shkoder,amvv-integrimi-2023,kerkon,2,Bashkia kërkon të ndihmojë bizneset e reja ose ato në vështirësi
 parkim-me-pagese,shkoder,shkoder-plqu-2025,mbeshtet,1,Parkimi pa rregull në qendër është ndër problemet e gjetura
 parking-periferi,shkoder,shkoder-territori,kerkon,2,Dy parkime në hyrje të qytetit
 bashki-dixhitale,shkoder,shkoder-territori,kerkon,2,"Portal dhe taksa online, përparësi e lartë"
 buxhet-i-hapur,shkoder,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
-mbeturinat-ne-fshatra,shkoder,shkoder-territori,kerkon,2,Shërbimi i mbetjeve në të gjitha njësitë
 qendra-komunitare,shkoder,shkoder-territori,kerkon,2,"Qendra shumëfunksionale në njësi, përparësi e lartë"
 korsi-autobusi,shkoder,shkoder-plqu-2025,mbeshtet,1,Qyteti nuk ka korsi për autobusin
 ndricimi-rrugeve,shkoder,shkoder-zbutja,kerkon,2,Ndriçimi është te masat e planit
@@ -238,15 +238,14 @@ korsi-bicikletash,shkoder,shkoder-territori,kerkon,2,"Rrjet dhe vendparkime për
 korsi-bicikletash,shkoder,shkoder-zbutja,kerkon,2,Korsitë e biçikletave janë te veprimet e planit
 korsi-bicikletash,shkoder,shkoder-plqu-2025,mbeshtet,1,Rrjeti i biçikletave është i paplotë
 orare-te-hapura,shkoder,shkoder-plqu-2025,mbeshtet,1,Stacionet nuk kanë emra dhe orare
-flota-elektrike,shkoder,shkoder-plqu-2025,mbeshtet,1,Autobusë të vjetër me naftë
-bileta-dixhitale,shkoder,shkoder-plqu-2025,mbeshtet,1,"Bileta prej letre, pa biletë të përbashkët"
 grupe-parashkollore,shkoder,shkoder-parashkollor-2024,mbeshtet,1,"Shumica e kopshteve publike janë brenda shkollave, por shumë kanë nevojë për tualete, rampa dhe rikonstruksion"
 linja-periferike,shkoder,shkoder-plqu-2025,mbeshtet,1,Punojnë vetëm 2 nga 5 linjat urbane të miratuara
+flota-elektrike,shkoder,shkoder-plqu-2025,mbeshtet,1,Autobusë të vjetër me naftë
+bileta-dixhitale,shkoder,shkoder-plqu-2025,mbeshtet,1,"Bileta prej letre, pa biletë të përbashkët"
 godina-me-pak-energji,shkoder,shkoder-zbutja,kerkon,2,Rinovimi i shkollave dhe i godinave të bashkisë është te masat e planit
 pa-ujera-te-zeza,tirane,tirane-gcap-2018,kerkon,2,Trajtimi i ujërave të zeza është përparësi e lartë
 pa-ujera-te-zeza,tirane,klsh-lana-2025,mbeshtet,1.5,KLSH: kanalizimet e qytetit derdhen pa trajtim në Lanë
 pa-ujera-te-zeza,tirane,jica-ujerat-tirane,kerkon,1.5,Kanalizimet derdheshin pa trajtim në Lanë dhe në lumin e Tiranës
-kanalet-me-plan,tirane,tirane-risku-2024,kerkon,2,Mirëmbajtja dhe pastrimi i kanaleve kulluese
 korsi-autobusi,tirane,tirane-gcap-2018,kerkon,2,Hapësira për autobusë është përparësi e lartë
 korsi-autobusi,tirane,tirane-jica-2012,kerkon,1.5,Korsitë e autobusit janë në planin deri në 2027
 korsi-autobusi,tirane,tirane-klima-levizshmeria-2026,kerkon,1.5,Korsi me përparësi për autobusin
@@ -259,17 +258,18 @@ parkim-me-pagese,tirane,tirane-jica-2012,kerkon,1.5,Çmimi i parkimit në qendë
 zjarrfikes-sipas-ligjit,tirane,tirane-risku-2024,kerkon,2,Fuqizimi i shërbimit zjarrfikës
 zona-kembesoresh,tirane,tirane-klima-levizshmeria-2026,kerkon,1.5,Zona për këmbësorë
 zona-kembesoresh,tirane,tirane-jica-2012,kerkon,1.5,Rrugë për këmbësorë
-plane-permbytjesh,tirane,tirane-risku-2024,kerkon,2,Trajnim i banorëve dhe regjistër i përmbytjeve
-plane-permbytjesh,tirane,tirane-bei-lana-2019,mbeshtet,0.5,Punimet te Lana përfshijnë mbrojtjen nga përmbytjet
+kanalet-me-plan,tirane,tirane-risku-2024,kerkon,2,Mirëmbajtja dhe pastrimi i kanaleve kulluese
 rruge-te-sigurta-shkolle,tirane,tirane-klima-levizshmeria-2026,kerkon,1.5,"5 km rrugë shkollash, me kalime të ngritura dhe pemë"
 semafore-inteligjente,tirane,tirane-jica-2012,kerkon,1.5,Qendër për drejtimin e semaforëve
 uji-24-ore,tirane,tirane-gcap-2018,kerkon,2,Rrjeti i ujësjellësit është përparësi e lartë
-transport-falas-grupe,tirane,ap-tirane-aboneja-2025,kerkon,2,Avokati i Popullit kërkon që aboneja e pensionistit të merret lehtë dhe me rregulla të publikuara
 parkim-banoret,tirane,tirane-gcap-2018,mbeshtet,1,Parashikon vende parkimi vetëm për banorët në qendër
-plan-per-pyjet,tirane,tirane-risku-2024,kerkon,2,Fonde për planin kundër zjarreve në pyje
 ndarja-mbetjeve,tirane,tirane-gcap-2018,kerkon,2,Ndarja e mbetjeve është përparësi e lartë
 ndarja-mbetjeve,tirane,tirane-jica-2012,kerkon,1.5,"Grumbullim i ndarë, si provë"
 ndarja-mbetjeve,tirane,jica-3r-2022,mbeshtet,0.5,Bashkia e ka provuar ndarjen e mbetjeve në burim
+plane-permbytjesh,tirane,tirane-risku-2024,kerkon,2,Trajnim i banorëve dhe regjistër i përmbytjeve
+plane-permbytjesh,tirane,tirane-bei-lana-2019,mbeshtet,0.5,Punimet te Lana përfshijnë mbrojtjen nga përmbytjet
+transport-falas-grupe,tirane,ap-tirane-aboneja-2025,kerkon,2,Avokati i Popullit kërkon që aboneja e pensionistit të merret lehtë dhe me rregulla të publikuara
+plan-per-pyjet,tirane,tirane-risku-2024,kerkon,2,Fonde për planin kundër zjarreve në pyje
 hije-ne-rruge,tirane,tirane-gcap-2018,kerkon,2,Korridore të gjelbra
 hije-ne-rruge,tirane,tirane-klima-levizshmeria-2026,kerkon,1.5,Rrugët me hije te shkollat janë një nga pesë projektet
 korsi-bicikletash,tirane,tirane-gcap-2018,kerkon,2,Hapësira për biçikleta është përparësi e lartë
@@ -304,8 +304,8 @@ pagesa-ne-afat,tropoje,klsh-tropoje,mbeshtet,1.5,KLSH: 41 mln lekë të papaguar
 tregje-fermeret,tropoje,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
 punesim-me-konkurs,tropoje,amvv-integrimi-2023,kerkon,2,Bashkia e ka sfidë pranimin me konkurs ose statusin e nëpunësit civil
 regjistri-kontratave,tropoje,klsh-tropoje,mbeshtet,1.5,KLSH: dy ofertues u skualifikuan për mangësi që i kishte edhe fituesi
-plan-per-pyjet,tropoje,klsh-tropoje,mbeshtet,1.5,KLSH: mungon regjistri vendor i pyjeve
 aksesueshmeria,tropoje,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
+plan-per-pyjet,tropoje,klsh-tropoje,mbeshtet,1.5,KLSH: mungon regjistri vendor i pyjeve
 plane-permbytjesh,tropoje,giz-permbytjet-2018,mbeshtet,0.5,Studimi e fut bashkinë te zonat me rrezik përmbytjeje
 leje-ndertimi-hapur,tropoje,klsh-tropoje,mbeshtet,1.5,KLSH: 8 nga 20 urdhra prishjeje pa ndjekje
 aksesueshmeria,vau-dejes,amvv-integrimi-2023,kerkon,2,"Bashkia thotë se shkollat kanë nevojë për rampa, ashensorë ose përshtatje të tjera"
@@ -315,8 +315,8 @@ diell-ne-catite,vau-dejes,amvv-integrimi-2023,mbeshtet,1,Bashkia kërkon më shu
 pagesa-ne-afat,vore,klsh-vore,mbeshtet,1.5,"KLSH: 515,6 mln lekë të papaguara në fund të 2021"
 leje-ndertimi-hapur,vore,klsh-vore,mbeshtet,1.5,KLSH: leje pa respektuar distancat
 regjistri-kontratave,vore,klsh-vore,mbeshtet,1.5,KLSH: pesë fitues nuk i plotësonin kriteret
-konsultim-para-vendimit,vore,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 kuota-ndertues,vore,klsh-vore,mbeshtet,1.5,KLSH: nuk dokumentohet 3% e sipërfaqes për banesa sociale
+konsultim-para-vendimit,vore,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 punesim-me-konkurs,vore,klsh-vore,mbeshtet,1.5,KLSH: 18 gjyqe për largime nga puna
 godina-kunder-termetit,vore,termeti-pdna-b-2020,kerkon,2,Kërkon riparim dhe përforcim të banesave dhe shkollave pas tërmetit të 2019-ës
 kushtet-ne-spital,kavaje-plus,klsh-spitalet-2024,mbeshtet,1.5,"Spitali bën shumë pak operacione, sepse mungojnë specialistët"
@@ -335,15 +335,15 @@ punesim-me-konkurs,mat-plus,amvv-integrimi-2023,kerkon,2,Bashkia e ka sfidë pra
 zjarrfikes-sipas-ligjit,mat-plus,giz-albadapt-raporti-2025,mbeshtet,0.5,U zgjodh për plan klimatik sepse ka zjarre në pyje dhe rrëshqitje toke
 pa-ujera-te-zeza,berat-plus,berat-mecap-2024,kerkon,2,Zgjerimi i kanalizimeve dhe i impiantit të ujërave të zeza
 pa-ujera-te-zeza,berat-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
-linja-periferike,berat-plus,berat-mecap-2024,kerkon,2,Zgjerimi i dy linjave të autobusit
 trotuare-pa-pengesa,berat-plus,berat-mecap-2024,mbeshtet,1,Shumë trotuare janë të ngushta dhe të pamirëmbajtura
 trotuare-pa-pengesa,berat-plus,bb-piutd-perfundimi-2026,mbeshtet,0.5,Rrugët e reja për këmbësorë dhe hyrjet pa pengesa e bënë lëvizjen më të lehtë
-agroturizem,berat-plus,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
 ndricimi-rrugeve,berat-plus,berat-mecap-2024,kerkon,2,Ndriçimi është te masat e planit
 ndricimi-rrugeve,berat-plus,gfa-semp,mbeshtet,0.5,Projekti zgjodhi ndriçimin e rrugëve si investimin më të mirë në këtë bashki
-godina-me-pak-energji,berat-plus,berat-mecap-2024,kerkon,2,Katër masa për izolimin e godinave publike
+linja-periferike,berat-plus,berat-mecap-2024,kerkon,2,Zgjerimi i dy linjave të autobusit
 prona-publike,berat-plus,klsh-dimal,mbeshtet,1.5,KLSH: pronat e marra nga qeveria nuk janë inventarizuar
+agroturizem,berat-plus,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
 kopsht-modular,berat-plus,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhen kopshte të reja ose më shumë vende
+godina-me-pak-energji,berat-plus,berat-mecap-2024,kerkon,2,Katër masa për izolimin e godinave publike
 konsultim-para-vendimit,berat-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 konsultim-para-vendimit,berat-plus,bb-piutd-perfundimi-2026,mbeshtet,0.5,Takimet me banorët që në projektim i bënë projektet më të pranuara
 ndarja-mbetjeve,berat-plus,berat-mecap-2024,kerkon,2,Impiant për ndarjen e mbetjeve
@@ -351,15 +351,15 @@ renovim-pallatesh,berat-plus,berat-mecap-2024,kerkon,2,Financim për rinovimin e
 uji-24-ore,berat-plus,berat-mecap-2024,kerkon,2,Gjetja e rrjedhjeve dhe ripërtëritja e rrjetit
 uji-24-ore,berat-plus,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
 korsi-bicikletash,berat-plus,berat-mecap-2024,kerkon,2,10 km korsi biçikletash
-diell-ne-catite,berat-plus,berat-mecap-2024,kerkon,2,Panele diellore në gjysmën e ndërtesave publike
 transport-falas-grupe,berat-plus,ap-berat-transporti-2025,kerkon,2,Avokati i Popullit kërkon para për lehtësira në transport për të moshuarit
+diell-ne-catite,berat-plus,berat-mecap-2024,kerkon,2,Panele diellore në gjysmën e ndërtesave publike
 etika-interesi,berat-plus,amvv-integriteti-2025,mbeshtet,1,Nën 40% e masave të planit të integritetit u zbatuan
 flota-elektrike,berat-plus,berat-mecap-2024,kerkon,2,20 autobusë hibridë ose elektrikë
 parking-periferi,berat-plus,berat-mecap-2024,kerkon,2,"Parkim në hyrje, i lidhur me autobusin"
 ajri-i-paster,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 20: stacione për matjen e ajrit
-pa-ujera-te-zeza,elbasan-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 konsultim-para-vendimit,elbasan-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 trotuare-pa-pengesa,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 9: heqja e pengesave për këmbësorët
+pa-ujera-te-zeza,elbasan-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 hije-ne-rruge,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 21: sipërfaqe të gjelbra dhe rrugë me pemë
 ndarja-mbetjeve,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 27: ndarja dhe riciklimi i mbetjeve
 ndarja-mbetjeve,elbasan-plus,jica-3r-2022,mbeshtet,0.5,Bashkia e ka provuar ndarjen e mbetjeve në burim
@@ -369,6 +369,7 @@ banesa-publike,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 16: banes
 korsi-bicikletash,elbasan-plus,elbasan-secap-2024,kerkon,2,Korsitë e biçikletave janë te masat e planit
 korsi-bicikletash,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 9: korsi të veçanta për biçikletat
 buxhet-i-hapur,elbasan-plus,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
+toke-bujqesore-mbrojtje,elbasan-plus,elbasan-secap-2024,kerkon,2,Ruajtja e tokës bujqësore është masë e planit
 flota-elektrike,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Autobusët janë te 34 veprimet e planit
 flota-elektrike,elbasan-plus,elbasan-secap-2024,kerkon,2,Transport publik me emetime të ulëta
 ndricimi-rrugeve,elbasan-plus,elbasan-secap-2024,kerkon,2,Ndriçimi publik është te masat e planit
@@ -376,7 +377,6 @@ ndricimi-rrugeve,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 14: ndr
 diell-ne-catite,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Energjia diellore është te 34 veprimet e planit
 parking-periferi,elbasan-plus,elbasan-secap-2024,kerkon,2,Parkimi në hyrje është te masat e planit
 parking-periferi,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 8: parkim në hyrje të qytetit
-toke-bujqesore-mbrojtje,elbasan-plus,elbasan-secap-2024,kerkon,2,Ruajtja e tokës bujqësore është masë e planit
 grupe-parashkollore,elbasan-plus,elbasan-parashkollor-2024,mbeshtet,1,74 nga 108 kopshtet publike janë brenda shkollave
 plan-per-pyjet,elbasan-plus,elbasan-neutraliteti-2030,kerkon,2,Veprimi 26: pyje të reja dhe mbrojtje nga zjarri
 ndjekja-auditimit,librazhd-plus,klsh-librazhd,mbeshtet,1.5,KLSH: rekomandime të pazbatuara
@@ -388,8 +388,8 @@ investime-ne-afat,fier-plus,klsh-patos,mbeshtet,1.5,KLSH: shumë projekte u krye
 pa-ujera-te-zeza,fier-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 pa-ujera-te-zeza,fier-plus,klsh-performanca-2025,mbeshtet,1.5,KLSH: bashkia nuk ka impiant për ujërat e zeza
 pa-ujera-te-zeza,fier-plus,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
-plane-permbytjesh,fier-plus,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më të rrezikuarat nga përmbytjet
 uji-24-ore,fier-plus,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
+plane-permbytjesh,fier-plus,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më të rrezikuarat nga përmbytjet
 trotuare-pa-pengesa,fier-plus,bb-rruget-2024,mbeshtet,0.5,"Në rrugët e reja, trotuaret zihen nga koshat (Lushnjë) ose priten te ura (Fier)"
 buxhet-i-hapur,fier-plus,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
 konsultim-para-vendimit,fier-plus,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
@@ -397,31 +397,31 @@ konsultim-para-vendimit,fier-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qy
 agroturizem,fier-plus,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
 pagesa-ne-afat,lushnje-plus,amvv-integrimi-2023,kerkon,2,Bashkia e ka synim të ulë ose të shlyejë borxhet ndaj të tretëve
 vende-cerdhe,lushnje-plus,divjake-gjinore-2025,kerkon,2,Përmirësimi dhe shtimi i çerdheve dhe kopshteve
+trotuare-pa-pengesa,lushnje-plus,bb-rruget-2024,mbeshtet,0.5,"Në rrugët e reja, trotuaret zihen nga koshat (Lushnjë) ose priten te ura (Fier)"
 pa-ujera-te-zeza,lushnje-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
 pa-ujera-te-zeza,lushnje-plus,klsh-performanca-2025,mbeshtet,1.5,KLSH: bashkia nuk ka impiant për ujërat e zeza
 pa-ujera-te-zeza,lushnje-plus,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
-tregje-fermeret,lushnje-plus,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
-trotuare-pa-pengesa,lushnje-plus,bb-rruget-2024,mbeshtet,0.5,"Në rrugët e reja, trotuaret zihen nga koshat (Lushnjë) ose priten te ura (Fier)"
-plane-permbytjesh,lushnje-plus,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më të rrezikuarat nga përmbytjet
 uji-24-ore,lushnje-plus,kfw-infrastruktura-2022,mbeshtet,0.5,Vlerësimi gjeti humbje të mëdha uji në rrjet
 konsultim-para-vendimit,lushnje-plus,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
 konsultim-para-vendimit,lushnje-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
+tregje-fermeret,lushnje-plus,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
+plane-permbytjesh,lushnje-plus,bb-klima-2024,mbeshtet,0.5,Bashkia është ndër më të rrezikuarat nga përmbytjet
 kopsht-modular,lushnje-plus,divjake-gjinore-2025,kerkon,2,Përmirësimi dhe shtimi i çerdheve dhe kopshteve
 biznes-i-vogel,lushnje-plus,divjake-gjinore-2025,kerkon,2,Mbështetje për bizneset e reja të grave dhe të rinjve
 dhuna-ne-familje,lushnje-plus,divjake-gjinore-2025,kerkon,2,Plani gjinor synon më shumë raste dhune të trajtuara
 diell-ne-catite,lushnje-plus,amvv-integrimi-2023,mbeshtet,1,Bashkia kërkon më shumë projekte me energji të rinovueshme
 agroturizem,tepelene-plus,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
-pa-ujera-te-zeza,tepelene-plus,bb-deti-blu-2026,mbeshtet,0.5,Projekti synon të trajtohen 80% e ujërave të zeza deri në 2030; sot asgjë
 konsultim-para-vendimit,tepelene-plus,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
-agroturizem,permet-plus,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
-tregje-fermeret,permet-plus,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
+pa-ujera-te-zeza,tepelene-plus,bb-deti-blu-2026,mbeshtet,0.5,Projekti synon të trajtohen 80% e ujërave të zeza deri në 2030; sot asgjë
 trotuare-pa-pengesa,permet-plus,bb-piutd-perfundimi-2026,mbeshtet,0.5,Rrugët e reja për këmbësorë dhe hyrjet pa pengesa e bënë lëvizjen më të lehtë
+agroturizem,permet-plus,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
 investime-ne-afat,permet-plus,klsh-kelcyre,mbeshtet,1.5,KLSH: në 2023 u krye gjysma e investimeve të planifikuara
 investime-ne-afat,permet-plus,klsh-permet,mbeshtet,1.5,KLSH: gati gjysma e investimeve nuk u krye
-pa-ujera-te-zeza,permet-plus,bb-deti-blu-2026,mbeshtet,0.5,Projekti synon të trajtohen 80% e ujërave të zeza deri në 2030; sot asgjë
+tregje-fermeret,permet-plus,amvv-integrimi-2023,kerkon,2,Bashkia thotë se i duhet një treg i ri ose me kushte më të mira
 konsultim-para-vendimit,permet-plus,bb-piutd-perfundimi-2026,mbeshtet,0.5,Takimet me banorët që në projektim i bënë projektet më të pranuara
 biznes-i-vogel,permet-plus,amvv-integrimi-2023,kerkon,2,Bashkia kërkon të ndihmojë bizneset e reja ose ato në vështirësi
 punesim-me-konkurs,permet-plus,klsh-permet,mbeshtet,1.5,"KLSH: 2,5 mln lekë dëmshpërblime për largime"
+pa-ujera-te-zeza,permet-plus,bb-deti-blu-2026,mbeshtet,0.5,Projekti synon të trajtohen 80% e ujërave të zeza deri në 2030; sot asgjë
 pagesa-ne-afat,permet-plus,amvv-integrimi-2023,kerkon,2,Bashkia e ka synim të ulë ose të shlyejë borxhet ndaj të tretëve
 pagesa-ne-afat,permet-plus,klsh-kelcyre,mbeshtet,1.5,KLSH: 41 mln lekë të papaguara
 leje-ndertimi-hapur,permet-plus,klsh-kelcyre,mbeshtet,1.5,KLSH: tri leje pa mendimet e detyrueshme
@@ -434,24 +434,24 @@ pa-ujera-te-zeza,gjirokaster-plus,bb-deti-blu-2026,mbeshtet,0.5,Projekti synon t
 konsultim-para-vendimit,gjirokaster-plus,bb-piutd-perfundimi-2026,mbeshtet,0.5,Takimet me banorët që në projektim i bënë projektet më të pranuara
 plane-permbytjesh,vlore-plus,vlore-klima-2026,kerkon,1.5,"Argjinaturat, përparësi shumë e lartë"
 plane-permbytjesh,vlore-plus,vlore-performanca-2025,mbeshtet,1,Rrezik i lartë përmbytjesh kur bie shumë shi
-pa-ujera-te-zeza,vlore-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
-pa-ujera-te-zeza,vlore-plus,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
 banesa-publike,vlore-plus,vlore-performanca-2025,mbeshtet,1,"Synon të zgjerojë strehimin social, por i mungojnë paratë"
-agroturizem,vlore-plus,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
-kunder-erozionit,vlore-plus,vlore-klima-2026,kerkon,1.5,Erozioni i bregut te Pylli i Sodës është masë prioritare
-ndihme-qiraje,vlore-plus,vlore-performanca-2025,kerkon,2,Synon më shumë ndihmë për qiranë
-prona-publike,vlore-plus,klsh-selenice,mbeshtet,1.5,KLSH: 500 prona të painventarizuara
-zjarrfikes-sipas-ligjit,vlore-plus,vlore-performanca-2025,kerkon,2,Synon më shumë mjete dhe që zjarrfikësit të mbulojnë më shumë territor
 kanalet-me-plan,vlore-plus,vlore-performanca-2025,kerkon,2,"Synon pastrimin e rregullt të kanaleve, edhe në Novoselë, Akërni, Llakatund, Risili dhe Bunavi"
 kanalet-me-plan,vlore-plus,vlore-klima-2026,kerkon,1.5,Mirëmbajtja e kanaleve dhe dy hidrovore
 kanalet-me-plan,vlore-plus,klsh-performanca-2025,mbeshtet,1.5,KLSH: hidrovori pa pompa rezervë dhe pa gjenerator
-konsultim-para-vendimit,vlore-plus,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
-konsultim-para-vendimit,vlore-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 plan-per-pyjet,vlore-plus,vlore-performanca-2025,kerkon,2,Synon të hartojë dhe zbatojë planet e mbarështimit të pyjeve
 plan-per-pyjet,vlore-plus,vlore-klima-2026,kerkon,1.5,300 ha pyll në Dukat të Vjetër janë masë prioritare
-dhuna-ne-familje,vlore-plus,vlore-performanca-2025,kerkon,2,Synon të forcojë parandalimin e dhunës
-ndarja-mbetjeve,vlore-plus,vlore-performanca-2025,kerkon,2,Ndarja në burim është ende e ulët dhe bashkia synon ta rritë
+pa-ujera-te-zeza,vlore-plus,be-mjedisi-2018,kerkon,2,BE-ja e zgjodhi paraprakisht bashkinë për kanalizime dhe impiant të ujërave të zeza
+pa-ujera-te-zeza,vlore-plus,klsh-plazhet-2025,mbeshtet,1.5,"KLSH: në nëntë bashkitë e audituara, ujërat e zeza trajtohen për vetëm 20% të banorëve"
 zyra-kthimit,vlore-plus,vlore-performanca-2025,mbeshtet,1,Bashkia nuk ka plan për migracionin dhe diasporën dhe synon ta hartojë
+ndihme-qiraje,vlore-plus,vlore-performanca-2025,kerkon,2,Synon më shumë ndihmë për qiranë
+prona-publike,vlore-plus,klsh-selenice,mbeshtet,1.5,KLSH: 500 prona të painventarizuara
+zjarrfikes-sipas-ligjit,vlore-plus,vlore-performanca-2025,kerkon,2,Synon më shumë mjete dhe që zjarrfikësit të mbulojnë më shumë territor
+konsultim-para-vendimit,vlore-plus,bb-rruget-2024,kerkon,1,Banorët duhen pyetur që në projektimin e rrugës
+konsultim-para-vendimit,vlore-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
+dhuna-ne-familje,vlore-plus,vlore-performanca-2025,kerkon,2,Synon të forcojë parandalimin e dhunës
+agroturizem,vlore-plus,aics-vita-vjosa,kerkon,1.5,Plan për turizëm të përgjegjshëm dhe fond për bizneset turistike
+ndarja-mbetjeve,vlore-plus,vlore-performanca-2025,kerkon,2,Ndarja në burim është ende e ulët dhe bashkia synon ta rritë
+kunder-erozionit,vlore-plus,vlore-klima-2026,kerkon,1.5,Erozioni i bregut te Pylli i Sodës është masë prioritare
 buxhet-i-hapur,vlore-plus,faktoje-10-bashki-2026,kerkon,2,Kërkon një listë publike e të përditësuar të projekteve të bashkisë
 buxhet-i-hapur,vlore-plus,vlore-performanca-2025,mbeshtet,1,Synon t’i publikojë të dhënat në format të hapur
 bashki-dixhitale,vlore-plus,vlore-performanca-2025,kerkon,2,E quan sfidë kalimin e shërbimeve në internet
@@ -461,21 +461,21 @@ pa-baraka,vlore-plus,vlore-strehimi-2021,mbeshtet,1,275 nga 568 familje rome dhe
 etika-interesi,vlore-plus,amvv-integriteti-2025,mbeshtet,1,Nën 40% e masave të planit të integritetit u zbatuan
 kanalet-me-plan,korce-plus,korce-risku-2024,kerkon,2,Pastrimi i kanaleve kulluese dhe mirëmbajtja e digave
 kanalet-me-plan,korce-plus,korce-mecap-2024,mbeshtet,1,Në 2022 u pastruan vetëm 17% e 494 km kanaleve
-plane-permbytjesh,korce-plus,korce-risku-2024,kerkon,2,Paralajmërim i hershëm për përmbytjet
 kujdes-shtepiak,korce-plus,korce-sociale-2019,kerkon,2,Plani social kërkon kujdes në shtëpi dhe ekipe lëvizëse
+plane-permbytjesh,korce-plus,korce-risku-2024,kerkon,2,Paralajmërim i hershëm për përmbytjet
 godina-me-pak-energji,korce-plus,korce-mecap-2024,kerkon,2,Katër masa për izolimin e godinave publike
-linja-periferike,korce-plus,korce-mecap-2024,kerkon,2,Zgjerimi i tri linjave të autobusit
-agroturizem,korce-plus,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
 banesa-publike,korce-plus,korce-sociale-2019,kerkon,2,Banesa për familjet në nevojë
-pa-ujera-te-zeza,korce-plus,korce-mecap-2024,kerkon,2,Kanalizimet janë te masat e planit
 punesim-me-konkurs,korce-plus,amvv-integrimi-2023,kerkon,2,Bashkia e ka sfidë pranimin me konkurs ose statusin e nëpunësit civil
 punesim-me-konkurs,korce-plus,klsh-maliq,mbeshtet,1.5,KLSH: 911 mijë lekë gjyqe për largime nga puna
+linja-periferike,korce-plus,korce-mecap-2024,kerkon,2,Zgjerimi i tri linjave të autobusit
 aksesueshmeria,korce-plus,korce-gjinore-2025,kerkon,2,Përshtatja e kopshteve
 aksesueshmeria,korce-plus,korce-sociale-2019,kerkon,2,Vlerësimi i ndërtesave të institucioneve publike
 renovim-pallatesh,korce-plus,korce-mecap-2024,kerkon,2,Rinovimi i 7–8 pallateve në vit
 konsultim-para-vendimit,korce-plus,usaid-plgp-vleresim,mbeshtet,0.5,Këshillat qytetare u provuan në bashkitë e projektit dhe dolën mirë
 dhuna-ne-familje,korce-plus,korce-sociale-2019,kerkon,2,Plani social kërkon strehë emergjente për viktimat e dhunës
 dhuna-ne-familje,korce-plus,korce-gjinore-2025,kerkon,2,Pjesa më e madhe e planit gjinor është për mbrojtjen nga dhuna
+agroturizem,korce-plus,berzh-turizmi-2020,mbeshtet,0.5,Programi investon që turizmi të rritet edhe larg bregut
+pa-ujera-te-zeza,korce-plus,korce-mecap-2024,kerkon,2,Kanalizimet janë te masat e planit
 ndarja-mbetjeve,korce-plus,korce-mecap-2024,kerkon,2,Impiant për ndarjen e mbetjeve
 korsi-bicikletash,korce-plus,korce-mecap-2024,kerkon,2,10 km korsi biçikletash
 uji-24-ore,korce-plus,korce-mecap-2024,kerkon,2,Rrjeti i ujit është te masat e planit

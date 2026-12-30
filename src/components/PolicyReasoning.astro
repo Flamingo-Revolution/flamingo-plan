@@ -8,7 +8,7 @@ import type { Reasoning } from '../data/politikat/pershtatja.ts';
 interface Props { of: Reasoning }
 const { needs, how = [], limits = [], done = [], instead, proof, check, measure } = Astro.props.of;
 ---
-<details class="fold fold--in">
+<details class="fold fold--in" data-detaj>
   <summary>Arsyetimi i plotë</summary>
   <div class="fold__in more">
     {needs.filter((n) => n.figures.length).map((n) => {

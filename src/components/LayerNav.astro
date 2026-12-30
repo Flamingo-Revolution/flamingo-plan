@@ -1,14 +1,16 @@
 ---
 /** The strip under the title of a Shtresat page: the other pages of its family (src/data/faqet/shtresat.ts), the open one marked. */
-import { families, type Family } from '../data/faqet/shtresat.ts';
+import { families, type Family, type LayerPage } from '../data/faqet/shtresat.ts';
 interface Props { family: Family }
 const { family } = Astro.props;
-const { label, pages } = families[family];
+const { label, pages }: { label: string; pages: LayerPage[] } = families[family];
 const root = import.meta.env.BASE_URL.replace(/\/$/, '');
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+/** In the simple view only the main pages and the open one stay; a strip of one says nothing, so it goes too. */
+const alone = pages.filter((p) => p.core || path === root + p.href).length < 2;
 ---
-<nav class="layer-nav" aria-label={label} data-layer-nav>
-  {pages.map((p) => <a href={root + p.href} aria-current={path === root + p.href ? 'page' : undefined}>{p.label}</a>)}
+<nav class="layer-nav" aria-label={label} data-layer-nav data-alone={alone ? '' : undefined}>
+  {pages.map((p) => <a href={root + p.href} aria-current={path === root + p.href ? 'page' : undefined} data-detaj={p.core ? undefined : ''}>{p.label}</a>)}
 </nav>
 
 <script>
@@ -19,6 +21,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 
 <style>
   .layer-nav { position: relative; display: flex; gap: .35rem; padding: .55rem var(--gutter); border-block: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  :global(html[data-detaje='thjeshte']) .layer-nav[data-alone] { display: none; }
   .layer-nav::-webkit-scrollbar { display: none; }
   .layer-nav a { flex: none; padding: .4rem .8rem; border-radius: 999px; color: var(--text); font-size: .9rem; font-weight: 500; white-space: nowrap; }
   .layer-nav a:hover { background: var(--paper-cool); }

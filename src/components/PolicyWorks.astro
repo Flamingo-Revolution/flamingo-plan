@@ -1,0 +1,7 @@
+---
+/** What is already done, in part, of a policy that is still suggested here (kryera.csv), with the source and whether anyone outside confirmed it. Nothing when there is none. */
+import { partlyIn, workStates } from '../data/politikat/kryera.ts';
+interface Props { id: string; slug: string }
+const { id, slug } = Astro.props, works = partlyIn(id, slug);
+---
+{works.length > 0 && <div data-works><dt>Çfarë është bërë</dt><dd><ul>{works.map((w) => <li><b>{workStates[w.state]}{w.year && `, ${w.year}`}:</b> {w.say}. <a class="pol__src" href={w.href} target="_blank" rel="noreferrer">Burimi ↗</a> <small>{w.confirmed ? `Vërtetuar nga ${w.confirmed}` : 'Ende pa vërtetim nga jashtë'}</small></li>)}</ul></dd></div>}

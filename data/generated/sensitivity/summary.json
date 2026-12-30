@@ -18,20 +18,20 @@
   "of": 440
  },
  "kept": {
-  "shifrat": 0.9114,
-  "kufijte": 0.9364,
-  "vendimet": 0.8792,
-  "rendi": 0.9374,
-  "te-gjitha": 0.7837
+  "shifrat": 0.8958,
+  "kufijte": 0.9161,
+  "vendimet": 0.8027,
+  "rendi": 0.9442,
+  "te-gjitha": 0.7209
  },
  "lost": {
-  "problemi-doli": 15204,
-  "tjeter-politike": 8245,
-  "pa-nevoje": 1341
+  "problemi-doli": 22173,
+  "tjeter-politike": 9762,
+  "pa-nevoje": 2084
  },
  "policies": {
-  "all": 571,
-  "steady": 325,
-  "shaky": 84
+  "all": 606,
+  "steady": 275,
+  "shaky": 144
  }
 }

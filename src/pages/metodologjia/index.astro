@@ -10,6 +10,7 @@ import { linkedCases } from '../../data/problemet/rastet.ts';
 import { reportTypes } from '../../data/politikat/studimet.ts';
 import Base from '../../layouts/Base.astro';
 import MethodNav from '../../components/MethodNav.astro';
+import { counted as evidenceLevels } from '../../data/politikat/provat.ts';
 import PseudoCode from '../../components/PseudoCode.astro';
 import '../../styles/metodologjia.css';
 import { indexPillars, pillarKeys, pillars } from '../../data/treguesit/pillars.ts';
@@ -47,6 +48,7 @@ const parts = [
     <h1><span>Si llogaritet</span><span class="pink">çdo shifër</span></h1>
     <p class="lead">Metoda lidh profilin e çdo qyteti me politikat që i shkojnë më shumë, sipas treguesve të tij. Këtu është çdo hap me fjalë: çfarë bëjmë, pse e bëjmë kështu dhe ku është kufiri. Të dhënat vetë janë te menuja Shtresat. Poshtë çdo hapi është edhe kodi, për ta riprodhuar vetë.</p>
     <div class="actions">
+      <a class="button" href={methodHref('shembulli')}>Shiko një shembull →</a>
       <a class="button" href={methodHref('profilet')}>Nis nga profili i qytetit →</a>
       <a class="button" href={methodHref('kornizat')}>Mbi çfarë mbështetet: Kornizat →</a>
       <a class="button" href={methodHref('programi')}>Si ndërtohet programi →</a>
@@ -192,7 +194,7 @@ const parts = [
     <div class="section-heading">
       <p class="eyebrow">4 · Nga shifrat te programi</p>
       <h2>Një program për çdo bashki</h2>
-      <p>Programi nis nga problemet e bashkisë, jo nga një listë e gatshme. Është i njëjti te faqja e bashkisë, te harta e kreut, te memoja dhe te materialet e fushatës.</p>
+      <p>Programi nis nga problemet e bashkisë, jo nga një listë e gatshme. Është i njëjti te faqja e bashkisë, te harta e kreut, te memoja dhe te materialet e fushatës. <a href={methodHref('shembulli')}>Një shembull</a> tregon hapat për bashkinë që zgjedh.</p>
     </div>
 
     <div class="blocks">
@@ -216,7 +218,7 @@ const parts = [
           <p>Kush kërkon një politikë jep më shumë pikë se kush e mbështet. Më shumë peshon KLSH-ja kur e kërkon, dhe më pak bankat. Te <a href={`${import.meta.env.BASE_URL}cilesimet/#pikat-e-raporteve`}>Cilësimet</a> mund të vendosësh pikët e tua.</p>
           <ul>
             <li>Pikët e institucioneve mblidhen. Çdo institucion numërohet një herë për politikë, sado raporte të ketë shkruar; një raport i përbashkët numërohet për institucionin e parë.</li>
-            <li>Një raport për gjithë vendin vlen gjysmën e një raporti për bashkinë. Një raport i vetëm jep më së shumti 3 pikë nga 40, dhe të gjitha bashkë deri në 10.</li>
+            <li>Një raport për gjithë vendin vlen gjysmën e një raporti për bashkinë. Një raport i vetëm jep më së shumti 3 pikë nga 35, dhe të gjitha bashkë deri në 10.</li>
             <li>Asnjë raport nuk fut një politikë që shifrat e përjashtojnë.</li>
           </ul>
           <p>Pikët i ka caktuar Plani27 dhe janë provizore. Raportet dhe lidhjet e tyre me politikat janë te <a href={`${import.meta.env.BASE_URL}studimet/`}>Studimet</a>; ato që nuk i kemi lexuar ende nuk japin pikë.</p>
@@ -237,6 +239,21 @@ const parts = [
             <li>Zero çështje do të thotë që nuk kemi gjetur, jo që nuk ka.</li>
           </ul>
           <p>Lidhjet i ka vendosur Plani27 dhe janë provizore. Shihen sipas temës te <a href={`${import.meta.env.BASE_URL}metodologjia/matrica/rregullat/`}>Rregullat</a>.</p>
+        </div>
+      </details>
+      <details class="method-block" id="provat">
+        <summary><span class="num">4.4</span><span><h3>A funksionon: çfarë thonë studimet</h3><p>Çdo politikë ka një shenjë për provat që gjetëm. Shenja nuk jep pikë.</p></span></summary>
+        <div class="method-block__body prose">
+          <p>Pikët tregojnë sa i duhet një politikë bashkisë, jo nëse funksionon. Prandaj te secila shkruajmë veçmas nëse është provuar diku tjetër, me studimin dhe çfarë ai nuk e mat.</p>
+          <table>
+            <thead><tr><th scope="col">Shenja</th><th scope="col">Çfarë do të thotë</th><th scope="col">Politika</th></tr></thead>
+            <tbody>{evidenceLevels.map((l) => <tr><th scope="row">{l.label}</th><td>{l.about}</td><td>{l.n}</td></tr>)}</tbody>
+          </table>
+          <ul>
+            <li>Një politikë që ka funksionuar diku tjetër mund të mos funksionojë njësoj këtu. Pothuajse të gjitha studimet janë nga vende të tjera.</li>
+            <li>Kemi lexuar vetëm përmbledhjet e studimeve. Për çdo politikë tregojmë një studim, jo të gjithë kërkimin.</li>
+            <li>Shenjat i ka vendosur Plani27 dhe asnjë ekspert nuk i ka kontrolluar ende.</li>
+          </ul>
         </div>
       </details>
 

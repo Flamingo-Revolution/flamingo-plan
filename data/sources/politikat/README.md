@@ -61,8 +61,12 @@ The matrix at /metodologjia/profilet/ (`src/data/bashkite/matrica.ts`) has a row
 city, town (`ndermjetem`) and rural areas are not exclusive: a bashki has each one where at least 20% of its people, or 20,000 people, live. The
 limits are Claude's. `brendshme` has no column. The draft programmes and the filters on /politikat/ still use the single size above, and `brendshme`.
 
-`scripts/local_elections/countries/albania/kryera.csv` lists what a bashki already does: `bashkia` (as in the new map), `politika`, `pse` in one sentence, `burimi` (a link).
-The policy is then left out of that bashki's programmes and suggestions, and the test says why; elsewhere nothing changes. Core policies cannot be listed.
+`scripts/local_elections/countries/albania/kryera.csv` lists what a bashki has done, from public sources: `bashkia` (as in the new map), `politika`, `gjendja`, `pse` in one sentence, `viti`, `premtimi` (ids of the `evrope` rows it answers, with `;`), `burimi` (a link), `vertetuar`.
+- `gjendja` is about the policy, not the single work. `po`: done, one row; it is then left out of that bashki's programmes and suggestions, and the test says why. `pjeserisht`: one part or one work is done
+  (a street, a school, one stretch of a promenade); it can still be suggested, with a note on its card; several rows are allowed, one per work. `jo`: built but not working; it changes nothing either.
+- Every promise Faktoje found kept (last verdict `po`) that supports a policy of ours needs a row here; the build stops if one is missing. Done or partial is Claude's judgement, 30 December 2026, unconfirmed.
+- `vertetuar` names who outside the project confirmed the row; empty until someone does. The rows are also listed on /politikat/premtuar/#punet, and stay out of the ratios there, which are Faktoje's.
+- Core policies cannot be listed.
 No policy is kept by hand in one bashki. The same rule holds everywhere: the policies with most points come first (`scoring.py`), and a case or report about
 that very bashki gives points. To make it count, tie the case or report in `evidence.csv`.
 
@@ -140,6 +144,12 @@ run writes the policies in no city's programme, with the reason, to `scripts/art
 
 - `zonat.geojson`: the area each race was for, drawn on /politikat/#harta: the municipality, or the whole region where people voted for one
   (`zona` names it). © OpenStreetMap contributors, ODbL. Written by `zonat.py`; a new city needs its OpenStreetMap relation id there.
+- `provat.csv`: whether a policy worked where it was tried, one study or review per policy of ours, shown as a label on the city pages and /politikat/
+  (`src/data/politikat/provat.ts`). It gives no points and has no say in the programmes (maintainer, 30 December 2026). `shkalla`: `provuar` (a study measured the
+  effect, before and after or against a comparison), `mundshme` (indirect: something similar, or no proof of the cause), `perzier` (a small effect, or on part of the aim),
+  `paprovuar` (searched, no evaluation found: only here may the source be empty). A policy without a row shows as not checked yet: leave it out rather than guess.
+  `gjetja`: what was found; `mase`: what it does not say about our policy; `i_lexuar`: `përmbledhja` when only the abstract or a summary page was read, as for all so far.
+  The levels are Claude's judgement, 30 December 2026, unchecked by an expert.
 - `literatura.csv`: guides, research and examples on how local programmes are written, what they contain and whether they matter,
   with what each means for ours (`per_programin`). `i_lexuar`: `po`, `pjesërisht` (key passages), `abstrakti`, or `jo` (only the
   reference or a search summary was seen: read it before citing). The site does not use it.

@@ -8,7 +8,7 @@ classes = "data/sources/amvv/klasifikimi-2024.csv"
 layers = "data/generated/layers"
 urbanisation = "data/sources/politikat/njesite-urbanizimi.csv"   # Degree of Urbanisation of every unit, for the size of a bashki
 kinds = "data/sources/politikat/profilet-bashkive.csv"           # what kind of city each old bashki is
-done = "scripts/local_elections/countries/albania/kryera.csv"    # policies a bashki already carries out: never suggested there
+done = "scripts/local_elections/countries/albania/kryera.csv"    # what a bashki has done: never suggested there when gjendja = po
 
 # ------------------------------------------------------------------------------------------------ size classes
 

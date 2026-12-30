@@ -11,10 +11,10 @@ import Fields from '../components/WeightFields.astro';
 import Slider from '../components/WeightSlider.astro';
 import '../styles/city.css';
 import { fmt, newCounties, newMapCities } from '../data/bashkite/cities.ts';
-import { GROUP_RANGE, groupPoints, PART, PER_GROUP, PER_REPORT, PROMISE, socialGroupKeys, socialGroups, weightNames, inPoints, isExtra, shares, standard, type Part, type SocialGroup, type Weight } from '../scoring.ts';
+import { GROUP_RANGE, groupPoints, PART, partMost, PROFILE, PER_GROUP, PER_REPORT, PROMISE, socialGroupKeys, socialGroups, weightNames, inPoints, isExtra, shares, standard, type Part, type SocialGroup, type Weight } from '../scoring.ts';
 import { groupSizesOf, promiseMoves, votersOf, voteless } from '../data/politikat/pershtatja.ts';
 import { figures } from '../data/politikat/rregullat.ts';
-import { details, orders, TURNOUT } from '../settings.ts';
+import { details, orders, START_DETAIL, TURNOUT } from '../settings.ts';
 import { isPlus, partsOf } from '../data/bashkite/reform.ts';
 import { csvRows } from '../data/csv.ts';
 import turnoutCsv from '../../data/sources/kqz/pjesemarrja-2023.csv?raw';
@@ -22,7 +22,7 @@ import turnoutCsv from '../../data/sources/kqz/pjesemarrja-2023.csv?raw';
 const base = import.meta.env.BASE_URL;
 const points = (n: number) => String(n).replace('.', ',');
 /** The most points of each part, always in view above the groups. The parts nobody asked for stay out, except the votes, which have their slider here. */
-const start = Object.entries(shares(standard)).map(([id, n]) => ({ id: id as Part, label: id === 'direction' ? 'Drejtimi' : id === 'group' ? 'Përparësitë' : weightNames[id as Weight], most: (PART * n) / 100, hidden: isExtra(id as Part) && id !== 'votes' }));
+const start = Object.entries(shares(standard)).map(([id, n]) => ({ id: id as Part, label: id === 'direction' ? 'Drejtimi' : id === 'group' ? 'Përparësitë' : weightNames[id as Weight], most: (partMost(id as Part) * n) / 100, hidden: isExtra(id as Part) && id !== 'votes' }));
 const residents = (slug: string) => figures.get('population.total')!.get(slug)!.value;
 /** The residents of 18 or more of each group and of everyone (`gjithsej`), and all its people (`b:` before it), per bashki, and in the whole country under ''; `2023` is how many voted then. A group without a figure is left out. */
 const votes: Record<string, Record<string, number>> = { '': {} };
@@ -48,14 +48,14 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
 
   <section class="section section--tight">
     <form class="settings" data-settings autocomplete="off">
-      <section class="part" id="vleresimi" aria-labelledby="vleresimi-t">
+      <section class="part" id="vleresimi" aria-labelledby="vleresimi-t" data-detaj>
         <header><h2 id="vleresimi-t">Vlerësimi i politikave</h2><p>Si numërohen pikët e çdo politike: sa peshojnë profili, nevoja, rastet, raportet dhe votat.</p></header>
         <div class="sum" role="group" aria-label="Sa pikë jep më së shumti çdo pjesë">
           <p>Një politikë merr deri në <b data-sum-all>{start.reduce((n, p) => n + p.most, 0)}</b> pikë</p>
           <ul>{start.map((p) => <li data-sum={p.id} hidden={p.hidden} class:list={[!p.most && 'is-off']}><span>{p.label}</span><b>{inPoints(p.most)}</b><i aria-hidden="true"><i style={`width:${(100 * p.most) / PART}%`}></i></i></li>)}</ul>
         </div>
         <Group id="pesha" title="Sa peshon çdo pjesë" now="Standarde" open>
-          <p>Çdo pjesë jep deri në {PART} pikë. Katër të parat nisin me {PART}: ul ato që për ty vlejnë më pak. Votat nisin me 0: ngriji nëse do që të numërohen. 0 e lë pjesën jashtë.</p>
+          <p>Profili jep deri në {PROFILE} pikë, çdo pjesë tjetër deri në {PART}. Katër të parat nisin të plota: ul ato që për ty vlejnë më pak. Votat nisin me 0: ngriji nëse do që të numërohen. 0 e lë pjesën jashtë.</p>
           <Fields kind="parts" />
         </Group>
 
@@ -70,7 +70,7 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
         </Group>
       </section>
 
-      <section class="part" id="zgjedhjet" aria-labelledby="zgjedhjet-t">
+      <section class="part" id="zgjedhjet" aria-labelledby="zgjedhjet-t" data-detaj>
         <header><h2 id="zgjedhjet-t">Optimizimi për zgjedhjet</h2><p>Me dëshirë. Në fillim asgjë këtu nuk jep pikë dhe programi mbetet ai standard. Përdore kur do që politikat të zgjidhen edhe sipas grupeve që u flasin, premtimeve të mëparshme dhe krahut politik.</p></header>
         <Group id="grupet" title="Kujt i jep përparësi" now="Pa zgjedhur">
           <p>Zgjidh një ose disa grupe. Një politikë merr rreth {points(PER_GROUP)} pikë për çdo grup të zgjedhur që e vë të parin, deri në {PART}. Aty ku grupi është më i madh se në mesin e bashkive merr më shumë, deri në {points(groupPoints(GROUP_RANGE[1], 1))}; aty ku është më i vogël merr më pak, por jo nën {points(groupPoints(0, 1))}. Poshtë çdo grupi shkruhet me cilën shifër matet; pa shifër, pikët janë njësoj kudo. Prandaj politikat për këto grupe sugjerohen më lehtë në çdo bashki, dhe dalin në krye te Politikat. Asnjë politikë nuk fshihet. Pa zgjedhur, grupi nuk jep pikë. <a href={`${base}politikat/`}>Shiko politikat</a></p>
@@ -143,7 +143,7 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
         </Group>
       </section>
 
-      <p class="effect">Vlerësimi dhe optimizimi vendosin bashkë cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë. Nisemi nga programi standard: një politikë ngjitet kur fiton pikë dhe zbret kur humb. Një ndryshim i vogël lëviz pak politika. Kur një politikë kalon me pikë atë që ka vendin për të njëjtin problem, ajo e merr vendin dhe të dyja hyjnë bashkë. Ajo që kërkon lloji i bashkisë mbetet gjithmonë. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
+      <p class="effect" data-detaj>Vlerësimi dhe optimizimi vendosin bashkë cilat politika sugjerohen për çdo bashki, te <a href={base}>harta e kreut</a> dhe te faqja e bashkisë. Nisemi nga programi standard: një politikë ngjitet kur fiton pikë dhe zbret kur humb. Një ndryshim i vogël lëviz pak politika. Kur një politikë kalon me pikë atë që ka vendin për të njëjtin problem, ajo e merr vendin dhe të dyja hyjnë bashkë. Ajo që kërkon lloji i bashkisë mbetet gjithmonë. <a href={`${base}tirane/#vleresimi`} data-result>Shiko renditjen për Tiranën →</a></p>
 
       <section class="part" id="pamja" aria-labelledby="pamja-t">
         <header><h2 id="pamja-t">Bashkia dhe pamja</h2><p>Çfarë hapet e para dhe si shfaqet. Këto nuk ndryshojnë pikët.</p></header>
@@ -162,10 +162,10 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
           </div>
         </Group>
 
-        <Group title="Sa hollësi?" now={details.mesatare.label}>
-          <p>Pamja e thjeshtë thotë gjithmonë kur ka lënë diçka jashtë dhe e shfaq me një klikim.</p>
+        <Group title="Sa hollësi?" now={details[START_DETAIL].label}>
+          <p>Pamja e thjeshtë thotë gjithmonë kur ka lënë diçka jashtë dhe e shfaq me një klikim. Pikët dhe programet janë njësoj në çdo pamje.</p>
           <div class="options">
-            {Object.entries(details).map(([k, d]) => <label class="option"><input type="radio" name="detaje" value={k === 'mesatare' ? '' : k} checked={k === 'mesatare'} /><span><b>{d.label}</b><small>{d.hint}</small></span></label>)}
+            {Object.entries(details).map(([k, d]) => <label class="option"><input type="radio" name="detaje" value={k === START_DETAIL ? '' : k} checked={k === START_DETAIL} /><span><b>{d.label}</b><small>{d.hint}</small></span></label>)}
           </div>
         </Group>
       </section>
@@ -182,8 +182,8 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
 </Base>
 
 <script>
-  import { inPoints, isExtra, PART, say, shares, standard, type Part, type Weight } from '../scoring.ts';
-  import { clearCities, save, settings, STORE, TURNOUT, type Detail, type Order } from '../settings.ts';
+  import { inPoints, isExtra, PART, partMost, say, shares, standard, type Part, type Weight } from '../scoring.ts';
+  import { clearCities, DETAIL_CHANGED, save, settings, START_DETAIL, STORE, TURNOUT, type Detail, type Order } from '../settings.ts';
   import { BAD_POINTS, weightForm } from '../weight-form.ts';
   const form = document.querySelector<HTMLFormElement>('[data-settings]')!, status = form.querySelector<HTMLElement>('[data-status]')!;
   const field = (name: string) => form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement | HTMLInputElement;
@@ -230,13 +230,13 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
     const now = fields.paint(standard);
     // the points of each part, in view above the groups
     const parts = Object.entries(shares(now)) as [Part, number][];
-    form.querySelector('[data-sum-all]')!.textContent = inPoints(parts.reduce((n, [, x]) => n + (PART * x) / 100, 0));
+    form.querySelector('[data-sum-all]')!.textContent = inPoints(parts.reduce((n, [k, x]) => n + (partMost(k) * x) / 100, 0));
     for (const [k, x] of parts) {
       const el = form.querySelector<HTMLElement>(`[data-sum="${k}"]`)!;
       el.hidden = isExtra(k) && k !== 'votes' && !x;
       el.classList.toggle('is-off', !x);
-      el.querySelector('b')!.textContent = inPoints((PART * x) / 100);
-      el.querySelector<HTMLElement>('i i')!.style.width = `${x}%`;
+      el.querySelector('b')!.textContent = inPoints((partMost(k) * x) / 100);
+      el.querySelector<HTMLElement>('i i')!.style.width = `${(partMost(k) * x) / PART}%`;
     }
     // the closed row of each group: what is ticked or picked, otherwise how many weights are not the standard ones
     for (const g of form.querySelectorAll<HTMLElement>('[data-group]')) {
@@ -266,8 +266,10 @@ const moved = Object.values(moves).filter((m) => m.up || m.down).length;
   addEventListener('storage', (e) => { if (e.key === STORE || e.key === null) paintCities(); });
   const s = settings();
   field('bashkia').value = s.bashkia ?? '';
-  // „mesatare” is the site as it is: it is kept as no choice
-  field('detaje').value = s.detaje === 'mesatare' ? '' : s.detaje ?? '';
+  // the view everyone starts with is kept as no choice
+  const fillDetail = () => { const { detaje } = settings(); field('detaje').value = detaje === START_DETAIL ? '' : detaje ?? ''; };
+  fillDetail();
+  addEventListener(DETAIL_CHANGED, () => { fillDetail(); paint(); });
   turnout.value = String(s.pjesemarrja ?? TURNOUT.start);
   votesCity.value = votes[s.bashkia ?? ''] ? s.bashkia ?? '' : '';
   field('renditja').value = s.renditja === 'tema' ? '' : s.renditja ?? '';

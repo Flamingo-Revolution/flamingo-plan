@@ -12,9 +12,11 @@
 import CityScores from './CityScores.astro';
 import OutcomeBar from './OutcomeBar.astro';
 import PolicyElsewhere from './PolicyElsewhere.astro';
+import PolicyEvidence from './PolicyEvidence.astro';
 import PolicyGroups from './PolicyGroups.astro';
 import PolicyReasoning from './PolicyReasoning.astro';
 import PolicySteadiness from './PolicySteadiness.astro';
+import PolicyWorks from './PolicyWorks.astro';
 import PromiseList from './PromiseList.astro';
 import PromisedBefore from './PromisedBefore.astro';
 import SpectrumBar from './SpectrumBar.astro';
@@ -26,7 +28,7 @@ import { partsOf as mergedFrom } from '../data/bashkite/reform.ts';
 import { barKey, byTheme, elsewhere, most, policyCard, reasoningOf, scoresOf, themeColors, themeOf, whyHere, type Evidence, type Programme } from '../data/politikat/pershtatja.ts';
 import { themes } from '../data/politikat/politikat.ts';
 import { byOutcome, keptIn, promisedIn, promisers, unknownOf } from '../data/politikat/premtimet.ts';
-import { isExtra, PART, PER_REPORT } from '../scoring.ts';
+import { inPoints, isExtra, PART, PER_REPORT, PROFILE } from '../scoring.ts';
 import { editorHref } from '../materials/materials.ts';
 /** `te-tjera`: only the policies outside the programme, for the file fetched with weights of the visitor's own (src/pages/[city]/pjese/te-tjera.astro). */
 interface Props { city: City; units: Unit[]; programme?: Programme; part?: 'te-tjera' }
@@ -69,9 +71,9 @@ const here = new Set([...suggested.map((x) => x.p.id), ...(programme?.core.map((
 const tabs = [
   ...(suggested.length ? [{ id: 'per-kete-bashki', label: 'Për këtë bashki', count: suggested.filter((x) => !x.p.with).length }] : []),
   ...(programme ? [{ id: 'berthama', label: 'Politika administrative', count: programme.core.length }] : []),
-  ...(before.length ? [{ id: 'premtuar', label: 'Premtuar më parë', count: before.filter((x) => x.id !== 'pa-politike').length }] : []),
-  ...(programme?.left.length ? [{ id: 'jashte', label: 'Mbetën jashtë', count: programme.left.reduce((n, l) => n + l.names.length, 0) }] : []),
-  ...(scores.length ? [{ id: 'vleresimi', label: 'Vlerësimi', count: scores.length }] : []),
+  ...(before.length ? [{ id: 'premtuar', label: 'Premtuar më parë', extra: true, count: before.filter((x) => x.id !== 'pa-politike').length }] : []),
+  ...(programme?.left.length ? [{ id: 'jashte', label: 'Mbetën jashtë', extra: true, count: programme.left.reduce((n, l) => n + l.names.length, 0) }] : []),
+  ...(scores.length ? [{ id: 'vleresimi', label: 'Vlerësimi', extra: true, count: scores.length }] : []),
 ];
 /** The main reason in a line, for the closed row. */
 const gist = (p: Programme['policies'][number]) => { const n = p.needs[0]; return n ? `${n.name}${n.reason && `: ${n.reason}`}` : p.evidence[0]?.say ?? p.reason; };
@@ -86,9 +88,9 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
           <details class="fold">
             <summary>
               <span class="fold__t"><b>{s.title} <span class="pol__plus" data-sc-with hidden title="Politika të ngjashme brenda kësaj karte"></span><PromisedBefore id={s.id} promises={from.here} dot /></b>{s.needs[0] && <small>{s.needs[0].name}</small>}<small class="pol__about-kind" id={`pse-${s.id}`} hidden>{kind ? <><b>{kind.label}.</b> {kind.about}</> : <><b data-sc-kind>Jashtë programit</b>. Nuk ka një arsye të veçantë për këtë bashki.</>}</small></span>
-              <small class="pol__kind"><button type="button" aria-label="Pse është në listë" aria-expanded="false" aria-controls={`pse-${s.id}`} data-info>i</button></small>
+              <small class="pol__kind" data-detaj><button type="button" aria-label="Pse është në listë" aria-expanded="false" aria-controls={`pse-${s.id}`} data-info>i</button></small>
               <SpectrumBar from={from} />
-              <span class="pol__score" data-sc-score={s.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b></b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max></span></small></span>
+              <span class="pol__score" data-detaj data-sc-score={s.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b></b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max></span></small></span>
             </summary>
             <div class="fold__in pol__in">
               <p class="pol__body">{card.body}</p>
@@ -98,8 +100,10 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
                   {s.parts.flatMap((x) => x.links).map((l) => <li>{l.say && `${l.say}. `}<a class="pol__src" href={l.href} {...ext}>{l.label}{l.state && `, ${l.state}`} ↗</a></li>)}
                   <li>Nuk është në programin standard, prandaj nuk ka ende vend ku fillon dhe synim.</li>
                 </ul></dd></div>
+                <PolicyWorks id={s.id} slug={city.slug} />
                 {card.cost && <div><dt>Paratë</dt><dd><ul><li>Kostoja: {card.cost}</li></ul></dd></div>}
-                <div><dt>Vlerësimi</dt><dd><ul data-sc-sum={s.id}><li><b data-sc-total></b></li><li>{s.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}></span></span>)}</li><li><a class="pol__src" href={`#pike-${s.id}`}>Si numërohen</a></li></ul></dd></div>
+                <div><dt>A funksionon</dt><dd><PolicyEvidence id={s.id} /></dd></div>
+                <div data-detaj><dt>Vlerësimi</dt><dd><ul data-sc-sum={s.id}><li><b data-sc-total></b></li><li>{s.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}></span></span>)}</li><li><a class="pol__src" href={`#pike-${s.id}`}>Si numërohen</a></li></ul></dd></div>
               </dl>
               <div>
               <PromisedBefore id={s.id} promises={from.here} />
@@ -139,9 +143,9 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
             <summary>
               <span class="fold__t"><b>{p.title} <span class="pol__plus" data-sc-with hidden={!parts.length} title="Politika të ngjashme brenda kësaj karte">+{parts.length}</span><PromisedBefore id={p.id} promises={p.elsewhere.here} dot /></b><small>{gist(p)}</small>
                 <small class="pol__about-kind" id={`pse-${p.id}`} hidden><b>{kind.label}.</b> {kind.about}</small></span>
-              <small class="pol__kind"><button type="button" aria-label="Pse është në listë" aria-expanded="false" aria-controls={`pse-${p.id}`} data-info>i</button></small>
+              <small class="pol__kind" data-detaj><button type="button" aria-label="Pse është në listë" aria-expanded="false" aria-controls={`pse-${p.id}`} data-info>i</button></small>
               <SpectrumBar from={p.elsewhere} />
-              <span class="pol__score" data-sc-score={p.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b>{score.total}</b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{most}</span></small></span>
+              <span class="pol__score" data-detaj data-sc-score={p.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b>{inPoints(score.total)}</b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{most}</span></small></span>
             </summary>
             <div class="fold__in pol__in">
             <p class="pol__body">{p.body}</p>
@@ -153,10 +157,11 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
                     {p.reason && <li>{p.reason}</li>}
                     {p.needs.map((n) => <li><b>{n.name}</b>{n.reason && `: ${n.reason}`}</li>)}
                     {p.evidence.map((e) => <li><b>{e.how}:</b> {e.say} <a class="pol__src" href={e.href} {...ext}>{cited(e)} ↗</a></li>)}
-                    {p.backing > 0 && <li>Raportet për këtë bashki i japin <b>{fmt(p.backing, 1).replace(/,0$/, '')} pikë</b>. <a class="pol__src" href={`${base}metodologjia/#raportet`}>Si numërohen</a></li>}
+                    {p.backing > 0 && <li data-detaj>Raportet për këtë bashki i japin <b>{fmt(p.backing, 1).replace(/,0$/, '')} pikë</b>. <a class="pol__src" href={`${base}metodologjia/#raportet`}>Si numërohen</a></li>}
                   </ul>
                 </dd>
               </div>
+              <PolicyWorks id={p.id} slug={city.slug} />
               {p.where.length > 0 && (
                 <div><dt>Ku fillon</dt><dd><ul>{p.where.map((u) => { const x = unitOf.get(u.name); return <li>{x ? <a href={unitHref(city.slug, x.slug)}>{u.name}</a> : u.name} <small>rreth {fmt(u.people)} banorë pa shërbimin</small></li>; })}</ul></dd></div>
               )}
@@ -167,9 +172,10 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
                 <dt>Paratë</dt>
                 <dd><ul>{p.cost && <li>Kostoja: {p.cost}</li>}{calls.map((s) => <li><a href={`${base}grantet/skemat/#${s.id}`}>{s.name}</a> <small>{callState(s)}</small></li>)}</ul></dd>
               </div>}
-              <div>
+              <div><dt>A funksionon</dt><dd><PolicyEvidence id={p.id} /></dd></div>
+              <div data-detaj>
                 <dt>Vlerësimi</dt>
-                <dd><ul data-sc-sum={p.id}><li><b data-sc-total>{score.total} nga {most} pikë</b></li><li>{score.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}>{x.points ?? '–'}</span></span>)}</li><li><a class="pol__src" href="#vleresimi">Si numërohen</a></li></ul></dd>
+                <dd><ul data-sc-sum={p.id}><li><b data-sc-total>{inPoints(score.total)} nga {most} pikë</b></li><li>{score.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}>{x.points === null ? '–' : inPoints(x.points)}</span></span>)}</li><li><a class="pol__src" href="#vleresimi">Si numërohen</a></li></ul></dd>
               </div>
             </dl>
             <div>
@@ -195,7 +201,7 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
     ))}
     </div>
     {next > 0 && (
-      <div class="pol__next">
+      <div class="pol__next" data-detaj>
         <section class="pol__area" id="te-radhes" data-sc-next hidden aria-labelledby="tema-te-radhes">
           <h4 class="pol__theme" id="tema-te-radhes">Politikat e radhës <span></span></h4>
           <p class="pol__about">Këto do të hynin të parat, po të kishte programi më shumë vende. Programi merr politikat me më shumë pikë, por vetëm një për çdo problem, dhe ruan vend për ato që kërkon lloji i bashkisë. Prandaj ndonjë këtu mund të ketë më shumë pikë se një në program.</p>
@@ -220,11 +226,12 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
               <li id={p.id} data-korrigjo={p.title}>
                 <details class="fold">
                   <summary><span class="fold__t"><b>{p.title} <PromisedBefore id={p.id} promises={p.elsewhere.here} dot /></b>{n > 0 && <small>{n === 1 ? '1 rast ose dokument këtu' : `${n} raste ose dokumente këtu`}</small>}</span><SpectrumBar from={p.elsewhere} />
-                    <span class="pol__score" data-sc-score={p.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b>{score.total}</b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{most}</span></small></span>
+                    <span class="pol__score" data-detaj data-sc-score={p.id} title="Vlerësimi për këtë bashki"><span class="sr-only">Vlerësimi: </span><b>{inPoints(score.total)}</b><small><span class="sr-only"> nga </span><span aria-hidden="true">/</span><span data-max>{most}</span></small></span>
                   </summary>
                   <div class="fold__in">
                     <p>{p.body}</p>
-                    <p data-sc-sum={p.id}><b data-sc-total>{score.total} nga {most} pikë</b>: {score.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}>{x.points ?? '–'}</span></span>)}. <a class="pol__src" href={`#pike-${p.id}`}>Si numërohen</a></p>
+                    <p data-detaj data-sc-sum={p.id}><b data-sc-total>{inPoints(score.total)} nga {most} pikë</b>: {score.parts.map((x) => <span data-sc-part={x.key} hidden={isExtra(x.key)}>{x.key !== 'profile' && ' · '}{x.label} <span data-sc-n={x.key}>{x.points === null ? '–' : inPoints(x.points)}</span></span>)}. <a class="pol__src" href={`#pike-${p.id}`}>Si numërohen</a></p>
+                    <PolicyEvidence id={p.id} />
                     {n > 0 && (
                       <ul>
                         {p.evidence.map((e) => <li><b>{e.how}:</b> {e.say} <a class="pol__src" href={e.href} {...ext}>{cited(e)} ↗</a></li>)}
@@ -293,13 +300,13 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
     <ul class="pol__notes" aria-label="Shënime për politikat">
       <li><b>Verifikimi</b><p>Një pikë nisjeje, jo përgjigjja. Politikat janë vetëm sugjerime të nxjerra nga të dhënat, jo rezultat i punës në terren. Duhen verifikuar në vend para se të propozohen. <a href={`${base}#paralajmerim`}>Pse duhet verifikimi</a></p></li>
       {programme && <li><b>Si matet nevoja</b><p>Nevoja është largësia nga synimi. Synimi është mesatarja e dhjetë bashkive me shifrat më të mira. Për nxënësit për klasë e për mësues, fëmijët për edukatore dhe zjarrfikësit, synimi është norma ose ligji. Shifrat që bashkia nuk i ndryshon dot vetë, si mosha apo varfëria, tregojnë vetëm kush ka nevojë. <a href={`${base}metodologjia/matrica/rregullat/`}>Synimi i çdo shifre</a></p></li>}
-      {programme && <li><b>Pikët</b><p>Çdo politikë merr deri në {most} pikë, nga {PART} për secilën: profili i bashkisë, largësia nga synimi, rastet e dokumentuara dhe raportet. Një raport jep më së shumti {PER_REPORT} pikë. <a href={`${base}metodologjia/#raportet`}>Pikët e raporteve</a></p></li>}
+      {programme && <li data-detaj><b>Pikët</b><p>Çdo politikë merr deri në {most} pikë, deri në {PROFILE} për profilin e bashkisë dhe deri në {PART} për secilën nga të tjerat: largësinë nga synimi, rastet e dokumentuara dhe raportet. Një raport jep më së shumti {PER_REPORT} pikë. <a href={`${base}metodologjia/#raportet`}>Pikët e raporteve</a></p></li>}
       {programme && <li><b>Si zgjidhen</b><p>Hyjnë dhjetë politikat me më shumë pikë, me tri kufizime: një politikë për çdo problem, asnjë që kundërshton një tjetër, dhe një vend i ruajtur për çfarë kërkon lloji i bashkisë. Dy politika të ngjashme zënë një vend. <a href={`${base}metodologjia/programi/?bashkia=${city.slug}`}>Hapat</a></p></li>}
       {programme && <li><b>Pyetësori</b><p>A janë këto të duhurat? <a href={`${base}fushata/materiale/?bashkia=${city.slug}&material=pyetesori-a4#editori`}>Pyet banorët me pyetësorin</a></p></li>}
       {programme && <li data-sc-programme hidden><b>Peshat e tua</b><p>Programi i bashkisë, i ndryshuar sipas peshave të tua. <a href={`${base}cilesimet/`} data-city-settings>Ndrysho peshat</a></p></li>}
-      {programme && <li><b>Krahu politik</b><p>Me peshat standarde, politikat nuk varen nga krahu politik. <a href={`${base}cilesimet/`} data-city-settings>Jepi peshë një krahu</a> · <a href={`${base}metodologjia/programi/?bashkia=${city.slug}`}>Si ndërtohet programi</a></p></li>}
-      {programme && <li><b>Ngjyrat</b><p class="pol__key"><span>Kush i propozon në Evropë:</span>{barKey.map((k) => <span><i style={`background:${k.color}`} aria-hidden="true"></i>{k.label}</span>)}<span><i style="background:#d8412f;border-radius:50%" aria-hidden="true"></i>Premtuar më parë këtu</span></p></li>}
-      {programme && <li><b>Profili në Excel</b><p>Ndryshoje dhe importoje te <a href={editorHref(city.slug)}>Materialet</a>, që të bëhen me të dhënat e tua. <a href={`${base}${city.slug}/profili.xlsx`} download>Shkarko profilin</a></p></li>}
+      {programme && <li data-detaj><b>Krahu politik</b><p>Me peshat standarde, politikat nuk varen nga krahu politik. <a href={`${base}cilesimet/`} data-city-settings>Jepi peshë një krahu</a> · <a href={`${base}metodologjia/programi/?bashkia=${city.slug}`}>Si ndërtohet programi</a></p></li>}
+      {programme && <li data-detaj><b>Ngjyrat</b><p class="pol__key"><span>Kush i propozon në Evropë:</span>{barKey.map((k) => <span><i style={`background:${k.color}`} aria-hidden="true"></i>{k.label}</span>)}<span><i style="background:#d8412f;border-radius:50%" aria-hidden="true"></i>Premtuar më parë këtu</span></p></li>}
+      {programme && <li data-detaj><b>Profili në Excel</b><p>Ndryshoje dhe importoje te <a href={editorHref(city.slug)}>Materialet</a>, që të bëhen me të dhënat e tua. <a href={`${base}${city.slug}/profili.xlsx`} download>Shkarko profilin</a></p></li>}
       <li><b>Gabime</b><p>Diçka nuk është e saktë në këto politika? <a href={`${base}raporto/#korrigjo`} data-korrigjo-lidhja="politikat">Korrigjo listën</a></p></li>
     </ul>
       </div>
@@ -398,7 +405,7 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
   .pol__key { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
   .pol__key i { display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: 2px; }
   @media (max-width: 600px) {
-    .pol :global(.fold:not(.fold--in) > summary) { flex-wrap: wrap; row-gap: .6rem; }
+    .pol :global(.fold:not(.fold--in) > summary) { flex-wrap: wrap; row-gap: .35rem; }
     .fold__t { flex-basis: calc(100% - 6rem); }
     .pol :global(.fold > summary > .spec) { order: 3; flex-basis: 100%; }
     .pol :global(.fold > summary > .pol__kind) { order: 3; }
@@ -410,7 +417,7 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
   .pol .pol__score small { font-size: .76rem; font-weight: 400; }
   .pol .fold__t > .pol__about-kind { font-size: .8rem; }
   .pol .fold__t > .pol__about-kind[hidden] { display: none; }
-  .pol__kind button { position: relative; width: 1.05rem; height: 1.05rem; padding: 0; margin-left: .15rem; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: inherit; font: inherit; font-size: .68rem; font-weight: 600; line-height: 1; cursor: pointer; }
+  .pol__kind button { position: relative; width: 1.05rem; height: 1.05rem; padding: 0; margin-left: .15rem; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: inherit; font: inherit; font-size: .73rem; font-weight: 600; line-height: 1; cursor: pointer; }
   .pol__kind button::after { content: ''; position: absolute; inset: -.45rem; } /* easier to touch */
   .pol__kind button:hover, .pol__kind button[aria-expanded='true'] { border-color: currentColor; color: var(--text); }
   .pol__kind button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -467,4 +474,16 @@ const cited = (e: Evidence) => `${e.label}${e.state ? `, ${e.state}` : ''}`;
   .pol__left dl { display: grid; gap: .7rem; max-width: 62rem; margin: 0; }
   .pol__left dt { font-weight: 600; }
   .pol__left dd { margin: .1rem 0 0; color: var(--muted); line-height: 1.5; }
+  @media (max-width: 600px) {
+    .pol .fold__t > b { font-size: .98rem; }
+    .pol .fold__t > small { font-size: .82rem; }
+    .pol__score { min-width: 3rem; }
+    .pol__score b { font-size: 1rem; }
+    .pol__area, [data-sc-flat] { margin-top: .9rem; }
+    .pol__theme { margin-bottom: .3rem; font-size: .85rem; }
+    .pol__in { gap: .75rem; }
+    .pol__facts { gap: .75rem; padding: .75rem .85rem; }
+    .pol__info, .pol__next > .button { margin-top: .9rem; }
+    .pol__notes > li { padding: .55rem 0; }
+  }
 </style>

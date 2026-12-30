@@ -11,7 +11,6 @@ import householdsCsv from '../../../data/generated/adapt/households.csv?raw';
 import groupSizesCsv from '../../../data/generated/adapt/groups.csv?raw';
 import groupHouseholdsCsv from '../../../data/sources/politikat/grupet-familjet.csv?raw';
 import groupFiguresCsv from '../../../data/sources/politikat/grupet-treguesit.csv?raw';
-import doneCsv from '../../../scripts/local_elections/countries/albania/kryera.csv?raw';
 import { costOf } from './catalogue.ts';
 import { fmt, newMapCities } from '../bashkite/cities.ts';
 import { csvRows } from '../csv.ts';
@@ -20,9 +19,10 @@ import { cases, type Case } from '../problemet/dosja.ts';
 import { schemes, type Scheme } from './grantet.ts';
 import { directions, electedAmong, listTotals, marks, measures, themes, type Direction, socialGroupsById } from './politikat.ts';
 import { bashkite, figures, groupsOf, needs as allNeeds, policyRows, profileBadges, type Indicator } from './rregullat.ts';
+import { doneIn } from './kryera.ts';
 import { promisedHere, stateLabels, type PastPromise } from './premtimet.ts';
 import { studies } from './studimet.ts';
-import { groupInText, authors, backs, leaningKeys, leanings, GROUP_RANGE, groupPoints, PART, PER_GROUP, PROMISE, promisePoints, score, socialGroupKeys, socialGroups, standard, type CaseKind, type Leaning, type Outcome, type Part, type Points, type SocialGroup } from '../../scoring.ts';
+import { groupInText, authors, backs, leaningKeys, leanings, GROUP_RANGE, groupPoints, PART, partMost, PER_GROUP, PROFILE, PROMISE, promisePoints, score, socialGroupKeys, socialGroups, standard, type CaseKind, type Leaning, type Outcome, type Part, type Points, type SocialGroup } from '../../scoring.ts';
 
 type Why = 'e-vecante' | 'lloji' | 'dokument' | 'e-perbashket';
 interface RawEvidence { kind: string; id: string; how: string; national: boolean; points: number; say: string }
@@ -212,7 +212,6 @@ for (const r of csvRows(evidenceCsv, 'evidence.csv')) {
   if (!reportsOn.has(key)) reportsOn.set(key, []);
   reportsOn.get(key)!.push({ kind: 'studim', id: r.study, how: r.how, national: !r.place, points: Number(r.points), say: r.say });
 }
-const doneBy = new Map(csvRows(doneCsv, 'kryera.csv').map((r) => [`${r.politika}|${r.bashkia}`, { say: r.pse, href: r.burimi }]));
 const touched = new Map(csvRows(householdsCsv, 'households.csv').map((r) => [`${r.policy}|${r.place}`, r]));
 /** The groups that do not vote in local elections: pupils and the diaspora. */
 export const voteless = new Set(csvRows(groupHouseholdsCsv, 'grupet-familjet.csv').filter((r) => r.votues === '0').map((r) => r.grupi));
@@ -251,14 +250,14 @@ const rawScores: Record<string, RawScore[]> = {};
 for (const r of csvRows(scoresCsv, 'scores.csv')) (rawScores[r.place] ??= []).push({
   id: r.policy, place: r.slot as RawScore['place'], total: Number(r.total), fit: r.fit as RawScore['fit'], kinds: list(r.kinds), choice: r.choice === 'po', state: r.state as State, holds: r.holds === 'po',
   parts: { profile: Number(r.profile), indicators: r.indicators === '' ? null : Number(r.indicators), problems: Number(r.problems), reports: Number(r.reports), votes: r.votes === '' ? null : Number(r.votes) },
-  done: r.fit === 'kryer' ? doneBy.get(`${r.policy}|${r.place}`) ?? fail(`te kryera.csv mungon "${r.policy}" për ${r.place}`) : undefined,
+  done: r.fit === 'kryer' ? doneIn(r.policy, r.place) ?? fail(`te kryera.csv mungon "${r.policy}" për ${r.place}`) : undefined,
   degrees: Object.fromEntries(list(r.needs).map((n) => { const { degree } = needAt(r.place, n); return [n, degree === '' ? null : Number(degree)]; })),
   needs: [...needOf(r.place, r.measured_need, r.measured_points), ...needOf(r.place, r.mapped_need, r.mapped_points)],
   order: r.order === '' ? undefined : Number(r.order), serves: list(r.serves), limits: valuesOf(r.limits), cases: list(r.cases), evidence: [...reportsOn.get(`${r.policy}|${r.place}`) ?? [], ...reportsOn.get(`${r.policy}|`) ?? []],
   here: Number(r.here), country: Number(r.country), by_type: { here: Object.fromEntries(pairs(r.here_by)), country: Object.fromEntries(pairs(r.country_by)) },
 });
 export const scoreParts: { key: Part; label: string; about: string }[] = [
-  { key: 'profile', label: 'Profili', about: '10 kur politika është bërë për këtë lloj bashkie, 5 kur vlen kudo, 0 kur është për bashki të tjera.' },
+  { key: 'profile', label: 'Profili', about: `${PROFILE} kur politika është bërë për këtë lloj bashkie, ${fmt(PROFILE / 2, 1)} kur vlen kudo, 0 kur është për bashki të tjera.` },
   { key: 'indicators', label: 'Treguesit', about: 'Sa larg synimit është shifra e bashkisë, nga 0 në 10. Synimi është mesatarja e dhjetë bashkive më të mira, ose norma. 0 kur synimi është arritur, 8 kur arrin kufirin ku nevoja është e plotë, 10 kur shkon dy herë më larg. Nevojat që i tregon vetëm OpenStreetMap vlejnë gjysmën e atyre që i matin institucionet, ose më pak, po ta ulësh te Cilësimet. Gjysmën vlejnë edhe mbështetja për aftësinë e kufizuar, nevojat nga harta e klimës dhe interneti fiks, sepse shifra e tregon vetëm pjesërisht se ku duhet politika. Ulet kur kushtet e politikës nuk plotësohen. Vizë kur nuk kemi shifër.' },
   { key: 'problems', label: 'Problematikat', about: '5 për çdo rast të dokumentuar këtu që lidhet me politikën, deri në 10.' },
   { key: 'reports', label: 'Raportet', about: 'Pikët e raporteve që e kërkojnë ose e mbështesin, deri në 10. Raportet për gjithë vendin vlejnë gjysmën.' },
@@ -302,7 +301,7 @@ export const groupSizesOf = (slug: string) => (groupSizes.get(slug) ?? []).map((
   return { key, label: socialGroups[key], who: whoCounts.get(key) ?? '', regional: r.level === 'qark', imputed: r.imputed === 'po', people: r.people === '' ? undefined : Number(r.people), households: r.households === '' ? undefined : Number(r.households), voters: r.voters === '' ? undefined : Number(r.voters), /** Whom its voters are counted from: wider than `people` for the workers. */ votePeople: r.vote_people === '' ? undefined : Number(r.vote_people), peopleShare: Number(r.people_share), householdsShare: Number(r.households_share) };
 });
 /** The most points of a policy. */
-export const most = PART * scoreParts.length;
+export const most = scoreParts.reduce((n, { key }) => n + partMost(key), 0);
 /** The social groups it puts first, for the filter of the landing map; `te-gjithe` when it is for everyone alike. */
 export const groupsOn = (id: string): string[] => { const own = socialGroupsById.get(id); return own?.length === 0 ? ['te-gjithe'] : own ?? []; };
 /** What it changes (`ndikimi`), for the filters of the landing page. */
@@ -411,7 +410,7 @@ export function reasoningOf(slug: string, programme?: Programme): Map<string, Re
 /** Why a policy outside the programme suits this bashki, by the same reasons as those in it; undefined when nothing shows it. For the visitor's own weights. */
 export const whyHere = (s: Score): Why | undefined => {
   const need = s.needs.find((n) => n.shown && n.strength > 0);
-  return need?.special ? 'e-vecante' : s.here ? 'dokument' : !s.points.general && s.points.profile === PART ? 'lloji' : need && s.state === 'fort' ? 'e-perbashket' : undefined;
+  return need?.special ? 'e-vecante' : s.here ? 'dokument' : !s.points.general && s.points.profile === PROFILE ? 'lloji' : need && s.state === 'fort' ? 'e-perbashket' : undefined;
 };
 /** Where each policy is in the programme, the core included: the bashki of the new map, those where it has most points first. */
 export const suggestedIn = new Map<string, { slug: string; name: string; total: number }[]>();

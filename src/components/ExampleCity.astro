@@ -13,7 +13,7 @@ import { most, policyCard, scoreParts, type Score } from '../data/politikat/pers
 import { byOutcome, keptIn, promisedHere, promisedIn, promisers } from '../data/politikat/premtimet.ts';
 import { bashkite, figures, profileBadges } from '../data/politikat/rregullat.ts';
 import { exampleOf, part } from '../data/politikat/shembulli.ts';
-import { PART } from '../scoring.ts';
+import { inPoints, PART, partMost, PROFILE } from '../scoring.ts';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
@@ -57,7 +57,7 @@ const forWeights = {
 
 <section class="section part" id="politikat">
   <div class="section-heading"><h2>Dhjetë politika, katër pjesë</h2></div>
-  <p class="part__intro">Secila merr deri në {PART} pikë për çdo pjesë, {most} gjithsej. Vija (–) do të thotë se nuk kemi shifër. Ngjyra anash tregon temën. Hap një politikë për të parë nga vijnë pikët.{before.length > 0 && ' Pika e kuqe tregon se politika është premtuar më parë këtu.'}</p>
+  <p class="part__intro">Secila merr deri në {PROFILE} pikë për profilin dhe deri në {PART} për çdo pjesë tjetër, {most} gjithsej. Vija (–) do të thotë se nuk kemi shifër. Ngjyra anash tregon temën. Hap një politikë për të parë nga vijnë pikët.{before.length > 0 && ' Pika e kuqe tregon se politika është premtuar më parë këtu.'}</p>
   <div class="ex__head" aria-hidden="true"><span>Politika</span>{scoreParts.map((p) => <span>{p.label}</span>)}<span>Gjithsej</span></div>
   <ol class="folds">
     {rows.map((s) => (
@@ -65,7 +65,7 @@ const forWeights = {
         <details class="fold ex__fold" style={`--tema:${s.theme.color}`}>
           <summary>
             <span class="fold__t"><b>{s.title}<PromisedBefore id={s.id} promises={promisedHere(s.id, slug)} dot /></b><small class:list={['ex__end', s.place === 'program' && 'ex__end--in']}>{s.place === 'program' ? '✓ Hyn në program' : `✕ ${out.get(s.id)}`}</small><small class="ex__theme"><i aria-hidden="true"></i>{s.theme.label}</small></span>
-            <span class="ex__parts">{scoreParts.map((p) => <span class="ex__part"><ScoreRing points={part(s, p.key).points} max={PART} /><span class="ex__l">{p.label}</span></span>)}</span>
+            <span class="ex__parts">{scoreParts.map((p) => <span class="ex__part"><ScoreRing points={part(s, p.key).points} max={partMost(p.key)} /><span class="ex__l">{p.label}</span></span>)}</span>
             <ScoreRing points={s.total} max={most} total />
           </summary>
           <div class="fold__in">
@@ -93,7 +93,7 @@ const forWeights = {
 
 <section class="section part" id="zgjedhja">
   <div class="section-heading"><h2>Tri pyetje, tri politika</h2></div>
-  <p class="part__intro">Pikët ndihmojnë për të krahasuar, por nuk zgjedhin vetë.{level && <> “{level.title}” ka {level.total} pikë, {level.total === last.total ? 'aq sa' : 'më shumë se'} “{last.title}”, por vetëm e dyta hyn.</>} Zgjedhjen e bëjnë këto pyetje, me radhë.</p>
+  <p class="part__intro">Pikët ndihmojnë për të krahasuar, por nuk zgjedhin vetë.{level && <> “{level.title}” ka {inPoints(level.total)} pikë, {level.total === last.total ? 'aq sa' : 'më shumë se'} “{last.title}”, por vetëm e dyta hyn.</>} Zgjedhjen e bëjnë këto pyetje, me radhë.</p>
   <ol class="steps">
     {steps.map((q) => (
       <li>

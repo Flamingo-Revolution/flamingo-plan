@@ -32,7 +32,7 @@ export const sheets = {
   Policies: { used: true, about: 'Të gjitha politikat me pikët, më të lartat të parat. Çfarë del te materialet zgjidhet te Selection.', cols: [
     ['id', 28, 'Për një politikë të re: shpik një id të shkurtër dhe shkruaje te Selection.'], ['titulli', 56], ['teksti_i_shkurter', 60, 'Një fjali nën titullin te materialet.'], ['pershkrimi', 70],
     ['fusha', 24], ['pse_ketu', 60], ['synimi', 50, 'Sot → 2031'], ['ku_fillohet', 34], ['kosto', 18], ['grupi', 20, 'Larg synimit, e dokumentuar këtu, për llojin e bashkisë, sipas pikëve, ose bërthamë: në çdo bashki.'],
-    ['pike', 8, 'Nga 40: shuma e katër pjesëve, pa votat.'], ['pike_profili', 9], ['pike_treguesit', 9, 'Bosh: nuk kemi shifër.'], ['pike_problemet', 9], ['pike_raportet', 9], ['pike_votat', 9, 'Jashtë shumës. Bosh: askush nuk i numëron grupet.']] },
+    ['pike', 8, 'Nga 35: shuma e katër pjesëve, pa votat.'], ['pike_profili', 9], ['pike_treguesit', 9, 'Bosh: nuk kemi shifër.'], ['pike_problemet', 9], ['pike_raportet', 9], ['pike_votat', 9, 'Jashtë shumës. Bosh: askush nuk i numëron grupet.']] },
   Problems: { used: true, about: 'Problemet në shifra, rastet e dokumentuara dhe nevojat e tjera. Çfarë del te materialet zgjidhet te Selection.', cols: [
     ['id', 34, 'Për një problem të ri: shpik një id të shkurtër dhe shkruaje te Selection.'], ['lloji', 12, 'shifër, nevojë, rast ose skandal'], ['shifra', 12, 'Del e madhe te materialet, p.sh. 59%. Mund të jetë bosh.'], ['teksti', 70, 'Fjalia pas shifrës.'], ['politika', 28, 'id e politikës që i përgjigjet (fleta Policies).'],
     ['burimi', 44], ['treguesi', 34, 'id e treguesit (fleta Indicators).'], ['gjendja', 20], ['hollesi', 70], ['url', 40]] },

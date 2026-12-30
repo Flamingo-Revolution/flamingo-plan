@@ -6,8 +6,8 @@
  */
 import { hasReports } from '../../editorial/index.ts';
 
-/** `under`: the pages below this address count as this page too. */
-export interface LayerPage { href: string; label: string; under?: boolean }
+/** `under`: the pages below this address count as this page too. `core`: stays in the menu in the simple view (src/settings.ts); the others are one click away. */
+export interface LayerPage { href: string; label: string; under?: boolean; core?: boolean }
 interface FamilyOf { menu: 'shtresat' | 'info'; label: string; pages: LayerPage[] }
 export const families = {
   profilet: { menu: 'shtresat', label: 'Profilet', pages: [
@@ -16,7 +16,7 @@ export const families = {
   ] },
   sherbimet: { menu: 'shtresat', label: 'Shërbimet', pages: [
     { href: '/performanca/', label: 'Performanca' },
-    { href: '/aksesi/', label: 'Aksesi' },
+    { href: '/aksesi/', label: 'Aksesi', core: true },
   ] },
   grantet: { menu: 'shtresat', label: 'Grantet', pages: [
     { href: '/grantet/', label: 'Ku shkuan paratë' },
@@ -25,18 +25,18 @@ export const families = {
     { href: '/grantet/skemat/', label: 'Ku mund të aplikohet' },
   ] },
   ekonomia: { menu: 'shtresat', label: 'Ekonomia', pages: [
-    { href: '/ekonomia/', label: 'Ndërmarrjet' },
+    { href: '/ekonomia/', label: 'Ndërmarrjet', core: true },
     { href: '/ekonomia/ndryshimi/', label: 'Çfarë po ndryshon' },
     { href: '/ekonomia/bizneset/', label: 'Llojet e bizneseve' },
     { href: '/ekonomia/ndertimi/', label: 'Lejet e ndërtimit' },
-    { href: '/ekonomia/puna/', label: 'Puna dhe banorët' },
-    { href: '/ekonomia/financat/', label: 'Financat e bashkisë' },
+    { href: '/ekonomia/puna/', label: 'Puna dhe banorët', core: true },
+    { href: '/ekonomia/financat/', label: 'Financat e bashkisë', core: true },
   ] },
   studimet: { menu: 'shtresat', label: 'Studimet', pages: [
     { href: '/studimet/', label: 'Studime dhe raporte' },
   ] },
   problemet: { menu: 'shtresat', label: 'Problematikat', pages: [
-    { href: '/problemet/', label: 'Çështjet' },
+    { href: '/problemet/', label: 'Çështjet', core: true },
     { href: '/problemet/arkitektura/', label: 'Arkitektura' },
     ...(hasReports ? [{ href: '/harta/', label: 'Harta e raportimeve' }] : []),
   ] },
@@ -46,7 +46,7 @@ export const families = {
     { href: '/metodologjia/matrica/rregullat/', label: 'Rregullat' },
   ] },
   politikat: { menu: 'shtresat', label: 'Politikat', pages: [
-    { href: '/politikat/', label: 'Të gjitha politikat' },
+    { href: '/politikat/', label: 'Të gjitha politikat', core: true },
     { href: '/politikat/harta/', label: 'Në hartën e Evropës' },
     { href: '/politikat/partite/', label: 'Sipas krahut politik' },
     { href: '/politikat/premtuar/', label: 'Premtuar më parë' },
@@ -54,7 +54,7 @@ export const families = {
     { href: '/politikat/test/', label: 'Testo politikën' },
   ] },
   zgjedhjet: { menu: 'shtresat', label: 'Zgjedhjet', pages: [
-    { href: '/zgjedhjet/', label: 'Kush qeveris' },
+    { href: '/zgjedhjet/', label: 'Kush qeveris', core: true },
     { href: '/zgjedhjet/perditesimet/', label: 'Përditësimet' },
     { href: '/zgjedhjet/bashkite/', label: 'Bashki për bashki' },
     { href: '/zgjedhjet/lekundja/', label: 'Garat e hapura' },
@@ -62,20 +62,20 @@ export const families = {
     { href: '/zgjedhjet/historiku/bashkite/', label: 'Bashkitë ndër vite' },
   ] },
   metodologjia: { menu: 'info', label: 'Metodologjia', pages: [
-    { href: '/metodologjia/', label: 'Si llogaritet' },
+    { href: '/metodologjia/', label: 'Si llogaritet', core: true },
     { href: '/metodologjia/kornizat/', label: 'Kornizat' },
     { href: '/metodologjia/programi/', label: 'Si ndërtohet programi' },
-    { href: '/metodologjia/shembulli/', label: 'Një shembull' },
+    { href: '/metodologjia/shembulli/', label: 'Një shembull', core: true },
     { href: '/metodologjia/qendrueshmeria/', label: 'Sa i qëndrueshëm është' },
   ] },
   kompetencat: { menu: 'info', label: 'Kompetencat', pages: [
-    { href: '/qendrore-lokale/', label: 'Kush vendos' },
+    { href: '/qendrore-lokale/', label: 'Kush vendos', core: true },
     { href: '/qendrore-lokale/historiku/', label: 'Çfarë ndryshoi' },
   ] },
   'te-dhenat': { menu: 'info', label: 'Të dhënat e hapura', pages: [
-    { href: '/te-dhenat/', label: 'Nga vijnë shifrat' },
+    { href: '/te-dhenat/', label: 'Nga vijnë shifrat', core: true },
     { href: '/te-dhenat/openstreetmap/', label: 'Përmirëso hartën' },
-    { href: '/te-dhenat/katalogu/', label: 'Katalogu', under: true },
+    { href: '/te-dhenat/katalogu/', label: 'Katalogu', under: true, core: true },
     { href: '/te-dhenat-qe-duhen/', label: 'Të dhënat që mungojnë' },
   ] },
 } satisfies Record<string, FamilyOf>;

@@ -13,7 +13,7 @@ import Slider from '../../components/WeightSlider.astro';
 import '../../styles/metodologjia.css';
 import '../../styles/city.css';
 import { newCounties } from '../../data/bashkite/cities.ts';
-import { groupWeight, leaningKeys, leanings, PART, socialGroupKeys, socialGroups, weightNames, type Weight } from '../../scoring.ts';
+import { groupWeight, leaningKeys, leanings, PART, PROFILE, socialGroupKeys, socialGroups, weightNames, type Weight } from '../../scoring.ts';
 
 const first = 'tropoje', base = import.meta.env.BASE_URL;
 const parts = [
@@ -49,7 +49,7 @@ const sliders: { id: Weight; hint: string; inside?: boolean }[] = [
 
   <section class="section part" id="peshat" data-weights>
     <div class="section-heading"><h2>Po me peshat e tua?</h2></div>
-    <p class="part__intro">Këto janë peshat e <a href={`${base}cilesimet/`}>Cilësimeve</a>. Katër pjesët e para nisin me {PART} pikë, të tjerat me 0. Ndryshoji dhe shiko poshtë çfarë lëviz. Nisemi nga programi standard: një politikë ngjitet sipas pikëve që fiton dhe zbret sipas atyre që humb.</p>
+    <p class="part__intro">Këto janë peshat e <a href={`${base}cilesimet/`}>Cilësimeve</a>. Profili nis me {PROFILE} pikë, tri pjesët pas tij me {PART} dhe të tjerat me 0. Ndryshoji dhe shiko poshtë çfarë lëviz. Nisemi nga programi standard: një politikë ngjitet sipas pikëve që fiton dhe zbret sipas atyre që humb.</p>
     <noscript><p class="note">Kjo pjesë ka nevojë për JavaScript.</p></noscript>
     <div class="weights">{sliders.map((s) => <Slider id={s.id} label={weightNames[s.id]} hint={s.hint} inside={s.inside} />)}</div>
     <p class="pick pick--side"><label for="krahu">Drejtimi politik</label> <select id="krahu" data-side autocomplete="off"><option value="">Neutral</option>{leaningKeys.map((k) => <option value={k}>{leanings[k]}</option>)}<option value="im" hidden>Si te cilësimet e mia</option></select></p>
@@ -125,7 +125,7 @@ const sliders: { id: Weight; hint: string; inside?: boolean }[] = [
     const { rows, apart } = table(data.policies, weights, data.ten, data.covered);
     const head = make('tr');
     const column = (text: string, cls = '') => { const th = make('th', text, cls); th.setAttribute('scope', 'col'); return th; };
-    head.append(column('Vendi'), column('Politika'), column('Në tri të parat'), ...shown.map((k) => column(labels[k], 'is-part')), column(`Gjithsej (nga ${whole(max)})`), ...(usual ? [] : [column(`Më parë (nga ${PART * 4})`)]));
+    head.append(column('Vendi'), column('Politika'), column('Në tri të parat'), ...shown.map((k) => column(labels[k], 'is-part')), column(`Gjithsej (nga ${whole(max)})`), ...(usual ? [] : [column(`Më parë (nga ${whole(result.get(data.ten[0])!.was.max)})`)]));
     $('[data-head]').replaceChildren(head);
     // where each row stands now, so that it slides from there to its new place
     const tops = new Map([...$('[data-ten]').children].map((r) => [(r as HTMLElement).dataset.id!, r.getBoundingClientRect().top]));

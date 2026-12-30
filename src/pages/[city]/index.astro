@@ -49,6 +49,8 @@ const tabs = [
   ['profili', 'Profili'], ...(programme ? [['grupet', 'Grupet'], ['kompetencat', 'Kompetencat']] : []), ['ekonomia', 'Ekonomia'], ['grantet', 'Grantet'], ['raportet', 'Raportet'], ['sherbimet', 'Shërbimet'], ['performanca', 'Performanca'], ['problematikat', 'Problematikat'], ['zgjedhjet', 'Zgjedhjet'],
   ...(programme ? [['treguesit', 'Treguesit']] : []),
 ];
+/** The tabs the simple view keeps. */
+const mainTabs = new Set(['profili', 'kompetencat', 'ekonomia', 'raportet', 'sherbimet', 'problematikat', 'zgjedhjet']);
 /** Two that share a place count as one. */
 const count = programme?.policies.filter((p) => !p.with).length ?? 0;
 ---
@@ -72,7 +74,7 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
 
   <section class="section section--city" id="te-dhenat">
     <h2 class="city-h">Të dhënat për bashkinë {city.name}</h2>
-    <Tabs label={`Shtresat për ${city.name}`} tabs={tabs.map(([id, label]) => ({ id, label }))} />
+    <Tabs label={`Shtresat për ${city.name}`} tabs={tabs.map(([id, label]) => ({ id, label, extra: !mainTabs.has(id) }))} />
 
     <div class="panel" role="tabpanel" id="profili" aria-labelledby="tab-profili">
       <h3 class="panel__h">Profili</h3>
@@ -169,7 +171,7 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
         <AccessMap city={city.slug} name={city.name} />
       </div>
       {units.length > 1 && (
-        <div class="sub" id="renditja">
+        <div class="sub" id="renditja" data-detaj>
           <h4>{units.length} njësitë, krah për krah</h4>
           <RankTable
           nameLabel="Njësia"
@@ -252,4 +254,27 @@ const count = programme?.policies.filter((p) => !p.with).length ?? 0;
   .education-stats strong { font-size: 1.4rem; line-height: 1; }
   .education-stats span { color: var(--muted); line-height: 1.4; }
   @media (max-width: 720px) { .education-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .hero--city h1 { font-size: 1.7rem; }
+    .hero__bar { margin-bottom: .1rem; }
+    .hero__name { gap: .4rem .8rem; }
+    .city-lead { margin-top: .5rem; font-size: .92rem; line-height: 1.5; }
+    .section--city { padding-block: 1.4rem; }
+    .city-h { margin-bottom: .5rem; font-size: 1.25rem; }
+    .sub { margin-top: 1.5rem; }
+    h4 { margin-bottom: .5rem; font-size: 1.02rem; }
+    .sub__p, .score__say { font-size: .95rem; line-height: 1.5; }
+    .score { gap: .85rem; }
+    .kinds { gap: .2rem .9rem; font-size: .92rem; }
+    .score dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .score dt, .score__ppv span, .score__budget span { font-size: .75rem; }
+    .score dd { margin-top: 0; font-size: 1.08rem; }
+    .score__ppv, .score__budget { padding-top: .6rem; font-size: .92rem; }
+    .services table { font-size: .92rem; }
+    .services th, .services td { padding: .38rem .6rem .38rem 0; }
+    .education-stats { gap: .5rem; }
+    .education-stats .card { gap: .25rem; padding: .6rem .75rem; }
+    .education-stats strong { font-size: 1.15rem; }
+    .education-stats span { font-size: .88rem; }
+  }
 </style>

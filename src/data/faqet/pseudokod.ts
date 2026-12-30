@@ -51,7 +51,7 @@ cilësia[k] ← Σ pesha × vlerësimi më i mirë brenda pragut / Σ pesha
     synimi ← mesatarja e 10 bashkive më të mira (ose norma, ose ligji)
     nevoja ← largësia nga synimi, 0 kur është arritur, 1 te kufiri i plotë
   për çdo politikë:
-    pikët ← profili + treguesit + problematikat + raportet        # nga 0 në 10 secila
+    pikët ← profili + treguesit + problematikat + raportet        # profili nga 0 në 5, të tjerat nga 0 në 10
   programi ← bërthama
            + 10 vende, nga më shumë te më pak pikë, por:
                një politikë për çdo problem

@@ -99,6 +99,14 @@ const groups = [projects.slice(0, SHOWN), projects.slice(SHOWN)];
   .grants__state { justify-self: start; margin: 0 0 .2rem; padding: .15rem .6rem; border-radius: 999px; background: var(--secondary-soft); color: var(--muted); font-size: .82rem; font-weight: 600; }
   .grants__state.is-open { background: var(--primary-soft); color: var(--primary); }
   @media (max-width: 600px) {
+    .grants { gap: 1.5rem; }
+    .grants h3 { margin-bottom: .55rem; font-size: 1.1rem; }
+    .grants__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; }
+    .grants__stats dt { font-size: .84rem; }
+    .grants__stats dd { font-size: 1.35rem; }
+    .grants__list li { padding: .6rem 0; }
+    .grants__calls { gap: .5rem; }
+    .grants__calls li { padding: .75rem .9rem; }
     .grants__box .grants__list { padding: 0 1rem; }
     .grants__list li { grid-template-columns: 1fr auto; }
     .grants__list li > div { grid-column: 1 / -1; grid-row: 2; }

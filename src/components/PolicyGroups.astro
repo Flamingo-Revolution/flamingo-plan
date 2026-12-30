@@ -8,7 +8,7 @@ interface Props { id: string; slug: string }
 const { id, slug } = Astro.props;
 const groups = groupsHere(id, slug), base = import.meta.env.BASE_URL;
 ---
-{groups && <details class="fold fold--in" data-policy-groups>
+{groups && <details class="fold fold--in" data-policy-groups data-detaj>
   <summary>Kujt i jep përparësi<small>{groups.length ? `${groups.length} ${groups.length === 1 ? 'grup' : 'grupe'}` : 'Të gjithë njësoj'}</small></summary>
   <div class="fold__in">
     {groups.length ? <ul>{groups.map((g) => <li><a href={`${base}politikat/grupet/?grupet=${g.key}`}>{g.label}</a>{g.figure && <small>{g.figure}</small>}</li>)}</ul> : <p>Për të gjithë njësoj.</p>}

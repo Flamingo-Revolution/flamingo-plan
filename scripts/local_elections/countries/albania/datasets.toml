@@ -1828,8 +1828,8 @@ pse = "Çfarë tregon"
 
 [[datasets]]
 id = "politikat-e-kryera"
-title = "Politika që bashkia i ka kryer"
-description = "Politika që një bashki i zbaton tashmë, prandaj nuk ia sugjerojmë. Lista mbledh vetëm rastet që kemi gjetur me burim."
+title = "Politika që bashkia i ka kryer, plotësisht ose pjesërisht"
+description = "Çfarë është bërë nga politikat tona në çdo bashki. Ato të kryera nuk i sugjerojmë më; ato të kryera pjesërisht mbeten, me shënim. Lista mbledh vetëm rastet që kemi gjetur me burim."
 theme = "analiza"
 file = "scripts/local_elections/countries/albania/kryera.csv"
 source_label = "Plani27, me burim për çdo rresht"
@@ -1839,8 +1839,12 @@ place = "bashkia"
 used_in = [["Faqja e bashkisë: politikat", "{city}/"]]
 [datasets.columns]
 politika = "Politika: id-ja te politikat.csv"
-pse = "Çfarë ka bërë bashkia"
+gjendja = "po: e kryer, nuk sugjerohet më; pjeserisht: mbetet, me shënim; jo: u ndërtua, por nuk punon"
+pse = "Çfarë është bërë"
+viti = "Viti kur u krye ose kur e tregon burimi"
+premtimi = "Premtimet përkatëse: id-të te politikat.csv"
 burimi = "Burimi"
+vertetuar = "Kush e ka vërtetuar nga jashtë; bosh: ende askush"
 
 [[datasets]]
 id = "fjalite-e-materialeve"

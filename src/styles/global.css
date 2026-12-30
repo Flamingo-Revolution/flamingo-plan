@@ -1,6 +1,6 @@
 /*
   Plani27: the layout and spacing of a clean product site (odoo.com was the reference: white page, alternating
-  light bands, 6rem section rhythm, rounded cards, soft shadows, a curved band) in the Revolucioni Flamingo palette:
+  light bands, rounded cards, soft shadows) in the Revolucioni Flamingo palette:
   flamingo pink as primary and highlight, grey for links and secondary, yellow and grey paper tones for bands, Space Grotesk for headings.
   Token names are kept from the first design so page styles keep working; their meaning is noted where it changed.
 */
@@ -56,7 +56,7 @@
   --pad-x: clamp(1.25rem, 5vw, 2rem);
   /* Pads that centre content in a --container column while backgrounds stay full width. */
   --gutter: max(var(--pad-x), calc((100% - var(--container)) / 2));
-  --section-y: clamp(3rem, 7vw, 6rem);
+  --section-y: clamp(2.2rem, 4.5vw, 4rem);
   /* Access grades 1–5 (mungon → e plotë): pink → grey → yellow */
   --g1: #ef537d;
   --g2: #ff9fc9;
@@ -114,7 +114,8 @@ html[data-theme='dark'] main > .section .card { background: var(--surface-strong
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+/* Every rem on the site hangs on this: 15px instead of 16px, and still the reader's own size when they set one. */
+html { font-size: 93.75%; scroll-behavior: smooth; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -182,8 +183,12 @@ html[data-theme='dark'] .brand__sub { color: #b8bcc0; }
 /* Settings and theme, side by side; the settings link takes the look of the button. */
 .site-menu__tools { display: flex; align-items: center; gap: .15rem; }
 .site-menu a.theme-toggle { padding: 0; border-radius: 999px; }
-/* The simple view (Cilësimet) leaves these out, unless the address points at them; the note says so. */
-html[data-detaje='thjeshte'] [data-detaj]:not(:target, :has(:target)) { display: none !important; }
+/* The simple view leaves these out (src/settings.ts says when they still show); the note at the end of the page says so. */
+html[data-detaje='thjeshte'] [data-detaj]:not(
+  :target, :has(:target), [aria-selected='true'], [aria-current='page'], :has([aria-current='page']), :has(.is-changed)
+) { display: none !important; }
+[data-view-only='thjeshte'], html[data-detaje='thjeshte'] [data-view-only='plote'] { display: none; }
+html[data-detaje='thjeshte'] [data-view-only='thjeshte'] { display: revert; }
 .simple-note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; padding: 1.25rem var(--gutter); border-top: 1px solid var(--line); background: var(--surface); }
 .simple-note[hidden] { display: none; }
 .simple-note p { margin: 0; }
@@ -215,6 +220,14 @@ html[data-detaje='thjeshte'] [data-detaj]:not(:target, :has(:target)) { display:
   margin: 0; padding: .3rem .85rem .15rem; color: var(--primary); font-size: .74rem; font-weight: 700;
   letter-spacing: .06em; text-transform: uppercase;
 }
+/* The last line of a dropdown: all the pages, or only the main ones. */
+.nav-drop__all {
+  display: block; width: 100%; margin-top: .25rem; padding: .55rem .85rem; border: 0; border-top: 1px solid var(--line); background: none; color: var(--secondary);
+  font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer; column-span: all;
+}
+.nav-drop__all[hidden] { display: none; }
+.nav-drop__all:hover { background: var(--paper-cool); }
+.nav-drop__all:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 /* Shtresat: its sections flow in columns, in a panel that hangs from the bar, so it fits whatever is to the right of it. */
 .nav-drop--wide .nav-drop__group { break-inside: avoid; }
 @media (min-width: 861px) {
@@ -286,18 +299,18 @@ html[data-detaje='thjeshte'] [data-detaj]:not(:target, :has(:target)) { display:
 .eyebrow { margin: 0 0 .75rem; color: var(--secondary); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .eyebrow--display { color: var(--muted); font-size: .95rem; letter-spacing: 0; text-transform: none; font-weight: 500; }
 h1 {
-  max-width: 18ch; font-family: var(--font-display); color: var(--text); font-size: clamp(2.4rem, 5.4vw, 4rem); font-weight: 600; line-height: 1.12;
+  max-width: 18ch; font-family: var(--font-display); color: var(--text); font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 600; line-height: 1.12;
   letter-spacing: -.025em; text-wrap: balance;
 }
 h1 span + span::before { content: ' '; }
 /* Odoo-style marker highlight under the key word */
-h1 span.pink, .highlight {
+h1 span.pink {
   background: linear-gradient(transparent 62%, var(--flamingo-soft) 62%, var(--flamingo-soft) 92%, transparent 92%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-h2 { max-width: 24ch; font-family: var(--font-display); font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
-h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
-.lead { max-width: 60ch; margin-top: 1.25rem; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 400; line-height: 1.6; }
+h2 { max-width: 24ch; font-family: var(--font-display); font-size: clamp(1.5rem, 2.7vw, 2.2rem); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; line-height: 1.3; }
+.lead { max-width: 60ch; margin-top: 1rem; color: var(--muted); font-size: clamp(1.02rem, 1.4vw, 1.15rem); font-weight: 400; line-height: 1.6; }
 .muted { color: var(--muted); }
 .display { font-weight: 600; }
 .note { margin-top: 1rem; color: var(--muted); font-size: .9rem; line-height: 1.6; }
@@ -305,7 +318,7 @@ h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line
 .note a:hover, .prose a:hover { text-decoration: underline; }
 
 /* Buttons */
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .7rem 1.25rem;
   border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text);
@@ -318,7 +331,7 @@ h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line
 .button--ghost:hover, .button--ghost:focus-visible { border-color: transparent; background: var(--secondary-soft); }
 
 /* Sections: full-width bands, content in a centred column */
-.hero { padding: clamp(3rem, 8vw, 6.5rem) var(--gutter) clamp(3rem, 7vw, 5.5rem); background: var(--paper); }
+.hero { padding: clamp(2.2rem, 5.5vw, 4.2rem) var(--gutter) clamp(2rem, 4.5vw, 3.6rem); background: var(--paper); }
 .hero__grid > * { min-width: 0; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 @media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; } }
@@ -335,31 +348,28 @@ main > :is(.section, .hero) + .section:not(.section--ink)::before {
   content: ''; position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
   width: min(28rem, 60%); height: 2px; border-radius: 999px; background: var(--rule);
 }
-/* Odoo's signature: a grey band that ends in a deep rounded curve */
-.section--curve { border-radius: 0 0 clamp(2.5rem, 10vw, 10rem) clamp(2.5rem, 10vw, 10rem); }
 main > .section.section--ink, .section--ink { color: #fff3df; background: #141414; }
 .section--ink h2, .section--ink .lead { color: #fff; }
-.section-heading { display: grid; gap: 1rem; max-width: 52rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.section-heading { display: grid; gap: 1rem; max-width: 52rem; margin-bottom: clamp(1.4rem, 2.8vw, 2.2rem); }
 .section-heading h2 { margin: 0; }
-.section-heading p:not(.eyebrow) { max-width: 62ch; color: var(--muted); font-size: 1.1rem; line-height: 1.65; }
+.section-heading p:not(.eyebrow) { max-width: 62ch; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
 .section-heading .eyebrow { margin: 0; }
 .section-heading a { color: var(--secondary); font-weight: 500; }
 .section--ink .section-heading p:not(.eyebrow) { color: #fff; opacity: .8; }
 
 /* Cards */
 .card {
-  position: relative; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  position: relative; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
   background: var(--surface); box-shadow: var(--shadow-sm);
 }
 main > .section .card { border-color: transparent; box-shadow: var(--shadow-md); }
-.card--tilt, .card--tilt-r { transform: none; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
 @media (max-width: 1020px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
 .stat { display: grid; gap: .35rem; }
-.stat b { font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.stat b { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
 .stat span { color: var(--muted); line-height: 1.5; }
 
 .tag {
@@ -454,22 +464,22 @@ html[data-theme='dark'] .footer { --footer-bg: #0a0a0a; }
 /* Phones: smaller type and tighter bands, so more of the content fits on a screen. Tap targets stay at about 2.6rem.
    `main` in front gives these rules the weight to win over the desktop values that pages set for themselves. */
 @media (max-width: 640px) {
-  :root { --pad-x: 1rem; --section-y: 1.9rem; }
+  :root { --pad-x: 1rem; --section-y: 1.6rem; --radius-lg: .75rem; }
   .topbar { padding-block: .35rem; }
-  h1 { font-size: 1.85rem; }
-  h2 { font-size: 1.45rem; }
-  h3 { font-size: 1.08rem; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.35rem; }
+  h3 { font-size: 1.05rem; }
   .eyebrow { margin-bottom: .4rem; }
   main .lead { margin-top: .7rem; font-size: 1rem; line-height: 1.5; }
-  .hero, main > .hero.hero { padding-block: 1.5rem 1.4rem; }
+  .hero, main > .hero.hero { padding-block: 1.1rem 1.1rem; }
   .hero__grid { gap: 1.25rem; }
-  .section-heading { gap: .5rem; margin-bottom: 1.1rem; }
+  .section-heading { gap: .4rem; margin-bottom: .9rem; }
   .section-heading p:not(.eyebrow) { font-size: 1rem; line-height: 1.5; }
   .actions { gap: .5rem; margin-top: 1.1rem; }
-  .button { min-height: 2.6rem; padding: .5rem .95rem; font-size: .95rem; }
-  .card { padding: 1rem; }
+  .button { min-height: 2.7rem; padding: .5rem .95rem; font-size: .95rem; }
+  .card { padding: .85rem .95rem; }
   .grid-3, .grid-4 { gap: .75rem; }
-  .stat b { font-size: 1.8rem; }
+  .stat b { font-size: 1.55rem; }
   .empty { padding: 1rem; }
   .prose { font-size: 1rem; line-height: 1.6; }
   .prose h2 { margin: 1.6rem 0 .5rem; font-size: 1.3rem; }

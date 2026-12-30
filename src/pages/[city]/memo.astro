@@ -51,10 +51,10 @@ const can = [['buxheti_per_fryme', 'buxhet për banor'], ['investime_per_fryme',
       <tbody>
         {policies.map((p) => (
           <tr>
-            <th scope="row">{p.href ? <a href={p.href}>{p.title}</a> : <b>{p.title}</b>}<p data-detaj>{p.body}</p>{basis.has(p.id) && <p class="memo__more">{basis.get(p.id)}</p>}</th>
+            <th scope="row">{p.href ? <a href={p.href}>{p.title}</a> : <b>{p.title}</b>}<p>{p.body}</p>{basis.has(p.id) && <p class="memo__more">{basis.get(p.id)}</p>}</th>
             <td>{p.needs.map((n) => <p>{n.name}{n.reason && <>: {n.reason}</>}</p>)}{p.reason && <p>{p.reason}</p>}
               {p.where.length > 0 && <p>Fillon te: {p.where.map((w) => w.name).join(', ')}</p>}
-              {p.goals.length > 0 && <small data-detaj>{[...new Set(p.goals.map((g) => g.source))].join('; ')}</small>}</td>
+              {p.goals.length > 0 && <small>{[...new Set(p.goals.map((g) => g.source))].join('; ')}</small>}</td>
             <td class="num">{p.goals.length ? p.goals.map((g) => <p>{g.now} → <b>{g.target}</b></p>) : <p>matet vitin e parë</p>}</td>
             <td>{p.cost || '–'}</td>
           </tr>

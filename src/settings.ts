@@ -1,20 +1,23 @@
 /**
  * The visitor's own settings (/cilesimet/): how much each part of a policy's score weighs, the points of the reports, the turnout they expect, their bashki, how its policies are listed and how much detail they want.
  * A bashki can have weights of its own (CitySettings.astro): only those that differ from the general ones are kept, so the others go on following them.
- * Kept in this browser only (localStorage) and never sent anywhere. Nothing chosen = the site as everyone sees it.
+ * Kept in this browser only (localStorage) and never sent anywhere. Nothing chosen = the simple view (`START_DETAIL`) with the standard weights.
  *
  * Read by pages and by browser scripts alike, so it imports no data. Base.astro puts `detaje` on <html>
  * before the first paint; the CSS there shows or hides by it:
- * - `data-detaj`: a part left out of the simple view (unless the address points at it).
+ * - `data-detaj`: a part left out of the simple view: a section, a tab, a link of the menu. It still shows when the address points at it, when it is the open
+ *   page or tab, or when it holds a setting the visitor changed. Without JavaScript everything shows.
  */
 import { allowed, leaningKeys, leanings, mainLeaning, standard, weightKeys, type Leaning, type Weights } from './scoring.ts';
 
 export const details = {
-  thjeshte: { label: 'E thjeshtë', hint: 'Vetëm kryesoret, pa tabela krahasuese dhe referenca' },
-  mesatare: { label: 'E zakonshme', hint: 'Faqja siç e shohin të gjithë' },
-  avancuar: { label: 'E avancuar', hint: 'Listat të plota, metodat dhe burimet të hapura' },
+  thjeshte: { label: 'E thjeshtë', hint: 'Vetëm kryesoret: politikat, ekonomia, problemet, shërbimet dhe zgjedhjet' },
+  mesatare: { label: 'E plotë', hint: 'Të gjitha faqet, skedat, pikët dhe krahasimet' },
+  avancuar: { label: 'E avancuar', hint: 'Si e plota, me listat, metodat dhe burimet të hapura' },
 } as const;
 export type Detail = keyof typeof details;
+/** What a visitor who chose nothing sees. `mesatare` here brings the full site back for everyone. */
+export const START_DETAIL: Detail = 'thjeshte';
 
 /** How the policies suggested for a bashki are listed on its page (CityScores.astro). */
 export const orders = {
@@ -33,6 +36,8 @@ export interface Settings extends Choices { drejtimi?: Leaning; /** Per bashki, 
 export const STORE = 'plani27-cilesimet';
 /** Sent on `window` when the page itself changes the weights of its bashki: the browser tells only the other tabs (`storage`). */
 export const CHANGED = 'cilesimet:ndryshim';
+/** Sent on `window` when a switch of Base.astro changes the detail, for the form of /cilesimet/. */
+export const DETAIL_CHANGED = 'cilesimet:pamja';
 
 const isSlug = (x: unknown): x is string => typeof x === 'string' && /^[a-z-]+$/.test(x);
 /** Of what was kept, the weights the site knows, with a value it allows. */
@@ -90,6 +95,14 @@ export function saveCity(slug: string, weights: Weights): boolean {
   return keep(packed(s, Object.keys(own).length ? { ...others, [slug]: own } : others));
 }
 
+/** Keeps how much detail the visitor wants, from the switches outside /cilesimet/ (Base.astro); the page follows at once. */
+export function saveDetail(detaje: Detail): void {
+  const s = settings();
+  save({ ...s, detaje: detaje === START_DETAIL ? undefined : detaje });
+  show({ ...s, detaje }); // also when the browser does not let us keep it
+  window.dispatchEvent(new Event(DETAIL_CHANGED));
+}
+
 /** Every bashki follows the general weights again. */
 export const clearCities = () => keep(packed(settings(), {}));
 
@@ -99,7 +112,7 @@ export const clearWeights = () => keep(packed({ ...settings(), peshat: standard 
 /** The parts of the page that follow the settings: the attribute on <html> and the pickers of the visitor's bashki. */
 export function show(s: Pick<Settings, 'bashkia' | 'detaje'>) {
   const root = document.documentElement;
-  if (s.detaje) root.dataset.detaje = s.detaje; else delete root.dataset.detaje;
+  root.dataset.detaje = s.detaje ?? START_DETAIL;
   // pickers that lead to a bashki's page open on the visitor's own
   if (s.bashkia) for (const select of document.querySelectorAll<HTMLSelectElement>('[data-bashkia-ime]')) {
     const own = [...select.options].find((o) => o.value.includes(`/${s.bashkia}/`));

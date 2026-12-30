@@ -6,6 +6,7 @@
 import { cityHref, newMapCities } from '../data/bashkite/cities.ts';
 import { costLabels } from '../data/politikat/catalogue.ts';
 import { flamingoPrinciples, frameworks } from '../data/politikat/catalogue.ts';
+import PolicyEvidence from './PolicyEvidence.astro';
 import { suggestedIn } from '../data/politikat/pershtatja.ts';
 import { listTotals, effects, profiles, sizeKeys, sizes, ruralFirst } from '../data/politikat/politikat.ts';
 import { socialGroups } from '../scoring.ts';
@@ -38,6 +39,8 @@ const b = import.meta.env.BASE_URL;
               <div><dt>Ndryshon</dt><dd>{r.europe.effects.map((e) => effects[e].toLowerCase()).join(', ')}</dd></div>
               <div><dt>Kush vendos</dt><dd>{levels[r.europe.service.level].label}</dd></div>
             </dl>
+            <h4>A funksionon</h4>
+            <PolicyEvidence id={r.key} />
             <details class="fold fold--in" data-fold="flamingo"><summary>Pse është Flamingo</summary><div class="fold__in">
             {demandedPolicies[r.key] && <p class="asked">🦩 <b>E kërkoi protesta:</b> “{demandedPolicies[r.key]}”. Kërkesa është kombëtare; kjo është pjesa që mund të bëjë bashkia. <a href={`${b}flamingot/#kerkesat`}>Të gjitha kërkesat</a></p>}
             <ul class="why">
@@ -470,7 +473,8 @@ const b = import.meta.env.BASE_URL;
     .policy__bar { grid-row: 2; grid-column: 1 / -1; }
     .tools__top { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .tools__top .search { grid-column: 1 / -1; }
-    .drop, .pick--sort { grid-column: span 2; }
+    .drop { grid-column: span 2; }
+    .pick--sort { grid-column: 1 / -1; }
     .drop .pick { overflow: hidden; }
     .drop__panel { max-width: none; }
     .tools__top .pick--sort { width: auto; }

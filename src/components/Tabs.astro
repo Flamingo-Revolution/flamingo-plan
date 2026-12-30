@@ -3,12 +3,13 @@
  * A bar of tabs over panels in the same parent: each `id` is a panel, written by the caller as
  * <div class="panel" role="tabpanel" id={id} aria-labelledby={`tab-${id}`}> with a `panel__h` title, which shows only without JavaScript,
  * when every panel is open. A link to a panel, or to anything inside one, opens its tab. Several bars can share a page.
+ * `extra`: a tab the simple view leaves out (src/settings.ts), unless a link opens it; never the first one.
  */
-interface Props { label: string; tabs: { id: string; label: string; count?: number }[] }
+interface Props { label: string; tabs: { id: string; label: string; count?: number; extra?: boolean }[] }
 const { label, tabs } = Astro.props;
 ---
 <div class="tabs" role="tablist" aria-label={label} data-tabs hidden>
-  {tabs.map((t, i) => <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}{t.count !== undefined && <small>{t.count}</small>}</button>)}
+  {tabs.map((t, i) => <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-detaj={t.extra ? '' : undefined}>{t.label}{t.count !== undefined && <small>{t.count}</small>}</button>)}
 </div>
 
 <script>
@@ -27,17 +28,22 @@ const { label, tabs } = Astro.props;
   const choose = (tab: HTMLButtonElement) => { select(tab); history.replaceState(null, '', `#${tab.getAttribute('aria-controls')}`); };
   for (const bar of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
     const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-    for (const [i, t] of tabs.entries()) {
+    for (const t of tabs) {
       t.addEventListener('click', () => choose(t));
       t.addEventListener('keydown', (e) => {
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        const seen = tabs.filter((x) => x.offsetParent), i = seen.indexOf(t);
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: seen.length - 1 }[e.key];
         if (to === undefined) return;
         e.preventDefault();
-        const next = tabs[(to + tabs.length) % tabs.length];
+        const next = seen[(to + seen.length) % seen.length];
         choose(next);
         next.focus();
       });
     }
+    // The right edge fades while there are tabs beyond it.
+    const fade = () => bar.toggleAttribute('data-more', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2);
+    bar.addEventListener('scroll', fade, { passive: true });
+    new ResizeObserver(fade).observe(bar);
     bar.hidden = false;
     bar.parentElement!.classList.add('is-tabbed');
     select(tabs[0]);
@@ -75,6 +81,11 @@ const { label, tabs } = Astro.props;
   .tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
   .tabs button[aria-selected='true'] { border-bottom-color: var(--primary); color: var(--text); }
   .tabs small { margin-left: .4rem; color: var(--muted); font-size: .85em; font-weight: 500; }
+  .tabs[data-more] { mask-image: linear-gradient(to left, transparent, #000 2.5rem); }
+  @media (max-width: 600px) {
+    .tabs { gap: 0; margin-bottom: .9rem; scrollbar-width: none; }
+    .tabs button { padding: .7rem .75rem; font-size: .93rem; }
+  }
   .panel { min-width: 0; scroll-margin-top: 6rem; }
   .panel[hidden] { display: none; }
   .panel + .panel { margin-top: 3rem; }

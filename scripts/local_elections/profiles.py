@@ -107,11 +107,19 @@ def load(spec: Spec, cfg: dict, root: Path) -> Data:
 
 
 def carried_out(path: Path, places: list[str], policies: dict, core: dict) -> dict[tuple[str, str], dict]:
-    """What a bashki already does (kryera.csv), by place and policy. The core is the same everywhere, so it cannot be listed."""
-    out = {(r["bashkia"], r["politika"]): r for r in _rows(path)}
-    for (p, i), r in out.items():
+    """What a bashki has already done (kryera.csv), by place and policy: only the rows with `gjendja` = po close a policy; those done in part
+    (`pjeserisht`) or not working (`jo`) are shown on the site and change nothing here. The core is the same everywhere, so it cannot be listed."""
+    out, others = {}, set()
+    for r in _rows(path):
+        p, i = key = r["bashkia"], r["politika"]
         if p not in places or i not in policies or i in core["always"] + core["if_cases"] or not r["pse"] or not r["burimi"].startswith("http"):
             raise ValueError(f"{path.name}: {p}, {i}: unknown bashki or policy, a core policy, or no reason or source")
+        if r["gjendja"] not in ("po", "pjeserisht", "jo") or key in out or (r["gjendja"] == "po" and key in others):
+            raise ValueError(f"{path.name}: {p}, {i}: unknown gjendja \"{r['gjendja']}\", or a policy that is done has a second row")
+        if r["gjendja"] == "po":
+            out[key] = r
+        else:
+            others.add(key)
     return out
 
 

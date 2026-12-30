@@ -25,7 +25,7 @@ export type Kind = keyof typeof kinds;
 
 /** The settings of the method, in words. */
 const settings: Record<string, string> = {
-  TOP: 'Sa bashki më të mira japin synimin', ANY_KIND: 'Pikët e një politike që vlen për çdo lloj bashkie', PER_CASE: 'Pikët e një rasti të dokumentuar',
+  TOP: 'Sa bashki më të mira japin synimin', PROFILE: 'Pikët më të shumta të profilit', ANY_KIND: 'Pikët e një politike që vlen për çdo lloj bashkie', PER_CASE: 'Pikët e një rasti të dokumentuar',
   NATIONAL: 'Sa vlen një raport për gjithë vendin', AT_FULL: 'Sa pikë merr një nevojë kur plotësohet', HOLDS: 'Sa duhet të plotësohen kushtet e një politike',
   ON_MAP: 'Sa peshon një nevojë që e tregon vetëm harta', LESS: 'Sa peshojnë nevojat me të dhëna të dobëta', STRONG: 'Kur quhet e fortë një nevojë',
   NONE: 'Kur quhet se nuk ka nevojë', AGREE: 'Kur quhet se burimet nuk pajtohen', FURTHEST: 'Sa llogaritet kalimi i kufirit',

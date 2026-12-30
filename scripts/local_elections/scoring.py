@@ -1,10 +1,10 @@
-"""The points of every policy in every city: four parts of 0 to PART, and what each rests on.
+"""The points of every policy in every city: four parts, of 0 to PART each but the profile, of 0 to PROFILE.
 
 rules.py says how far a place is from the target of each need; adapt.py reads the reports and cases (read()) and chooses the programme from
 the points here (choose()). Every number the points depend on is below; those of the reports are in countries/<country>/burimet.csv.
 What each part counts is told in scores(). The votes are beside the four parts, not in the total.
 
-The site counts the same points again with the weights of the visitor (/cilesimet/): src/scoring.ts repeats PART, PER_CASE, ON_MAP and NATIONAL,
+The site counts the same points again with the weights of the visitor (/cilesimet/): src/scoring.ts repeats PART, PROFILE, PER_CASE, ON_MAP and NATIONAL,
 so change them in both; the build stops when the two do not agree. sensitivity.py moves these numbers to see what changes: other modules
 read them as `scoring.NAME`, never `from .scoring import NAME`, or they would keep the old value.
 
@@ -18,8 +18,9 @@ from collections import Counter
 from . import households, profiles, rules
 
 HOLDS = 0.5  # a policy whose conditions hold less than half is not proposed
-PART = 10  # the most points of each part of a score
-ANY_KIND = 5  # profile points of a policy made for no kind of city in particular
+PART = 10  # the most points of each part of a score, but the profile
+PROFILE = 5  # the most points of the profile: the kind of city says less than its own figures (maintainer, 30 December 2026)
+ANY_KIND = 2.5  # profile points of a policy made for no kind of city in particular: half, as before (Claude's choice, unconfirmed)
 PER_CASE = 5  # points of one documented case: two fill the part
 ON_MAP = 0.5  # what a need known only from OpenStreetMap is worth, beside one that an institution or a report measures
 #: Needs that count for less than their figure says. Support for disability: one source, and most municipalities with a figure
@@ -129,7 +130,7 @@ def report_points(info: dict, backs: Counter) -> float:
 def scores(w, info: dict, site: dict, order: dict[str, dict[str, float]], compare: bool = True) -> dict[str, list[dict]]:
     """All policies in every place, with the four parts of their score and what each rests on, the highest first.
 
-    profile     PART when made for one of the city's kinds, ANY_KIND when for no kind in particular, 0 when mostly (`tjeter`) or only (`jo`) for
+    profile     PROFILE when made for one of the city's kinds, ANY_KIND when for no kind in particular, 0 when mostly (`tjeter`) or only (`jo`) for
                 others, or for another size
     indicators  how severe the need is (severity(), above), held back by the policy's conditions (rules.py); ON_MAP of it when only
                 OpenStreetMap shows it, and LESS of it for the needs named there; none when no figure does
@@ -163,7 +164,7 @@ def scores(w, info: dict, site: dict, order: dict[str, dict[str, float]], compar
             here, country = (report_points(info, backs) for backs in by_type.values())
             reports = here + NATIONAL * country
             share = votes[p].get(i)
-            parts = dict(profile={"po": PART, "kudo": ANY_KIND}.get(fit, 0), indicators=None if strongest is None else math.floor(strongest + 0.5),
+            parts = dict(profile={"po": PROFILE, "kudo": ANY_KIND}.get(fit, 0), indicators=None if strongest is None else math.floor(strongest + 0.5),
                          problems=min(PART, PER_CASE * len(cases)), reports=min(PART, math.floor(reports + 0.5)))
             rows.append(dict(
                 id=i, place="berthame" if i in core else "program" if i in chosen else "", total=sum(n or 0 for n in parts.values()), parts=parts,

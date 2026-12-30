@@ -1,0 +1,23 @@
+---
+/** The evidence label of a policy, with what the study found, what it does not say and its link (provat.csv). Shown, never counted. */
+import { evidenceFor, levels } from '../data/politikat/provat.ts';
+interface Props { id: string }
+const e = evidenceFor(Astro.props.id);
+---
+<div class="ev" data-evidence={e.level}>
+  <p><b class="ev__tag">{levels[e.level].label}</b></p>
+  <p>{e.finding} {e.href && <a href={e.href} target="_blank" rel="noreferrer">{e.source} ({e.where}) ↗</a>}</p>
+  {e.but && <p class="ev__but">{e.but}</p>}
+  <p class="ev__but">Nuk jep pikë. <a href={`${import.meta.env.BASE_URL}metodologjia/#provat`}>Çfarë do të thotë</a></p>
+</div>
+
+<style>
+  .ev { display: grid; gap: .3rem; max-width: 66ch; padding-bottom: .4rem; line-height: 1.5; }
+  .ev p { margin: 0; }
+  .ev a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+  .ev__tag { display: inline-block; padding: .1rem .55rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .84rem; font-weight: 600; }
+  [data-evidence='provuar'] .ev__tag { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+  [data-evidence='mundshme'] .ev__tag { border-color: var(--ink); }
+  [data-evidence='perzier'] .ev__tag { border-color: var(--ink); border-style: dashed; }
+  .ev__but { color: var(--muted); font-size: .88rem; }
+</style>

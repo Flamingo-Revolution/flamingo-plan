@@ -193,7 +193,7 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
 
   .board__head { display: flex; align-items: center; gap: .4rem; padding: .55rem .55rem .45rem .85rem; }
   .board__pick { display: grid; flex: 1; min-width: 0; }
-  .board__eyebrow { color: var(--muted); font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .board__eyebrow { color: var(--muted); font-size: .70rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
   .board__pick select {
     min-width: 0; margin-left: -.15rem; padding: 0 .15rem; border: 0; border-radius: var(--radius-sm); outline: 0; background: transparent; color: var(--text);
     font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; cursor: pointer;
@@ -229,27 +229,27 @@ const politicsJson = JSON.stringify(politics).replace(/</g, '\\u003c');
   .board__info { font-size: .82rem; line-height: 1.45; }
   .board__info :global(p) { margin: .3rem 0 0; }
   .board__info :global(.board__measure) { display: flex; align-items: baseline; gap: .5rem; margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
-  .board__info :global(.board__measure small) { color: var(--muted); font-family: var(--font-body); font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .board__info :global(.board__measure small) { color: var(--muted); font-family: var(--font-body); font-size: .70rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
   .board__info :global(ul) { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .78rem; }
   .board__info :global(li) { display: flex; justify-content: space-between; gap: .4rem; }
   .board__info :global(li b) { font-variant-numeric: tabular-nums; }
   .board__info :global(li.is-none) { color: var(--danger); }
   .board__info :global(i) { display: inline-block; width: .5rem; height: .5rem; margin-right: .4rem; border-radius: 999px; }
-  .board__info :global(small) { color: var(--muted); font-size: .72rem; }
+  .board__info :global(small) { color: var(--muted); font-size: .77rem; }
 
   .board__fold { padding: .55rem .85rem; }
-  .board__fold > summary { display: flex; color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .board__fold > summary { display: flex; color: var(--muted); font-size: .77rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; list-style: none; }
   .board__fold > summary::-webkit-details-marker { display: none; }
   .board__fold > summary::after { content: '＋'; margin-left: auto; }
   .board__fold[open] > summary::after { content: '−'; }
   .board__fold > :not(summary) { margin-top: .55rem; }
   .board__modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .1rem; padding: .15rem; border-radius: 999px; background: var(--paper-cool); }
-  .board__modes label { padding: .3rem .1rem; border-radius: 999px; color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+  .board__modes label { padding: .3rem .1rem; border-radius: 999px; color: var(--muted); font-size: .73rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
   .board__modes label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
   .board__modes label:has(input:focus-visible) { outline: 2px solid var(--primary); }
   .board__politics { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 600; }
   .board__politics select { flex: 1; min-width: 0; padding: .3rem .5rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 500; }
-  .board__legend { display: flex; flex-wrap: wrap; gap: .2rem .7rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .72rem; color: var(--muted); }
+  .board__legend { display: flex; flex-wrap: wrap; gap: .2rem .7rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .77rem; color: var(--muted); }
   .board__legend[hidden] { display: none; }
   .board__legend :global(i) { display: inline-block; width: .7rem; height: .55rem; margin-right: .3rem; border-radius: 2px; vertical-align: -1px; }
   .board__checks { display: grid; gap: .2rem; font-size: .8rem; }

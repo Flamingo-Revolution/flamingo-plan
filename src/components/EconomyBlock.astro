@@ -152,4 +152,12 @@ const b = import.meta.env.BASE_URL;
   .economy .note a { color: var(--secondary); font-weight: 500; }
   @media (max-width: 900px) { .economy__grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) { .economy__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .economy, .economy__figures { gap: .6rem; }
+    .economy__figures .card { gap: .25rem; padding: .65rem .8rem; }
+    .economy__figures strong { font-size: 1.35rem; }
+    .economy__figures span { font-size: .88rem; }
+    .economy__figures small { font-size: .8rem; }
+    .economy__mix ul { gap: .5rem; }
+  }
 </style>

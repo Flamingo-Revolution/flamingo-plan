@@ -16,7 +16,7 @@ const about = {
 const movers: Partial<Record<Kind, string>> = { rendi: 'renditja kur dy politika janë baras', vendimet: 'pragjet dhe pikët që kemi vendosur vetë', shifrat: 'gabimet e mundshme në shifra', kufijte: 'kufiri ku nis nevoja' };
 ---
 {s && (
-  <details class="fold fold--in">
+  <details class="fold fold--in" data-detaj>
     <summary>Qëndrueshmëria</summary>
     <div class="fold__in">
       <p><b>{s.label}.</b> {about[s.key]}</p>

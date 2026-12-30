@@ -5,7 +5,7 @@ interface Props { from: Elsewhere }
 const { mix, total } = Astro.props.from;
 const said = mix.map((c) => `${c.label}: ${c.n}`).join(', ');
 ---
-<span class="spec" title={total ? `Lista partish në Evropë. ${said}` : 'Asnjë propozim i gjetur në Evropë'}>
+<span class="spec" data-detaj title={total ? `Lista partish në Evropë. ${said}` : 'Asnjë propozim i gjetur në Evropë'}>
   <span class="spec__bar" aria-hidden="true">{mix.map((c) => <i style={`background:${c.color};flex-grow:${c.n}`}></i>)}</span>
   <span class="sr-only">{total ? ` ${total} propozime në Evropë; lista sipas krahut: ${said}.` : ' Asnjë propozim i gjetur në Evropë.'}</span>
 </span>

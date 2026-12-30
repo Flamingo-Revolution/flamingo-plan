@@ -159,7 +159,7 @@ const councils = city.plus ? [] : councilYears.map((year) => {
       <p class="small former" id={`k-${f.id}`}><b>{f.name}</b> · {partyName(f.party) || 'parti e paidentifikuar'} · {f.role}{f.bio && `. ${f.bio}`}</p>
     ))}
     {councils.length > 0 && (
-      <div class="councils" id="keshilli">
+      <div class="councils" id="keshilli" data-detaj>
         <h4>Këshilli bashkiak</h4>
         <p class="small muted">Kush u zgjodh në këshill pas çdo zgjedhjeje, kush e drejtoi, nëse kryetari i bashkisë kishte shumicë, dhe si funksionoi: bojkotet, shkarkimet, mbledhjet dhe vendimet. Burimi kryesor është KQZ; ku një e dhënë mungon, mungon edhe këtu.</p>
         <div class="elections">
@@ -309,4 +309,11 @@ const councils = city.plus ? [] : councilYears.map((year) => {
   .is-winner .bar i { opacity: .85; }
   .is-ours .bar i { background: var(--flamingo); opacity: 1; }
 
+  @media (max-width: 600px) {
+    .race + .race { margin-top: 1.6rem; }
+    .race__head { margin-bottom: .8rem; }
+    .person h4 { font-size: 1.3rem; }
+    .mandates { margin-bottom: 1.2rem; }
+    .councils { gap: .6rem; margin: 1.2rem 0; }
+  }
 </style>

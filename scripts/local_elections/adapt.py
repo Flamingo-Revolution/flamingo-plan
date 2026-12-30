@@ -3,7 +3,7 @@
 rules.py says how far a place is from the target of each need. Here a programme is put together in five steps:
 
     1. PROBLEMS   the needs seen in the city (needs.csv), the furthest from the target first: `e-vecante` from rules.STRONG on, `e-lehte` below
-    2. SCORE      every policy gets four parts of 0 to PART points: the profile, the indicators, the documented problems and the reports
+    2. SCORE      every policy gets four parts of 0 to PART points (the profile to PROFILE): the profile, the indicators, the documented problems and the reports
                   (scoring.py). The votes it speaks to are beside them and count only for a visitor who asks (maintainer, 30 December 2026)
     3. PROGRAMME  the core (clean government, the same everywhere), then SIZE places for the policies with most points (maintainer, 29 December 2026),
                   with three limits: one policy for each problem, none for what the core answers; never two that contradict each other; and the last

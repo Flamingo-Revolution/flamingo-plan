@@ -49,7 +49,7 @@ STEADY, SHAKY = 0.8, 0.5  # in this share of the draws a policy is steady; in le
 
 #: (module, constant): the value below, the one above.
 SETTINGS = {
-    ("rules", "TOP"): (5, 15), ("scoring", "ANY_KIND"): (3, 7), ("scoring", "PER_CASE"): (3, 7), ("scoring", "NATIONAL"): (0.25, 0.75), ("scoring", "AT_FULL"): (0.7, 0.9),
+    ("rules", "TOP"): (5, 15), ("scoring", "PROFILE"): (3, 10), ("scoring", "ANY_KIND"): (1.5, 3.5), ("scoring", "PER_CASE"): (3, 7), ("scoring", "NATIONAL"): (0.25, 0.75), ("scoring", "AT_FULL"): (0.7, 0.9),
     ("scoring", "HOLDS"): (0.35, 0.65), ("scoring", "ON_MAP"): (0.25, 0.75), ("scoring", "LESS"): (0.25, 0.75),
     ("rules", "STRONG"): (0.57, 0.77), ("rules", "NONE"): (0.05, 0.2), ("rules", "AGREE"): (0.4, 0.6), ("rules", "FURTHEST"): (2, 4),
 }

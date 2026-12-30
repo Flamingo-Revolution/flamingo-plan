@@ -13,7 +13,7 @@ const facts: [number, string][] = [
   [alike.length, 'çifte të ngjashme dalin veç, pa qenë grup'],
 ];
 ---
-<section class="section section--tight pstats" id="statistika">
+<section class="section section--tight pstats" id="statistika" data-detaj>
   <h2>Statistika për programet e bashkive</h2>
   <p class="pstats__about">Me peshat standarde. Pa {coreCount} politikat e qeverisjes së pastër, që janë njësoj kudo.</p>
   <ul class="pstats__facts">{facts.map(([n, text]) => <li><b>{n}</b> {text}</li>)}</ul>
